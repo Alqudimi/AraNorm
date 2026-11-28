@@ -81,7 +81,7 @@ jobs:
           path: dist/
 
       - name: Install quality dependencies (for the smoke suite)
-        run: python -m pip install --upgrade pip setuptools wheel && python -m pip install -e ".[quality]"
+        run: python -m pip install --upgrade pip setuptools wheel build && python -m pip install -e ".[quality]"
 
       - name: Run installed-artifact smoke contracts
         run: python -m pytest tests/test_installed_smoke.py -q
