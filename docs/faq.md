@@ -8,7 +8,7 @@ Practical answers to the questions we hear most. عقلية عملية: سؤال
 
 ### What is AraNorm?
 
-AraNorm is a production-grade Python library for normalizing Arabic text. It supports Modern Standard Arabic (MSA) and 8+ dialects, provides a composable pipeline architecture, ships 45+ analyzers and a 48-command CLI, and has **zero mandatory runtime dependencies**.
+AraNorm is a production-grade Python library for normalizing Arabic text. It supports Modern Standard Arabic (MSA) and 8+ dialects, provides a composable pipeline architecture, ships 45+ analyzers and a 44-command CLI, and has **zero mandatory runtime dependencies**.
 
 ### Why use AraNorm instead of PyArabic or CAMeL Tools?
 

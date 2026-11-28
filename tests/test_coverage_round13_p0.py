@@ -170,8 +170,13 @@ def test_pipeline_config_validates_dict_inputs_and_preserves_round_trip() -> Non
 
 
 def test_light_preset_applies_its_explicit_profile() -> None:
+    # Explicit constructor arguments always win over preset defaults (the
+    # documented contract); fields the caller leaves untouched still
+    # receive the light-preset profile.
     config = PipelineConfig.from_preset("light", clean_urls=True, clean_emails=True)
 
-    assert config.clean_urls is False
-    assert config.clean_emails is False
-    assert config.clean_html is False
+    assert config.clean_urls is True  # explicit override wins
+    assert config.clean_emails is True  # explicit override wins
+    assert config.clean_html is False  # untouched → preset default
+    assert config.normalize_repeated_chars is False  # untouched → preset default
+    assert config.preset.value == "light"

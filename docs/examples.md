@@ -19,6 +19,16 @@ A complete practical gallery — every example is runnable as-is.
 | [`examples/08_batch_processing.py`](../examples/08_batch_processing.py) | دفعات متوازية، إعادة محاولة، تقدم، تصدير | Parallel batches, retries, progress, export |
 | [`examples/09_custom_processor.py`](../examples/09_custom_processor.py) | كتابة معالج مخصص وتسجيله | Writing and registering a custom processor |
 | [`examples/10_integrations.py`](../examples/10_integrations.py) | pandas و scikit-learn | pandas and scikit-learn adapters |
+| [`examples/11_dialects_and_codafication.py`](../examples/11_dialects_and_codafication.py) | تحديد اللهجة والتقنين للفصحى والعمق اللهجي | Dialect ID, CODA/MSA codafication, depth |
+| [`examples/12_arabizi.py`](../examples/12_arabizi.py) | تحويل العربيزي واختصارات الدردشة والنصوص المختلطة | Arabizi conversion, chat abbreviations, mixed text |
+| [`examples/13_analyzers_toolbox.py`](../examples/13_analyzers_toolbox.py) | 12 محللاً على نص واحد: مشاعر، مشاعر ثمانية، مقروئية... | 12 analyzers on one text |
+| [`examples/14_text_comparison.py`](../examples/14_text_comparison.py) | المقارنة، فروق التطبيع، مصفوفة التشابه، المدونات | Comparison, diff, similarity, corpus analysis |
+| [`examples/15_exporters_and_reports.py`](../examples/15_exporters_and_reports.py) | التصدير CSV/JSON/JSONL واللقطات وتقرير الإملاء | Exporters, metrics, snapshots, spelling report |
+| [`examples/16_performance_and_caching.py`](../examples/16_performance_and_caching.py) | الذاكرة المؤقتة، تقطيع النصوص الطويلة، مقارنة الأداء | Cache, long-text chunking, preset benchmarks |
+| [`examples/17_utilities.py`](../examples/17_utilities.py) | كاشف اللغة، مصلح لوحة المفاتيح، المطابقة الضبابية، الجذور | Language detector, keyboard fixer, fuzzy match, roots |
+| [`examples/18_errors_and_retries.py`](../examples/18_errors_and_retries.py) | شجرة الاستثناءات وسياسات فشل الدفعات وإعادة المحاولة | Exceptions, batch failure policies, retries |
+| [`examples/19_server_usage.py`](../examples/19_server_usage.py) | تشغيل الخادم واستدعاؤه بالمكتبة القياسية فقط | Start & call the HTTP server (stdlib only) |
+| [`examples/20_cli_showcase.py`](../examples/20_cli_showcase.py) | أوامر CLI عبر subprocess مع مخرجات JSON | CLI commands via subprocess with JSON output |
 
 ---
 

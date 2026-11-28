@@ -21,7 +21,7 @@ texts = [
     "شلونك اليوم؟",
     "إزيك عامل إيه؟",
     "The quick brown fox",
-    "",                        # empty — handled gracefully
+    "",  # empty — handled gracefully
     "كيف حالك؟",
     "ودي أروح السوق",
     "٢٤٥ رقم عربي",
@@ -46,9 +46,9 @@ print()
 tmp = Path(tempfile.mkdtemp(prefix="aranorm-batch-"))
 exporter = BatchExporter(results)
 
-exporter.to_csv(tmp / "results.csv")        # utf-8-sig: opens cleanly in Excel
-exporter.to_jsonl(tmp / "results.jsonl")    # one JSON object per line
-exporter.to_json(tmp / "results.json")      # one JSON array
+exporter.to_csv(tmp / "results.csv")  # utf-8-sig: opens cleanly in Excel
+exporter.to_jsonl(tmp / "results.jsonl")  # one JSON object per line
+exporter.to_json(tmp / "results.json")  # one JSON array
 
 for path in sorted(tmp.iterdir()):
     print(f"  exported: {path.name} ({path.stat().st_size:,} bytes)")
@@ -60,8 +60,7 @@ retry_report = pipeline.process_batch_retry(
     texts[:50],
     retry_policy=retry_policy,
 )
-print(f"Retry report: {len(retry_report.results)} succeeded, "
-      f"{len(retry_report.failed_indices)} failed")
+print(f"Retry report: {len(retry_report.results)} succeeded, " f"{len(retry_report.failed_indices)} failed")
 print(f"  attempts stats: {retry_report.retry_report}")
 print()
 

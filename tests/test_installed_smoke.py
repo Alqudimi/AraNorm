@@ -95,4 +95,4 @@ print(json.dumps({
         assert '"has_describe": true' in run.stdout
         assert '"has_retry": true' in run.stdout
         assert '"has_runtime": true' in run.stdout
-        assert '"version": "1.15.0"' in run.stdout
+        assert '"version": "1.15.1"' in run.stdout

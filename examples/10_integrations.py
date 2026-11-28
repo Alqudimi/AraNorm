@@ -12,21 +12,25 @@ try:
     from aranorm import ArabicNormalizationPipeline, PipelineConfig, StopWordsConfig
     from aranorm.integrations import PandasNormalizer
 
-    pipeline = ArabicNormalizationPipeline(PipelineConfig(
-        preset="standard",
-        stop_words_config=StopWordsConfig(mode="remove", scope="universal"),
-    ))
+    pipeline = ArabicNormalizationPipeline(
+        PipelineConfig(
+            preset="standard",
+            stop_words_config=StopWordsConfig(mode="remove", scope="universal"),
+        )
+    )
     normalizer = PandasNormalizer(pipeline)
 
-    df = pd.DataFrame({
-        "comment": [
-            "هذا المنتج رائع جداً 😊 #توصية",
-            "الخدمة كانت سيئة جداً ولن أعود https://example.com",
-            "شلونكم يا أهل الخليج؟",
-            "إزيك عامل إيه النهاردة؟",
-            "الأسعار معقولة والجودة ممتازة",
-        ],
-    })
+    df = pd.DataFrame(
+        {
+            "comment": [
+                "هذا المنتج رائع جداً 😊 #توصية",
+                "الخدمة كانت سيئة جداً ولن أعود https://example.com",
+                "شلونكم يا أهل الخليج؟",
+                "إزيك عامل إيه النهاردة؟",
+                "الأسعار معقولة والجودة ممتازة",
+            ],
+        }
+    )
 
     # Normalize and expand into separate columns
     enriched = normalizer.normalize_dataframe(df, column="comment")
@@ -46,14 +50,16 @@ except ImportError:
 print()
 
 # ── 2. scikit-learn: stop words for TF-IDF vectorizers ────────────────────────
-from aranorm.integrations import SklearnStopWordsAdapter
+from aranorm.integrations import SklearnStopWordsAdapter  # noqa: E402 (example layout)
 
 adapter = SklearnStopWordsAdapter()
 
 # Modern scikit-learn requires a list (frozensets are rejected)
 stop_word_list = adapter.to_sklearn_list(scope="universal")
-print(f"scikit-learn stop words: {len(stop_word_list)} (list), "
-      f"{len(adapter.to_sklearn_set(scope='universal'))} (frozenset)")
+print(
+    f"scikit-learn stop words: {len(stop_word_list)} (list), "
+    f"{len(adapter.to_sklearn_set(scope='universal'))} (frozenset)"
+)
 
 try:
     from sklearn.feature_extraction.text import TfidfVectorizer

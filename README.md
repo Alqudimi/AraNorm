@@ -45,7 +45,7 @@
 | 🛑 | منظومة كلمات وقفية متقدمة: 8 لهجات + نطاقات + سياق + مجالات | Advanced stop-words engine: 8 dialects + scopes + context + domains |
 | 📊 | 45+ محللاً: مشاعر، مشاعر ثمانية، جودة، مقروئية، ترابط، أسلوب، جناس، سجع، طباق... | 45+ analyzers: sentiment, emotions, quality, readability, coherence, style, wordplay... |
 | ⚡ | معالجة دفعات متوازية + بث تدفقي قابل للاستئناف بنقاط تفتيش | Parallel batch processing + resumable streaming with checkpoints |
-| 🖥️ | واجهة سطر أوامر بـ 43 أمراً + خادم HTTP مدمج | 43-command CLI + built-in HTTP server |
+| 🖥️ | واجهة سطر أوامر بـ 44 أمراً + خادم HTTP مدمج | 44-command CLI + built-in HTTP server |
 | 🧩 | تكاملات جاهزة: pandas، scikit-learn، spaCy، NLTK، HuggingFace | Ready integrations: pandas, scikit-learn, spaCy, NLTK, HuggingFace |
 | 🔒 | شامل الأنواع (`py.typed`) + اختبارات عقود صارمة | Fully typed (`py.typed`) + strict contract testing |
 
@@ -177,7 +177,7 @@ $ aranorm serve --port 8765        # HTTP normalization service
 | Stop-word engine | ✅ 8 dialects + domains | ❌ | ❌ | ❌ |
 | Analysis toolkit | ✅ 45+ analyzers | ✅ (ML) | ❌ | ❌ |
 | Batch + streaming | ✅ resumable | ❌ | ❌ | ❌ |
-| CLI | ✅ 43 commands | ✅ | ❌ | ❌ |
+| CLI | ✅ 44 commands | ✅ | ❌ | ❌ |
 | Zero mandatory deps | ✅ | ❌ (requires CAMeL) | ✅ | ✅ |
 
 AraNorm لا تستبدل أدوات التعلم الآلي — بل تكمّلها: استخدم CAMeL Tools أو Transformers عبر التبعيات الاختيارية عندما تحتاج دقة النماذج، واستخدم نواة AraNorm السريعة دائماً.
@@ -193,7 +193,7 @@ AraNorm does not replace ML tooling — it complements it: use CAMeL Tools or Tr
 | [Presets & Processors](docs/processors.md) | المعالجات | 48 معالجاً مشروحاً بالأمثلة | All 48 processors explained |
 | [Stop Words](docs/stopwords.md) | الكلمات الوقفية | الأوضاع، النطاقات، اللهجات، المجالات | Modes, scopes, dialects, domains |
 | [Analysis Toolkit](docs/analysis.md) | التحليل | 45+ محللاً بالتفصيل | All 45+ analyzers in depth |
-| [CLI Reference](docs/cli.md) | سطر الأوامر | 43 أمراً بكل الخيارات | All 43 commands |
+| [CLI Reference](docs/cli.md) | سطر الأوامر | 44 أمراً بكل الخيارات | All 44 commands |
 | [Streaming & Server](docs/streaming.md) | البث والخادم | جلسات قابلة للاستئناف + HTTP | Resumable sessions + HTTP |
 | [Integrations](docs/integrations.md) | التكاملات | pandas، sklearn، spaCy، NLTK، HF | pandas, sklearn, spaCy, NLTK, HF |
 | [API Reference](docs/api.md) | المرجع | الواجهة البرمجية الكاملة | Complete API surface |
@@ -249,7 +249,7 @@ If you use AraNorm in academic work, please cite it via the `CITATION.cff` file:
   title   = {AraNorm: Production-grade Arabic Text Normalization},
   year    = {2026},
   url     = {https://github.com/Alqudimi/AraNorm},
-  version = {1.15.0}
+  version = {1.15.1}
 }
 ```
 

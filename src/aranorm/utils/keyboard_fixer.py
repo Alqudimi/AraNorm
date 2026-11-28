@@ -1,7 +1,7 @@
 """Arabic keyboard-layout error repair utilities.
 
 Users whose operating-system keyboard is still set to **English (QWERTY)**
-accidentally produce Arabic gibberish such as ``sghk hg]dk`` when they
+accidentally produce Arabic gibberish such as ``a;v hgp]de`` when they
 actually mean ``شكر الحديث``. This module provides a deterministic,
 dependency-free mapping that converts such misplaced-layout input back
 into valid Arabic.
@@ -10,8 +10,14 @@ Example
 -------
 >>> from aranorm.utils.keyboard_fixer import ArabicKeyboardFixer
 >>> fixer = ArabicKeyboardFixer()
->>> fixer.fix_text("sghk hg]dk")
+>>> fixer.fix_text("a;v hgp]de")
 'شكر الحديث'
+
+By default decimal digits are preserved (they were most likely typed
+intentionally on the English layout).  Construct
+``ArabicKeyboardFixer(preserve_numbers=False)`` when the digits were typed
+on the Arabic number row: ``";d4 hg9hg"`` then repairs to ``"كيف الحال"``
+instead of ``"كي4 ال9ال"``.
 
 The same machinery is useful in the opposite direction (Arabic → English
 layout) through :meth:`ArabicKeyboardFixer.fix_arabic_layout_text`, which
@@ -236,8 +242,8 @@ class ArabicKeyboardFixer:
     Example
     -------
     >>> fixer = ArabicKeyboardFixer()
-    >>> fixer.fix_text("shd lk,lm")
-    'شكر لكم،'
+    >>> fixer.fix_text("a;vh g;l")
+    'شكرا لكم'
     """
 
     def __init__(self, preserve_numbers: bool = True) -> None:
@@ -319,7 +325,7 @@ class ArabicKeyboardFixer:
 def fix_keyboard_text(text: str, preserve_numbers: bool = True) -> str:
     """Module-level convenience: repair English-layout Arabic input.
 
-    >>> fix_keyboard_text("sghk hg]dk")
+    >>> fix_keyboard_text("a;v hgp]de")
     'شكر الحديث'
     """
     return ArabicKeyboardFixer(preserve_numbers=preserve_numbers).fix_text(text)
@@ -328,8 +334,8 @@ def fix_keyboard_text(text: str, preserve_numbers: bool = True) -> str:
 def fix_arabic_layout_to_english(text: str) -> str:
     """Module-level convenience: repair Arabic-layout English input.
 
-    >>> fix_arabic_layout_to_english("شضثقف")
-    'qwert'
+    >>> fix_arabic_layout_to_english("مشكلة")
+    'la;gm'
     """
     return ArabicKeyboardFixer().fix_arabic_layout_text(text)
 

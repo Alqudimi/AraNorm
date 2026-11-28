@@ -9,7 +9,7 @@ import logging
 from copy import deepcopy
 import time
 from concurrent.futures import Future, ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field, is_dataclass
 from itertools import islice
 from typing import Any, Dict, Iterable, Iterator, List, Mapping, Optional, Sequence, Set, Tuple, cast
 
@@ -36,6 +36,28 @@ from aranorm.utils.chunker import chunk_text
 from aranorm.utils.validators import validate_text
 
 LOGGER = logging.getLogger(__name__)
+
+
+def _make_jsonable(value: Any) -> Any:
+    """Recursively convert *value* into JSON-serializable primitives.
+
+    Handles the object types that can legitimately appear inside
+    ``processing_metadata``: dataclasses (e.g. the stop-words stage's
+    ``StopWordsResult``), sets, and containers thereof.  Anything else is
+    returned unchanged.
+    """
+    if is_dataclass(value) and not isinstance(value, type):
+        return _make_jsonable(asdict(value))
+    if isinstance(value, (set, frozenset)):
+        try:
+            return sorted(_make_jsonable(item) for item in value)
+        except TypeError:  # unorderable mixed-type set
+            return [_make_jsonable(item) for item in value]
+    if isinstance(value, dict):
+        return {str(key): _make_jsonable(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_make_jsonable(item) for item in value]
+    return value
 
 
 @dataclass
@@ -124,7 +146,9 @@ class NormalizationResult:
         """Return a JSON-serializable dictionary representation.
 
         All :class:`set` fields are converted to sorted lists so the
-        result is directly compatible with ``json.dumps``.
+        result is directly compatible with ``json.dumps``.  Objects stored
+        in ``processing_metadata`` (such as the stop-words stage's
+        ``StopWordsResult``) are converted to plain dictionaries.
 
         Example
         -------
@@ -134,7 +158,7 @@ class NormalizationResult:
         return {
             "original_text": self.original_text,
             "normalized_text": self.normalized_text,
-            "processing_metadata": deepcopy(self.processing_metadata),
+            "processing_metadata": _make_jsonable(self.processing_metadata),
             "dialect": self.dialect,
             "dialect_confidence": self.dialect_confidence,
             "coda_text": self.coda_text,

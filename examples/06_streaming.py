@@ -41,7 +41,7 @@ session = StreamingSession(
     source_path=str(source),
     output_path=str(output),
     checkpoint_path=str(checkpoint_path),
-    batch_size=4,       # commit a checkpoint every 4 items
+    batch_size=4,  # commit a checkpoint every 4 items
     n_workers=1,
     lock_enabled=True,  # prevent a second writer on the same checkpoint
 )

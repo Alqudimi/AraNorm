@@ -32,13 +32,14 @@ print()
 
 # ── 2. Spelling report with categorized corrections ───────────────────────────
 spelling = analyze_spelling(TEXT)
-print(f"Spelling: {spelling.spelling_issues_found} issues in "
-      f"{spelling.total_words} words (correct ratio {spelling.correct_ratio:.0%})")
+print(
+    f"Spelling: {spelling.spelling_issues_found} issues in "
+    f"{spelling.total_words} words (correct ratio {spelling.correct_ratio:.0%})"
+)
 if spelling.corrections:
     print("\nCorrections:")
     for correction in spelling.corrections:
-        print(f"  {correction.word:12} → {correction.replacement:12} "
-              f"(x{correction.count}, {correction.category})")
+        print(f"  {correction.word:12} → {correction.replacement:12} " f"(x{correction.count}, {correction.category})")
 print(f"\nCorrected text preview:\n  {spelling.corrected_text[:100]}...")
 print()
 

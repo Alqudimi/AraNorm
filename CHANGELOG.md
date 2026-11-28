@@ -5,6 +5,54 @@ All notable changes to AraNorm are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.15.1] — 2026-11-28
+
+Documentation-expansion and bug-fix release.
+
+### Added
+- Ten new English guides — Dialects & Codafication, Arabizi, ML Models &
+  Optional Backends, HTTP Server & REST API, Bundled Data Files, Cookbook
+  (101 verified recipes), Developer Guide, Testing Guide, Security &
+  Hardening, and a 159-term bilingual Glossary — bringing `docs/` to 28
+  guides.
+- Complete Arabic documentation: every guide now has a full Arabic mirror
+  under `docs/ar/` (28 guides + index) with identical structure and code
+  samples.
+- Ten new runnable examples (`examples/11`–`20`) covering dialect
+  identification and codafication, Arabizi, the analyzer toolbox, text
+  comparison, exporters and reports, caching and performance, utilities,
+  error handling and retries, the HTTP server, and the CLI.
+- `StopWordsResult.to_dict()` — a JSON-serializable view of the detailed
+  stop-words result (sets become sorted lists).
+
+### Fixed
+- JSON serialization with stop words enabled: `NormalizationResult.to_dict()`
+  / `to_json()` — and therefore the HTTP server's `/v1/normalize`,
+  `/v1/batch`, and `/v1/stream` — no longer raise
+  `Object of type StopWordsResult is not JSON serializable` when the
+  pipeline enables stop words (e.g. the `social_media` preset). The
+  `StopWordsResult` embedded in `processing_metadata` now serializes as a
+  plain JSON object.
+- `PipelineConfig` now honours its documented contract — any field passed
+  explicitly always wins over preset defaults. Previously preset-owned
+  flags silently shadowed constructor arguments
+  (`PipelineConfig(preset="social_media", clean_emojis=False)` kept
+  `clean_emojis=True`). The same guarantee now holds for
+  `from_preset(..., **overrides)`, `copy_with(...)`, `from_dict()`
+  round-trips, and `dataclasses.replace(...)`.
+- `PipelineConfig.copy_with(stop_words_config=...)` and
+  `copy_with(resource_limits=...)` now accept instances directly
+  (previously raised `TypeError`).
+- `ArabicKeyboardFixer` docstring examples now match real output
+  (`"a;v hgp]de"` → `"شكر الحديث"`), with new guidance for
+  `preserve_numbers=False` on Arabic number-row repairs.
+- Corrected the 1.15.0 changelog entry that announced a `wordplay` CLI
+  command (the analyzer ships; the subcommand does not exist yet).
+
+### Changed
+- Documentation-wide refresh: version references point at 1.15.1 and
+  CLI-command counts are normalized to the real 44.
+
 ## [1.15.0] — 2026-11-28
 
 First public release on PyPI.
@@ -28,8 +76,7 @@ First public release on PyPI.
 - `WordPlayAnalyzer` / `analyze_wordplay`: Arabic wordplay detection built
   on consonant-skeleton phonetic similarity: jinās tām (exact skeleton
   match), jinās nāqiṣ (similarity ≥ 0.8), saj' via sentence-final rhyme
-  runs, and pun words flanked by two distinct near-skeleton neighbours
-  (CLI: `wordplay`).
+  runs, and pun words flanked by two distinct near-skeleton neighbours.
 - `NumericAnalyzer` now classifies written ordinals (الأول، الثانية،
   العشرين...) as a new `ordinal` span category.
 - `QualityScoreAnalyzer` gained an eighth component `rhetorical_depth`
@@ -313,7 +360,8 @@ Major analytical and operational release.
 - `DialectNormalizer` — rule-based CODA and MSA normalization.
 - MIT License.
 
-[Unreleased]: https://github.com/Alqudimi/AraNorm/compare/v1.15.0...HEAD
+[Unreleased]: https://github.com/Alqudimi/AraNorm/compare/v1.15.1...HEAD
+[1.15.1]: https://github.com/Alqudimi/AraNorm/compare/v1.15.0...v1.15.1
 [1.15.0]: https://github.com/Alqudimi/AraNorm/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/Alqudimi/AraNorm/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/Alqudimi/AraNorm/compare/v1.12.0...v1.13.0
