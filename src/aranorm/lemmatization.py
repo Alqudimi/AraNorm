@@ -52,7 +52,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Type
 
 from aranorm.utils.normalizer_utils import remove_diacritics
 
@@ -153,12 +153,64 @@ class BaseLemmatizer:
 # Function words that are their own lemma.
 _FUNCTION_WORDS = frozenset(
     {
-        "في", "من", "إلى", "على", "عن", "مع", "بعد", "قبل", "عند", "لدى", "حتى",
-        "كي", "إذا", "إذ", "لأن", "لكن", "أن", "إن", "ما", "هذا", "هذه",
-        "ذلك", "تلك", "هو", "هي", "أنا", "أنت", "نحن", "هم", "هن", "الذي",
-        "التي", "الذين", "لا", "لم", "لن", "قد", "ثم", "أو", "و", "ب", "ل",
-        "كل", "بعض", "غير", "بين", "أمام", "خلف", "فوق", "تحت", "عندما",
-        "كما", "حيث", "لذلك", "لولا", "ولا", "أما", "إما",
+        "في",
+        "من",
+        "إلى",
+        "على",
+        "عن",
+        "مع",
+        "بعد",
+        "قبل",
+        "عند",
+        "لدى",
+        "حتى",
+        "كي",
+        "إذا",
+        "إذ",
+        "لأن",
+        "لكن",
+        "أن",
+        "إن",
+        "ما",
+        "هذا",
+        "هذه",
+        "ذلك",
+        "تلك",
+        "هو",
+        "هي",
+        "أنا",
+        "أنت",
+        "نحن",
+        "هم",
+        "هن",
+        "الذي",
+        "التي",
+        "الذين",
+        "لا",
+        "لم",
+        "لن",
+        "قد",
+        "ثم",
+        "أو",
+        "و",
+        "ب",
+        "ل",
+        "كل",
+        "بعض",
+        "غير",
+        "بين",
+        "أمام",
+        "خلف",
+        "فوق",
+        "تحت",
+        "عندما",
+        "كما",
+        "حيث",
+        "لذلك",
+        "لولا",
+        "ولا",
+        "أما",
+        "إما",
     }
 )
 
@@ -166,23 +218,51 @@ _FUNCTION_WORDS = frozenset(
 # affix stripping (present/past of hollow and hamza verbs).
 _SUPPLETIVE = {
     # كان family
-    "يكون": "كان", "تكون": "كان", "أكون": "كان", "نكون": "كان",
-    "يكونون": "كان", "تكونون": "كان", "كونوا": "كان", "كوني": "كان",
+    "يكون": "كان",
+    "تكون": "كان",
+    "أكون": "كان",
+    "نكون": "كان",
+    "يكونون": "كان",
+    "تكونون": "كان",
+    "كونوا": "كان",
+    "كوني": "كان",
     # قال family
-    "يقول": "قال", "تقول": "قال", "أقول": "قال", "نقول": "قال",
-    "يقولون": "قال", "تقولون": "قال", "قولوا": "قال", "قولي": "قال",
+    "يقول": "قال",
+    "تقول": "قال",
+    "أقول": "قال",
+    "نقول": "قال",
+    "يقولون": "قال",
+    "تقولون": "قال",
+    "قولوا": "قال",
+    "قولي": "قال",
     # رأى family
-    "يرى": "رأى", "ترى": "رأى", "أرى": "رأى", "نرى": "رأى",
-    "يرون": "رأى", "ترون": "رأى",
+    "يرى": "رأى",
+    "ترى": "رأى",
+    "أرى": "رأى",
+    "نرى": "رأى",
+    "يرون": "رأى",
+    "ترون": "رأى",
     # جاء family
-    "يأتي": "جاء", "تأتي": "جاء", "آتي": "جاء", "نأتي": "جاء",
-    "يأتون": "جاء", "تأتون": "جاء",
+    "يأتي": "جاء",
+    "تأتي": "جاء",
+    "آتي": "جاء",
+    "نأتي": "جاء",
+    "يأتون": "جاء",
+    "تأتون": "جاء",
     # أخذ family
-    "يأخذ": "أخذ", "تأخذ": "أخذ", "آخذ": "أخذ", "نأخذ": "أخذ",
-    "يأخذون": "أخذ", "تأخذون": "أخذ",
+    "يأخذ": "أخذ",
+    "تأخذ": "أخذ",
+    "آخذ": "أخذ",
+    "نأخذ": "أخذ",
+    "يأخذون": "أخذ",
+    "تأخذون": "أخذ",
     # أكل family
-    "يأكل": "أكل", "تأكل": "أكل", "آكل": "أكل", "نأكل": "أكل",
-    "يأكلون": "أكل", "تأكلون": "أكل",
+    "يأكل": "أكل",
+    "تأكل": "أكل",
+    "آكل": "أكل",
+    "نأكل": "أكل",
+    "يأكلون": "أكل",
+    "تأكلون": "أكل",
 }
 
 # High-frequency broken plurals whose singular lemma cannot be derived by
@@ -190,17 +270,47 @@ _SUPPLETIVE = {
 # "wrote" / "books") are intentionally not mapped — a light lemmatizer
 # cannot disambiguate them without context.
 _PLURAL_LEMMAS = {
-    "مدارس": "مدرسة", "رجال": "رجل", "نساء": "امرأة", "أطفال": "طفل",
-    "بيوت": "بيت", "مدن": "مدينة", "أيام": "يوم", "سنوات": "سنة",
-    "كلمات": "كلمة", "أشياء": "شيء", "دول": "دولة",
-    "قلوب": "قلب", "عيون": "عين", "أيدي": "يد", "رؤوس": "رأس",
-    "أشخاص": "شخص", "منازل": "منزل", "سيارات": "سيارة", "جامعات": "جامعة",
-    "مقالات": "مقالة", "أجهزة": "جهاز", "دور": "دار", "صحف": "صحيفة",
-    "صحون": "صحن", "أصوات": "صوت", "أبواب": "باب",
-    "عيادات": "عيادة", "حواسيب": "حاسوب", "مطارات": "مطار", "رحلات": "رحلة",
-    "أمثلة": "مثال", "أسئلة": "سؤال", "مسائل": "مسألة", "بنوك": "بنك",
-    "مصانع": "مصنع", "شركات": "شركة", "أسواق": "سوق",
-    "أزواج": "زوج", "زوجات": "زوجة", "بنات": "بنت", "أولاد": "ولد",
+    "مدارس": "مدرسة",
+    "رجال": "رجل",
+    "نساء": "امرأة",
+    "أطفال": "طفل",
+    "بيوت": "بيت",
+    "مدن": "مدينة",
+    "أيام": "يوم",
+    "سنوات": "سنة",
+    "كلمات": "كلمة",
+    "أشياء": "شيء",
+    "دول": "دولة",
+    "قلوب": "قلب",
+    "عيون": "عين",
+    "أيدي": "يد",
+    "رؤوس": "رأس",
+    "أشخاص": "شخص",
+    "منازل": "منزل",
+    "سيارات": "سيارة",
+    "جامعات": "جامعة",
+    "مقالات": "مقالة",
+    "أجهزة": "جهاز",
+    "دور": "دار",
+    "صحف": "صحيفة",
+    "صحون": "صحن",
+    "أصوات": "صوت",
+    "أبواب": "باب",
+    "عيادات": "عيادة",
+    "حواسيب": "حاسوب",
+    "مطارات": "مطار",
+    "رحلات": "رحلة",
+    "أمثلة": "مثال",
+    "أسئلة": "سؤال",
+    "مسائل": "مسألة",
+    "بنوك": "بنك",
+    "مصانع": "مصنع",
+    "شركات": "شركة",
+    "أسواق": "سوق",
+    "أزواج": "زوج",
+    "زوجات": "زوجة",
+    "بنات": "بنت",
+    "أولاد": "ولد",
 }
 
 # Compound clitic prefixes that are always safe to strip (longest first).
@@ -217,19 +327,76 @@ _VERB_PREFIXES = ["س", "ي", "ت", "ن"]
 # not inflected verbs — never tense-stripped (best-effort guard list).
 _KEEP_WORDS = frozenset(
     {
-        "تاريخ", "توقيت", "توقيع", "تمرين", "تمارين", "تعليم", "تنظيم",
-        "تقرير", "تصميم", "توزيع", "تفاهم", "ترتيب", "تطوير", "تفاصيل",
-        "سياسة", "سيارة", "سياحة", "سؤال", "سلام", "سلاح", "سعادة",
-        "ستارة", "نتيجة", "نتائج", "نظام", "نسخة", "نصوص",
-        "نظافة", "نعمة", "نهاية", "نغمات", "نقاط", "نمط", "نيابة",
+        "تاريخ",
+        "توقيت",
+        "توقيع",
+        "تمرين",
+        "تمارين",
+        "تعليم",
+        "تنظيم",
+        "تقرير",
+        "تصميم",
+        "توزيع",
+        "تفاهم",
+        "ترتيب",
+        "تطوير",
+        "تفاصيل",
+        "سياسة",
+        "سيارة",
+        "سياحة",
+        "سؤال",
+        "سلام",
+        "سلاح",
+        "سعادة",
+        "ستارة",
+        "نتيجة",
+        "نتائج",
+        "نظام",
+        "نسخة",
+        "نصوص",
+        "نظافة",
+        "نعمة",
+        "نهاية",
+        "نغمات",
+        "نقاط",
+        "نمط",
+        "نيابة",
     }
 )
 
 # Inflectional suffixes stripped by the light lemmatizer (longest first).
 _INFLECTION_SUFFIXES = [
-    "ونهم", "ونها", "ينهم", "اتها", "اته", "تها", "تني", "تكم", "تكن",
-    "كما", "هما", "ونا", "وني", "ون", "ين", "ونا", "ات", "ان", "وا",
-    "تم", "كم", "كن", "هم", "هن", "نا", "ها", "ني", "ه", "ك", "ت", "ا",
+    "ونهم",
+    "ونها",
+    "ينهم",
+    "اتها",
+    "اته",
+    "تها",
+    "تني",
+    "تكم",
+    "تكن",
+    "كما",
+    "هما",
+    "ونا",
+    "وني",
+    "ون",
+    "ين",
+    "ونا",
+    "ات",
+    "ان",
+    "وا",
+    "تم",
+    "كم",
+    "كن",
+    "هم",
+    "هن",
+    "نا",
+    "ها",
+    "ني",
+    "ه",
+    "ك",
+    "ت",
+    "ا",
 ]
 
 
@@ -339,11 +506,11 @@ class AraNormLemmatizer(BaseLemmatizer):
         """
         for prefix in _COMPOUND_CLITICS:
             if word.startswith(prefix):
-                remainder = word[len(prefix):]
+                remainder = word[len(prefix) :]
                 return remainder if len(remainder) >= 3 else word
         for prefix in _CONJUNCTIONS:
             if word.startswith(prefix):
-                remainder = word[len(prefix):]
+                remainder = word[len(prefix) :]
                 if len(remainder) >= 3 and not remainder.startswith("ال"):
                     return remainder
                 return word
@@ -355,7 +522,7 @@ class AraNormLemmatizer(BaseLemmatizer):
         best: List[str] = []
         for prefix in prefixes:
             if word.startswith(prefix):
-                remainder = word[len(prefix):]
+                remainder = word[len(prefix) :]
                 if len(remainder) >= min_remainder:
                     best.append(remainder)
         if not best:
@@ -419,7 +586,7 @@ class SinaToolsLemmatizer(BaseLemmatizer):
         self._analyze = self._import_backend()
 
     @staticmethod
-    def _import_backend():
+    def _import_backend() -> Any:
         try:
             from sinatools.morphology.morph_analyzer import analyze
         except ImportError as error:  # pragma: no cover - depends on env
@@ -504,7 +671,7 @@ class CamelToolsLemmatizer(BaseLemmatizer):
         self._disambiguator = None
 
     @staticmethod
-    def _import_backend():
+    def _import_backend() -> Any:
         try:
             from camel_tools.disambig.mle import MLEDisambiguator
         except ImportError as error:  # pragma: no cover - depends on env
@@ -515,7 +682,7 @@ class CamelToolsLemmatizer(BaseLemmatizer):
             ) from error
         return MLEDisambiguator
 
-    def _get_disambiguator(self):
+    def _get_disambiguator(self) -> Any:
         if self._disambiguator is None:
             self._disambiguator = self._mle_cls.pretrained()
         return self._disambiguator
@@ -626,7 +793,7 @@ class FarasaLemmatizer(BaseLemmatizer):
 
 # ── Registry & convenience API ───────────────────────────────────────────────
 
-_LEMMATIZERS: Dict[str, type] = {
+_LEMMATIZERS: Dict[str, Type[BaseLemmatizer]] = {
     "builtin": AraNormLemmatizer,
     "aranorm": AraNormLemmatizer,
     "alma": SinaToolsLemmatizer,

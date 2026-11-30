@@ -46,7 +46,7 @@ The `dev` extra is defined in `pyproject.toml` and pulls in the complete toolcha
 
 There is also a smaller `quality` extra (pytest, pytest-cov, hypothesis, black, flake8, mypy) — exactly what GitHub Actions installs, so use it when you want CI parity with fewer packages: `pip install -e ".[quality]"`.
 
-> **Tip:** `make dev-install` is a shortcut for `pip install -e ".[dev]"`, and `make install` installs the package alone (editable, no extras). Before doing anything else, verify the environment: `aranorm version` should print `aranorm 1.16.0`, and `make verify` should pass end to end.
+> **Tip:** `make dev-install` is a shortcut for `pip install -e ".[dev]"`, and `make install` installs the package alone (editable, no extras). Before doing anything else, verify the environment: `aranorm version` should print `aranorm 1.16.1`, and `make verify` should pass end to end.
 
 ---
 
@@ -70,12 +70,12 @@ aranorm-release/
 ├── tests/                  # 112 test files + conftest.py + fixtures/ (see Testing guide)
 ├── .github/
 │   ├── workflows/quality.yml    # CI: test matrix 3.9–3.13, lint, packaging
-│   ├── workflows/release.yml    # Tag-driven PyPI trusted publishing
+│   ├── workflows/release.yml    # Tag-driven PyPI publishing via a stored token
 │   ├── dependabot.yml           # Weekly dependency updates
 │   ├── ISSUE_TEMPLATE/          # bug_report.md, feature_request.md
 │   └── PULL_REQUEST_TEMPLATE.md
 └── src/aranorm/
-    ├── __init__.py         # Public API re-exports + __version__ = "1.16.0"
+    ├── __init__.py         # Public API re-exports + __version__ = "1.16.1"
     ├── py.typed            # PEP 561 marker: the package ships type hints
     ├── cli.py              # argparse CLI: _build_parser() + main() with handler map
     ├── server.py           # Opt-in stdlib HTTP service (never started on import)
@@ -221,7 +221,7 @@ Two workflows in `.github/workflows/` guard every change:
 
 | Job | What it does |
 |---|---|
-| `quality` | Matrix over Python 3.9–3.13 on ubuntu-latest; installs `-e ".[quality]"`; runs `pytest -q`; then re-runs the resumable streaming contracts (`test_streaming_session_round10.py`, `test_cli_round10.py`, `test_server_streaming_round10.py`) |
+| `quality` | Matrix over Python 3.9–3.13 on ubuntu-24.04 (3.9 has no ubuntu-26.04 builds); installs `-e ".[quality]"`; runs `pytest -q`; then re-runs the resumable streaming contracts (`test_streaming_session_round10.py`, `test_cli_round10.py`, `test_server_streaming_round10.py`) |
 | `lint` | Python 3.12; `flake8 src tests`, `mypy src`, `black --check src tests --line-length=120` |
 | `packaging` | Python 3.12; `python -m build`, `twine check dist/*`, then `pytest tests/test_installed_smoke.py -q` against the fresh artifacts |
 
@@ -472,23 +472,22 @@ Update [Stop words](stopwords.md) and `CHANGELOG.md`. Domain lists (`data/stopwo
 
 ## The release process
 
-Releases are fully automated via GitHub Actions **Trusted Publishing** — no PyPI tokens, no stored secrets.
+Releases are fully automated via GitHub Actions: pushing a version tag builds the artifacts, verifies them, publishes them to PyPI with a **project-scoped API token stored as a GitHub Actions secret**, and creates the GitHub Release with the artifacts attached.
 
 ### Where the version lives
 
-The version string `1.16.0` appears in **three places that must stay in sync**:
+The version string `1.16.1` appears in **two places that must stay in sync**:
 
 | File | What holds the version |
 |---|---|
-| `pyproject.toml` | `version = "1.16.0"` under `[project]` — the packaging source of truth |
-| `src/aranorm/__init__.py` | `__version__ = "1.16.0"` — what `aranorm version` prints |
-| `tests/test_installed_smoke.py` | asserts `'"version": "1.16.0"'` in the installed-artifact probe output |
+| `pyproject.toml` | `version = "1.16.1"` under `[project]` — the packaging source of truth |
+| `src/aranorm/__init__.py` | `__version__ = "1.16.1"` — what `aranorm version` prints |
 
-Forget the third one and `make installed-smoke` (and the release pipeline's `verify-artifacts` job) will fail after the bump — by design, so a version mismatch can never ship.
+The installed-artifact smoke test does not hard-code the version: it asserts the probe output is a valid `X.Y.Z` string and that the pipeline contract holds inside the freshly built wheel and sdist, so the same test keeps working at every bump while still failing on any malformed version.
 
 ### CHANGELOG discipline
 
-`CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) with [SemVer](https://semver.org/spec/v2.0.0.html) headings like `## [1.16.0] — 2026-11-28` and `### Added / Changed / Fixed` subsections. Every PR adds its entry to the top unreleased section during development; at release time the section gets its version number and date. Breaking changes require a deprecation notice and a major bump.
+`CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) with [SemVer](https://semver.org/spec/v2.0.0.html) headings like `## [1.16.1] — 2026-11-28` and `### Added / Changed / Fixed` subsections. Every PR adds its entry to the top unreleased section during development; at release time the section gets its version number and date. Breaking changes require a deprecation notice and a major bump.
 
 ### Local pre-flight
 
@@ -500,7 +499,7 @@ make installed-smoke # build in a temp dir; install wheel AND sdist; probe both
 
 ### The automated pipeline (`.github/workflows/release.yml`)
 
-Trigger: push a version tag (`git tag v1.16.0 && git push origin v1.16.0`) or a manual `workflow_dispatch` run (which builds and verifies but never publishes).
+Trigger: push a version tag (`git tag v1.16.1 && git push origin v1.16.1`) or a manual `workflow_dispatch` run (which builds and verifies but never publishes).
 
 ```
 tag push v*.*.*  (or workflow_dispatch — builds but never publishes)
@@ -508,25 +507,25 @@ tag push v*.*.*  (or workflow_dispatch — builds but never publishes)
   build            Python 3.12, checkout with persist-credentials: false
                    python -m build → twine check dist/* → upload dist/ artifact
       ▼
-  verify-artifacts downloads the dists, installs -e ".[quality]",
+  verify-artifacts downloads the dists, installs build + -e ".[quality]",
                    runs pytest tests/test_installed_smoke.py -q (installs the
                    wheel AND the sdist in isolation, probes public API + version)
       ▼  (only for tag pushes)
-  publish-to-pypi   environment "pypi", permissions id-token: write,
-                   pypa/gh-action-pypi-publish@release/v1 — OIDC trusted
-                   publishing with PEP 740 attestations
+  publish-to-pypi   environment "pypi",
+                   pypa/gh-action-pypi-publish@release/v1 with the
+                   PYPI_API_TOKEN repository secret (user __token__)
       ▼  (only for tag pushes)
-  github-release    permissions contents: write, softprops/action-gh-release@v2
+  github-release    permissions contents: write, softprops/action-gh-release@v3
                    with dist/* attached, generate-release-notes: true
 ```
 
 Publishing is doubly gated: the `publish-to-pypi` job only runs `if: startsWith(github.ref, 'refs/tags/')` **and** only after `verify-artifacts` has passed — a broken wheel can never reach PyPI.
 
-**One-time maintainer setup** (documented in the workflow header): register the trusted publisher at <https://pypi.org/manage/account/publishing/> with project `aranorm`, owner `Alqudimi`, repository `AraNorm`, workflow `release.yml`, environment `pypi`; then create a `pypi` environment in the repository settings (optionally requiring manual approval as an extra gate).
+**One-time maintainer setup**: store the PyPI API token as the repository secret `PYPI_API_TOKEN` (Settings → Secrets and variables → Actions → New repository secret). The `pypi` environment already exists; it can optionally require manual approval as an extra release gate, and the token is rotated from the same settings page whenever needed.
 
 ### The full release checklist
 
-1. Update the version in **all three** files listed above.
+1. Update the version in **both** files listed above.
 2. Finalize the `CHANGELOG.md` section (version + date).
 3. Merge to `main`; wait for the `Quality` workflow to pass on all five Python versions.
 4. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.

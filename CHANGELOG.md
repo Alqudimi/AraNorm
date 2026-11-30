@@ -5,6 +5,49 @@ All notable changes to AraNorm are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.1] — 2026-12-01
+
+CI green-release maintenance: every GitHub Actions workflow now runs clean
+end-to-end, from the quality matrix to an automated tag-driven PyPI publish.
+
+### Fixed
+- **CI matrix: the "Python 3.9" job failed on setup.** ubuntu-latest runners
+  moved to Ubuntu 26.04, which ships no Python 3.9 builds; the quality
+  workflow is pinned to `ubuntu-24.04` (where every matrix version from 3.9
+  to 3.13 is available).
+- **`test_absent_dependency_cleanup_does_not_pollute_module_registry` always
+  failed when pandas was absent** — it asserted a pandas-present precondition
+  in a test that only runs when pandas is absent. The final `assert original
+  is not ...` is gone; the real registry-pollution contract
+  (`sys.modules["pandas"] is None` after the failed import) remains.
+- **`test_wheel_and_sdist_import_outside_source_tree` failed in the test
+  matrix** because `python -m build` was unavailable there; it now skips
+  cleanly via `pytest.importorskip("build")` and keeps running in the
+  packaging and release-verify jobs that install `build`.
+- **flake8**: `E501` in `tests/test_lemmatization.py` and `E127` in
+  `tests/test_utils.py` (the entire tree is flake8-, black-, and mypy-clean
+  again; 7 files normalized to the black style).
+- **mypy (10 latent errors)**: missing `Any` import in
+  `analysis/keyword_extractor.py` (also a flake8 `F821` — a real bug),
+  untyped `_import_backend`/`_get_disambiguator` helpers and `Any`-returning
+  backend calls in `lemmatization.py`/`stemming.py`, and `Dict[str, type]`
+  registries that hid the `BaseLemmatizer`/`BaseStemmer` interfaces — now
+  `Dict[str, Type[Base...]]`. `TashaphyneStemmer.stem` additionally returns
+  `""` instead of `None` when Tashaphyne yields no stem.
+- **Docs accuracy**: the developer guide claimed the version lives in three
+  files (the installed-smoke test does not hard-code it) and both developer
+  and security guides described OIDC trusted publishing; all now match the
+  actual token-based pipeline, in English and Arabic.
+
+### Changed
+- **Release workflow publishes with the stored `PYPI_API_TOKEN` repository
+  secret** (project-scoped API token, `user: __token__`, no attestations)
+  instead of unverified trusted publishing, and `verify-artifacts` installs
+  `build` so the smoke suite really runs there.
+- **Actions bumped** across both workflows: `checkout@v7`, `setup-python@v7`,
+  `upload-artifact@v7`, `download-artifact@v8`,
+  `softprops/action-gh-release@v3` — absorbing the open Dependabot update.
+
 ## [1.16.0] — 2026-11-30
 
 Lemmatization & stemming release: two new top-level modules, six optional

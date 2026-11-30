@@ -191,7 +191,7 @@
 | التحليل الرقمي (Numeric analysis) | التحليل الرقمي | استخراج وتصنيف الأعداد والترتيبيات والنسب المئوية والعملات. | `NumericAnalyzer`, أمر CLI ‏`numbers` |
 | ملف التكرار (Word frequency profile) | ملف التكرار | ملف تكرار وتنوع المفردات بنطاقات على نمط Zipf. | `WordFrequencyProfiler`, أمر CLI ‏`freqprofile` |
 | تحليل المجموعة النصية (Corpus analysis) | تحليل المجموعة النصية | إحصاءات الكلمات الوقفية والكلمات المفتاحية على مستوى المدونة. | `CorpusAnalyzer`, أمر CLI ‏`corpus` |
-| التوصيف النصي (Text profiling) | التوصيف النصي | تقرير مركب بتمريرة واحدة عبر جميع محاور المواصف (22 محوراً في 1.16.0). | `profile_text()` / `AnalysisProfiler`, أمر CLI ‏`textprofile` |
+| التوصيف النصي (Text profiling) | التوصيف النصي | تقرير مركب بتمريرة واحدة عبر جميع محاور المواصف (22 محوراً في 1.16.1). | `profile_text()` / `AnalysisProfiler`, أمر CLI ‏`textprofile` |
 | مصفوفة التشابه (Similarity matrix) | مصفوفة التشابه | تشابه ثنائي عبر نصوص كثيرة، مع كشف أقرب زوج. | `TextSimilarityMatrix` |
 | فروق النصين (Text diff) | فروق النصين | تقرير فروق على مستوى الرموز بين نصين. | `TextDiffReport`, أمر CLI ‏`compare` |
 
@@ -224,7 +224,7 @@
 | مطبعات المنصات (Platform normalizers) | مطبعات المنصات | حزم تنظيف مسبقة الضبط مفصلة على نصوص Twitter/X وWhatsApp والمحادثة. | `TwitterNormalizer`, `WhatsAppNormalizer`, `ChatNormalizer` |
 | الاختبار بالخصائص (Property-based testing) | الاختبار بالخصائص | توليد مئات المدخلات العشوائية لإثبات الثوابت المنطقية، عبر Hypothesis. | [دليل الاختبارات](testing.md) |
 | النواة بلا تبعيات (Zero-dependency core) | نواة بلا تبعيات | الإعداد المسبق القياسي بأكمله يعمل دون تثبيت أي حزم خارجية. | `dependencies = []` في `pyproject.toml` |
-| النشر الموثوق (Trusted publishing) | النشر الموثوق | نشر PyPI قائم على OIDC دون رموز أو أسرار مخزنة. | `release.yml`, [دليل الأمان](security.md) |
+| النشر بالتوكن في CI (Token-based CI publishing) | النشر بالتوكن في CI | نشر PyPI من `release.yml` برمز API محصور بالمشروع مخزَّن كسر GitHub Actions مشفَّر. | `release.yml`, [دليل الأمان](security.md) |
 
 ## التشغيل والأدوات
 

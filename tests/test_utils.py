@@ -235,11 +235,10 @@ class TestTextChunker:
     def test_overlap_word_mode_char_offsets_valid(self) -> None:
         """Regression: with respect_sentences=False and overlap, str.find from
         char_offset could fail and return -1 for char_start."""
-        text = " ".join(["واحد", "اثنان", "ثلاثة", "أربعة", "خمسة",
-                          "ستة", "سبعة", "ثمانية", "تسعة", "عشرة",
-                          "أحد", "عشر"])
-        chunker = TextChunker(max_tokens=5, overlap_tokens=2,
-                              respect_sentences=False)
+        text = " ".join(
+            ["واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة", "عشرة", "أحد", "عشر"]
+        )
+        chunker = TextChunker(max_tokens=5, overlap_tokens=2, respect_sentences=False)
         chunks = chunker.chunk(text)
         assert all(c.char_start >= 0 for c in chunks)
         assert all(c.char_end <= len(text) + 1 for c in chunks)

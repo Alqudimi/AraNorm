@@ -28,7 +28,6 @@ from aranorm.lemmatization import (
     lemmatize_words,
 )
 
-
 # ── Built-in backend (real, verified outputs) ─────────────────────────────────
 
 
@@ -203,7 +202,9 @@ class TestSinaToolsAdapter:
     def test_adapter_uses_analyze_api(self, monkeypatch: pytest.MonkeyPatch) -> None:
         import aranorm.lemmatization as mod
 
-        monkeypatch.setattr(mod.SinaToolsLemmatizer, "_import_backend", staticmethod(lambda: _FakeSinatoolsModule.analyze))
+        monkeypatch.setattr(
+            mod.SinaToolsLemmatizer, "_import_backend", staticmethod(lambda: _FakeSinatoolsModule.analyze)
+        )
         lem = SinaToolsLemmatizer()
         assert lem.lemmatize("ذهب") == "ذَهَبَ"
         assert lem.lemmatize_words(["ذهب"]) == ["ذَهَبَ"]

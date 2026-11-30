@@ -17,6 +17,9 @@ import pytest
 @pytest.mark.integration
 def test_wheel_and_sdist_import_outside_source_tree(tmp_path: Path) -> None:
     """Both release artifacts must expose the public API in isolation."""
+    # `python -m build` below needs the build package; packaging-oriented
+    # jobs install it, everything else skips this contract cleanly.
+    pytest.importorskip("build")
     project_root = Path(__file__).resolve().parents[1]
     artifact_dir = tmp_path / "artifacts"
     artifact_dir.mkdir()

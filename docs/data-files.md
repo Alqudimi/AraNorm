@@ -19,7 +19,7 @@ AraNorm's heuristic engines are powered by **data shipped inside the package**: 
 
 ## Inventory: every bundled file
 
-Everything lives under `src/aranorm/data/` in the repository — that is 4 JSON files, 16 word/phrase lists in `stopwords/`, and 5 domain lists in `stopwords/domains/`: **25 files, 4,459 word/phrase entries plus 869 JSON entries**. Counts below are non-comment lines (words/phrases) as shipped in version 1.16.0.
+Everything lives under `src/aranorm/data/` in the repository — that is 4 JSON files, 16 word/phrase lists in `stopwords/`, and 5 domain lists in `stopwords/domains/`: **25 files, 4,459 word/phrase entries plus 869 JSON entries**. Counts below are non-comment lines (words/phrases) as shipped in version 1.16.1.
 
 ### Mapping / reference files (`data/`)
 
@@ -198,7 +198,7 @@ Everything is loaded **lazily and cached**: the stop-word tries are built on fir
 
 ```bash
 $ aranorm info
-AraNorm v1.16.0
+AraNorm v1.16.1
 
 Stop-words registry:
   arabizi             :    22

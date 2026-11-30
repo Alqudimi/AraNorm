@@ -157,14 +157,12 @@ def test_absent_dependency_cleanup_does_not_pollute_module_registry(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Simulated missing imports are restored by pytest's isolation fixture."""
-    original = sys.modules.get("pandas", ...)  # type: ignore[arg-type]
     monkeypatch.setitem(sys.modules, "pandas", None)
 
     with pytest.raises(IntegrationUnavailableError):
         PandasNormalizer()
 
+    # The failed import must not have installed a partial module object in
+    # place of the None sentinel; pytest's monkeypatch fixture removes the
+    # sentinel again on teardown, restoring the original sys.modules state.
     assert sys.modules["pandas"] is None
-    # The monkeypatch fixture restores the original module after this test;
-    # the assertion above proves that the failed import did not replace the
-    # sentinel while the operation was running.
-    assert original is not ...

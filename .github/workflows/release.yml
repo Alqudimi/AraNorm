@@ -1,22 +1,15 @@
 # Release pipeline — builds, verifies, and publishes AraNorm to PyPI.
 #
-# Trigger: push a version tag  →  git tag v1.15.0 && git push origin v1.15.0
+# Trigger: push a version tag  →  git tag v1.16.1 && git push origin v1.16.1
 #
-# One-time setup (Trusted Publishing, no tokens or secrets needed):
-#   1. PyPI → https://pypi.org/manage/account/publishing/
-#   2. Add a trusted publisher:
-#        PyPI project name : aranorm
-#        Owner             : Alqudimi
-#        Repository        : AraNorm
-#        Workflow name     : release.yml
-#        Environment name  : pypi
-#   3. GitHub → repo Settings → Environments → New environment → name it "pypi"
-#      (optionally require manual approval for an extra release gate)
+# Setup (already in place):
+#   - PyPI API token stored as the repository secret PYPI_API_TOKEN
+#     (Settings → Secrets and variables → Actions → PYPI_API_TOKEN).
 #
 # The pipeline then:
 #   build          → sdist + wheel, twine metadata check
 #   verify-artifacts → install wheel & sdist in isolation, run smoke contracts
-#   publish-to-pypi  → OIDC trusted publishing (PEP 740 attestations included)
+#   publish-to-pypi  → uploads to PyPI with the stored token
 #   github-release   → GitHub Release with the built artifacts attached
 
 name: Release
@@ -35,12 +28,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -54,7 +47,7 @@ jobs:
         run: python -m twine check dist/*
 
       - name: Store the distribution packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: python-package-distributions
           path: dist/
@@ -65,23 +58,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Download all the dists
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: python-package-distributions
           path: dist/
 
       - name: Install quality dependencies (for the smoke suite)
-        run: python -m pip install --upgrade pip setuptools wheel && python -m pip install -e ".[quality]"
+        run: python -m pip install --upgrade pip setuptools wheel build && python -m pip install -e ".[quality]"
 
       - name: Run installed-artifact smoke contracts
         run: python -m pytest tests/test_installed_smoke.py -q
@@ -95,16 +88,20 @@ jobs:
       name: pypi
       url: https://pypi.org/p/aranorm
     permissions:
-      id-token: write  # IMPORTANT: mandatory for trusted publishing
+      id-token: write  # kept for a future migration to OIDC trusted publishing
     steps:
       - name: Download all the dists
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: python-package-distributions
           path: dist/
 
       - name: Publish distribution to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          user: __token__
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          attestations: false
 
   github-release:
     name: Create GitHub Release
@@ -115,13 +112,13 @@ jobs:
       contents: write  # required to create the release
     steps:
       - name: Download all the dists
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: python-package-distributions
           path: dist/
 
       - name: Create GitHub Release with artifacts
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: dist/*
           generate-release-notes: true

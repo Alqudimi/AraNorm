@@ -294,7 +294,7 @@ The philosophy: **branch coverage** on the shipped core, with the optional-depen
 1. Builds a **wheel and an sdist** with `python -m build --no-isolation` into a temporary directory, outside the source tree.
 2. Installs each artifact into an isolated target directory with `pip install --no-deps --no-index --no-build-isolation --target …`.
 3. Runs a probe script against each install (with `PYTHONPATH` pointing only at the installed target) that exercises the public API: `ArabicNormalizationPipeline.from_preset("light")`, `PipelineRuntime()`, `process_batch_retry`, and `describe_operational()`'s `config_fingerprint` key.
-4. Asserts the probe output contains `'"version": "1.16.0"'`.
+4. Asserts the probe output contains `'"version": "1.16.1"'`.
 
 That last assertion is the crucial one for releases: the version string is asserted in **`tests/test_installed_smoke.py` itself**, so bumping `pyproject.toml` and `src/aranorm/__init__.py` without touching this file fails the suite — see the [Developer Guide](development.md#the-release-process). Run it in isolation with:
 

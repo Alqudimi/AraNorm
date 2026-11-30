@@ -28,7 +28,6 @@ from aranorm.stemming import (
     stem_words,
 )
 
-
 # ── Built-in backend (real, verified outputs) ─────────────────────────────────
 
 
@@ -196,9 +195,7 @@ class TestFarasaBackend:
 
 class TestStemResult:
     def test_to_json_roundtrip(self) -> None:
-        result = StemResult(
-            word="يكتبون", stem="كتب", backend="tashaphyne", root="كتب", prefix="ي", suffix="ون"
-        )
+        result = StemResult(word="يكتبون", stem="كتب", backend="tashaphyne", root="كتب", prefix="ي", suffix="ون")
         data = json.loads(result.to_json())
         assert data == {
             "word": "يكتبون",

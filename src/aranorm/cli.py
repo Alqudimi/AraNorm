@@ -2238,11 +2238,13 @@ def _cmd_lemmatize(args: argparse.Namespace) -> int:
     from aranorm.lemmatization import available_lemmatizers, get_lemmatizer, lemmatize_detailed
 
     if args.list_backends:
-        print(json.dumps(available_lemmatizers(), ensure_ascii=False, indent=2) if args.json
-              else "\n".join(
-                  f"{name:<10} {'installed' if ok else 'not installed'}"
-                  for name, ok in available_lemmatizers().items()
-              ))
+        print(
+            json.dumps(available_lemmatizers(), ensure_ascii=False, indent=2)
+            if args.json
+            else "\n".join(
+                f"{name:<10} {'installed' if ok else 'not installed'}" for name, ok in available_lemmatizers().items()
+            )
+        )
         return 0
 
     if args.file:
@@ -2280,11 +2282,13 @@ def _cmd_stem(args: argparse.Namespace) -> int:
     from aranorm.stemming import available_stemmers, get_stemmer, stem_detailed
 
     if args.list_backends:
-        print(json.dumps(available_stemmers(), ensure_ascii=False, indent=2) if args.json
-              else "\n".join(
-                  f"{name:<10} {'installed' if ok else 'not installed'}"
-                  for name, ok in available_stemmers().items()
-              ))
+        print(
+            json.dumps(available_stemmers(), ensure_ascii=False, indent=2)
+            if args.json
+            else "\n".join(
+                f"{name:<10} {'installed' if ok else 'not installed'}" for name, ok in available_stemmers().items()
+            )
+        )
         return 0
 
     if args.file:

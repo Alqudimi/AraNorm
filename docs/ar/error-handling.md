@@ -1,6 +1,6 @@
 # دليل معالجة الأخطاء
 
-كل استثناء يمكن أن ترفعه AraNorm، وكل رسالة خطأ يمكن أن تطبعها، وكل نمط استرداد يستحق المعرفة — كلها مُلتقطة من تنفيذات حقيقية على الإصدار 1.16.0، لا من التخيّل. أيها وكلاء الذكاء الاصطناعي: الأنماط في هذا الدليل هي الأنماط *الصحيحة* التي ينبغي توليدها؛ كل ناتج معروض أُنتج بتنفيذ فعلي للشيفرة.
+كل استثناء يمكن أن ترفعه AraNorm، وكل رسالة خطأ يمكن أن تطبعها، وكل نمط استرداد يستحق المعرفة — كلها مُلتقطة من تنفيذات حقيقية على الإصدار 1.16.1، لا من التخيّل. أيها وكلاء الذكاء الاصطناعي: الأنماط في هذا الدليل هي الأنماط *الصحيحة* التي ينبغي توليدها؛ كل ناتج معروض أُنتج بتنفيذ فعلي للشيفرة.
 
 تصميم الأخطاء في AraNorm يتبع ثلاث قواعد:
 
@@ -34,7 +34,7 @@
 
 ## التسلسل الهرمي في لمحة
 
-مُتحقَّق وقت التشغيل مع `aranorm 1.16.0` (الوحدة `aranorm.exceptions.errors`):
+مُتحقَّق وقت التشغيل مع `aranorm 1.16.1` (الوحدة `aranorm.exceptions.errors`):
 
 ```text
 AraNormError (Exception)
@@ -468,7 +468,7 @@ def has_extra(name: str) -> bool:
 
 ## الاستثناءات المحجوزة: DataLoadError وProcessingTimeoutError
 
-استثناءان مُصدَّران لا يملكان حالياً **أي موضع رفع داخلي** في الإصدار 1.16.0 — مُتحقَّق بفحص شجرة `src/` كاملة:
+استثناءان مُصدَّران لا يملكان حالياً **أي موضع رفع داخلي** في الإصدار 1.16.1 — مُتحقَّق بفحص شجرة `src/` كاملة:
 
 - `DataLoadError(AraNormError, IOError)` — مُعرَّف لإخفاقات تحميل ملفات البيانات. في الإصدار الحالي، ملفات البيانات المفقودة تظهر كـ `FileNotFoundError`/`OSError` عادية (وتلتقطها `except OSError` أيضاً، لأن `DataLoadError` يشارك تلك القاعدة عمداً).
 - `ProcessingTimeoutError(AraNormError, RuntimeError)` — مُعرَّف لفرض ميزانيات الوقت. الشيفرات الحالية ترفع أخطاء عائلة `RuntimeError` العادية من طبقة HTTP بدلاً منه؛ ويبقى الصنف جزءاً من السطح القابل للالتقاط والثابت لشيفرات التغليف التي تريد فرض مواعيد نهائية:
@@ -516,7 +516,7 @@ Error: invalid PipelineSpec: Invalid PipelineSpec JSON: Expecting value         
 Error: invalid PipelineSpec: Cannot inspect PipelineSpec file: [Errno 2] No such file or directory: '/nonexistent.json'   # خروج 1
 ```
 
-أخطاء الاستخدام تطبع كتلة الاستخدام الكاملة من argparse أولاً، ثم الشكوى المحددة (`invalid choice: 'bogus'`، `the following arguments are required: --file/-f`، `unrecognized arguments: --analyzer`). تذكّر أن `version` **أمر فرعي** (`aranorm version` يطبع `aranorm 1.16.0`) وليس خيار `--version`. في السكربتات، تفرّع على شيفرات الخروج — نص stderr للبشر وقد يتغير بين الإصدارات الصغرى:
+أخطاء الاستخدام تطبع كتلة الاستخدام الكاملة من argparse أولاً، ثم الشكوى المحددة (`invalid choice: 'bogus'`، `the following arguments are required: --file/-f`، `unrecognized arguments: --analyzer`). تذكّر أن `version` **أمر فرعي** (`aranorm version` يطبع `aranorm 1.16.1`) وليس خيار `--version`. في السكربتات، تفرّع على شيفرات الخروج — نص stderr للبشر وقد يتغير بين الإصدارات الصغرى:
 
 ```bash
 if ! aranorm batch --file "$INPUT" --output "$OUT"; then

@@ -314,7 +314,7 @@ If you use AraNorm in academic work, please cite it via the `CITATION.cff` file:
   title   = {AraNorm: Production-grade Arabic Text Normalization},
   year    = {2026},
   url     = {https://github.com/Alqudimi/AraNorm},
-  version = {1.16.0}
+  version = {1.16.1}
 }
 ```
 

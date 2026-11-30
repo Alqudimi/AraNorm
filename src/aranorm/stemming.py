@@ -47,7 +47,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Type
 
 from aranorm.utils.stemmer import ArabicStemmer
 
@@ -231,7 +231,8 @@ class TashaphyneStemmer(BaseStemmer):
         'مدارس'
         """
         self._stemmer.light_stem(word)
-        return self._stemmer.get_stem()
+        stem = self._stemmer.get_stem()
+        return stem if stem is not None else ""
 
     def stem_detailed(self, word: str) -> StemResult:
         """Return stem, prefix, suffix, and root for *word* in one call.
@@ -285,7 +286,7 @@ class _ARLStemBase(BaseStemmer):
 
     def stem(self, word: str) -> str:
         """Return the ARLSTem light stem of *word*."""
-        return self._stemmer.stem(word)
+        return str(self._stemmer.stem(word))
 
     def stem_detailed(self, word: str) -> StemResult:
         """Return a :class:`StemResult` for *word*."""
@@ -418,7 +419,7 @@ class FarasaStemmer(BaseStemmer):
 
 # ── Registry & convenience API ────────────────────────────────────────────────
 
-_STEMMERS: Dict[str, type] = {
+_STEMMERS: Dict[str, Type[BaseStemmer]] = {
     "builtin": AraNormLightStemmer,
     "aranorm": AraNormLightStemmer,
     "tashaphyne": TashaphyneStemmer,

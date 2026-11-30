@@ -54,7 +54,7 @@ The remaining Latin letters map one-to-one (`b` → ب, `t` → ت, ...) and dig
 | `data/chat_abbreviations.json` | data file | 38 chat abbreviation pairs |
 | `data/arabizi_mappings.json` | data file | **Dead data** — not loaded by any code (see below) |
 
-> **Tip:** everything in this guide is verified against AraNorm v1.16.0. The mapping tables below are copied from the *inline tables in the source code*, which are the ones actually applied at runtime.
+> **Tip:** everything in this guide is verified against AraNorm v1.16.1. The mapping tables below are copied from the *inline tables in the source code*, which are the ones actually applied at runtime.
 
 ## The active mapping tables
 

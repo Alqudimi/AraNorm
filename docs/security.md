@@ -252,11 +252,11 @@ As `SECURITY.md` directs for optional-dependency environments: pin dependency ve
 
 ## Secrets hygiene in CI
 
-The release pipeline uses **PyPI Trusted Publishing** (OIDC) — there are no PyPI API tokens, no shared secrets, and nothing to rotate or leak:
+The release pipeline publishes with a **project-scoped PyPI API token stored as the GitHub Actions secret `PYPI_API_TOKEN`** — encrypted at rest by GitHub, never printed in logs (secrets are masked automatically), and rotatable from the repository settings at any time:
 
 - Every checkout in `release.yml` uses `persist-credentials: false`, so the build never sees the repository's git credentials.
 - The workflow-level permission is the least-privilege `contents: read`.
-- Only the `publish-to-pypi` job elevates to `id-token: write` — the OAuth scope trusted publishing requires — and only inside the protected `pypi` environment, which can be configured to require manual approval.
+- Only the `publish-to-pypi` job — inside the protected `pypi` environment, which can be configured to require manual approval — reads the secret, and it is never passed to any other job.
 - Publishing runs only on tag pushes (`if: startsWith(github.ref, 'refs/tags/')`) and only after the artifacts have been built, `twine check`-ed, and smoke-tested from an isolated install.
 
 The same discipline applies to the `Quality` workflow: read-only permissions, no secrets, no tokens. The [Developer Guide](development.md#the-release-process) walks through the full pipeline.

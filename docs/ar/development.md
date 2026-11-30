@@ -48,7 +48,7 @@ pre-commit install
 
 توجد أيضاً حزمة إضافية أصغر هي `quality` (pytest وpytest-cov وhypothesis وblack وflake8 وmypy) — وهي بالضبط ما يثبّته GitHub Actions، فاستخدمها حين تريد مطابقة التكامل المستمر بعدد حزم أقل: `pip install -e ".[quality]"`.
 
-> **تلميح:** `make dev-install` اختصار لـ `pip install -e ".[dev]"`، بينما يثبّت `make install` الحزمة وحدها (قابلة للتعديل، دون حزم إضافية). قبل أي شيء آخر، تحقَّق من البيئة: ينبغي أن يطبع `aranorm version` السطر `aranorm 1.16.0`، وينبغي أن ينجح `make verify` من البداية إلى النهاية.
+> **تلميح:** `make dev-install` اختصار لـ `pip install -e ".[dev]"`، بينما يثبّت `make install` الحزمة وحدها (قابلة للتعديل، دون حزم إضافية). قبل أي شيء آخر، تحقَّق من البيئة: ينبغي أن يطبع `aranorm version` السطر `aranorm 1.16.1`، وينبغي أن ينجح `make verify` من البداية إلى النهاية.
 
 ---
 
@@ -72,12 +72,12 @@ aranorm-release/
 ├── tests/                  # 112 test files + conftest.py + fixtures/ (see Testing guide)
 ├── .github/
 │   ├── workflows/quality.yml    # CI: test matrix 3.9–3.13, lint, packaging
-│   ├── workflows/release.yml    # Tag-driven PyPI trusted publishing
+│   ├── workflows/release.yml    # نشر PyPI بدفع الوسم عبر رمز مخزَّن
 │   ├── dependabot.yml           # Weekly dependency updates
 │   ├── ISSUE_TEMPLATE/          # bug_report.md, feature_request.md
 │   └── PULL_REQUEST_TEMPLATE.md
 └── src/aranorm/
-    ├── __init__.py         # Public API re-exports + __version__ = "1.16.0"
+    ├── __init__.py         # Public API re-exports + __version__ = "1.16.1"
     ├── py.typed            # PEP 561 marker: the package ships type hints
     ├── cli.py              # argparse CLI: _build_parser() + main() with handler map
     ├── server.py           # Opt-in stdlib HTTP service (never started on import)
@@ -223,7 +223,7 @@ mypy src --ignore-missing-imports
 
 | المهمة | ما تفعله |
 |---|---|
-| `quality` | مصفوفة عبر Python 3.9–3.13 على ubuntu-latest؛ تثبّت `-e ".[quality]"`؛ تشغّل `pytest -q`؛ ثم تعيد تشغيل عقود المعالجة المتدفقة القابلة للاستئناف (`test_streaming_session_round10.py`، `test_cli_round10.py`، `test_server_streaming_round10.py`) |
+| `quality` | مصفوفة عبر Python 3.9–3.13 على ubuntu-24.04 (لا تتوفر بنى 3.9 لـ ubuntu-26.04)؛ تثبّت `-e ".[quality]"`؛ تشغّل `pytest -q`؛ ثم تعيد تشغيل عقود المعالجة المتدفقة القابلة للاستئناف (`test_streaming_session_round10.py`، `test_cli_round10.py`، `test_server_streaming_round10.py`) |
 | `lint` | Python 3.12؛ `flake8 src tests`، `mypy src`، `black --check src tests --line-length=120` |
 | `packaging` | Python 3.12؛ `python -m build`، `twine check dist/*`، ثم `pytest tests/test_installed_smoke.py -q` مقابل المُنتَجات الحديثة |
 
@@ -474,23 +474,22 @@ def test_is_stop_dialect_sdn(registry: StopWordsRegistry) -> None:
 
 ## عملية الإصدار
 
-الإصدارات مؤتمتة بالكامل عبر **النشر الموثوق (Trusted Publishing)** في GitHub Actions — دون رموز PyPI، ودون أسرار مخزنة.
+الإصدارات مؤتمتة بالكامل عبر GitHub Actions: دفع وسم إصدار يبني المُنتَجات ويتحقق منها ثم ينشرها إلى PyPI بـ**رمز API للمشروع مخزَّن كسر GitHub Actions secret**، وينشئ إصدار GitHub مع المُنتَجات مرفقة.
 
 ### أين يوجد رقم الإصدار
 
-يظهر نص الإصدارة `1.16.0` في **ثلاثة مواضع يجب أن تظل متزامنة**:
+يظهر نص الإصدارة `1.16.1` في **موضعين يجب أن يظلا متزامنين**:
 
 | الملف | ما يحمل الإصدار |
 |---|---|
-| `pyproject.toml` | `version = "1.16.0"` تحت `[project]` — مصدر الحقيقة للتحزيم |
-| `src/aranorm/__init__.py` | `__version__ = "1.16.0"` — ما يطبعه `aranorm version` |
-| `tests/test_installed_smoke.py` | يؤكد وجود `'"version": "1.16.0"'` في مخرجات فحص المُنتَج المثبَّت |
+| `pyproject.toml` | `version = "1.16.1"` تحت `[project]` — مصدر الحقيقة للتحزيم |
+| `src/aranorm/__init__.py` | `__version__ = "1.16.1"` — ما يطبعه `aranorm version` |
 
-انسَ الثالث ويفشل `make installed-smoke` (ومهمة `verify-artifacts` في خط أنابيب الإصدار) بعد الترقية — عن قصد، حتى لا يُشحَن عدم تطابق إصدارات أبداً.
+اختبار المُنتَج المثبَّت لا يُصلب رقم الإصدار حرفياً: بل يؤكد أن مخرج الفحص سلسلة `X.Y.Z` صالحة وأن عقد الـ pipeline يتحقق داخل الـ wheel والـ sdist المبنيين حديثاً؛ فيستمر الاختبار نفسه بالعمل عند كل ترقية بينما يظل يفشل مع أي إصدار مشوّه.
 
 ### التزامات سجل التغييرات
 
-يتبع `CHANGELOG.md` صيغة [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) مع عناوين [SemVer](https://semver.org/spec/v2.0.0.html) مثل `## [1.16.0] — 2026-11-28` وأقسام فرعية `### Added / Changed / Fixed`. يضيف كل طلب دمج مدخله إلى القسم غير المُصدر الأعلى أثناء التطوير؛ وعند وقت الإصدار يحصل القسم على رقم إصداره وتاريخه. التغييرات الكاسرة تتطلب إشعار إيقاف وترقية كبرى.
+يتبع `CHANGELOG.md` صيغة [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) مع عناوين [SemVer](https://semver.org/spec/v2.0.0.html) مثل `## [1.16.1] — 2026-11-28` وأقسام فرعية `### Added / Changed / Fixed`. يضيف كل طلب دمج مدخله إلى القسم غير المُصدر الأعلى أثناء التطوير؛ وعند وقت الإصدار يحصل القسم على رقم إصداره وتاريخه. التغييرات الكاسرة تتطلب إشعار إيقاف وترقية كبرى.
 
 ### الفحص المسبق المحلي
 
@@ -502,7 +501,7 @@ make installed-smoke # build in a temp dir; install wheel AND sdist; probe both
 
 ### خط الأنابيب الآلي (`.github/workflows/release.yml`)
 
-المشغِّل: ادفع وسم إصدار (tag) بأمر (`git tag v1.16.0 && git push origin v1.16.0`) أو تشغيل يدوي عبر `workflow_dispatch` (يبني ويتحقق لكنه لا ينشر أبداً).
+المشغِّل: ادفع وسم إصدار (tag) بأمر (`git tag v1.16.1 && git push origin v1.16.1`) أو تشغيل يدوي عبر `workflow_dispatch` (يبني ويتحقق لكنه لا ينشر أبداً).
 
 ```
 tag push v*.*.*  (or workflow_dispatch — builds but never publishes)
@@ -510,25 +509,25 @@ tag push v*.*.*  (or workflow_dispatch — builds but never publishes)
   build            Python 3.12, checkout with persist-credentials: false
                    python -m build → twine check dist/* → upload dist/ artifact
       ▼
-  verify-artifacts downloads the dists, installs -e ".[quality]",
+  verify-artifacts downloads the dists, installs build + -e ".[quality]",
                    runs pytest tests/test_installed_smoke.py -q (installs the
                    wheel AND the sdist in isolation, probes public API + version)
       ▼  (only for tag pushes)
-  publish-to-pypi   environment "pypi", permissions id-token: write,
-                   pypa/gh-action-pypi-publish@release/v1 — OIDC trusted
-                   publishing with PEP 740 attestations
+  publish-to-pypi   environment "pypi",
+                   pypa/gh-action-pypi-publish@release/v1 with the
+                   PYPI_API_TOKEN repository secret (user __token__)
       ▼  (only for tag pushes)
-  github-release    permissions contents: write, softprops/action-gh-release@v2
+  github-release    permissions contents: write, softprops/action-gh-release@v3
                    with dist/* attached, generate-release-notes: true
 ```
 
 النشر مزدوج البوابة: مهمة `publish-to-pypi` لا تعمل إلا بشرط `if: startsWith(github.ref, 'refs/tags/')` **و** فقط بعد نجاح `verify-artifacts` — فلا يمكن لـ wheel مكسور أن يصل إلى PyPI أبداً.
 
-**إعداد المشرف لمرة واحدة** (موثق في ترويسة سير العمل): سجِّل الناشر الموثوق على <https://pypi.org/manage/account/publishing/> بالمشروع `aranorm` والمالك `Alqudimi` والمستودع `AraNorm` وسير العمل `release.yml` والبيئة `pypi`؛ ثم أنشئ بيئة `pypi` في إعدادات المستودع (مع اشتراط موافقة يدوية اختيارياً كبوابة إضافية).
+**إعداد المشرف لمرة واحدة**: خزِّن رمز PyPI API كسر مستودع باسم `PYPI_API_TOKEN` (الإعدادات ← Secrets and variables ← Actions ← New repository secret). بيئة `pypi` موجودة بالفعل؛ ويمكن اشتراط موافقة يدوية اختيارياً كبوابة إضافية، ويُستبدل الرمز من نفس صفحة الإعدادات كلما لزم.
 
 ### قائمة التحقق الكاملة للإصدار
 
-1. حدِّث الإصدار في الملفات الثلاثة **كلها** المذكورة أعلاه.
+1. حدِّث الإصدار في **كلا** الملفين المذكورين أعلاه.
 2. أنجز قسم `CHANGELOG.md` (الإصدار + التاريخ).
 3. ادمج في `main`؛ انتظر نجاح سير عمل `Quality` على إصدارات Python الخمسة كلها.
 4. أنشئ الوسم وادفعه: `git tag vX.Y.Z && git push origin vX.Y.Z`.

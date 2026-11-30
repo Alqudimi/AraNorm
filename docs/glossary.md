@@ -189,7 +189,7 @@ The 45+ analyzers in `aranorm.analysis` share one shape: a dataclass result with
 | Numeric analysis | التحليل الرقمي | Extracting and classifying numbers, ordinals, percentages, and currencies. | `NumericAnalyzer`, CLI `numbers` |
 | Word frequency profile | ملف التكرار | Vocabulary frequency and diversity profile with Zipf-style bands. | `WordFrequencyProfiler`, CLI `freqprofile` |
 | Corpus analysis | تحليل المجموعة النصية | Corpus-level stop-word and keyword statistics. | `CorpusAnalyzer`, CLI `corpus` |
-| Text profiling | التوصيف النصي | One-pass composite report across all profiler axes (22 axes in 1.16.0). | `profile_text()` / `AnalysisProfiler`, CLI `textprofile` |
+| Text profiling | التوصيف النصي | One-pass composite report across all profiler axes (22 axes in 1.16.1). | `profile_text()` / `AnalysisProfiler`, CLI `textprofile` |
 | Similarity matrix | مصفوفة التشابه | Pairwise similarity across many texts, with closest-pair detection. | `TextSimilarityMatrix` |
 | Text diff | فروق النصين | Token-level difference report between two texts. | `TextDiffReport`, CLI `compare` |
 
@@ -222,7 +222,7 @@ The library's own vocabulary — the nouns you meet in every class name, config 
 | Platform normalizers | مطبعات المنصات | Preset cleaning bundles tailored to Twitter/X, WhatsApp, and chat text. | `TwitterNormalizer`, `WhatsAppNormalizer`, `ChatNormalizer` |
 | Property-based testing | الاختبار بالخصائص | Generating hundreds of arbitrary inputs to prove invariants, via Hypothesis. | [Testing guide](testing.md) |
 | Zero-dependency core | نواة بلا تبعيات | The entire standard preset works with no third-party packages installed. | `dependencies = []` in `pyproject.toml` |
-| Trusted publishing | النشر الموثوق | OIDC-based PyPI publishing without tokens or stored secrets. | `release.yml`, [Security guide](security.md) |
+| Token-based CI publishing | النشر بالتوكن في CI | Publishing to PyPI from `release.yml` with a project-scoped API token stored as an encrypted GitHub Actions secret. | `release.yml`, [Security guide](security.md) |
 
 ## Operations & tooling
 

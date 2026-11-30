@@ -150,9 +150,7 @@ class TextChunker:
                         current_tokens = []
                         continue
                     chunk_text = " ".join(current_tokens)
-                    start = self._locate(
-                        text, current_tokens[0], char_offset, last_chunk_start
-                    )
+                    start = self._locate(text, current_tokens[0], char_offset, last_chunk_start)
                     end = start + len(chunk_text)
                     yield TextChunk(
                         text=chunk_text,
@@ -179,9 +177,7 @@ class TextChunker:
                         batch = unit_tokens[: self.max_tokens]
                         unit_tokens = unit_tokens[self.max_tokens :]
                         chunk_text = " ".join(batch)
-                        start = self._locate(
-                            text, batch[0], char_offset, last_chunk_start
-                        )
+                        start = self._locate(text, batch[0], char_offset, last_chunk_start)
                         end = start + len(chunk_text)
                         yield TextChunk(
                             text=chunk_text,
