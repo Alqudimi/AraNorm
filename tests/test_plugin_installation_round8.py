@@ -30,9 +30,22 @@ def _write_distribution(tmp_path: Path, *, entry_points: str, module_source: str
     return dist_info
 
 
+class _RealDistEntryPoints:
+    """Minimal ``entry_points()`` stand-in with the ``select(group=...)``
+    interface — the same discovery path the registry takes on every supported
+    Python (``importlib.metadata.EntryPoints`` itself only exists from 3.10).
+    """
+
+    def __init__(self, entries) -> None:
+        self._entries = list(entries)
+
+    def select(self, *, group):
+        return [entry for entry in self._entries if entry.group == group]
+
+
 def _patch_entry_points(monkeypatch: pytest.MonkeyPatch, dist_info: Path) -> None:
     distribution = metadata.PathDistribution(dist_info)
-    entries = metadata.EntryPoints(list(distribution.entry_points))
+    entries = _RealDistEntryPoints(list(distribution.entry_points))
     monkeypatch.setattr(metadata, "entry_points", lambda: entries)
 
 

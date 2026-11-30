@@ -20,6 +20,10 @@ end-to-end, from the quality matrix to an automated tag-driven PyPI publish.
   in a test that only runs when pandas is absent. The final `assert original
   is not ...` is gone; the real registry-pollution contract
   (`sys.modules["pandas"] is None` after the failed import) remains.
+- **The real-dist-info plugin tests crashed on Python 3.9** — they built
+  `importlib.metadata.EntryPoints` directly, which only exists from 3.10;
+  they now use a tiny version-independent stand-in with the same
+  `select(group=...)` interface the registry itself calls.
 - **`test_wheel_and_sdist_import_outside_source_tree` failed in the test
   matrix** because `python -m build` was unavailable there; it now skips
   cleanly via `pytest.importorskip("build")` and keeps running in the
