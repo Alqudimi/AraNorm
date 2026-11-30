@@ -1372,6 +1372,52 @@ def _build_parser() -> argparse.ArgumentParser:
     p_ana.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_ana.add_argument("--file", "-f", help="Input file (reads full content)")
     p_ana.add_argument("--json", action="store_true", default=False)
+
+    p_lem = sub.add_parser(
+        "lemmatize",
+        help="Lemmatize Arabic words (builtin / alma / camel / farasa backends)",
+    )
+    p_lem.add_argument("text", nargs="?", help="Arabic word or text to lemmatize (or use --file / stdin)")
+    p_lem.add_argument("--file", "-f", help="Input file (reads full content)")
+    p_lem.add_argument(
+        "--backend",
+        "-b",
+        default="builtin",
+        help="Lemmatizer backend: builtin (default), alma, sinatools, camel, farasa",
+    )
+    p_lem.add_argument(
+        "--list-backends",
+        action="store_true",
+        default=False,
+        help="Show every registered backend and whether it is installed, then exit",
+    )
+    p_lem.add_argument("--json", action="store_true", default=False)
+
+    p_stem = sub.add_parser(
+        "stem",
+        help="Stem Arabic words (builtin / tashaphyne / arlstem / arlstem2 / farasa backends)",
+    )
+    p_stem.add_argument("text", nargs="?", help="Arabic word or text to stem (or use --file / stdin)")
+    p_stem.add_argument("--file", "-f", help="Input file (reads full content)")
+    p_stem.add_argument(
+        "--backend",
+        "-b",
+        default="builtin",
+        help="Stemmer backend: builtin (default), tashaphyne, arlstem, arlstem2, farasa",
+    )
+    p_stem.add_argument(
+        "--detail",
+        action="store_true",
+        default=False,
+        help="Show detailed per-word results (stem + root/prefix/suffix when the backend reports them)",
+    )
+    p_stem.add_argument(
+        "--list-backends",
+        action="store_true",
+        default=False,
+        help="Show every registered backend and whether it is installed, then exit",
+    )
+    p_stem.add_argument("--json", action="store_true", default=False)
     return parser
 
 
@@ -2187,6 +2233,99 @@ def _cmd_snapshot(args: argparse.Namespace) -> int:
     return 2
 
 
+def _cmd_lemmatize(args: argparse.Namespace) -> int:
+    """Handle the ``lemmatize`` sub-command — word-level lemmatization."""
+    from aranorm.lemmatization import available_lemmatizers, get_lemmatizer, lemmatize_detailed
+
+    if args.list_backends:
+        print(json.dumps(available_lemmatizers(), ensure_ascii=False, indent=2) if args.json
+              else "\n".join(
+                  f"{name:<10} {'installed' if ok else 'not installed'}"
+                  for name, ok in available_lemmatizers().items()
+              ))
+        return 0
+
+    if args.file:
+        try:
+            with open(args.file, encoding="utf-8") as fh:
+                text = fh.read().rstrip("\n")
+        except FileNotFoundError:
+            print(f"Error: file not found: {args.file}", file=sys.stderr)
+            return 1
+    elif not args.text:
+        text = sys.stdin.read()
+    else:
+        text = args.text
+
+    words = text.split()
+    if not words:
+        print("Error: no input text given.", file=sys.stderr)
+        return 1
+
+    if args.json:
+        results = [lemmatize_detailed(w, backend=args.backend) for w in words]
+        print(json.dumps([r.to_dict() for r in results], ensure_ascii=False, indent=2))
+        return 0
+
+    lemmatizer = get_lemmatizer(args.backend)
+    if len(words) == 1:
+        print(lemmatizer.lemmatize(words[0]))
+        return 0
+    print(lemmatizer.lemmatize_text(text))
+    return 0
+
+
+def _cmd_stem(args: argparse.Namespace) -> int:
+    """Handle the ``stem`` sub-command — word-level light stemming."""
+    from aranorm.stemming import available_stemmers, get_stemmer, stem_detailed
+
+    if args.list_backends:
+        print(json.dumps(available_stemmers(), ensure_ascii=False, indent=2) if args.json
+              else "\n".join(
+                  f"{name:<10} {'installed' if ok else 'not installed'}"
+                  for name, ok in available_stemmers().items()
+              ))
+        return 0
+
+    if args.file:
+        try:
+            with open(args.file, encoding="utf-8") as fh:
+                text = fh.read().rstrip("\n")
+        except FileNotFoundError:
+            print(f"Error: file not found: {args.file}", file=sys.stderr)
+            return 1
+    elif not args.text:
+        text = sys.stdin.read()
+    else:
+        text = args.text
+
+    words = text.split()
+    if not words:
+        print("Error: no input text given.", file=sys.stderr)
+        return 1
+
+    if args.detail or args.json:
+        results = [stem_detailed(w, backend=args.backend) for w in words]
+        if args.json:
+            print(json.dumps([r.to_dict() for r in results], ensure_ascii=False, indent=2))
+        else:
+            for r in results:
+                extras = ""
+                if r.root:
+                    extras += f"  root={r.root}"
+                if r.prefix is not None or r.suffix is not None:
+                    extras += f"  prefix={r.prefix!r} suffix={r.suffix!r}"
+                print(f"{r.word} -> {r.stem}  [{r.backend}]{extras}")
+        return 0
+
+    stemmer = get_stemmer(args.backend)
+    if len(words) == 1:
+        print(stemmer.stem(words[0]))
+        return 0
+    print(stemmer.stem_text(text))
+    return 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     """Parse arguments and dispatch to the appropriate handler."""
     parser = _build_parser()
@@ -2237,6 +2376,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         "complexity": _cmd_complexity,
         "rquestions": _cmd_rquestions,
         "anaphora": _cmd_anaphora,
+        "lemmatize": _cmd_lemmatize,
+        "stem": _cmd_stem,
     }
 
     handler = _handlers.get(args.command)

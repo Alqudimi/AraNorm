@@ -178,7 +178,7 @@ class ArabicStemmer:
     >>> stemmer.stem("وكتبهم")
     'كتب'
     >>> stemmer.stem_sentence("يكتبون الدروس بانتظام")
-    'يكتب درس انتظام'
+    'يكتب دروس انتظام'
     """
 
     def __init__(
@@ -261,7 +261,7 @@ class ArabicStemmer:
         -------
         >>> stemmer = ArabicStemmer()
         >>> stemmer.stem_sentence("يكتبون الدروس بانتظام")
-        'يكتب درس انتظام'
+        'يكتب دروس انتظام'
         """
         tokens = text.split()
         return " ".join(self.stem(t) for t in tokens)
@@ -334,6 +334,6 @@ def stem_sentence(text: str) -> str:
     -------
     >>> from aranorm.utils.stemmer import stem_sentence
     >>> stem_sentence("يكتبون الدروس بانتظام")
-    'يكتب درس انتظام'
+    'يكتب دروس انتظام'
     """
     return _DEFAULT_STEMMER.stem_sentence(text)

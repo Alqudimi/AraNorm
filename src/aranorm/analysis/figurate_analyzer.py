@@ -169,6 +169,11 @@ class FigurativeResult:
             "traces": self.traces,
         }
 
+    def to_json(self, indent: int = 2, ensure_ascii: bool = False) -> str:
+        import json
+
+        return json.dumps(self.to_dict(), indent=indent, ensure_ascii=ensure_ascii)
+
 
 def _words(text: str) -> List[str]:
     return _WORD_RE.findall(text)

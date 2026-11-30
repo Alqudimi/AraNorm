@@ -111,6 +111,31 @@ from aranorm.analysis.batch_analysis import (
     BatchAnalysisReport,
     QualityDistribution,
 )
+from aranorm.lemmatization import (
+    LemmaResult,
+    AraNormLemmatizer,
+    SinaToolsLemmatizer,
+    AlmaLemmatizer,
+    CamelToolsLemmatizer,
+    FarasaLemmatizer,
+    get_lemmatizer,
+    available_lemmatizers,
+    lemmatize,
+    lemmatize_words,
+)
+from aranorm.stemming import (
+    StemResult,
+    AraNormLightStemmer,
+    TashaphyneStemmer,
+    ARLStemStemmer,
+    ARLStem2Stemmer,
+    FarasaStemmer,
+    get_stemmer,
+    available_stemmers,
+    stem_word,
+    stem_words,
+    stem_text,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -129,8 +154,9 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.15.0"
-__author__ = "AraNorm Contributors"
+__version__ = "1.16.0"
+__author__ = "Abdulaziz Mohammed Alqudimi"
+__email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
 
 __all__ = [
@@ -200,6 +226,29 @@ __all__ = [
     "analyze_batch",
     "BatchAnalysisReport",
     "QualityDistribution",
+    # Lemmatization (builtin / Alma-SinaTools / CAMeL Tools / Farasa)
+    "LemmaResult",
+    "AraNormLemmatizer",
+    "SinaToolsLemmatizer",
+    "AlmaLemmatizer",
+    "CamelToolsLemmatizer",
+    "FarasaLemmatizer",
+    "get_lemmatizer",
+    "available_lemmatizers",
+    "lemmatize",
+    "lemmatize_words",
+    # Stemming (builtin / Tashaphyne / ARLSTem / ARLSTem2 / Farasa)
+    "StemResult",
+    "AraNormLightStemmer",
+    "TashaphyneStemmer",
+    "ARLStemStemmer",
+    "ARLStem2Stemmer",
+    "FarasaStemmer",
+    "get_stemmer",
+    "available_stemmers",
+    "stem_word",
+    "stem_words",
+    "stem_text",
     # Version
     "__version__",
 ]

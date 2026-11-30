@@ -34,9 +34,7 @@ print(f"  Output: {result.normalized_text}")
 print()
 
 # ── 4. Deep preset with dialect normalization ─────────────────────────────────
-pipeline_deep = ArabicNormalizationPipeline(
-    PipelineConfig(preset="deep", dialect_target="msa")
-)
+pipeline_deep = ArabicNormalizationPipeline(PipelineConfig(preset="deep", dialect_target="msa"))
 result = pipeline_deep.process("شلون الحين أبغى شيء يسوي")
 print("Deep + MSA normalization:")
 print(f"  Input:   {result.original_text}")

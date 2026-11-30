@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Build llms-full.txt — the flattened, single-file version of AraNorm's docs.
+
+Everything an AI assistant needs to learn and use AraNorm, in one ingestible
+file: a machine-oriented header (identity, install, verified quick start),
+the README, and every English guide concatenated in a reading order that
+goes from "first minutes" to "expert".
+
+Run from the repository root (or via ``make llms``):
+
+    python scripts/build_llms_full.py
+
+The file is regenerated wholesale on every release; never edit
+``llms-full.txt`` by hand — edit the sources and rebuild.
+"""
+
+from __future__ import annotations
+
+import datetime as _dt
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# Reading order: identity → onboarding → core references → scenarios →
+# operations → developer material → meta. (docs/ar/* is intentionally NOT
+# flattened: one language keeps the file focused; the index points to it.)
+SECTIONS: list[tuple[str, str]] = [
+    ("getting-started", "Getting started"),
+    ("configuration", "Configuration"),
+    ("processors", "Processors & presets"),
+    ("processors-reference", "Processors reference (every class)"),
+    ("analysis", "Analysis toolkit (45+ analyzers)"),
+    ("lemmatization-stemming", "Lemmatization & stemming (builtin + Alma/SinaTools, CAMeL Tools, Farasa, Tashaphyne, ARLSTem backends)"),
+    ("utils", "Utilities toolbox (tokenize, stem, chunk, fuzzy, cache, exporters)"),
+    ("error-handling", "Error handling (every exception, verified messages, recovery patterns)"),
+    ("api", "API reference (all public exports)"),
+    ("cli", "CLI reference (all commands)"),
+    ("dialects", "Dialects & codafication"),
+    ("arabizi", "Arabizi (Franco-Arabic)"),
+    ("stopwords", "Stop words"),
+    ("ai-assistants", "For AI assistants & agents"),
+    ("models", "Optional ML models"),
+    ("server", "HTTP server & REST API"),
+    ("streaming", "Streaming & resumable sessions"),
+    ("data-files", "Bundled data files"),
+    ("cookbook", "Cookbook (101 recipes)"),
+    ("examples", "Runnable examples"),
+    ("architecture", "Architecture"),
+    ("performance", "Performance"),
+    ("integrations", "Integrations (pandas, sklearn, spaCy, NLTK, HF)"),
+    ("deployment", "Deployment"),
+    ("development", "Developer guide"),
+    ("testing", "Testing"),
+    ("security", "Security & hardening"),
+    ("faq", "FAQ"),
+    ("troubleshooting", "Troubleshooting"),
+    ("migration", "Migration"),
+    ("style-guide", "Style guide"),
+    ("glossary", "Glossary (159 terms, bilingual)"),
+    ("index", "Documentation index"),
+]
+
+
+def read_version() -> str:
+    text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    match = re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)
+    if not match:
+        raise SystemExit("could not find version in pyproject.toml")
+    return match.group(1)
+
+
+def build() -> int:
+    version = read_version()
+    today = _dt.date.today().isoformat()
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+
+    header = f"""# AraNorm — complete documentation for LLMs (single file)
+
+> AraNorm {version} — production-grade, dependency-free Arabic text
+> normalization for Python. This file flattens the full English documentation
+> set so an AI assistant can learn the library from one context window.
+> Generated {today} from the {version} release; verify versions with
+> `aranorm version` (subcommand, not --version).
+
+Identity card:
+
+- Package: `pip install aranorm` — https://pypi.org/project/aranorm/
+- Import: `import aranorm` (package name == import name)
+- Zero required dependencies, Python >= 3.9, MIT license, 2300+ tests
+- Entrypoints: Python API · CLI `aranorm` (46 subcommands) · optional HTTP server `aranorm serve`
+- Bilingual docs: English at docs/, full Arabic mirror at docs/ar/
+- Curated index for LLMs: llms.txt (this repo root)
+
+Verified quick start:
+
+```python
+import aranorm
+
+pipeline = aranorm.ArabicNormalizationPipeline.from_preset("standard")
+result = pipeline.process("الســـلامُ عليكم كيف حالكم اليوم؟")
+result.normalized_text   # 'السلام عليكم كيف حالكم اليوم?'
+
+cfg = aranorm.PipelineConfig.from_preset("standard", dialect_target="msa")
+r = aranorm.ArabicNormalizationPipeline(cfg).process("شلونك اليوم؟ وين رايح")
+r.dialect        # 'GLF'
+r.msa_text       # 'كيف حالك اليوم? أين ذاهب'
+```
+
+Every claim below comes from documentation whose examples were executed
+against the released package. When behaviour and docs disagree, trust the
+code and report the discrepancy.
+
+===
+"""
+
+    parts: list[str] = [header]
+    parts.append("=== README (project front page) ===\n\n" + readme.strip() + "\n\n")
+
+    missing: list[str] = []
+    for slug, title in SECTIONS:
+        path = ROOT / "docs" / f"{slug}.md"
+        if not path.exists():
+            missing.append(str(path))
+            continue
+        parts.append(f"=== {title} (docs/{slug}.md) ===\n\n" + path.read_text(encoding="utf-8").strip() + "\n\n")
+
+    if missing:
+        print("MISSING FILES:", ", ".join(missing), file=sys.stderr)
+        return 1
+
+    full = "".join(parts)
+    out = ROOT / "llms-full.txt"
+    out.write_text(full, encoding="utf-8")
+
+    lines = full.count("\n") + 1
+    print(f"wrote {out} ({len(full):,} bytes, {lines:,} lines, {len(SECTIONS) + 1} docs, version {version})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(build())

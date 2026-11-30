@@ -32,6 +32,24 @@ class KeywordResult:
     stop_word_count: int
     coverage_ratio: float  # keywords / total words
 
+    def to_dict(self) -> Dict[str, Any]:
+        """Return a JSON-serialisable dictionary."""
+        return {
+            "original_text": self.original_text,
+            "keywords": [[word, score] for word, score in self.keywords],
+            "top_keywords": list(self.top_keywords),
+            "keyword_count": self.keyword_count,
+            "content_word_count": self.content_word_count,
+            "stop_word_count": self.stop_word_count,
+            "coverage_ratio": round(self.coverage_ratio, 4),
+        }
+
+    def to_json(self, indent: int = 2, ensure_ascii: bool = False) -> str:
+        """Return the result as a ready-to-write JSON string."""
+        import json
+
+        return json.dumps(self.to_dict(), indent=indent, ensure_ascii=ensure_ascii)
+
 
 class KeywordExtractor:
     """Extract the most salient Arabic content words from a text.

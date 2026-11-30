@@ -62,6 +62,40 @@ class TextAnalysisResult:
     dialect_hint: Optional[str]  # detected from dialect stop words
     extra: Dict[str, Any] = field(default_factory=dict)
 
+    def to_dict(self) -> Dict[str, Any]:
+        """Return a JSON-serialisable dictionary."""
+        return {
+            "original_text": self.original_text,
+            "total_tokens": self.total_tokens,
+            "total_words": self.total_words,
+            "total_chars": self.total_chars,
+            "unique_words": self.unique_words,
+            "stop_words_count": self.stop_words_count,
+            "stop_words_ratio": round(self.stop_words_ratio, 4),
+            "content_words_count": self.content_words_count,
+            "content_words_ratio": round(self.content_words_ratio, 4),
+            "content_words": list(self.content_words),
+            "stop_words_found": sorted(self.stop_words_found),
+            "stop_words_by_category": self.stop_words_by_category,
+            "word_frequency": self.word_frequency,
+            "content_word_frequency": self.content_word_frequency,
+            "top_content_words": [[word, count] for word, count in self.top_content_words],
+            "avg_word_length": round(self.avg_word_length, 4),
+            "lexical_diversity": round(self.lexical_diversity, 4),
+            "stop_word_density": round(self.stop_word_density, 4),
+            "estimated_complexity": self.estimated_complexity,
+            "sentence_count": self.sentence_count,
+            "avg_sentence_length": round(self.avg_sentence_length, 4),
+            "dialect_hint": self.dialect_hint,
+            "extra": self.extra,
+        }
+
+    def to_json(self, indent: int = 2, ensure_ascii: bool = False) -> str:
+        """Return the result as a ready-to-write JSON string."""
+        import json
+
+        return json.dumps(self.to_dict(), indent=indent, ensure_ascii=ensure_ascii)
+
 
 class TextAnalyzer:
     """Analyze an Arabic text's linguistic complexity and stop-word profile.

@@ -136,8 +136,9 @@ class NLTKStopWordsAdapter:
         aranorm_words: Set[str] = self.registry.get_words(scope)
         try:
             nltk_words: Set[str] = set(nltk_sw.words("arabic"))
-        except OSError:
-            # Corpus not downloaded yet — use only AraNorm words
+        except (OSError, LookupError):
+            # Corpus not downloaded yet (NLTK raises LookupError) — use only
+            # AraNorm words
             nltk_words = set()
 
         return sorted(aranorm_words | nltk_words)

@@ -1,0 +1,806 @@
+# API Reference — المرجع البرمجي
+
+The complete public API surface of AraNorm 1.16.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. All examples in this page were executed against the released package; shown outputs are real.
+
+Import roots:
+
+```python
+import aranorm                          # pipeline, config, runtime, streaming, exceptions, analysis shortcuts
+from aranorm.analysis import ...        # 110-name analysis toolkit (every analyzer family)
+from aranorm.processors import ...      # all processor classes (full catalogue)
+from aranorm.utils import ...           # tokenizers, stemmers, cache, exporters
+from aranorm.integrations import ...    # pandas, sklearn, spaCy, NLTK, HF adapters
+from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
+```
+
+---
+
+## Complete symbol index
+
+Every public name importable from `import aranorm`, grouped by theme. All names link to their section below.
+
+| Symbol | Kind | Section |
+|---|---|---|
+| `ArabicNormalizationPipeline` | class | [Pipeline](#pipeline) |
+| `PipelineBuilder` | class | [Pipeline](#pipeline) |
+| `NormalizationResult` | dataclass | [Pipeline](#pipeline) |
+| `PipelineConfig` | dataclass | [PipelineConfig](#pipelineconfig) |
+| `Preset` | enum | [PipelineConfig](#pipelineconfig) |
+| `DialectTarget` | enum | [PipelineConfig](#pipelineconfig) |
+| `ResourceLimits` | frozen dataclass | [PipelineConfig](#pipelineconfig) |
+| `StopWordsConfig` | frozen dataclass | [StopWordsConfig](#stopwordsconfig) |
+| `StopWordsRegistry` | class | [StopWordsConfig](#stopwordsconfig) |
+| `BatchProcessingPolicy` | class | [Batch contracts](#batch-contracts) |
+| `BatchRetryPolicy` | class | [Batch contracts](#batch-contracts) |
+| `BatchRetryReport` | dataclass | [Batch contracts](#batch-contracts) |
+| `BatchProcessingError` | exception | [Batch contracts](#batch-contracts) |
+| `CancellationToken` | class | [Batch contracts](#batch-contracts) |
+| `PipelineHooks` | class | [Batch contracts](#batch-contracts) |
+| `analyze_batch` | function | [Analysis entry points](#analysis-entry-points) |
+| `BatchAnalyzer` | class | [Analysis entry points](#analysis-entry-points) |
+| `BatchAnalysisReport` | dataclass | [Analysis entry points](#analysis-entry-points) |
+| `QualityDistribution` | dataclass | [Analysis entry points](#analysis-entry-points) |
+| `analyze_quality` | function | [Analysis entry points](#analysis-entry-points) |
+| `QualityScoreAnalyzer` | class | [Analysis entry points](#analysis-entry-points) |
+| `TextQualityScore` | dataclass | [Analysis entry points](#analysis-entry-points) |
+| `analyze_spelling` | function | [Analysis entry points](#analysis-entry-points) |
+| `SpellingAnalyzer` | class | [Analysis entry points](#analysis-entry-points) |
+| `SpellingReport` | dataclass | [Analysis entry points](#analysis-entry-points) |
+| `PipelineRuntime` | class | [Runtime & specs](#runtime--specs) |
+| `ReloadResult` | frozen dataclass | [Runtime & specs](#runtime--specs) |
+| `RuntimeHealth` | frozen dataclass | [Runtime & specs](#runtime--specs) |
+| `PipelineSpec` | frozen dataclass | [Runtime & specs](#runtime--specs) |
+| `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
+| `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
+| `Processor` | ABC | [Metrics & registry](#metrics--registry) |
+| `ProcessorContext` | dataclass | [Metrics & registry](#metrics--registry) |
+| `ProcessorRegistry` | class | [Metrics & registry](#metrics--registry) |
+| `ProcessorFactory` | class | [Metrics & registry](#metrics--registry) |
+| `PluginDiscoveryReport` | dataclass | [Metrics & registry](#metrics--registry) |
+| `PluginDiscoveryFailure` | frozen dataclass | [Metrics & registry](#metrics--registry) |
+| `ProcessorNotFoundError` | exception | [Metrics & registry](#metrics--registry) |
+| `CHECKPOINT_SCHEMA_VERSION` | constant | [Public constants](#public-constants) |
+| `PIPELINE_SPEC_SCHEMA_VERSION` | constant | [Public constants](#public-constants) |
+| `DEFAULT_CHECKPOINT_MAX_BYTES` | constant | [Public constants](#public-constants) |
+| `DEFAULT_FINGERPRINT_CHUNK_BYTES` | constant | [Public constants](#public-constants) |
+| `DEFAULT_MAX_SPEC_BYTES` | constant | [Public constants](#public-constants) |
+| `DEFAULT_SESSION_LOCK_SUFFIX` | constant | [Public constants](#public-constants) |
+| `StreamingSession` | class | [Streaming](#streaming) |
+| `StreamCheckpoint` | dataclass | [Streaming](#streaming) |
+| `StreamingSessionReport` | dataclass | [Streaming](#streaming) |
+| `StreamingSessionError` | exception | [Streaming](#streaming) |
+| `StreamingSessionConflictError` | exception | [Streaming](#streaming) |
+| `StreamingSourceChangedError` | exception | [Streaming](#streaming) |
+| `CheckpointError` | exception | [Streaming](#streaming) |
+| `fingerprint_file` | function | [Streaming](#streaming) |
+| `LemmaResult` | frozen dataclass | [Lemmatization & stemming](#lemmatization--stemming) |
+| `AraNormLemmatizer` | class | [Lemmatization & stemming](#lemmatization--stemming) |
+| `SinaToolsLemmatizer` / `AlmaLemmatizer` | class (alias) | [Lemmatization & stemming](#lemmatization--stemming) |
+| `CamelToolsLemmatizer` | class | [Lemmatization & stemming](#lemmatization--stemming) |
+| `FarasaLemmatizer` | class | [Lemmatization & stemming](#lemmatization--stemming) |
+| `get_lemmatizer` | function | [Lemmatization & stemming](#lemmatization--stemming) |
+| `available_lemmatizers` | function | [Lemmatization & stemming](#lemmatization--stemming) |
+| `lemmatize` | function | [Lemmatization & stemming](#lemmatization--stemming) |
+| `lemmatize_words` | function | [Lemmatization & stemming](#lemmatization--stemming) |
+| `StemResult` | frozen dataclass | [Lemmatization & stemming](#lemmatization--stemming) |
+| `AraNormLightStemmer` | class | [Lemmatization & stemming](#lemmatization--stemming) |
+| `TashaphyneStemmer` | class | [Lemmatization & stemming](#lemmatization--stemming) |
+| `ARLStemStemmer` | class | [Lemmatization & stemming](#lemmatization--stemming) |
+| `ARLStem2Stemmer` | class | [Lemmatization & stemming](#lemmatization--stemming) |
+| `FarasaStemmer` | class | [Lemmatization & stemming](#lemmatization--stemming) |
+| `get_stemmer` | function | [Lemmatization & stemming](#lemmatization--stemming) |
+| `available_stemmers` | function | [Lemmatization & stemming](#lemmatization--stemming) |
+| `stem_word` | function | [Lemmatization & stemming](#lemmatization--stemming) |
+| `stem_words` | function | [Lemmatization & stemming](#lemmatization--stemming) |
+| `stem_text` | function | [Lemmatization & stemming](#lemmatization--stemming) |
+| (utils namespace) | module | [Utils](#utils) |
+| `AraNormError` | exception | [Exceptions](#exceptions-1) |
+| `NormalizationError` | exception | [Exceptions](#exceptions-1) |
+| `DialectDetectionError` | exception | [Exceptions](#exceptions-1) |
+| `InvalidTextError` | exception | [Exceptions](#exceptions-1) |
+| `ConfigurationError` | exception | [Exceptions](#exceptions-1) |
+| `ProcessingTimeoutError` | exception | [Exceptions](#exceptions-1) |
+| `ProcessingCancelledError` | exception | [Exceptions](#exceptions-1) |
+| `DataLoadError` | exception | [Exceptions](#exceptions-1) |
+| `IntegrationUnavailableError` | exception | [Exceptions](#exceptions-1) |
+| (models namespace) | module | [Models](#models-1) |
+
+Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.core`, `aranorm.exceptions`, `aranorm.lemmatization`, `aranorm.processors`, `aranorm.stages`, `aranorm.stemming`, `aranorm.utils`.
+
+---
+
+## Table of contents
+
+1. [Pipeline](#pipeline)
+2. [PipelineConfig](#pipelineconfig)
+3. [StopWordsConfig](#stopwordsconfig)
+4. [Batch contracts](#batch-contracts)
+5. [Analysis entry points](#analysis-entry-points)
+6. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+7. [Runtime & specs](#runtime--specs)
+8. [Metrics & registry](#metrics--registry)
+9. [Public constants](#public-constants)
+10. [Streaming](#streaming)
+11. [Utils](#utils)
+12. [Lemmatization & stemming](#lemmatization--stemming)
+13. [Exceptions](#exceptions-1)
+14. [Models](#models-1)
+
+---
+
+## Pipeline
+
+### `ArabicNormalizationPipeline`
+
+```python
+from aranorm import ArabicNormalizationPipeline
+
+pipeline = ArabicNormalizationPipeline(config=None)   # defaults to standard preset
+```
+
+Construction:
+
+| Method | Signature | Purpose |
+|---|---|---|
+| `__init__` | `(config=None, cleaner=None, normalizer=None, dialect_identifier=None, metrics=None, hooks=None)` | Build with full dependency injection |
+| `from_preset` | `(preset: str, **overrides) -> Pipeline` (classmethod) | Preset + tweaks |
+| `from_config_dict` | `(data: Dict) -> Pipeline` (classmethod) | From plain dict |
+| `from_spec` | `(spec) -> Pipeline` (classmethod) | From `PipelineSpec` (fingerprint-verified) |
+| `builder` | `() -> PipelineBuilder` (classmethod) | Fluent builder |
+
+Processing:
+
+| Method | Returns | Notes |
+|---|---|---|
+| `process(text)` | `NormalizationResult` | Single text |
+| `process_long_text(text, max_chunk_tokens=512, overlap_tokens=0)` | `NormalizationResult` | Chunked merge for long docs |
+| `process_batch(texts, batch_size=32, n_workers=1, on_error=None, progress_callback=None, policy=None, cancellation_token=None)` | `List[NormalizationResult]` | Order-preserving, parallel |
+| `process_batch_retry(texts, max_retries=3, ..., retry_policy=None)` | `BatchRetryReport` | Bounded per-item retries |
+| `process_iter(texts, ...)` | `Iterator[NormalizationResult]` | Lazy, constant-memory |
+| `await process_async(text)` | `NormalizationResult` | Thread-pool backed |
+| `await process_batch_async(texts, n_workers=4, ...)` | `List[NormalizationResult]` | Async batch |
+| `await process_batch_retry_async(texts, ...)` | `BatchRetryReport` | Async retry |
+
+Introspection:
+
+| Method | Returns |
+|---|---|
+| `describe()` | Human-readable config summary |
+| `describe_operational()` | Versioned machine description |
+| `configuration_fingerprint()` | SHA-256 of canonical config |
+| `to_spec(metadata=None)` / `metrics_snapshot()` | `PipelineSpec` / `ProcessingMetricsSnapshot` |
+
+### `NormalizationResult` (dataclass)
+
+| Field | Type | Meaning |
+|---|---|---|
+| `original_text` | `str` | Raw input |
+| `normalized_text` | `str` | Final output |
+| `dialect` | `Optional[str]` | Detected label (EGY/GLF/LEV/.../MSA) |
+| `dialect_confidence` | `Optional[float]` | 0–1 |
+| `coda_text` / `msa_text` | `Optional[str]` | Present when `dialect_target` set |
+| `processing_metadata` | `Dict[str, Any]` | Stage metadata |
+| `applied_steps` | `List[str]` | Processors that ran |
+| `processing_time_ms` | `Optional[float]` | Duration |
+| `stop_words_removed` | `Optional[str]` | Text after stop-word removal |
+| `stop_words_found` | `Optional[Set[str]]` | Matched stop words |
+| `stop_words_stats` | `Optional[Dict]` | count / total_tokens / percentage / by_category |
+| `stop_words_by_category` / `stop_words_by_dialect` | `Optional[Dict]` | Attribution |
+| `steps_trace` | `Optional[List[Tuple[str, str]]]` | When `emit_steps_trace=True` |
+
+Properties: `dialect_label`, `confidence_score`, `is_msa`. Methods: `to_dict()`, `to_json()`, `from_dict()`, `to_csv_row()`.
+
+Serialization note: when stop words are enabled, `processing_metadata["stop_words_result"]` holds a `StopWordsResult` object in memory; `to_dict()` / `to_json()` convert it to a plain JSON-compatible dict automatically, so the server endpoints and exporters never choke on it. Only a raw `json.dumps(result.processing_metadata)` on the live object would fail — always go through `to_dict()` / `to_json()`.
+
+### `PipelineBuilder`
+
+```python
+pipeline = (
+    ArabicNormalizationPipeline.builder()
+    .add_cleaner(clean_urls=True, clean_mentions=True)          # clean_*/remove_* flags
+    .add_normalizer(normalize_alef=True, normalize_tatweel=True)
+    .add_dialect_processor(identify=True, normalize_to="msa", supported_dialects=None)
+    .add_stop_words(mode="remove", scope="universal")
+    .build()
+)
+```
+
+---
+
+## PipelineConfig
+
+Full field reference in the [Configuration guide](configuration.md). API surface:
+
+| Member | Signature |
+|---|---|
+| `to_dict()` / `to_json()` / `to_yaml()` | Serialization |
+| `from_dict(data)` / `from_json(s)` / `from_yaml(s)` / `from_file(path)` | Deserialization (strict — unknown keys raise) |
+| `from_preset(preset, **overrides)` | Preset factory |
+| `merge(other)` | Field-aware merge → new config |
+| `copy_with(**overrides)` | Flat override → new config |
+| `validate()` | Raises `ConfigurationError` on conflicts |
+
+Guarantee: any field passed explicitly always wins over preset defaults — `PipelineConfig(preset="social_media", clean_emojis=False)` keeps `clean_emojis=False`. The same holds for `from_preset(..., **overrides)`, `copy_with(...)`, `from_dict()` round-trips, and `dataclasses.replace(...)`.
+
+Enums: `Preset` (`light`/`standard`/`deep`/`social_media`), `DialectTarget` (`none`/`coda`/`msa`).
+
+### `ResourceLimits` (frozen)
+
+`max_text_length=1_000_000`, `max_batch_size=10_000`, `max_workers=64`, `reject_null_bytes=True` — plus `to_dict()` / `from_dict()`.
+
+---
+
+## StopWordsConfig
+
+Frozen dataclass — full semantics in the [Stop Words guide](stopwords.md).
+
+| Field | Type | Default |
+|---|---|---|
+| `mode` | `str` | `"remove"` (`remove`/`extract`/`highlight`/`count`) |
+| `scope` | `str` | `"universal"` (`universal`/`msa_only`/`dialect_aware`/`custom`) |
+| `dialects` | `FrozenSet[str]` | `frozenset()` (EGY/GLF/LEV/IRQ/NOR/TUN/YEM/MSA) |
+| `preserve_negation` | `bool` | `True` |
+| `preserve_emphasis` | `bool` | `False` |
+| `preserve_prepositions` | `bool` | `False` |
+| `remove_filler` | `bool` | `True` |
+| `remove_arabizi` / `remove_internet` / `remove_numbers` | `bool` | `False` |
+| `custom_stop_words` / `excluded_stop_words` | `Optional[FrozenSet[str]]` | `None` |
+
+Classmethods: `for_social_media()`, `for_dialect(*codes)`, `count_only()`.
+
+### `StopWordsRegistry`
+
+`is_stop(word, dialect=None, is_arabizi=False, is_internet=False)` · `get_words(scope, dialects=None)` · `get_by_category(category)` · `get_stats()` · `add_custom(words)` · `get_all_dialects()` — Trie-backed, O(word-length) lookup, LRU-cached.
+
+---
+
+## Batch contracts
+
+```python
+from aranorm import (
+    BatchProcessingPolicy,   # mode: "fail_fast" | "collect" | "skip"
+    BatchRetryPolicy,        # max_retries=3 (0-10), batch_size=32, n_workers=1
+    BatchRetryReport,        # results, failed_indices, retry_report, to_dict()
+    CancellationToken,       # cancel(), is_cancelled, raise_if_cancelled()
+    PipelineHooks,           # before_process / after_process / on_error callables
+    BatchProcessingError,    # .failed_indices, .errors, .results (partial)
+)
+```
+
+`on_error: ErrorHandler = Callable[[int, str, Exception], Optional[str]]` — return a fallback string or `None` to skip.
+
+---
+
+## Analysis entry points
+
+Three one-call shortcuts expose the most used analyzers directly from the top-level package. Each is a thin, tested wrapper around the underlying analyzer class — use the shortcut for ad-hoc analysis, the class when you want to reuse configuration across many calls.
+
+### `analyze_batch(texts) -> BatchAnalysisReport`
+
+```python
+from aranorm import analyze_batch, BatchAnalyzer
+
+texts = [
+    "السلام عليكم، كيف حالكم؟ يسعدنا أن نرحب بكم في هذا المنتدى التعليمي.",
+    "مرحبا بكم في قناة التقنية العربية، نتمنى لكم يوماً سعيداً.",
+    "thx 4 the info :)",
+]
+report = analyze_batch(texts)        # == BatchAnalyzer().analyze(texts)
+```
+
+Real output of the snippet above:
+
+```python
+report.texts_count                  # 3
+report.total_tokens                 # 27
+report.total_chars                  # 143
+report.avg_quality_score            # 83.57
+report.language_distribution        # {'arabic': 2, 'latin': 1}
+report.dialect_distribution         # {'arabic': 2, 'latin': 1}
+report.avg_readability              # 45.15
+report.spelling_issues_total        # 0
+report.unique_words                 # 25
+report.corpus_lexical_diversity     # 1.0
+report.recommendations
+# ['A significant share of texts is hard to read — shorten sentences and simplify vocabulary.']
+report.summary()
+# 'Corpus: 3 text(s), 27 words, avg quality 83.6/100 (0 spelling issue(s)).'
+report.to_dict() / report.to_json(indent=2, ensure_ascii=False)
+```
+
+### `BatchAnalyzer`
+
+`BatchAnalyzer().analyze(texts: Sequence[str]) -> BatchAnalysisReport` — the class behind `analyze_batch`; stateless, so one instance can serve many calls (e.g. per-request corpus audits in a service).
+
+### `BatchAnalysisReport` (dataclass)
+
+| Field | Type | Meaning |
+|---|---|---|
+| `texts_count` | `int` | Number of texts analysed |
+| `total_tokens` | `int` | Whitespace tokens across the corpus |
+| `total_chars` | `int` | Characters across the corpus |
+| `avg_quality_score` | `float` | Mean composite quality (0–100) |
+| `quality_distribution` | `QualityDistribution` | Bucket counts (see below) |
+| `language_distribution` | `Dict[str, int]` | `arabic` / `latin` / `mixed` counts |
+| `dialect_distribution` | `Dict[str, int]` | Dialect label counts |
+| `avg_readability` | `float` | Mean readability score |
+| `spelling_issues_total` | `int` | Sum of spelling issues found |
+| `unique_words` | `int` | Distinct tokens |
+| `top_issues` | `List[Dict[str, Any]]` | Most frequent issues (desc) |
+| `recommendations` | `List[str]` | Actionable corpus advice |
+| `corpus_lexical_diversity` | `float` | unique / total tokens |
+
+Methods: `summary() -> str`, `to_dict() -> Dict[str, Any]`, `to_json(indent=None, ensure_ascii=False) -> str`.
+
+### `QualityDistribution` (dataclass)
+
+Four integer buckets: `excellent`, `good`, `fair`, `poor`. For the corpus above: `QualityDistribution(excellent=0, good=3, fair=0, poor=0)`.
+
+### `analyze_quality(text) -> TextQualityScore`
+
+```python
+from aranorm import analyze_quality, QualityScoreAnalyzer
+
+score = analyze_quality(
+    "تُعدّ القراءة من أهم العادات اليومية المفيدة؛ فهي توسّع المدارك، "
+    "وتنمّي الخيال، وتقوّي القدرة على التعبير."
+)
+score.score                  # 86.44
+score.label                  # 'good'
+score.analyzed_text_length   # character count analysed
+score.issues                 # ['Some quality components scored below 75.']
+score.suggestions            # improvement hints
+score.to_dict() / score.to_json()
+
+analyzer = QualityScoreAnalyzer()   # reusable instance
+same = analyzer.analyze(text)
+```
+
+### `TextQualityScore` (dataclass)
+
+| Field | Type | Meaning |
+|---|---|---|
+| `score` | `float` | Weighted composite 0–100 |
+| `label` | `str` | `excellent` / `good` / `fair` / `poor` |
+| `components` | `List[ComponentScore]` | Per-dimension breakdown |
+| `issues` | `List[str]` | Aggregate issues |
+| `suggestions` | `List[str]` | Improvement suggestions |
+| `analyzed_text_length` | `int` | Characters analysed |
+
+### `ComponentScore` (dataclass) — quality dimensions and weights
+
+`name: str`, `score: float`, `weight: float`, `issues: List[str]`. Weights sum to 1.0:
+
+| Component | Weight |
+|---|---|
+| `spelling` | 0.26 |
+| `consistency` | 0.22 |
+| `lexical_balance` | 0.19 |
+| `readability` | 0.10 |
+| `rhetorical_richness` | 0.08 |
+| `structural_balance` | 0.07 |
+| `diacritics` | 0.05 |
+| `rhetorical_depth` | 0.03 |
+
+### `analyze_spelling(text) -> SpellingReport`
+
+```python
+from aranorm import analyze_spelling, SpellingAnalyzer
+
+report = analyze_spelling("الاعلان عن الحدث الاهمية في الر怪的 الاثنين")
+```
+
+Real output:
+
+```python
+report.original_text           # 'الاعلان عن الحدث الاهمية في الر怪的 الاثنين'
+report.corrected_text          # 'الإعلان عن الحدث الأهمية في الر怪的 الاثنين'
+report.total_words             # 7
+report.spelling_issues_found   # 2
+report.unique_issues           # 2
+report.correct_ratio           # 0.7142857142857143
+report.category_distribution   # {'typo': 2}
+report.confidence              # 0.94
+report.corrections[0]
+# SpellingCorrection(word='الاعلان', replacement='الإعلان', count=1,
+#                    category='typo',
+#                    suggestions=[{'word': 'الإعلان', 'confidence': 0.9, 'source': 'rule'}])
+report.to_dict() / report.to_json()
+
+analyzer = SpellingAnalyzer(idiom_exclusion=True)   # default: idioms are not counted as typos
+```
+
+### `SpellingReport` (dataclass)
+
+| Field | Type | Meaning |
+|---|---|---|
+| `original_text` | `str` | Input text |
+| `corrected_text` | `str` | Best-guess corrected text |
+| `total_words` | `int` | Word count of the input |
+| `spelling_issues_found` | `int` | Total word-level issues (with repeats) |
+| `unique_issues` | `int` | Distinct misspelled words |
+| `correct_ratio` | `float` | Correct words / total words (0–1) |
+| `corrections` | `List[SpellingCorrection]` | One entry per misspelling |
+| `category_distribution` | `Dict[str, int]` | Issue counts per category (`typo`, ...) |
+| `confidence` | `float` | Overall confidence in the corrections (0–1) |
+
+`SpellingCorrection` fields: `word`, `replacement`, `count`, `category`, `suggestions` (each a dict with `word`, `confidence`, `source`).
+
+`SpellingAnalyzer(processor=None, idiom_exclusion=True)` — optionally inject a custom `SpellingProcessor`; `idiom_exclusion=True` keeps idiomatic phrases out of the issue list. Full methodology and category catalogue: [Analysis toolkit, section 3](analysis.md#3-quality--correctness).
+
+---
+
+## The `aranorm.analysis` namespace
+
+The `aranorm.analysis` namespace re-exports the complete analysis toolkit —
+**110 public names** in `__all__`: every analyzer class, every result dataclass
+and every one-shot `analyze_*` function. One import path covers the whole
+family:
+
+```python
+from aranorm.analysis import ContrastAnalyzer, analyze_contrast, WordPlayAnalyzer
+
+result = analyze_contrast("العلم نور والجهل ظلام")
+result.to_json()      # every result: to_dict() + to_json()
+```
+
+Groups below are verified against `aranorm.analysis.__all__` in this release:
+
+- **Core text analysis** (8): `TextAnalyzer`, `TextAnalysisResult`, `WordFrequencyProfiler`, `WordFrequencyResult`, `FrequencyEntry`, `ComplexityAnalyzer`, `ComplexityResult`, `analyze_complexity`
+- **Quality & correctness** (10): `QualityScoreAnalyzer`, `TextQualityScore`, `ComponentScore`, `analyze_quality`, `SpellingAnalyzer`, `SpellingReport`, `SpellingCorrection`, `analyze_spelling`, `ArabicReadabilityAnalyzer`, `ReadabilityResult`
+- **Sentiment & emotion** (6): `SentimentAnalyzer`, `SentimentResult`, `EmotionAnalyzer`, `EmotionAnalysisResult`, `EmotionCounts`, `analyze_emotions`
+- **Content extraction** (14): `KeywordExtractor`, `KeywordResult`, `ArabicTextSummarizer`, `SummaryResult`, `EntityAnalyzer`, `EntityAnalysisResult`, `EntitySpan`, `TopicClassifier`, `TopicClassificationResult`, `TopicScore`, `NumericAnalyzer`, `NumericResult`, `NumericSpan`, `analyze_numeric`
+- **Comparison & diff** (8): `TextComparator`, `SimilarityResult`, `TextSimilarityMatrix`, `SimilarityMatrixResult`, `ClosestPair`, `TextDiffReport`, `TextDiffResult`, `DiffToken`
+- **Corpus analysis** (6): `CorpusAnalyzer`, `CorpusStopWordsBuilder`, `BatchAnalyzer`, `BatchAnalysisReport`, `QualityDistribution`, `analyze_batch`
+- **Linguistic structure** (17): `PronounAnalyzer`, `PronounAnalysisResult`, `CliticSegment`, `IdiomAnalyzer`, `IdiomAnalysisResult`, `IdiomSpan`, `CoherenceAnalyzer`, `CoherenceScore`, `CoherenceBreakdown`, `analyze_coherence`, `AnaphoraAnalyzer`, `AnaphoraResult`, `AnaphoraMention`, `analyze_anaphora`, `RootDensityAnalyzer`, `RootDensityResult`, `analyze_root_density`
+- **Style & register** (12): `StyleAnalyzer`, `StyleAnalysisResult`, `StyleSignals`, `analyze_style`, `LoanwordAnalyzer`, `LoanwordResult`, `LoanwordSpan`, `analyze_loanwords`, `QuotationAnalyzer`, `QuotationResult`, `QuotationSpan`, `analyze_quotations`
+- **Rhetorical analysis** (25): `RhetoricalQuestionAnalyzer`, `RhetoricalQuestionsResult`, `RhetoricalQuestion`, `analyze_rquestions`, `WordPlayAnalyzer`, `WordplayResult`, `WordplayMention`, `analyze_wordplay`, `ContrastAnalyzer`, `ContrastResult`, `ContrastPair`, `analyze_contrast`, `FillerAnalyzer`, `FillerResult`, `FillerSpan`, `RepetitionSpan`, `analyze_fillers`, `RhythmAnalyzer`, `RhythmResult`, `SajPair`, `analyze_rhythm`, `FigurateAnalyzer`, `FigurativeResult`, `FigureOccurrence`, `analyze_figurative`
+- **Unified profiling** (4): `AnalysisProfiler`, `ProfilerResult`, `ProfilerInsight`, `profile_text`
+
+Every analyzer class accepts its tuning thresholds in the constructor and
+provides `analyze(text)`, `analyze_batch(texts)`; every result exposes
+`to_dict()` and `to_json()`. Methodology, constructor options and executed
+examples per analyzer: [Analysis toolkit](analysis.md).
+
+---
+
+## Runtime & specs
+
+### `PipelineRuntime`
+
+```python
+from aranorm import PipelineRuntime
+
+runtime = PipelineRuntime(config)          # or factory=callable
+runtime.process(text)                      # snapshot-consistent
+runtime.process_batch(texts, batch_size=32, n_workers=1)
+runtime.get_pipeline()
+runtime.reload(new_config) -> ReloadResult # atomic; old snapshot kept on failure
+runtime.reload_from_file(path) / runtime.reload_from_spec_file(path)
+runtime.health() -> RuntimeHealth          # .ready, .status ("ready"/"degraded")
+runtime.describe() / runtime.spec() / runtime.generation
+```
+
+### `ReloadResult` (frozen dataclass)
+
+Returned by every reload path; inspect it instead of trusting exceptions alone.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `success` | `bool` | Whether the new config became live |
+| `generation` | `int` | Bumped on every successful reload |
+| `config_fingerprint` | `Optional[str]` | SHA-256 of the now-active config |
+| `error_type` | `Optional[str]` | Exception class name on failure |
+| `error_message` | `Optional[str]` | Sanitized failure detail |
+
+### `RuntimeHealth` (frozen dataclass)
+
+| Field | Type | Meaning |
+|---|---|---|
+| `generation` | `int` | Active snapshot generation |
+| `config_fingerprint` | `str` | Fingerprint of the active config |
+| `last_reload_error` | `Optional[str]` | Persists after a failed reload |
+
+Convenience: `.ready` (bool) and `.status` (`"ready"` / `"degraded"`) properties — `degraded` means the runtime kept serving the old snapshot after a failed reload.
+
+### `PipelineSpec` (frozen, schema v1)
+
+`from_pipeline(pipeline, metadata=None)` · `from_dict` / `from_json(text, max_bytes=1MiB)` / `read_file(path)` · `to_pipeline()` (fingerprint-verified) · `to_json()` / `write_file(path)` (atomic). See [Public constants](#public-constants) for the schema version and size caps.
+
+### `PipelineSnapshot`
+
+`config`, `stage_order`, `aranorm_version`, `metadata` + `save/load/diff` — via `snapshot_pipeline(config)` from `aranorm.core.snapshot`, or the `aranorm snapshot save|restore` CLI.
+
+---
+
+## Metrics & registry
+
+```python
+from aranorm import (
+    ProcessingMetrics,             # record(success=, elapsed_ms=), snapshot(), reset(), merge()
+    ProcessingMetricsSnapshot,     # total_items, succeeded, failed, average_time_ms,
+                                   # throughput_per_second, to_dict/to_json/from_dict
+    ProcessorRegistry,             # register/get/names/contains/snapshot/discover_report
+    ProcessorFactory,              # create(name, **kwargs), available()
+    PluginDiscoveryReport,         # .ok, .discovered, .failures, to_dict()
+)
+```
+
+Plugin discovery: entry-point group `aranorm.processors` (`aranorm plugins --strict`).
+
+### `Processor` (ABC)
+
+The minimal interface every processor implements. One class attribute plus one method:
+
+```python
+from aranorm import Processor, ProcessorContext
+
+class ShoutRemover(Processor):
+    name = "shout_remover"                     # registry key + applied_steps entry
+
+    def process(self, text: str, context: ProcessorContext | None = None) -> str:
+        cleaned = text.replace("!!", "!")
+        if context is not None:
+            context.record(self.name)
+        return cleaned
+```
+
+`Processor._record(context)` is the built-in helper that does the `context.record(self.name)` dance for you.
+
+### `ProcessorContext` (dataclass)
+
+Mutable metadata bag passed through every stage of a pipeline — the sanctioned way for processors to communicate and for callers to observe what ran.
+
+| Member | Signature | Behaviour (verified) |
+|---|---|---|
+| `record` | `(step: str)` | Append a step name; duplicates from repeated calls are skipped |
+| `record_always` | `(step: str)` | Append even if the name is already present |
+| `set` | `(key, value)` | Store metadata |
+| `get` | `(key, default=None)` | Read metadata with fallback |
+| `merge` | `(other: ProcessorContext)` | Append other's steps (deduped) + overwrite metadata keys |
+| `enable_trace` | `()` | Start recording `(step, action)` tuples |
+| `steps_trace` | `() -> List[Tuple[str, str]]` | Recorded trace, including `"record"` / `"merge"` actions |
+| `applied_steps` | `List[str]` | Ordered processor names that have run |
+| `metadata` | `Dict[str, Any]` | Free-form inter-processor store |
+
+```python
+ctx = ProcessorContext()
+ctx.record("alef_normalizer")
+ctx.record("alef_normalizer")          # no-op: duplicate
+ctx.record_always("alef_normalizer")   # forced duplicate
+ctx.set("source", "twitter")
+ctx.get("source")                      # 'twitter'
+ctx.get("missing", "fallback")         # 'fallback'
+
+other = ProcessorContext(); other.record("hamza_normalizer"); other.set("lang", "ar")
+ctx.merge(other)                       # steps ['alef_normalizer', 'alef_normalizer', 'hamza_normalizer']
+ctx.enable_trace()
+ctx.record("tatweel_remover")
+ctx.steps_trace()                      # [('tatweel_remover', 'record')]
+```
+
+### `PluginDiscoveryFailure` (frozen dataclass)
+
+One failed third-party plugin during entry-point discovery — surfaces inside `PluginDiscoveryReport.failures` and `ProcessorRegistry.discover_report(...)`. Diagnostics are sanitized: only the exception *type* and message are kept, never stack traces or paths.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `name` | `str` | Plugin / entry-point name |
+| `group` | `str` | Entry-point group (e.g. `aranorm.processors`) |
+| `error_type` | `str` | Exception class name |
+| `message` | `str` | Short failure message |
+
+```python
+from aranorm import PluginDiscoveryFailure
+
+failure = PluginDiscoveryFailure(
+    name="acme_plugin", group="aranorm.processors",
+    error_type="ImportError", message="module not found",
+)
+failure.to_dict()
+# {'name': 'acme_plugin', 'group': 'aranorm.processors',
+#  'error_type': 'ImportError', 'message': 'module not found'}
+restored = PluginDiscoveryFailure.from_dict(failure.to_dict())
+restored == failure        # True — frozen dataclass equality
+```
+
+`from_dict` is strict: it raises `ValueError` on unknown fields, missing fields, or non-string values — use it to validate untrusted JSON (e.g. plugin failure logs) before persisting.
+
+---
+
+## Public constants
+
+Six module-level constants pin the on-disk formats and safety caps. They are part of the public contract — safe to import and compare against.
+
+| Constant | Value | Guards |
+|---|---|---|
+| `CHECKPOINT_SCHEMA_VERSION` | `1` | `StreamCheckpoint` file schema |
+| `PIPELINE_SPEC_SCHEMA_VERSION` | `1` | `PipelineSpec` JSON schema |
+| `DEFAULT_CHECKPOINT_MAX_BYTES` | `1048576` (1 MiB) | Max checkpoint file size accepted on resume |
+| `DEFAULT_FINGERPRINT_CHUNK_BYTES` | `1048576` (1 MiB) | `fingerprint_file` streaming chunk size |
+| `DEFAULT_MAX_SPEC_BYTES` | `1048576` (1 MiB) | Max `PipelineSpec.from_json` / `read_file` payload |
+| `DEFAULT_SESSION_LOCK_SUFFIX` | `'.lock'` | Suffix of `StreamingSession` lock files |
+
+```python
+import aranorm
+
+aranorm.CHECKPOINT_SCHEMA_VERSION          # 1
+aranorm.PIPELINE_SPEC_SCHEMA_VERSION       # 1
+aranorm.DEFAULT_CHECKPOINT_MAX_BYTES       # 1048576
+aranorm.DEFAULT_FINGERPRINT_CHUNK_BYTES    # 1048576
+aranorm.DEFAULT_MAX_SPEC_BYTES             # 1048576
+aranorm.DEFAULT_SESSION_LOCK_SUFFIX        # '.lock'
+```
+
+---
+
+## Streaming
+
+```python
+from aranorm import StreamingSession, StreamCheckpoint, StreamingSessionReport, fingerprint_file
+
+fingerprint_file(path, chunk_bytes=1_048_576) -> str            # streamed SHA-256
+
+session = StreamingSession(
+    pipeline, source_path, output_path, checkpoint_path,
+    batch_size=32, n_workers=1, on_error=None,
+    cancellation_token=None, max_input_bytes=1_073_741_824, lock_enabled=False,
+)
+report = session.run(resume=True)   # -> StreamingSessionReport(processed_count,
+                                    #    next_index, resumed, completed, cancelled)
+```
+
+Checkpoint invariants: source SHA-256 + pipeline fingerprint + output path must all match, else `CheckpointError`. Source mutated mid-run → `StreamingSourceChangedError`. Another process holds the lock → `StreamingSessionConflictError`. See the [Streaming guide](streaming.md).
+
+---
+
+## Utils
+
+```python
+from aranorm.utils import (
+    # Tokenization
+    ArabicTokenizer, word_tokenize, sent_tokenize,        # Token, Sentence dataclasses
+    # Stemming & roots
+    ArabicStemmer, stem, stem_sentence, RootExtractor, extract_root,
+    # Language & keyboards
+    LanguageDetector, detect_language, is_arabic,
+    ArabicKeyboardFixer, fix_keyboard_text,
+    # Fuzzy matching
+    FuzzyArabicMatcher, fuzzy_search, blended_similarity, canonical_form,
+    # Statistics
+    compute_stats, compare_stats,                          # TextStats dataclass
+    # Chunking
+    TextChunker, chunk_text,                               # TextChunk dataclass
+    # Caching
+    NormalizationCache,                                    # LRU + single-flight
+    # Export
+    BatchExporter, StreamingBatchExporter, export_jsonl,   # csv/json/jsonl
+    # Progress
+    ProgressCallback, ConsoleProgressCallback, TqdmProgressCallback, NoOpProgressCallback,
+    # Pure helpers
+    normalize_alef, remove_diacritics, normalize_unicode, collapse_whitespace,
+    strip_punctuation, levenshtein, contains_arabic,
+)
+from aranorm.utils.dialect_depth import DialectAnalyzer, analyze_dialect  # region scoring
+from aranorm.utils.validators import validate_text
+```
+
+Highlights:
+
+```python
+NormalizationCache(pipeline, maxsize=4096)     # .process (single-flight), .stats(), .invalidate()
+compute_stats(text, top_n=10) -> TextStats     # 18 metrics incl. readability_score
+ArabicStemmer(strip_prefixes=True, strip_suffixes=True).stem("والكتب")  # → كتب
+BatchExporter(results).to_csv/to_json/to_jsonl/to_dataframe
+```
+
+---
+
+## Lemmatization & stemming
+
+The morphological reduction layer — full guide with every backend in
+[Lemmatization & Stemming](lemmatization-stemming.md); this section is the
+signature-level reference. All outputs executed against the release.
+
+`aranorm.lemmatization` — lemmatizers (`builtin`, `alma`/`sinatools`, `camel`, `farasa`):
+
+```python
+from aranorm import (
+    AraNormLemmatizer,        # built-in light lemmatizer, zero dependencies
+    SinaToolsLemmatizer,      # Alma (Qabas lexicon) via SinaTools — aranorm[sinatools]
+    AlmaLemmatizer,           # alias of SinaToolsLemmatizer
+    CamelToolsLemmatizer,     # CAMeL Tools MLE disambiguator — aranorm[camel]
+    FarasaLemmatizer,         # QCRI Farasa via farasapy — aranorm[farasa]
+    LemmaResult,              # frozen dataclass: word, lemma, backend, pos, root
+    get_lemmatizer,           # get_lemmatizer(backend) -> BaseLemmatizer
+    available_lemmatizers,    # {backend: installed}
+    lemmatize,                # lemmatize(word_or_text, backend="builtin") -> str
+    lemmatize_words,          # lemmatize_words(words, backend="builtin") -> List[str]
+)
+
+AraNormLemmatizer().lemmatize("يكتبون")        # 'كتب'      (executed)
+AraNormLemmatizer().lemmatize("المدارس")        # 'مدرسة'     (executed)
+lemmatize("يقول")                               # 'قال'      (executed)
+lemmatize_words(["المدارس", "يكتبون"])           # ['مدرسة', 'كتب']  (executed)
+SinaToolsLemmatizer(task="full", flag="1")     # task: lemmatization | pos | root | full
+CamelToolsLemmatizer().lemmatize_words(["سوف", "نقرأ", "الكتب"])
+FarasaLemmatizer(binary_path="/path/to/FarasaLemmaJar.jar", interactive=False)
+lemmatize_detailed("يقول").to_dict()
+# {'word': 'يقول', 'lemma': 'قال', 'backend': 'builtin', 'pos': None, 'root': None}
+```
+
+Lemmatizer classes share the `BaseLemmatizer` interface: `lemmatize(word)`,
+`lemmatize_words(words)`, `lemmatize_text(text)`, `lemmatize_detailed(word)`
+and `is_available()`.
+
+`aranorm.stemming` — stemmers (`builtin`, `tashaphyne`, `arlstem`, `arlstem2`, `farasa`):
+
+```python
+from aranorm import (
+    AraNormLightStemmer,      # wraps aranorm.utils.stemmer.ArabicStemmer
+    TashaphyneStemmer,        # Taha Zerrouki's light stemmer — aranorm[tashaphyne]
+    ARLStemStemmer,           # NLTK ARLSTem — aranorm[arlstem]
+    ARLStem2Stemmer,          # NLTK ARLSTem2 (adds prefix/infix rules) — aranorm[arlstem]
+    FarasaStemmer,            # QCRI Farasa via farasapy — aranorm[farasa]
+    StemResult,              # frozen dataclass: word, stem, backend, root, prefix, suffix
+    get_stemmer,              # get_stemmer(backend) -> BaseStemmer
+    available_stemmers,       # {backend: installed}
+    stem_word,                # stem_word(word, backend="builtin") -> str
+    stem_words,              # stem_words(words, backend="builtin") -> List[str]
+    stem_text,               # stem_text(text, backend="builtin") -> str
+)
+
+AraNormLightStemmer().stem("المدارس")           # 'مدارس'    (executed)
+stem_word("المدارس")                            # 'مدارس'    (executed)
+stem_words(["المدارس", "يكتبون", "الدروس"])      # ['مدارس', 'يكتب', 'دروس']  (executed)
+stem_text("يكتبون الدروس بانتظام")               # 'يكتب دروس انتظام'  (executed)
+TashaphyneStemmer().stem("يكتبون")              # 'كتب'     (executed, Tashaphyne 0.3.6)
+ARLStemStemmer().stem("يكتبون")                 # 'يكتب'    (executed, NLTK)
+stem_detailed("يكتبون", backend="tashaphyne").to_dict()
+# {'word': 'يكتبون', 'stem': 'كتب', 'backend': 'tashaphyne', 'root': 'كتب',
+#  'prefix': 'ي', 'suffix': 'ون'}
+```
+
+Stemmer classes share the `BaseStemmer` interface: `stem(word)`,
+`stem_words(words)`, `stem_text(text)`, `stem_detailed(word)` and
+`is_available()`. Both registries raise `ValueError` on an unknown backend
+and `ImportError` with the exact `pip install aranorm[extra]` hint when the
+backend's dependency is missing (fail fast at construction).
+
+CLI: `aranorm lemmatize [--backend] [--json] [--list-backends]` and
+`aranorm stem [--backend] [--detail] [--json] [--list-backends]`.
+
+---
+
+## Exceptions
+
+All inherit from `AraNormError` (see the [hierarchy diagram](architecture.md#exception-hierarchy)):
+
+```python
+from aranorm import (
+    AraNormError, NormalizationError, DialectDetectionError, InvalidTextError,
+    ProcessorNotFoundError, IntegrationUnavailableError, ConfigurationError,
+    ProcessingTimeoutError, ProcessingCancelledError, DataLoadError,
+    BatchProcessingError, StreamingSessionError, CheckpointError,
+    StreamingSessionConflictError, StreamingSourceChangedError,
+)
+```
+
+---
+
+## Models
+
+Optional — require `[ml]` / `[camel]` extras (see the [Integrations guide](integrations.md)):
+
+```python
+from aranorm.models import CODAModel, MSAModel, DialectIDModel
+
+coda = CODAModel("CAMeL-Lab/arabart")   # any HF Seq2Seq; downloads on first use
+coda.normalize("شلونك اليوم") -> str
+
+msa = MSAModel("Helsinki-NLP/opus-mt-ar-ar")
+msa.normalize_batch([...]) -> List[str]
+
+did = DialectIDModel(supported_dialects=["EGY", "GLF"])   # needs aranorm[camel]
+did.predict("إزيك عامل إيه") -> ("EGY", 0.9)
+```

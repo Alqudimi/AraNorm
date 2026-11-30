@@ -1,0 +1,151 @@
+"""Regression tests for the canonical ``aranorm.analysis`` export surface.
+
+Ensures every analyzer family is importable from the package-level
+``aranorm.analysis`` namespace (110 names in ``__all__``) and that the
+result contract (``to_dict`` + ``to_json``) holds for all result types.
+"""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+import aranorm.analysis as analysis
+
+
+EXPECTED_GROUPS = {
+    # Core text analysis
+    "TextAnalyzer", "TextAnalysisResult", "WordFrequencyProfiler",
+    "WordFrequencyResult", "FrequencyEntry", "ComplexityAnalyzer",
+    "ComplexityResult", "analyze_complexity",
+    # Quality & correctness
+    "QualityScoreAnalyzer", "TextQualityScore", "ComponentScore",
+    "analyze_quality", "SpellingAnalyzer", "SpellingReport",
+    "SpellingCorrection", "analyze_spelling", "ArabicReadabilityAnalyzer",
+    "ReadabilityResult",
+    # Sentiment & emotion
+    "SentimentAnalyzer", "SentimentResult", "EmotionAnalyzer",
+    "EmotionAnalysisResult", "EmotionCounts", "analyze_emotions",
+    # Content extraction
+    "KeywordExtractor", "KeywordResult", "ArabicTextSummarizer",
+    "SummaryResult", "EntityAnalyzer", "EntityAnalysisResult", "EntitySpan",
+    "TopicClassifier", "TopicClassificationResult", "TopicScore",
+    "NumericAnalyzer", "NumericResult", "NumericSpan", "analyze_numeric",
+    # Comparison & diff
+    "TextComparator", "SimilarityResult", "TextSimilarityMatrix",
+    "SimilarityMatrixResult", "ClosestPair", "TextDiffReport",
+    "TextDiffResult", "DiffToken",
+    # Corpus analysis
+    "CorpusAnalyzer", "CorpusStopWordsBuilder", "BatchAnalyzer",
+    "BatchAnalysisReport", "QualityDistribution", "analyze_batch",
+    # Linguistic structure
+    "PronounAnalyzer", "PronounAnalysisResult", "CliticSegment",
+    "IdiomAnalyzer", "IdiomAnalysisResult", "IdiomSpan", "CoherenceAnalyzer",
+    "CoherenceScore", "CoherenceBreakdown", "analyze_coherence",
+    "AnaphoraAnalyzer", "AnaphoraResult", "AnaphoraMention",
+    "analyze_anaphora", "RootDensityAnalyzer", "RootDensityResult",
+    "analyze_root_density",
+    # Style & register
+    "StyleAnalyzer", "StyleAnalysisResult", "StyleSignals", "analyze_style",
+    "LoanwordAnalyzer", "LoanwordResult", "LoanwordSpan", "analyze_loanwords",
+    "QuotationAnalyzer", "QuotationResult", "QuotationSpan",
+    "analyze_quotations",
+    # Rhetorical analysis
+    "RhetoricalQuestionAnalyzer", "RhetoricalQuestionsResult",
+    "RhetoricalQuestion", "analyze_rquestions", "WordPlayAnalyzer",
+    "WordplayResult", "WordplayMention", "analyze_wordplay",
+    "ContrastAnalyzer", "ContrastResult", "ContrastPair", "analyze_contrast",
+    "FillerAnalyzer", "FillerResult", "FillerSpan", "RepetitionSpan",
+    "analyze_fillers", "RhythmAnalyzer", "RhythmResult", "SajPair",
+    "analyze_rhythm", "FigurateAnalyzer", "FigurativeResult",
+    "FigureOccurrence", "analyze_figurative",
+    # Unified profiling
+    "AnalysisProfiler", "ProfilerResult", "ProfilerInsight", "profile_text",
+}
+
+_TEXT = "العلم نور والجهل ظلام، فالصبر مفتاح الفرج."
+
+ANALYZER_RESULT_PAIRS = [
+    ("AnaphoraAnalyzer", "analyze_anaphora"),
+    ("ComplexityAnalyzer", "analyze_complexity"),
+    ("ContrastAnalyzer", "analyze_contrast"),
+    ("FigurateAnalyzer", "analyze_figurative"),
+    ("FillerAnalyzer", "analyze_fillers"),
+    ("LoanwordAnalyzer", "analyze_loanwords"),
+    ("NumericAnalyzer", "analyze_numeric"),
+    ("QuotationAnalyzer", "analyze_quotations"),
+    ("RhetoricalQuestionAnalyzer", "analyze_rquestions"),
+    ("RhythmAnalyzer", "analyze_rhythm"),
+    ("RootDensityAnalyzer", "analyze_root_density"),
+    ("WordPlayAnalyzer", "analyze_wordplay"),
+]
+
+
+def test_all_exports_complete() -> None:
+    missing = sorted(EXPECTED_GROUPS - set(analysis.__all__))
+    assert missing == []
+
+
+def test_all_exports_resolvable() -> None:
+    for name in analysis.__all__:
+        assert getattr(analysis, name) is not None
+
+
+def test_top_level_surface_unchanged() -> None:
+    import aranorm
+
+    # The documented "90 public exports" = 82 named exports + 8 public
+    # sub-modules (analysis, core, exceptions, lemmatization, processors,
+    # stages, stemming, utils). dir() may also pick up lazily-imported
+    # submodules from earlier test-module imports, so assert the subset,
+    # not exact dir() length.
+    named = set(aranorm.__all__) - {"__version__"}
+    submodules = {
+        "analysis", "core", "exceptions", "lemmatization",
+        "processors", "stages", "stemming", "utils",
+    }
+    public = {n for n in dir(aranorm) if not n.startswith("_")}
+    assert len(named) == 82
+    assert named <= public
+    assert submodules <= public
+    assert len(named | submodules) == 90
+
+
+@pytest.mark.parametrize("analyzer_name,function_name", ANALYZER_RESULT_PAIRS)
+def test_axis_family_short_import(analyzer_name: str, function_name: str) -> None:
+    """Every axis analyzer is importable from aranorm.analysis directly."""
+    analyzer_cls = getattr(analysis, analyzer_name)
+    one_shot = getattr(analysis, function_name)
+
+    result = one_shot(_TEXT)
+    assert result is not None
+    batch_result = analyzer_cls().analyze_batch([_TEXT, "الطالب في المدرسة."])
+    assert len(batch_result) == 2
+    payload = json.loads(result.to_json())
+    if hasattr(result, "label"):  # NumericResult is label-free by design
+        assert payload["label"] == result.label
+
+
+def test_every_result_has_dict_and_json() -> None:
+    """to_dict + to_json contract across the whole analysis family."""
+    results = [
+        analysis.TextAnalyzer().analyze(_TEXT),
+        analysis.SentimentAnalyzer().analyze("المنتج رائع جداً"),
+        analysis.ArabicReadabilityAnalyzer().analyze(_TEXT),
+        analysis.KeywordExtractor().extract(_TEXT),
+        analysis.ArabicTextSummarizer().summarize(_TEXT + " النتيجة واضحة."),
+        analysis.TextComparator().compare(_TEXT, _TEXT),
+        analysis.NumericAnalyzer().analyze("بلغت الأرباح 1.5 مليون دولار"),
+        analysis.QualityScoreAnalyzer().analyze(_TEXT),
+        analysis.SpellingAnalyzer().analyze(_TEXT),
+        analysis.AnalysisProfiler().profile(_TEXT),
+        analysis.BatchAnalyzer().analyze([_TEXT]),
+    ]
+    for analyzer_name, _ in ANALYZER_RESULT_PAIRS:
+        results.append(getattr(analysis, analyzer_name)().analyze(_TEXT))
+
+    for result in results:
+        payload = result.to_dict()
+        assert isinstance(json.loads(result.to_json()), dict)
+        assert isinstance(payload, dict)

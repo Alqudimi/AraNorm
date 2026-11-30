@@ -127,7 +127,9 @@ class TextChunker:
 
         current_tokens: List[str] = []
         char_offset = 0
+        last_chunk_start = 0
         chunk_idx = 0
+        retry_after_yield = False
         i = 0
         while i < len(units):
             unit = units[i]
@@ -135,8 +137,22 @@ class TextChunker:
 
             if len(current_tokens) + len(unit_tokens) > self.max_tokens:
                 if current_tokens:
+                    # When the overlap tail carried from the just-yielded chunk
+                    # plus this unit still cannot fit into one chunk, drop the
+                    # overlap context and hard-split the unit. Without this,
+                    # the same unit would be retried forever
+                    # (yield -> keep tail -> retry -> yield -> ...).
+                    if (
+                        retry_after_yield
+                        and self.overlap_tokens > 0
+                        and self.overlap_tokens + len(unit_tokens) > self.max_tokens
+                    ):
+                        current_tokens = []
+                        continue
                     chunk_text = " ".join(current_tokens)
-                    start = text.find(current_tokens[0], char_offset)
+                    start = self._locate(
+                        text, current_tokens[0], char_offset, last_chunk_start
+                    )
                     end = start + len(chunk_text)
                     yield TextChunk(
                         text=chunk_text,
@@ -146,12 +162,15 @@ class TextChunker:
                         token_count=len(current_tokens),
                     )
                     chunk_idx += 1
+                    last_chunk_start = start
                     char_offset = end
                     # Overlap: keep tail tokens for next chunk
                     if self.overlap_tokens > 0:
                         current_tokens = current_tokens[-self.overlap_tokens :]
+                        retry_after_yield = True
                     else:
                         current_tokens = []
+                        retry_after_yield = False
                     # Don't advance i — retry the same unit with overlap context
                     continue
                 else:
@@ -160,7 +179,9 @@ class TextChunker:
                         batch = unit_tokens[: self.max_tokens]
                         unit_tokens = unit_tokens[self.max_tokens :]
                         chunk_text = " ".join(batch)
-                        start = text.find(batch[0], char_offset)
+                        start = self._locate(
+                            text, batch[0], char_offset, last_chunk_start
+                        )
                         end = start + len(chunk_text)
                         yield TextChunk(
                             text=chunk_text,
@@ -170,16 +191,19 @@ class TextChunker:
                             token_count=len(batch),
                         )
                         chunk_idx += 1
+                        last_chunk_start = start
                         char_offset = end
+                    retry_after_yield = False
                     i += 1
                     continue
 
             current_tokens.extend(unit_tokens)
+            retry_after_yield = False
             i += 1
 
         if current_tokens:
             chunk_text = " ".join(current_tokens)
-            start = text.find(current_tokens[0], char_offset)
+            start = self._locate(text, current_tokens[0], char_offset, last_chunk_start)
             end = start + len(chunk_text)
             last = TextChunk(
                 text=chunk_text,
@@ -190,6 +214,26 @@ class TextChunker:
                 is_last=True,
             )
             yield last
+
+    @staticmethod
+    def _locate(text: str, token: str, char_offset: int, last_chunk_start: int) -> int:
+        """Find the character position of *token* in *text*.
+
+        Searches forward from ``char_offset`` first. When overlap tokens are
+        carried into a new chunk they occur *before* ``char_offset``, so the
+        search falls back to the start of the previous chunk and finally to
+        the beginning of the text. The result is always clamped inside the
+        text so callers never receive ``-1`` (previously returned when
+        ``str.find`` failed from ``char_offset``).
+        """
+        start = text.find(token, char_offset)
+        if start == -1 and last_chunk_start < char_offset:
+            start = text.find(token, last_chunk_start)
+        if start == -1:
+            start = text.find(token)
+        if start == -1:
+            start = max(0, min(char_offset, len(text) - 1))
+        return start
 
     @staticmethod
     def _split_sentences(text: str) -> List[str]:

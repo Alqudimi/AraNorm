@@ -110,6 +110,12 @@ class SummaryResult:
             "top_keywords": list(self.top_keywords),
         }
 
+    def to_json(self, indent: int = 2, ensure_ascii: bool = False) -> str:
+        """Return the result as a ready-to-write JSON string."""
+        import json
+
+        return json.dumps(self.to_dict(), indent=indent, ensure_ascii=ensure_ascii)
+
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "SummaryResult":
         """Reconstruct a result from :meth:`to_dict` output."""

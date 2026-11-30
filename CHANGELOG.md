@@ -1,483 +1,715 @@
 # Changelog
 
-All notable changes to AraNorm will be documented in this file.
+All notable changes to AraNorm are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.15.0] — Round 24: Rhetorical & Cohesion Expansion
+## [1.16.0] — 2026-11-30
+
+Lemmatization & stemming release: two new top-level modules, six optional
+dictionary backends, two CLI commands, and a fully execution-verified
+bilingual guide. Minor version bump: new public API surface.
+
+### Added
+- **`aranorm.lemmatization` — lemmatization with four backends.** New
+  built-in `AraNormLemmatizer`: deterministic light lemmatizer with
+  exception lexicons (function words, ~50 suppletive verb forms like
+  `يقول → قال`, ~45 broken plurals like `مدارس → مدرسة`), guarded clitic
+  stripping, iterative tense-prefix stripping with a frequent-word
+  keep-list, and one-suffix inflection stripping. Zero dependencies,
+  every rule locked by tests.
+- **`aranorm.stemming` — stemming with five backends.** `AraNormLightStemmer`
+  (wraps the existing ISRI/light10-style `ArabicStemmer`), plus adapters for
+  **Tashaphyne** (stem + root + prefix + suffix in one call), **ARLSTem**
+  and **ARLSTem2** (NLTK), and **Farasa**.
+- **Dictionary-backed lemmatization adapters**: `SinaToolsLemmatizer`
+  (alias `AlmaLemmatizer` — the Alma lemmatizer of the Qabas lexicon,
+  Birzeit University, exposed through the SinaTools `morph_analyzer` API),
+  `CamelToolsLemmatizer` (CAMeL Tools MLE disambiguator; sentence-level
+  context-aware lemmas, lazy model construction, zero-analysis fallback),
+  and `FarasaLemmatizer` (farasapy wrapper with `binary_path` passthrough).
+  All adapters fail fast at construction with the exact
+  `pip install aranorm[extra]` hint, and every dependency-missing error
+  message was executed and verified.
+- **Common result types**: `LemmaResult` (word, lemma, backend, pos, root)
+  and `StemResult` (word, stem, backend, root, prefix, suffix), both
+  frozen dataclasses with `to_dict()`/`to_json()`.
+- **Registry & convenience API**: `get_lemmatizer` / `get_stemmer`
+  (with aliases `"aranorm"`, `"sinatools"`, `"camel-tools"`),
+  `available_lemmatizers()` / `available_stemmers()`, and one-call
+  `lemmatize`, `lemmatize_words`, `stem_word`, `stem_words`, `stem_text`.
+- **CLI**: `aranorm lemmatize` and `aranorm stem` with `--backend`,
+  `--json`, `--detail` (stem) and `--list-backends` — 46 subcommands total.
+- **Extras**: `lemmatization` (sinatools + camel-tools + farasapy),
+  `stemming` (tashaphyne + nltk + farasapy), plus single-backend extras
+  `sinatools`, `farasa`, `tashaphyne`, `arlstem`; `full` extended too.
+- **Top-level exports grow from 67 to 90** (82 named exports + 8 public
+  sub-modules; `aranorm.lemmatization` and `aranorm.stemming` are the two
+  new public sub-modules).
+- **`docs/lemmatization-stemming.md` + full Arabic mirror** — 16-section
+  guide: stem vs lemma vs root, quick start, factories, detailed results,
+  install matrix, per-backend chapters (Alma/Qabas, CAMeL Tools, Tashaphyne,
+  ARLSTem/ARLSTem2, Farasa), the built-in algorithm and its honest limits,
+  backend-selection table, CLI, performance, FAQ. Built-in and installed
+  backend outputs executed against the release (Tashaphyne 0.3.6, NLTK);
+  heavyweight-backend examples quoted verbatim from their official
+  documentation and marked as such.
+- `tests/test_lemmatization.py` + `tests/test_stemming.py` — 79 tests:
+  verified built-in outputs, real installed-backend runs, monkeypatched
+  adapter contracts, farasapy guard-error reproduction, registry and
+  serialization contracts.
+
+### Fixed
+- **Real NLTK-corpus bug in the stop-words integration**:
+  `NLTKStopWordsAdapter.merge_with_nltk` caught `OSError` for a missing
+  corpus, but NLTK actually raises `LookupError` — with NLTK installed
+  but the stopwords corpus absent, `register_with_nltk()` crashed instead
+  of falling back to AraNorm's own words. Now catches both (executed:
+  register_with_nltk returns the 2449 sorted AraNorm words without any
+  corpus download).
+- Two dependency-missing tests (`nltk`, `spaCy` stop-word adapters) relied
+  on the packages being absent from the environment; they now simulate
+  absence explicitly and stay hermetic in any environment (NLTK is now a
+  legitimate optional dependency for the ARLSTem stemmers).
+- **Pre-existing docstring bug**: `aranorm.utils.stemmer` claimed
+  `stem_sentence("يكتبون الدروس بانتظام") == 'يكتب درس انتظام'`; the real
+  output is `'يكتب دروس انتظام'` (الدروس → دروس, not درس). All three
+  docstring claims corrected to the executed output.
+- README: FAQ extras were mangled to `` `l]` `` in two places (should be
+  `[ml]`); fixed. A plain-text **PyPI project page URL**
+  (<https://pypi.org/project/aranorm/>) now sits under the badges — the
+  badge links render as images and some visitors guessed the URL without
+  the `/project/` path and hit a 404.
+
+### Verified
+- Full test suite: 2403 passed, 3 skipped, 0 failed (79 new tests).
+- Every documented built-in output executed: `lemmatize("يكتبون") → "كتب"`,
+  `lemmatize("المدارس") → "مدرسة"`, `lemmatize("يقول") → "قال"`,
+  `stem_word("المدارس") → "مدارس"`,
+  `stem_text("يكتبون الدروس بانتظام") → "يكتب دروس انتظام"`,
+  Tashaphyne `stem("يكتبون") → "كتب"` with root/prefix/suffix, ARLSTem
+  `stem("يكتبون") → "يكتب"`, and both CLI commands with `--json`,
+  `--detail` and `--list-backends`.
+
+## [1.15.7] — 2026-11-30
+
+Analysis-toolkit consistency release: the entire analyzer family is now
+importable from one namespace, every result serializes to JSON, and the API
+reference documents the complete `aranorm.analysis` surface.
+
+### Added
+- **One import path for the whole analysis family** — the 46 previously
+  deep-only names are now re-exported from `aranorm.analysis`:
+  `AnaphoraAnalyzer`/`AnaphoraResult`/`AnaphoraMention`/`analyze_anaphora`,
+  `ComplexityAnalyzer`/`ComplexityResult`/`analyze_complexity`,
+  `ContrastAnalyzer`/`ContrastResult`/`ContrastPair`/`analyze_contrast`,
+  `FigurateAnalyzer`/`FigurativeResult`/`FigureOccurrence`/`analyze_figurative`,
+  `FillerAnalyzer`/`FillerResult`/`FillerSpan`/`RepetitionSpan`/`analyze_fillers`,
+  `LoanwordAnalyzer`/`LoanwordResult`/`LoanwordSpan`/`analyze_loanwords`,
+  `NumericAnalyzer`/`NumericResult`/`NumericSpan`/`analyze_numeric`,
+  `QuotationAnalyzer`/`QuotationResult`/`QuotationSpan`/`analyze_quotations`,
+  `RhetoricalQuestionAnalyzer`/`RhetoricalQuestionsResult`/`RhetoricalQuestion`/`analyze_rquestions`,
+  `RhythmAnalyzer`/`RhythmResult`/`SajPair`/`analyze_rhythm`,
+  `RootDensityAnalyzer`/`RootDensityResult`/`analyze_root_density`,
+  `WordPlayAnalyzer`/`WordplayResult`/`WordplayMention`/`analyze_wordplay`,
+  plus `QualityScoreAnalyzer`/`TextQualityScore`/`ComponentScore`/`analyze_quality`,
+  `SpellingAnalyzer`/`SpellingReport`/`SpellingCorrection`/`analyze_spelling`,
+  and `BatchAnalyzer`/`BatchAnalysisReport`/`QualityDistribution`/`analyze_batch`.
+  `aranorm.analysis.__all__` grows from 37 to **110 verified names**; the
+  top-level package surface is unchanged (67 public exports).
+- **`to_dict()` + `to_json()` on every analysis result** — added `to_json()`
+  to `FigurativeResult`, `NumericResult`, `RhythmResult`, `SentimentResult`,
+  `ReadabilityResult`, `SimilarityResult`, `SummaryResult`; added both
+  `to_dict()` and `to_json()` to `KeywordResult` and `TextAnalysisResult`
+  (with JSON-safe set/tuple conversion). Verified by a JSON round-trip across
+  all 32 top-level result types.
+- `tests/test_analysis_exports.py` — 16 regression tests locking the
+  110-name export surface and the result serialization contract.
+- `docs/api.md` + `docs/ar/api.md` — new section "The `aranorm.analysis`
+  namespace" listing all 110 names in ten verified groups (counts match
+  `__all__` exactly, checked programmatically).
+- README FAQ entry: how to analyze Arabic text (sentiment, quality,
+  keywords, rhetoric) from the single `aranorm.analysis` import path.
+
+### Fixed
+- `docs/analysis.md` + `docs/ar/analysis.md`: `contrast_pairs_count` is a
+  **property**, not a method — the documented `contrast_pairs_count()` call
+  would have raised `TypeError`; corrected in both languages.
+- All 22 deep-import examples across `docs/analysis.md`, `docs/ar/analysis.md`,
+  `docs/cookbook.md`, `docs/ar/cookbook.md`, `docs/getting-started.md`,
+  `docs/ar/getting-started.md` and `README.md` canonicalized to
+  `from aranorm.analysis import ...` (the deep per-module path still works).
+- Result-method claims corrected: `NumericResult`/`ReadabilityResult`/
+  `SentimentResult`/`SimilarityResult`/`SummaryResult` now documented with
+  the `to_json()` they actually expose.
+- Section-10 examples re-executed against the package: inversion count,
+  jinās tām pair (`العلم`/`والعمل`), contrast pair labels, sajʿ shared stem,
+  ṭibāq counts, root density fields — all outputs confirmed real.
+
+### Docs
+- `llms.txt`: precise toolkit numbers (110-name namespace, 34 analyzer
+  engines + 19 one-shot functions, `to_dict`/`to_json` contract); updated
+  API-reference and analysis-toolkit descriptions.
+- `llms-full.txt` regenerated (33 docs flattened) at the new version.
+
+## [1.15.6] — 2026-11-30
+
+Error-handling documentation release: a complete, execution-verified guide to
+every exception AraNorm can raise, plus the error surfaces of the CLI and the
+HTTP server.
+
+### Added
+- `docs/error-handling.md` + full Arabic mirror `docs/ar/error-handling.md`
+  — a new guide covering the entire error story: the verified exception
+  hierarchy with the stdlib base mixing, the `AraNormError` umbrella pattern,
+  `InvalidTextError` (type/null-byte/length messages), the
+  `ConfigurationError` family (PipelineSpec tampering detection, byte limits,
+  stop-words invariants), an honest section on the *plain* `ValueError`
+  validations AI tools commonly mislabel (presets, dialect targets, stop-word
+  modes, builder kwargs, `ResourceLimits` constructor, frozen limits),
+  `ProcessorNotFoundError` with the "Available:" list, the three batch
+  policies (**the default is `fail_fast`**, not collect — documented with a
+  real `BatchProcessingError` showing `failed_indices`/`errors`/`results`),
+  three verified recovery patterns (`on_error` fallback, `process_batch_retry`
+  report, skip-and-reconcile), cooperative cancellation, the streaming error
+  family (lock conflict, three distinct `CheckpointError` messages,
+  mid-run `StreamingSourceChangedError`), `IntegrationUnavailableError` with
+  all six extras messages verified live, the model-backed
+  `NormalizationError`/`DialectDetectionError` code paths, the reserved
+  `DataLoadError`/`ProcessingTimeoutError` (exported, no internal raise site
+  — documented honestly), CLI exit codes 0/1/2 with verbatim messages, the
+  HTTP server's JSON error envelope (400/413/415/422/404) and health
+  endpoints, a 20-row message→meaning→fix decision table, and nine
+  anti-patterns for AI-generated code. Every output in the guide was executed
+  against the release; the runtime-reload nuance (`reload_from_spec_file`
+  returns a `ReloadResult` instead of raising) is documented with real values.
+- `llms.txt`: the error-handling guide added to Core references;
+  `llms-full.txt` regenerated with the new guide (32 docs flattened).
+- Docs indexes (`docs/index.md`, `docs/ar/index.md`) list the new guide and
+  gain an "exceptions & failure modes" row in the start-here tables
+  (31 guides per language).
+- README: an Error Handling row in the docs table, an error-handling bullet
+  in the AI-assistants section, and a new FAQ entry on batch item failure
+  handling (default `fail_fast` vs. collect/skip/on_error/retry).
+
+### Changed
+- Version strings updated to 1.15.6 across `pyproject.toml`,
+  `CITATION.cff`, `__version__`, the README citation example, and the
+  documentation.
+
+## [1.15.5] — 2026-11-30
+
+Utilities-documentation release: a full scenario guide for `aranorm.utils`,
+plus two real chunker bug fixes found while verifying it.
+
+### Added
+- `docs/utils.md` + full Arabic mirror `docs/ar/utils.md` — a new guide
+  covering the entire `aranorm.utils` toolbox: an import map (top-level
+  vs. submodule-only names), tokenization (`word_tokenize` /
+  `sent_tokenize` / `ArabicTokenizer` / `Token` / `Sentence`), stemming
+  and root extraction with honest limits, language and script detection
+  (`detect_language`, `LanguageDetector.detect_detailed`, the script
+  predicates), one-line normalization helpers with precision notes, text
+  statistics (`compute_stats` / `TextStats` 19 fields, `compare_stats`),
+  chunking for LLMs and RAG (`chunk_text`, `TextChunker` / `TextChunk`,
+  overlap semantics in sentence and word modes, a normalize-then-chunk
+  recipe), n-grams, fuzzy matching (`levenshtein`, `fuzzy_match`,
+  `fuzzy_search`, `FuzzyArabicMatcher`, `canonical_form` /
+  `blended_similarity` / `jaccard_ngrams`), keyboard-layout repair
+  (`ArabicKeyboardFixer`, reverse direction, per-word reports),
+  `NormalizationCache`, `BatchExporter` / `StreamingBatchExporter` /
+  `export_jsonl` (including which methods respect `fields`), progress
+  callbacks, `validate_text`, dialect depth (`analyze_dialect`), and the
+  shared `patterns` / `constants`. Every output in the guide was executed
+  against the release.
+- README: a Utilities Toolbox row in the docs table, a utilities bullet
+  in the AI-assistants section, and a new FAQ entry on chunking Arabic
+  text for embedding models.
+- `llms.txt`: the utilities guide added to Core references;
+  `llms-full.txt` regenerated with the new guide (31 docs flattened).
+- Docs indexes (`docs/index.md`, `docs/ar/index.md`) list the new guide
+  (30 guides per language).
+
+### Fixed
+- `utils/chunker.py`: `chunk_text(..., overlap_tokens>0)` could enter an
+  infinite loop and grow memory without bound when the overlap tail plus
+  the next sentence exceeded `max_tokens` (each retry re-yielded the same
+  chunk). The chunker now drops the overlap context and hard-splits the
+  long unit instead; no token is lost. Three regression tests added.
+- `utils/chunker.py`: with `respect_sentences=False` and overlap,
+  `TextChunk.char_start` could become `-1` when `str.find` failed from
+  the moving offset. The position lookup now falls back to the previous
+  chunk's start and always stays inside the text. Regression tests added.
+
+### Changed
+- Version strings updated to 1.15.5 across `pyproject.toml`,
+  `CITATION.cff`, `__version__`, and the documentation.
+
+## [1.15.4] — 2026-11-29
+
+AI-visibility release: AraNorm's documentation is now directly ingestible
+by AI assistants and coding agents.
+
+### Added
+- `llms.txt` (repo root) — a curated, llmstxt.org-style index of the whole
+  library: identity card, verified quick start, and a task-oriented map of
+  every guide, so LLM-based tools can discover and use AraNorm from one file.
+- `llms-full.txt` (repo root) — the entire English documentation set
+  (README + 30 guides, ~703 KB) flattened into a single file with a
+  machine-oriented header, for one-context ingestion by AI tools.
+  Generated by the new `scripts/build_llms_full.py` (`make llms`), which
+  fails loudly if a doc goes missing; shipped in the sdist alongside
+  `llms.txt`.
+- `docs/ai-assistants.md` + full Arabic mirror `docs/ar/ai-assistants.md` —
+  a new guide for AI assistants, coding agents, and RAG pipelines: why
+  normalization raises LLM quality on Arabic, five integration patterns
+  (normalize-before-analysis, normalization-as-a-tool with a copy-paste
+  OpenAI/Anthropic-style tool schema, sidecar HTTP service, CLI in agent
+  shell pipelines, batch/streaming preprocessing for fine-tuning), a
+  preset-by-downstream-task decision table, an honest Arabizi expectations
+  section, the machine-readable contract (package/import/entrypoints/
+  stability/determinism), six anti-patterns, and a three-line minimal
+  integration. All outputs shown were executed against the release.
+- README: new "For AI assistants & agents" section (llms.txt / llms-full.txt
+  entry points) and a bilingual FAQ answering the queries users actually
+  ask AI tools ("best Python library for Arabic normalization", "convert
+  Arabizi", "remove Arabic stop words", ...).
+- 10 new PyPI keywords (`arabic-language`, `arabic-normalizer`,
+  `codafication`, `arabic-stemming`, `language-detection`,
+  `text-preprocessing`, `llm`, `llm-preprocessing`, `rag`, `ai-agents`).
+
+### Fixed
+- `docs/processors-reference.md` / Arabic mirror: the StopWordsStage
+  activation condition referenced a non-existent `config.remove_stop_words`
+  flag; it now shows the real API —
+  `PipelineConfig(stop_words_config=StopWordsConfig(mode="remove"))`.
+
+### Changed
+- Version strings updated to 1.15.4 across `pyproject.toml`, `CITATION.cff`,
+  `__version__`, and the documentation.
+- Documentation indexes (`docs/index.md`, `docs/ar/index.md`) list the new
+  guide (29 guides) and the AI-assistant entry row.
+
+## [1.15.3] — 2026-11-29
+
+Documentation-completeness release: the public API reference now covers
+100 % of the package's public surface.
+
+### Added
+- `docs/api.md` rewritten as a truly complete API reference: a full symbol
+  index of every public export (all 67 public names incl. the six public
+  sub-modules), plus brand-new verified sections — analysis entry points
+  (`analyze_batch`/`BatchAnalyzer`/`BatchAnalysisReport`/`QualityDistribution`,
+  `analyze_quality`/`QualityScoreAnalyzer`/`TextQualityScore`/`ComponentScore`
+  with the exact component weights, `analyze_spelling`/`SpellingAnalyzer`/
+  `SpellingReport`/`SpellingCorrection`), `Processor` (ABC) with a custom-
+  processor recipe, `ProcessorContext` with verified member semantics,
+  `PluginDiscoveryFailure` with a strict `from_dict` round-trip, `ReloadResult`
+  and `RuntimeHealth` field tables, and a Public-constants section pinning all
+  six module-level constants (`CHECKPOINT_SCHEMA_VERSION`,
+  `PIPELINE_SPEC_SCHEMA_VERSION`, `DEFAULT_CHECKPOINT_MAX_BYTES`,
+  `DEFAULT_FINGERPRINT_CHUNK_BYTES`, `DEFAULT_MAX_SPEC_BYTES`,
+  `DEFAULT_SESSION_LOCK_SUFFIX`) with their exact values. Every output shown
+  was captured by running the released code. Full Arabic mirror at
+  `docs/ar/api.md`.
+- `docs/processors-reference.md` / `docs/ar/processors-reference.md`: a
+  `StopWordsResult` result-object section (all eight fields, JSON-serialization
+  note, its location inside `NormalizationResult.processing_metadata`).
+
+### Changed
+- Version strings across package metadata and documentation updated to
+  1.15.3 (`pyproject.toml`, `CITATION.cff`, `__version__`, docs).
+- Fixed stale streaming anchor in `docs/api.md` (`#streaming-1` → `#streaming`)
+  and pointed the spelling cross-reference to the real `analysis.md` section.
+
+## [1.15.2] — 2026-11-29
+
+Documentation-expansion release.
+
+### Added
+- `docs/processors-reference.md` — a deep per-processor reference covering
+  all 43 processor classes plus the two base classes: purpose, registered
+  name, every constructor option, verified input/output examples (captured
+  by running the code against this release), edge cases, and pipeline
+  placement, with a decision table for choosing processors and ordering
+  rules. Full Arabic mirror at `docs/ar/processors-reference.md`.
+- `version` and `date-released` fields added to `CITATION.cff`.
+
+### Changed
+- Version strings across the documentation updated to 1.15.2; the
+  installed-package smoke test now asserts the version dynamically instead
+  of a hard-coded value.
+
+## [1.15.1] — 2026-11-28
+
+Documentation-expansion and bug-fix release.
+
+### Added
+- Ten new English guides — Dialects & Codafication, Arabizi, ML Models &
+  Optional Backends, HTTP Server & REST API, Bundled Data Files, Cookbook
+  (101 verified recipes), Developer Guide, Testing Guide, Security &
+  Hardening, and a 159-term bilingual Glossary — bringing `docs/` to 28
+  guides.
+- Complete Arabic documentation: every guide now has a full Arabic mirror
+  under `docs/ar/` (28 guides + index) with identical structure and code
+  samples.
+- Ten new runnable examples (`examples/11`–`20`) covering dialect
+  identification and codafication, Arabizi, the analyzer toolbox, text
+  comparison, exporters and reports, caching and performance, utilities,
+  error handling and retries, the HTTP server, and the CLI.
+- `StopWordsResult.to_dict()` — a JSON-serializable view of the detailed
+  stop-words result (sets become sorted lists).
+
+### Fixed
+- JSON serialization with stop words enabled: `NormalizationResult.to_dict()`
+  / `to_json()` — and therefore the HTTP server's `/v1/normalize`,
+  `/v1/batch`, and `/v1/stream` — no longer raise
+  `Object of type StopWordsResult is not JSON serializable` when the
+  pipeline enables stop words (e.g. the `social_media` preset). The
+  `StopWordsResult` embedded in `processing_metadata` now serializes as a
+  plain JSON object.
+- `PipelineConfig` now honours its documented contract — any field passed
+  explicitly always wins over preset defaults. Previously preset-owned
+  flags silently shadowed constructor arguments
+  (`PipelineConfig(preset="social_media", clean_emojis=False)` kept
+  `clean_emojis=True`). The same guarantee now holds for
+  `from_preset(..., **overrides)`, `copy_with(...)`, `from_dict()`
+  round-trips, and `dataclasses.replace(...)`.
+- `PipelineConfig.copy_with(stop_words_config=...)` and
+  `copy_with(resource_limits=...)` now accept instances directly
+  (previously raised `TypeError`).
+- `ArabicKeyboardFixer` docstring examples now match real output
+  (`"a;v hgp]de"` → `"شكر الحديث"`), with new guidance for
+  `preserve_numbers=False` on Arabic number-row repairs.
+- Corrected the 1.15.0 changelog entry that announced a `wordplay` CLI
+  command (the analyzer ships; the subcommand does not exist yet).
+
+### Changed
+- Documentation-wide refresh: version references point at 1.15.1 and
+  CLI-command counts are normalized to the real 44.
+
+## [1.15.0] — 2026-11-28
+
+First public release on PyPI.
 
 ### Added
 - `RhetoricalQuestionAnalyzer` / `analyze_rquestions`: Arabic interrogative
   detection covering inversion particles (أليس، ألم، ألا، أما، أليسوا),
   two-word inversion heads (ألم يكن), attached-hamza proclitics (أَ + verb),
   neutral-particle direct questions (هل + ؟), discourse-question markers
-  (بأي، لماذا، كيف تظن، من ذا), and bare question sentences (inversion or
-  terminal ؟). Reports per-question spans with types, inversion/direct/
-  marker counts, question density per 100 words, and an
-  `interrogative-rich / moderate / plain` label (CLI: `rquestions`).
+  (بأي، لماذا، كيف تظن، من ذا), and bare question sentences. Reports
+  per-question spans with types, inversion/direct/marker counts, question
+  density per 100 words, and an `interrogative-rich / moderate / plain`
+  label (CLI: `rquestions`).
 - `AnaphoraAnalyzer` / `analyze_anaphora`: cross-sentence cohesion engine
   tracking attached clitic pronouns (ـه، ـها، ـهم، نا...), independent
   pronouns (هو، هي، نحن...), demonstratives (هذا، تلك، أولئك), relative
   links (الذي، التي، الذين), and lexical re-mentions across sentence
   windows. Reports a variety-weighted cohesion score (0–1), reference
   density, mention spans, and a `tightly-cohesive / moderate / loose`
-  label, with verbal-pattern ي exclusions to avoid false clitic hits on
-  forms like يمشي/يرمي/يبني (CLI: `anaphora`).
-- `WordPlayAnalyzer` / `analyze_wordplay`: Arabic wordplay detection
-  built on consonant-skeleton phonetic similarity: jinās tām (exact
-  skeleton match) and jinās nāqiṣ (similarity ≥ 0.8), saj' via
-  sentence-final rhyme runs (suffix-rhyme on the last skeleton letters),
-  and pun words flanked by two distinct near-skeleton neighbours. Reports
-  typed mention spans, tām/nāqiṣ pair lists, saj line counts, pun words,
-  wordplay density per 100 words, and a `playful / moderate / literal`
-  label (CLI: `wordplay`).
+  label (CLI: `anaphora`).
+- `WordPlayAnalyzer` / `analyze_wordplay`: Arabic wordplay detection built
+  on consonant-skeleton phonetic similarity: jinās tām (exact skeleton
+  match), jinās nāqiṣ (similarity ≥ 0.8), saj' via sentence-final rhyme
+  runs, and pun words flanked by two distinct near-skeleton neighbours.
 - `NumericAnalyzer` now classifies written ordinals (الأول، الثانية،
-  العشرين...) as a new `ordinal` span category with `ordinal_count` in
-  the result payload.
+  العشرين...) as a new `ordinal` span category.
 - `QualityScoreAnalyzer` gained an eighth component `rhetorical_depth`
   (weight 0.03) blending rhetorical-questioning intensity with
-  cross-sentence cohesion; remaining component weights rebalanced so the
-  composite still sums to 1.00.
+  cross-sentence cohesion.
 
 ### Changed
 - `AnalysisProfiler` now ships **22 axes** (was 19) adding `rquestions`,
-  `anaphora` and `wordplay`, plus cross-signal insights:
-  `interrogative_rich`, `tightly_cohesive`/`loose_cohesion`, and
-  `wordplay_present`.
-- Version bumped to 1.15.0; existing tests migrated to the 22-axis /
-  8-component architecture; `make verify` (Black, Flake8, Mypy) clean.
+  `anaphora` and `wordplay`, plus cross-signal insights.
+- Packaging modernized to PEP 621 / PEP 639: SPDX license expression,
+  verified publisher metadata, and a clean sdist manifest.
+- Repository restructured for the public PyPI launch: consolidated
+  documentation under `docs/`, expanded examples, community health files,
+  and automated release publishing via GitHub Actions (Trusted Publishing).
 
-## [1.14.0] — Round 23: Contrast, Filler & Complexity Expansion
+### Fixed
+- `ConfigReloadWatcher` now detects same-tick config rewrites on filesystems
+  with coarse mtime granularity by comparing `(mtime, size)` instead of mtime
+  alone — previously a config edit landing in the same timestamp tick as the
+  previous write could be missed by the hot-reload watcher.
+
+## [1.14.0]
 
 ### Added
-- `ContrastAnalyzer` / `analyze_contrast`: antithesis (tibaq-mazji) detection
-  engine with a 158-pair Arabic antonym lexicon; reports contrast pairs with
-  conjunctive-prefix and definite-article normalisation, a 10-word window for
-  cross-sentence pairing, pair density, and a
+- `ContrastAnalyzer` / `analyze_contrast`: antithesis (ṭibāq) detection
+  with a 158-pair Arabic antonym lexicon; reports contrast pairs with
+  conjunctive-prefix and definite-article normalization, a 10-word window
+  for cross-sentence pairing, pair density, and a
   `contrastive / moderate / neutral` label (CLI: `contrast`).
-- `FillerAnalyzer` / `analyze_fillers`: Arabic filler-phrase detector covering
-  discourse fillers (في الحقيقة، بصراحة، بكل صراحة، بكل تأكيد، بلا شك، لا شك
-  أن، مثلا، يعني، من ناحية، من جهة أخرى...) plus verbatim word-repetition
-  detection, reporting filler spans, repetition spans, both densities, and a
+- `FillerAnalyzer` / `analyze_fillers`: Arabic filler-phrase detector
+  covering discourse fillers (في الحقيقة، بصراحة، بكل صراحة، بلا شك...)
+  and defective immediate word repetitions, with density thresholds and a
   `filler_heavy / moderate / clean` label (CLI: `fillers`).
-- `ComplexityAnalyzer` / `analyze_complexity`: morphological complexity profiler
-  computing average/max word length over diacritic-stripped letters, fused-word
-  ratio (attached pronouns/clitics), the share of long words, and a length
-  distribution histogram; reports a `complex / moderate / simple` label
-  (CLI: `complexity`).
-- `NumericAnalyzer` extended with a `time_expression` category: clock times
-  (الساعة ٥:٣٠), named hours (الساعة العاشرة مساءً), past/future period shifts
-  (أسبوعاً الماضي، الشهر القادم) and anchored periods of day (صباح اليوم، عشية).
-- `QualityScoreAnalyzer` extended with a seventh component,
-  `structural_balance` (parallel sentence balance via the rhythm engine,
-  average clause length dispersion), with weights redistributed to sum to
-  1.00: spelling 0.27, consistency 0.23, lexical_balance 0.20, readability
-  0.10, diacritics 0.05, rhetorical_richness 0.08, structural_balance 0.07.
-- `AnalysisProfiler` expanded from 16 to **19 axes** (`contrast`, `fillers`,
-  `complexity`) with three new cross-signal insights:
-  `contrastive_style`, `filler_heavy`, `complex_hard_to_read`.
+- `ComplexityAnalyzer` / `analyze_complexity`: morphological complexity
+  profile via word-length distribution and fused-clitic length ratio, with
+  a `complex / moderate / simple` label (CLI: `complexity`).
 
-### Changed
-- Version bumped to 1.14.0; existing tests migrated to the 19-axis /
-  7-component architecture; total branch coverage at 98% (>=95% target).
-
-## [1.13.0] — Round 22: Discourse & Lexical Stratigraphy
+## [1.13.0]
 
 ### Added
-- `QuotationAnalyzer` / `analyze_quotations`: quotation-environment analysis that
-  detects paired quotation marks in Arabic typography (`«»` / `""` / `'...'`) as well
-  as reporting verbs of direct speech, reporting a per-text quotation ratio,
-  per-category counts, positional spans, and a `quoted / partially_quoted / plain`
-  label (CLI: `quotation`).
-- `LoanwordAnalyzer` / `analyze_loanwords`: lexical-stratigraphy engine that flags
-  transliterated loanwords (with conjunctive-prefix normalisation) against a
-  50+ entry colloquial/digital dictionary, detects raw Latin-script fragments,
-  and reports loanword counts, Latin ratios, a foreign-word density score and a
-  `pure_arabic / loanwords / mixed` label with positional spans and samples
-  (CLI: `loans`).
-- `RootDensityAnalyzer` / `analyze_root_density`: trilateral-root derivation
-  profile that strips the definite article before root extraction, counts unique
-  roots, derives hapax-root ratio, top-root frequency, and a weighted
-  diversity index with a `root_rich / moderate / sparse` label (CLI: `roots`).
-- `AnalysisProfiler` expanded from 12 to 16 axes with four new cross-signal
-  insights: `citation_heavy`, `loanwords_flagged`, `root_rich`, and `person_named`.
-- Three new CLI commands: `quotation`, `loans`, `roots` (JSON output supported).
+- `QuotationAnalyzer` / `analyze_quotations`: quotation-environment
+  analysis detecting paired Arabic quotation marks («» / "" / '...') and
+  reporting verbs of direct speech, with per-text quotation ratio,
+  per-category counts, positional spans, and a
+  `quoted / partially_quoted / plain` label (CLI: `quotation`).
+- `LoanwordAnalyzer` / `analyze_loanwords`: lexical-stratigraphy engine
+  flagging transliterated loanwords against a 50+ entry colloquial/digital
+  dictionary and detecting raw Latin-script fragments, reporting counts,
+  ratios, a foreign-word density score and a
+  `pure_arabic / mixed / loanword_heavy` label (CLI: `loans`).
+- `RootDensityAnalyzer` / `analyze_root_density`: trilateral-root
+  derivation profile counting unique roots, hapax-root ratio, top-root
+  frequency, and a weighted diversity index with a
+  `root_rich / moderate / sparse` label (CLI: `roots`).
+- `AnalysisProfiler` expanded from 12 to 16 axes with four new
+  cross-signal insights: `citation_heavy`, `loanwords_flagged`,
+  `root_rich`, `person_named`.
 
-### Changed
-- Version bumped to 1.13.0.
-
----
-
-## [1.12.0] — Round 21: Advanced Linguistic & Structural Analysis
+## [1.12.0]
 
 ### Added
-- `RhythmAnalyzer` / `analyze_rhythm`: Arabic prosody and rhythmic-cadence analysis
-  combining four deterministic indicators — saj' (سجع / rhymed-prose) detection via
-  balanced clause pairs and trailing-stem overlap (with conjunctive-prefix and
-  clitic-suffix normalisation), parallel sentence balance, whole-word repetition
-  density (stop words excluded), and verse-like poetic line ratio — blended into a
-  normalised rhythm index with ``rhythmic`` / ``semi_rhythmic`` / ``flat`` labels.
-- `FigurateAnalyzer` / `analyze_figurative`: rhetorical-figure detection covering
-  tashbih (تشبيه / simile via كما، مثل، كأن bridges), tibaq (طباق / antithesis),
-  taraduf (ترادف / synonymy) and takrir (تكرير / refrain with character spans), with
-  per-occurrence offsets and a weighted figure index (``rich`` / ``moderate`` /
-  ``plain``).
-- `NumericAnalyzer` / `analyze_numeric`: extraction and classification of Western
-  digits, Arabic-Indic digits (٠–٩), written number words (including compounds such
-  as خمسُمائة), percentages (٪/%) and currencies, with mixed-digit-system flag and
-  numeric density metrics.
-- `dialect_depth` (utils): regional dialect weighting across Gulf, Levantine,
-  Egyptian and Maghrebi marker families with density thresholds, dominant-region
-  selection and per-region score traces.
-- `AnalysisProfiler` expanded to 12 axes (adds rhythm, figurate, numeric, dialect)
-  with four new insight rules: formal-rhythmic, rhetorically-rich,
-  mixed-digit-systems, dialectal-regional.
-- `TextQualityScore` gained a ``rhetorical_richness`` component (10% weight) with a
-  rebalanced weight table; the six-component model now feeds the CLI `quality`
-  command.
-- Three new CLI commands: `rhythm`, `figurate`, `numbers` (36 commands total).
+- `RhythmAnalyzer` / `analyze_rhythm`: Arabic prosody and rhythmic-cadence
+  analysis combining saj' (rhymed-prose) detection, parallel sentence
+  balance, whole-word repetition density, and verse-like poetic line
+  ratio, blended into a normalized rhythm index (CLI: `rhythm`).
+- `FigurateAnalyzer` / `analyze_figurative`: rhetorical-figure detection
+  covering tashbīh (simile), ṭibāq (antithesis), tarāduf (synonymy) and
+  takrīr (refrain) with per-occurrence offsets and a weighted figure
+  index (CLI: `figurate`).
+- `NumericAnalyzer` / `analyze_numeric`: extraction and classification of
+  Western digits, Arabic-Indic digits (٠–٩), written number words
+  (including compounds such as خمسُمائة), percentages and currencies, with
+  mixed-digit-system flag and numeric density metrics (CLI: `numbers`).
+- `dialect_depth` (utils): regional dialect weighting across Gulf,
+  Levantine, Egyptian and Maghrebi marker families with density
+  thresholds, dominant-region selection and per-region score traces.
+- `TextQualityScore` gained a `rhetorical_richness` component (10%
+  weight) feeding the CLI `quality` command.
 
-### Changed
-- Version bumped to 1.12.0.
-
----
-
-## [1.11.0] — Round 20: Enterprise Linguistic Profiling Expansion
+## [1.11.0]
 
 ### Added
-- `StyleAnalyzer` / `analyze_style`: Arabic register detection (formal / semi-formal /
-  mixed / digital / informal) using formal marker, colloquial marker, and digital signal
-  analysis (emoji, character elongation, chat slang) with a normalized style index.
-- `EmotionAnalyzer` / `analyze_emotions`: Plutchik-style emotion detection across eight
-  buckets (joy, sadness, anger, fear, surprise, disgust, trust, hope) with normalized
-  token matching, dominance confidence, and matched-word traces.
-- `AnalysisProfiler` / `profile_text`: composite one-pass text profiling combining
-  sentiment, coherence, quality, readability, style, emotion, word-frequency and topic
-  axes, with an automated insight rule engine (coherent-negative,
-  positive-fragmented, high-quality-positive, negative-emotion).
-- Spelling-confidence weighting in `TextQualityScore`: correction suggestions now
-  penalize the spelling component proportionally to their confidence.
-- Three new CLI commands: `style`, `emotions`, `textprofile` (33 commands total).
+- `StyleAnalyzer` / `analyze_style`: Arabic register detection (formal /
+  semi-formal / mixed / digital / informal) using formal-marker,
+  colloquial-marker, and digital-signal analysis (CLI: `style`).
+- `EmotionAnalyzer` / `analyze_emotions`: Plutchik-style emotion detection
+  across eight buckets (joy, sadness, anger, fear, surprise, disgust,
+  trust, hope) with dominance confidence and matched-word traces
+  (CLI: `emotions`).
+- `AnalysisProfiler` / `profile_text`: composite one-pass text profiling
+  with an automated insight rule engine (CLI: `textprofile`).
+- Spelling-confidence weighting in `TextQualityScore`: correction
+  suggestions now penalize the spelling component proportionally to their
+  confidence.
 
-### Changed
-- Version bumped to 1.11.0.
+## [1.10.0]
 
----
----
+### Added
+- `WordFrequencyProfiler`: deep vocabulary profiling (corrected TTR,
+  root TTR, lexical density, Zipf exponent diagnostics, ranked frequency
+  table with first-occurrence positions) (CLI: `freqprofile`).
+- `CoherenceAnalyzer` / `analyze_coherence`: deterministic weighted blend
+  of lexical repetition, connective usage, sentence balance and topic
+  consistency (CLI: `coherence`).
+- `SpellingCorrection` now carries `suggestions` with confidence built
+  from a fuzzy dictionary match.
+- `TopicClassifier` lexicon extended to 13 domains (history, environment,
+  culture, community added).
+- `CorpusAnalyzer` gained `overlap_analysis`: full-pair Jaccard overlap
+  matrix plus per-document distinctiveness scores.
 
-## [Unreleased]
+## [1.9.0] — 2026-08-19
 
-### Round 19 — Vocabulary Analytics, Coherence & Expansion of Existing Engines
+Major analytical and operational release.
 
-- Added `WordFrequencyProfiler`: deep vocabulary profiling (guiraud corrected TTR, Herdan-C root TTR, open-class lexical density, Zipf exponent diagnostics, ranked frequency table with first-occurrence positions). New CLI sub-command: `freqprofile`.
-- Added deterministic `analyze_coherence` / `CoherenceAnalyzer`: weighted blend of lexical repetition, connective usage, sentence balance and topic consistency. New CLI sub-command: `coherence`.
-- `SpellingCorrection` now carries `suggestions` with confidence built from a fuzzy dictionary match.
-- `TopicClassifier` lexicon extended to 13 fields (history, environment, culture, community).
-- `CorpusAnalyzer` gained `overlap_analysis`: full-pair Jaccard overlap matrix plus per-document distinctiveness scores.
-- Version bump to 1.10.0; `make verify` (Black, Flake8, Mypy) clean.
+### Added — Analyzers
+- `EntityAnalyzer`: rule-based named-entity recognition for Arabic
+  covering persons (honorific-title and name clusters), locations (with
+  في/إلى/من prefix hints), organizations, monetary amounts, dates, and
+  phone numbers — all with precise character offsets (`EntitySpan`).
+- `TopicClassifier`: lexicon-driven topic classification across domains
+  with evidence scores, normalized confidence, per-topic coverage, and
+  batch helpers.
+- `PronounAnalyzer`: decomposition of Arabic words into clitic segments
+  (prefix / stem / suffix) identifying attached pronouns and their
+  grammatical roles.
+- `IdiomAnalyzer`: detection of 17+ fixed Arabic expressions with
+  canonical forms, categories, and character offsets; results feed the
+  spelling engine.
+- `PipelineSnapshot`: versioned JSON persistence of a `PipelineConfig`
+  with `diff()`, `save`/`load`, and the `snapshot_pipeline()` helper.
 
-### Round 16 — Full-Spectrum Hardening & Analytical Expansion
-
-- Shipped two new analytical features: `TextSimilarityMatrix` (pairwise n-gram Jaccard similarity over a corpus, with canonicalization, top-k neighbor retrieval, threshold filtering, and corpus diagnostics) and `TextDiffReport` with `ArabicNormalizationPipeline.process_with_diff` (word-level insertions, deletions, unchanged counts, and change positions via a `ProcessWithDiff` adapter).
-- Hardened the CLI (`cli.py`) to 95% branch coverage with a dedicated P0 suite covering all commands, stdin/fallback paths, `--stream` bulk processing, format exports (CSV/JSON/JSONL), output-file and unwriteable-path error paths, `serve` without the server module, and the `__main__` entry point.
-- Added a fake-import harness for the optional-dependency layer: lazy adapters for HuggingFace (`HuggingFaceNormalizer`, `Dataset` + `DatasetDict`), NLTK, spaCy, scikit-learn, and Pandas now reach 98–100% branch coverage, alongside fake `transformers` tests for `TransformersSeq2SeqModel` and the `CODA`/`MSA`/`DialectIdentifier` model wrappers (99% for `models/`).
-- Closed residual core gaps across `config.merge` (preset/dialect/stop-word/resource-limit branches), `PipelineSpec` metadata validation, `ResourceLimits`, `runtime._safe_error`, `BatchExporter`, `TqdmProgressCallback`, `OrthographicNormalizer` disabled flags, `language_detector` fallbacks, and the async batch retry/cancellation loop in `pipeline.py`.
-- Removed a dead unreachable branch in `PipelineSpec` that could never be reached after earlier validation guarantees.
-- Raised full-project branch coverage to 99% (from the Round 15 baseline of 95.08%); 1478 tests pass with `make verify` clean (Black, Flake8, Mypy) and 6 environment-dependent tests skipped.
-- Hardened the integration test session: an isolated-module fixture plus per-file cleanup guarantees fake `sys.modules` entries (`nltk`, `spacy`, `pandas`, `datasets`, `transformers`, `camel_tools`) never pollute sibling tests.
-
-### Round 13 — Coverage, Contracts & Analytical Reliability
-
-- Added 29 deterministic contract and boundary tests for processors, dialect identification, configuration, stop-word registry, readability, keyword extraction, text analysis, comparison, sentiment, and summarization.
-- Raised full-project coverage to 96%; reached 100% in the targeted configuration, registry, sentiment, comparison, text-analysis, readability, and keyword-extraction units.
-- Fixed `PipelineConfig.from_file` so unsupported extensions raise `ValueError` before filesystem access, while supported missing files retain `FileNotFoundError` semantics.
-- Passed `make verify`, Black, Flake8, Mypy, benchmark, security audit, package build, and Twine metadata validation.
+### Added — Operational infrastructure
+- Versioned `PipelineSpec` contract for deterministic JSON serialization
+  of declarative `PipelineConfig`, validated reconstruction, bounded
+  metadata, and canonical configuration fingerprints; exposed via
+  `to_spec()` / `from_spec()` and the `aranorm spec export|validate` CLI.
+- `PipelineRuntime`: thread-safe pipeline snapshots, atomic configuration
+  reload, generation tracking, and sanitized health/describe contracts.
+- Standard-library HTTP server (`aranorm serve`) with threaded JSON
+  endpoints for liveness, readiness, normalization, batch processing, and
+  operational description; optional `ConfigReloadWatcher` for hot config
+  reloads.
+- Resumable streaming: versioned `StreamCheckpoint`, `StreamingSession`,
+  and `StreamingSessionReport` for bounded file-to-file JSONL processing
+  with atomic progress publication, source/pipeline fingerprint
+  validation, cooperative cancellation, optional advisory locking, and
+  CLI `stream run|resume|status`.
+- `fingerprint_file()` with chunked SHA-256 calculation and defensive
+  checkpoint/source size limits.
+- Typed `StreamingSessionConflictError` and `StreamingSourceChangedError`
+  for distinguishable operational recovery paths.
 
 ### Fixed
-- `ProcessorFactory` no longer silently replaces an explicitly injected empty `ProcessorRegistry`: the implicit falsy guard was replaced with an explicit `is None` check so callers can inject an intentionally empty registry.
+- `ProcessorFactory` no longer silently replaces an explicitly injected
+  empty `ProcessorRegistry`.
+
+## [1.8.0] — 2026-08-16
 
 ### Added
-- Versioned `PipelineSpec` contract for deterministic JSON serialization of declarative `PipelineConfig`, validated reconstruction, bounded metadata, and canonical configuration fingerprints.
-- `ArabicNormalizationPipeline.to_spec()` / `from_spec()` and `PipelineRuntime.reload_from_spec()` / `reload_from_spec_file()` for atomic spec-based deployment and rollback-safe reloads.
-- `aranorm spec export` and `aranorm spec validate` commands with deterministic JSON output and safe file handling.
-- Optional `PipelineRuntime` for thread-safe pipeline snapshots, atomic configuration reload, generation tracking, and sanitized health/describe contracts.
-- Standard-library `aranorm.server` adapter with threaded JSON endpoints for liveness, readiness, normalization, batch processing, and operational description.
-- Optional `ConfigReloadWatcher` for debounced-by-mtime JSON/YAML reloads that preserve the last valid snapshot after failures.
-- Installed-style processor plugin contract tests built from temporary `dist-info/entry_points.txt`, covering successful loading, invalid processors, and strict discovery.
-- Round 8 contract suites covering runtime snapshots, reload rollback, HTTP validation, body limits, watcher behavior, CLI `serve`, and installed-artifact runtime exports.
-- Versioned `StreamCheckpoint`, `StreamingSession`, and `StreamingSessionReport` contracts for bounded UTF-8 file processing, atomic progress publication, source/pipeline fingerprint validation, safe output truncation, and cooperative cancellation.
-- `fingerprint_file()` with chunked SHA-256 calculation and defensive checkpoint/source size limits.
-- CLI `stream run`, `stream resume`, and `stream status` commands with human-readable and machine-readable JSON output.
-- Optional `/v1/stream` HTTP endpoint, disabled by default, for administrator-controlled local file sessions.
-- Round 10 contract suites covering checkpoint round trips, real resume behavior, source changes, cancellation, CLI end-to-end flows, and HTTP opt-in validation.
-- Typed `StreamingSessionConflictError` and `StreamingSourceChangedError` contracts for distinguishable operational recovery paths.
-- Optional local advisory session locking with the documented `.lock` suffix and non-blocking conflict detection.
-- Defensive artifact-path validation rejecting identical source/output/checkpoint paths and existing-file aliases, including symlink aliases.
+- Typed `BatchRetryPolicy` with defensive bounds and a documented retry
+  contract for synchronous and asynchronous batch processing.
+- `ArabicNormalizationPipeline.process_batch_retry_async()` with
+  ordering, cancellation, and recovery parity with the synchronous API.
+- CLI controls for `--emit-steps-trace`, `--retry`, `--max-retries`, and
+  `--batch-size`, including machine-readable batch exports.
 
 ### Changed
-- The CLI now exposes `aranorm spec` export/validate workflows and accepts `--spec` for `serve`, while preserving existing command contracts and mutual exclusion with legacy config loading.
-- The CLI now exposes `aranorm serve` without changing existing command contracts; the listener remains opt-in and is never started during import.
-- Makefile now provides explicit `server-contracts`, `plugin-contracts`, and `installed-smoke` quality targets.
-- CI now includes a Python 3.12 packaging job that builds wheel/sdist, runs `twine check`, and executes installed smoke contracts.
-- API, architecture, README, and installation documentation now describe the runtime/service boundary and its reverse-proxy security limitations.
-- API, architecture, README, and configuration documentation now describe the resumable streaming boundary, checkpoint invariants, CLI contracts, and the local-filesystem security boundary of `/v1/stream`.
-- Makefile and CI expose a dedicated `streaming-contracts` gate in addition to the existing verification targets.
-- `StreamingSession` now performs lightweight source-mutation checks at safe batch boundaries while preserving the last atomic checkpoint as the recovery point.
-- `/v1/stream` now supports an optional `streaming_root` confinement policy, rejects traversal and symlink escapes, forces local session locking, and maps conflicts/source changes to bounded HTTP `409` responses.
-- CLI streaming exposes `--lock`; server CLI exposes `--streaming-root` with explicit opt-in validation.
-- README, API reference, architecture, and configuration documentation now describe the round 11 concurrency and filesystem-safety boundaries.
+- Batch exporters emit `steps_trace` as structured JSON.
+- Retry failures preserve successful partial results through
+  `BatchProcessingError.results`.
 
-### Quality
-- Round 12 closed all remaining line and branch gaps in `core/base.py`, `core/registry.py`, and the stop-words, phrase-stop, platform, and internet-stop processors to 100%; overall coverage rose to 95% across 5,574 measured lines with 966 tests passing. See `ROUND12_RELEASE_REPORT.md`.
-- Round 9 targeted contracts: 65 passed across PipelineSpec, CLI, runtime, HTTP, and compatibility suites; full release verification remains a required gate before versioning.
-- Round 10 targeted contracts include streaming, CLI, and HTTP opt-in suites; final counts and coverage are recorded in `ROUND10_RELEASE_REPORT.md` after the complete verification gate.
-- `make verify`: 799 passed, 5 documented optional/dependency-related skips; Black, flake8, and mypy clean.
-- Coverage: 94% across 4,899 measured package-source lines; `runtime.py` is 99% and `server.py` is 97% covered.
-- `make server-contracts`, `make plugin-contracts`, and `make installed-smoke` pass independently.
-- Round 8 performance and regex-security audits are stored in `performance_round8.json` and `security_round8.json`.
-- Round 11 targeted contracts cover lock behavior, alias rejection, source mutation, streaming-root confinement, CLI compatibility, and typed HTTP error mapping.
-
-### Planned
-- Arabic spell-checker integration.
-
----
-
-## [1.9.0] - 2026-08-19
+## [1.7.0] — 2026-08-16
 
 ### Added
-- `EntityAnalyzer` in `aranorm.analysis`: rule-based named-entity recognition for Arabic covering six entity types — persons (including honorific-title clusters and name clusters), locations (with `في/إلى/من` prefix hints), organizations, monetary amounts, dates, and phone numbers — all with precise character offsets (`EntitySpan`) and per-type aggregation (`EntityAnalysisResult`).
-- `TopicClassifier` in `aranorm.analysis`: lexicon-driven topic classification across ten domains (legal, medical, sports, religious, educational, economic, technical, media, travel, food) with raw evidence scores, normalised top-2-gap confidence, per-topic coverage, and batch `classify_batch` / `distribution` helpers.
-- `PronounAnalyzer` in `aranorm.analysis`: decomposition of Arabic words into clitic segments (prefix / stem / suffix), identifying attached pronouns (`هم،ها،ي،ك،ني...`) and their grammatical roles, with aggregate `pronoun_statistics` over a corpus.
-- `IdiomAnalyzer` in `aranorm.analysis`: detection of 17+ fixed Arabic expressions (`إن شاء الله`, `ما شاء الله`, `في الحال`, `على أي حال`, ...) with canonical forms, categories, and character offsets; results feed the spelling engine.
-- Spelling-report idiom exclusion: `SpellingAnalyzer` now recognises idiom words and never flags them as spelling issues (e.g. `ان` inside `ان شاء الله` is no longer an error).
-- `PipelineSnapshot` in `aranorm.core.snapshot`: versioned JSON persistence of a `PipelineConfig` with schema version, stage order, and free-form metadata, plus `diff()`, `save`/`load`, and the `snapshot_pipeline()` helper.
-- Five new CLI commands: `aranorm entities`, `aranorm topics`, `aranorm pronouns`, `aranorm idioms`, and `aranorm snapshot save|restore`, all supporting text arguments, `--file`, and `--json` output.
+- Opt-in operational tracing: `PipelineConfig(emit_steps_trace=True)`
+  records ordered `(processor, action)` pairs in
+  `NormalizationResult.steps_trace`.
+- `ArabicNormalizationPipeline.process_batch_retry()` with a bounded
+  single-threaded retry pass and a typed `BatchRetryReport` contract.
+- `BatchProcessingError` now carries the successful `results` collected
+  before failure, enabling downstream recovery without re-processing.
+- Property-based (Hypothesis) test suite asserting invariants across
+  idempotence, Arabic-character preservation, Latin pass-through, dialect
+  robustness, and empty inputs.
 
-### Quality
-- `make verify` clean (Black, Flake8, Mypy over 102 source files); 1649 baseline tests passing; new feature suites included (see `ROUND18_RELEASE_REPORT.md`).
-
----
-
-## [1.8.0] - 2026-08-16
+## [1.6.0] — 2026-08-16
 
 ### Added
-- Typed `BatchRetryPolicy` with defensive bounds, stable serialization, deserialization validation, and a documented retry contract for synchronous and asynchronous batch processing.
-- `ArabicNormalizationPipeline.process_batch_retry_async()` with ordering, cancellation, catastrophic-failure, and recovery parity with the synchronous API.
-- CLI controls for `--emit-steps-trace`, `--retry`, `--max-retries`, and `--batch-size`, including machine-readable batch exports and structured trace output.
-- Focused contract, property-based, coverage-gap, and CLI end-to-end tests for retry policy, trace opt-in, exporter schemas, and installed behavior.
+- Versioned JSON serialization and validation for
+  `ProcessingMetricsSnapshot`, plugin discovery reports, and operational
+  pipeline descriptions.
+- Stable pipeline configuration fingerprints and `describe_operational()`
+  introspection for automation, diagnostics, and cache-key inspection.
+- Machine-readable CLI contracts for `version --json`, `describe`, and
+  `plugins --json`.
 
 ### Changed
-- Batch exporters now emit `steps_trace` as structured JSON rather than an ambiguous string representation.
-- Retry failures preserve successful partial results through `BatchProcessingError.results`, while catastrophic causes remain observable in `BatchRetryReport`.
-- Public API and configuration documentation now cover retry policy, async retry, trace emission, and the new CLI flags.
+- `PipelineConfig` defensively copies `supported_dialects` during
+  initialization so caller-owned lists cannot mutate an active
+  configuration.
 
-### Quality
-- `make verify`: 752 passed, 5 documented optional/dependency-related skips; Black, flake8, and mypy clean.
-- Coverage: 94% across 4,599 package-source lines.
-- Round 7 performance and security audits completed; results are stored in `performance_round7.json` and `security_round7.json`.
-- Release artifacts are validated with `twine check`, installed smoke tests, and multi-version `compileall` checks.
-
----
-
-## [1.7.0] - 2026-08-16
+## [1.5.0] — 2026-08-16
 
 ### Added
-- Opt-in operational tracing: ``PipelineConfig(emit_steps_trace=True)`` records ordered ``(processor, action)`` pairs in ``NormalizationResult.steps_trace`` with a defensive default of ``None`` that leaves equality, serialization, and CSV exports untouched.
-- ``ArabicNormalizationPipeline.process_batch_retry()`` with a bounded single-threaded retry pass, a typed ``BatchRetryReport`` contract, catastrophic-failure reporting, and integration with ``BatchProcessingError.results``.
-- ``BatchProcessingError`` now carries the successful ``results`` collected before failure, enabling downstream recovery without re-processing.
-- Property-based (hypothesis) test suite asserting invariants across idempotence, Arabic-character preservation, Latin pass-through, dialect robustness, and empty inputs.
-- Coverage-gap suites for domain stop-words, text chunking, cache boundaries, and CLI end-to-end contracts.
+- Cooperative, thread-safe `CancellationToken` with public
+  `ProcessingCancelledError` for bounded sync, streaming, and async
+  operations.
+- Deterministic optional-dependency contract tests for pandas,
+  HuggingFace Datasets, spaCy, and NLTK integrations.
+- Expanded processor contracts for phrase and morphological stop-word
+  normalization.
 
 ### Changed
-- Sync batch failure paths now build the successful-results list incrementally so ``BatchProcessingError.results`` is always populated in collect mode.
-- Catastrophic batch retries expose a ``catastrophic_cause`` class name in the retry summary instead of failing silently.
+- `process_batch_async()` mirrors synchronous batch semantics for bounded
+  submission, stable ordering, fallback handling, progress callbacks, and
+  failure policies.
 
-### Quality
-- `make verify`: 731 passed, 5 documented optional/dependency-related skips; `mypy` clean across 86 source files.
-- Coverage: 93% across the package source tree.
-- Round 6 performance and security audits completed; results are stored in `performance_round6.json` and `security_round6.json`.
-
----
-
-## [1.6.0] - 2026-08-16
+## [1.4.0] — 2026-08-16
 
 ### Added
-- Versioned JSON serialization and validation for `ProcessingMetricsSnapshot`, plugin discovery reports, and operational pipeline descriptions.
-- Stable pipeline configuration fingerprints and `describe_operational()` introspection for automation, diagnostics, and cache-key inspection.
-- Machine-readable CLI contracts for `version --json`, `describe`, and `plugins --json`, including strict plugin-discovery diagnostics.
-- Integration, serialization, security, and installed-artifact smoke suites covering optional dependency absence, hostile inputs, resource limits, wheel, and sdist behavior.
+- Domain stop-words (`DomainStopProcessor`) for legal, medical, news, and
+  religious corpora.
+- Phrase stop-words (`PhraseStopProcessor`) for multi-word expressions.
+- Context-aware stop-word removal preserving negation and emphasis.
+- `AnalysisProfiler` v1 and batch analysis reports.
+
+## [1.3.0] — 2026-08-16
+
+### Added
+- Dialect-aware stop-word lists for seven dialects (EGY, GLF, LEV, IRQ,
+  NOR, TUN, YEM) with a high-performance Trie-backed registry.
+- `StopWordsConfig` with modes (`remove` / `extract` / `highlight` /
+  `count`) and scopes (`universal` / `msa_only` / `dialect_aware` /
+  `custom`).
+- Platform normalizers for Twitter/X, WhatsApp, and generic chat text.
+
+## [1.2.0] — 2025-07-29
+
+### Added
+- `MorphologicalStopProcessor` with clitic and verb-form expansion.
+- `PipelinesHooks` for before/after/error instrumentation.
+- `ResourceLimits` defensive runtime limits (text length, batch size,
+  workers, null-byte rejection).
+- Batch processing policies (`fail_fast` / `collect` / `skip`) with
+  `BatchProcessingError` aggregation.
+- Progress callbacks and a streaming `process_iter()` generator with
+  bounded memory.
+- `NormalizationCache` — thread-safe LRU with single-flight deduplication.
+
+## [1.1.0] — 2025-04-15
+
+### Added
+- `ArabicTextSummarizer` — TF-IDF extractive summarization.
+- `SentimentAnalyzer` — lexicon-based sentiment scoring with intensity.
+- `KeywordExtractor` — keyword extraction with n-gram support.
+- `ArabicReadabilityAnalyzer` — readability score (0–100).
+- `TextAnalyzer` — comprehensive text statistics and complexity metrics.
+- `ArabicStemmer` — conservative light-stemmer (ISRI-inspired).
+- `RootExtractor` — trilateral root extraction via morphological patterns.
+- `LanguageDetector` — Arabic / Latin / Arabizi / mixed script detection.
+- `ArabicTokenizer` — sentence and word tokenization with token metadata.
 
 ### Changed
-- `PipelineConfig` now defensively copies `supported_dialects` during initialization so caller-owned lists cannot mutate an active configuration.
-- Packaging metadata now uses a backend-compatible PEP 621 license-file declaration, preserving the MIT license while enabling reproducible wheel and sdist builds.
+- Pipeline split into `ContentCleaner` + `OrthographicNormalizer` +
+  `DialectIdentifier` stages.
+- `ProcessorRegistry` and `ProcessorFactory` made public API.
 
-### Quality
-- `make verify`: 660 passed, 5 documented optional/dependency-related skips.
-- Wheel and sdist installed smoke validation passed outside the source tree.
-- Round 5 performance and regex security audits completed; results are stored in `performance_round5.json` and `security_round5.json`.
-
----
-
-## [1.5.0] - 2026-08-16
+## [1.0.0] — 2025-01-10
 
 ### Added
-- Cooperative, thread-safe `CancellationToken` with public `ProcessingCancelledError` for bounded sync, streaming, and async operations.
-- Deterministic optional-dependency contract tests for pandas, HuggingFace Datasets, spaCy, and NLTK integrations.
-- Expanded processor contracts for phrase and morphological stop-word normalization, including common conjunction clitics.
+- Initial production release.
+- `ArabicNormalizationPipeline` with four presets (`light`, `standard`,
+  `deep`, `social_media`).
+- Core orthographic processors: alef, hamza, diacritics, tatweel,
+  Unicode, digits, ligatures normalization.
+- Content-cleaning processors: URLs, emails, mentions, hashtags, HTML,
+  emojis, non-Arabic filtering.
+- `ArabiziProcessor` — Arabizi-to-Arabic transliteration.
+- `DialectIdentifier` — heuristic dialect detection for 8 dialects.
+- `DialectNormalizer` — rule-based CODA and MSA normalization.
+- MIT License.
 
-### Changed
-- `process_batch_async()` now mirrors synchronous batch semantics for bounded submission, stable ordering, fallback handling, progress callbacks, and failure policies while preserving the v1.4.0 positional `policy` argument.
-- `PipelineBuilder` now resolves documented aliases, rejects unknown or invalid options atomically, and preserves the existing fluent API.
-- Stop-word processors isolate injected registries and validate modes early, improving reuse and preventing cross-instance state leakage.
-- Public API reference and README now document operational contracts, resource limits, cancellation boundaries, and async behavior.
-
-### Fixed
-- Prevented partial builder mutation when a later option is invalid.
-- Added cooperative cancellation checks before callbacks, between items, and at bounded batch boundaries without forcefully interrupting active worker threads.
-
-### Quality
-- `pytest`: 595 passed, 2 optional integrations skipped.
-- Coverage: 91% across the package source tree.
-- `black`, `flake8`, and `mypy`: passed; mypy reports no issues across 86 source files.
-- Compile compatibility checks passed on Python 3.9, 3.10, 3.11, and 3.12.
-- Performance audit: approximately 473x sequential cache speedup on repeated inputs, one underlying single-flight call from 16 concurrent callers, and 10,000 streaming items with approximately 6 KB peak traced allocations.
-- Regex security audit remained sub-millisecond at 20,000-character adversarial inputs for the tested patterns.
-
----
-
-## [1.4.0] - 2026-08-16
-
-### Added
-- Typed architectural contracts for progress callbacks, pipeline hooks, error handling, and batch-processing policies (`fail_fast`, `collect`, and `skip`).
-- Thread-safe `ProcessingMetrics` snapshots and registry plugin discovery through Python entry points.
-- `ResourceLimits` configuration with bounded text length, batch size, worker count, and optional null-byte rejection.
-- Security, compatibility, concurrency, exporter, language-detector, dialect-normalizer, and CLI contract test suites.
-- Repeatable security and performance audit scripts for regex behavior, cache single-flight, streaming throughput, and bounded allocations.
-
-### Changed
-- `NormalizationResult`, `BatchProcessingError`, and configuration contracts now use defensive copies and strict round-trip serialization.
-- `NormalizationCache` uses Future-based single-flight coordination to prevent duplicate concurrent work.
-- Pipeline batch and streaming paths enforce resource limits before processing starts.
-- HTML tag matching is constrained to avoid quadratic scanning on adversarial input containing repeated `<` characters.
-- CI now validates the declared Python 3.9 minimum in addition to Python 3.10–3.13.
-
-### Fixed
-- Corrected Arabic language-detector scoring for punctuation-only input, Latin-only text, Arabizi indicators, and mixed-script threshold precedence.
-- Corrected null-byte validation to inspect the actual Unicode NUL character.
-- Preserved Python 3.9–3.11 compatibility by removing Python 3.12-only multiline f-string expression syntax.
-
-### Quality
-- `pytest`: 554 passed, 2 optional integrations skipped.
-- Coverage: 89% across the package source tree.
-- `flake8`: passed.
-- `mypy`: passed with no issues across 86 source files.
-- Compatibility smoke suites: 92 passed on each of Python 3.9, 3.10, and 3.11; full suite passed on Python 3.12.
-- Performance audit: 999 cache hits after one miss for 1,000 repeated inputs; single-flight reduced concurrent underlying calls from 16 to 1; streaming processed 10,000 items with approximately 6 KB peak traced allocations.
-
----
-
-## [1.3.0] - 2026-08-16
-
-### Added
-- `ArabicNormalizationPipeline.process_iter()` لمعالجة iterable على دفعات bounded مع الحفاظ على ترتيب النتائج ودعم التوازي.
-- `StreamingBatchExporter` لتصدير النتائج تدريجيًا إلى CSV وJSON وJSONL عبر مسارات أو file-like objects.
-- أوضاع CLI جديدة في `aranorm batch`: `--stream` و`--batch-size` و`--skip-errors`.
-- `NormalizationCache.process_iter()` ومعامل `batch_size` في `process_batch()` للمعالجة المتدفقة مع إعادة استخدام النتائج المخزنة.
-- اختبارات CLI وstreaming والكاش، ليصل خط الاختبارات إلى 440 اختبارًا ناجحًا.
-
-### Changed
-- أصبح مسار batch المتدفق لا يحمل الملف كاملًا في الذاكرة، ويحسب الأسطر غير الفارغة للتحقق من الإدخال وتغذية progress.
-- عززت واجهة الكاش سلامة الاستعلامات المتزامنة في `__len__` و`__contains__`، مع تحقق مبكر من حدود `batch_size` و`n_workers`.
-- حدّثت README ووثائق الاستخدام لتشمل streaming والكاش المتدفق وأمثلة CLI.
-
-### Quality
-- `pytest`: 440 passed, 1 optional integration skipped.
-- `flake8`: ناجح.
-- `mypy`: ناجح بلا أخطاء على 84 ملف مصدر.
-
----
-
-## [1.2.0] - 2025-07-29
-
-### Added
-- **Stop-words subsystem** — full-featured stop-word pipeline with four modes (`remove`, `extract`, `highlight`, `count`) and four scopes (`universal`, `msa_only`, `dialect_aware`, `custom`)
-- `ContextAwareProcessor` — negation-preserving stop-word removal (يحفظ النفي)
-- `DialectStopProcessor` — dialect-specific stop words for EGY, GLF, LEV, IRQ, NOR, TUN
-- `DomainStopProcessor` — domain-specific stop words (medical, legal, financial, news)
-- `InternetStopProcessor` — internet/social-media noise removal
-- `MorphologicalStopProcessor` — morphologically-aware stop-word filtering
-- `PhraseStopProcessor` — multi-word collocation stop-word handling
-- `ArabiziStopProcessor` — Arabizi filler-word removal
-- `TextComparator` — Jaccard and cosine similarity metrics
-- `CorpusAnalyzer` — aggregate statistics across document collections
-- `NormalizationCache` — thread-safe LRU memoization wrapper
-- `BatchExporter` — CSV, JSON, and JSONL export utilities
-- `TextChunker` — sliding-window chunking with overlap support
-- `ProgressCallback` — tqdm and console progress reporting
-- `StopWordsRegistry` — Trie-backed, thread-safe registry
-- Config serialization: `to_json()`, `from_json()`, `to_yaml()`, `from_yaml()`, `from_file()`
-- `PipelineConfig.copy_with()` — immutable config derivation
-- `PipelineConfig.validate()` — eager configuration validation
-- `NormalizationResult.to_dict()`, `to_json()`, `from_dict()`, `to_csv_row()`
-- `ArabicNormalizationPipeline.from_preset()`, `from_config_dict()`, `describe()`
-- Async pipeline interface: `process_async()`, `process_batch_async()`
-- `SDN` (Sudanese) and `MTN` (Mauritanian) dialect markers
-- Platform processors: `TwitterNormalizer`, `WhatsAppNormalizer`, `ChatNormalizer`
-- Enrichment processors: `CurrencyProcessor`, `DateTimeProcessor`, `NumberWordsProcessor`, `PhoneProcessor`
-- `SpellingProcessor` — common misspelling correction
-- `RedundancyProcessor` — invisible/zero-width character removal
-- `SentenceNormalizerProcessor` — sentence-level normalization
-- Full CLI (`aranorm`) with 12 subcommands
-- HuggingFace Datasets, pandas, scikit-learn, NLTK, spaCy integrations
-- `py.typed` marker for PEP 561 compliance
-
-### Changed
-- `PipelineConfig` preset `SOCIAL_MEDIA` now auto-enables filler/internet stop-word removal
-- `DialectIdentifier` heuristic weighted scoring with gap-based confidence
-- All processors now accept `Optional[ProcessorContext]` for standalone use
-
-### Fixed
-- `truncate_repeated_chars` regex pattern to correctly limit runs to `max_run`
-- `ProcessorContext.record()` silently ignores duplicate step names
-
----
-
-## [1.1.0] - 2025-04-15
-
-### Added
-- `ArabicTextSummarizer` — TF-IDF extractive summarization
-- `SentimentAnalyzer` — lexicon-based sentiment scoring with intensity
-- `KeywordExtractor` — TF-IDF keyword extraction with N-gram support
-- `ArabicReadabilityAnalyzer` — FARS readability score (0–100)
-- `TextAnalyzer` — comprehensive text statistics and complexity metrics
-- `ArabicStemmer` — conservative light-stemmer (ISRI-inspired)
-- `RootExtractor` — trilateral root extraction via morphological patterns
-- `LanguageDetector` — Arabic / Latin / Arabizi / mixed script detection
-- `ArabicTokenizer` — sentence and word tokenization with token metadata
-
-### Changed
-- Pipeline split into `ContentCleaner` + `OrthographicNormalizer` + `DialectIdentifier` stages
-- `ProcessorRegistry` and `ProcessorFactory` made public API
-
----
-
-## [1.0.0] - 2025-01-10
-
-### Added
-- Initial production release
-- `ArabicNormalizationPipeline` with four presets (`light`, `standard`, `deep`, `social_media`)
-- Core orthographic processors: `ALEFProcessor`, `HamzaProcessor`, `DiacriticsProcessor`, `TatweelProcessor`, `UnicodeProcessor`, `DigitsProcessor`, `LigaturesProcessor`
-- Content-cleaning processors: `URLProcessor`, `EmailProcessor`, `MentionProcessor`, `HashtagProcessor`, `HTMLProcessor`, `EmojiProcessor`, `NonArabicProcessor`
-- `ArabiziProcessor` — Arabizi-to-Arabic transliteration
-- `DialectIdentifier` — heuristic dialect detection for 8 dialects
-- `DialectNormalizer` — rule-based CODA and MSA normalization
-- MIT License
-
-[Unreleased]: https://github.com/Alqudimi/AraNorm/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/Alqudimi/AraNorm/compare/v1.15.2...HEAD
+[1.15.2]: https://github.com/Alqudimi/AraNorm/compare/v1.15.1...v1.15.2
+[1.15.1]: https://github.com/Alqudimi/AraNorm/compare/v1.15.0...v1.15.1
+[1.15.0]: https://github.com/Alqudimi/AraNorm/compare/v1.14.0...v1.15.0
+[1.14.0]: https://github.com/Alqudimi/AraNorm/compare/v1.13.0...v1.14.0
+[1.13.0]: https://github.com/Alqudimi/AraNorm/compare/v1.12.0...v1.13.0
+[1.12.0]: https://github.com/Alqudimi/AraNorm/compare/v1.11.0...v1.12.0
+[1.11.0]: https://github.com/Alqudimi/AraNorm/compare/v1.10.0...v1.11.0
+[1.10.0]: https://github.com/Alqudimi/AraNorm/compare/v1.9.0...v1.10.0
+[1.9.0]: https://github.com/Alqudimi/AraNorm/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/Alqudimi/AraNorm/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/Alqudimi/AraNorm/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/Alqudimi/AraNorm/compare/v1.5.0...v1.6.0
+[1.5.0]: https://github.com/Alqudimi/AraNorm/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/Alqudimi/AraNorm/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Alqudimi/AraNorm/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Alqudimi/AraNorm/compare/v1.1.0...v1.2.0

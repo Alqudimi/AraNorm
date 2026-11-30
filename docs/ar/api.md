@@ -1,0 +1,807 @@
+# المرجع البرمجي — API Reference
+
+> **النسخة الإنجليزية:** [API Reference](../api.md)
+
+الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.16.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
+
+جذور الاستيراد:
+
+```python
+import aranorm                          # pipeline, config, runtime, streaming, exceptions, analysis shortcuts
+from aranorm.analysis import ...        # حزمة تحليل من 110 اسماً (كل عائلات المُحلِّلات)
+from aranorm.processors import ...      # جميع فئات المعالجات (الفهرس الكامل)
+from aranorm.utils import ...           # tokenizers, stemmers, cache, exporters
+from aranorm.integrations import ...    # pandas, sklearn, spaCy, NLTK, HF adapters
+from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
+```
+
+---
+
+## الفهرس الكامل للرموز
+
+كل اسم عام قابل للاستيراد عبر `import aranorm`، مصنّف حسب الموضوع. جميع الأسماء تشير إلى قسمها أدناه.
+
+| الرمز | النوع | القسم |
+|---|---|---|
+| `ArabicNormalizationPipeline` | فئة | [خط المعالجة](#خط-المعالجة-pipeline) |
+| `PipelineBuilder` | فئة | [خط المعالجة](#خط-المعالجة-pipeline) |
+| `NormalizationResult` | فئة بيانات | [خط المعالجة](#خط-المعالجة-pipeline) |
+| `PipelineConfig` | فئة بيانات | [PipelineConfig](#pipelineconfig) |
+| `Preset` | تعداد | [PipelineConfig](#pipelineconfig) |
+| `DialectTarget` | تعداد | [PipelineConfig](#pipelineconfig) |
+| `ResourceLimits` | فئة بيانات مجمدة | [PipelineConfig](#pipelineconfig) |
+| `StopWordsConfig` | فئة بيانات مجمدة | [StopWordsConfig](#stopwordsconfig) |
+| `StopWordsRegistry` | فئة | [StopWordsConfig](#stopwordsconfig) |
+| `BatchProcessingPolicy` | فئة | [عقود الدفعات](#عقود-الدفعات-batch-contracts) |
+| `BatchRetryPolicy` | فئة | [عقود الدفعات](#عقود-الدفعات-batch-contracts) |
+| `BatchRetryReport` | فئة بيانات | [عقود الدفعات](#عقود-الدفعات-batch-contracts) |
+| `BatchProcessingError` | استثناء | [عقود الدفعات](#عقود-الدفعات-batch-contracts) |
+| `CancellationToken` | فئة | [عقود الدفعات](#عقود-الدفعات-batch-contracts) |
+| `PipelineHooks` | فئة | [عقود الدفعات](#عقود-الدفعات-batch-contracts) |
+| `analyze_batch` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `BatchAnalyzer` | فئة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `BatchAnalysisReport` | فئة بيانات | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `QualityDistribution` | فئة بيانات | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_quality` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `QualityScoreAnalyzer` | فئة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `TextQualityScore` | فئة بيانات | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_spelling` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `SpellingAnalyzer` | فئة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `SpellingReport` | فئة بيانات | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `PipelineRuntime` | فئة | [بيئة التشغيل والمواصفات](#بيئة-التشغيل-والمواصفات-runtime--specs) |
+| `ReloadResult` | فئة بيانات مجمدة | [بيئة التشغيل والمواصفات](#بيئة-التشغيل-والمواصفات-runtime--specs) |
+| `RuntimeHealth` | فئة بيانات مجمدة | [بيئة التشغيل والمواصفات](#بيئة-التشغيل-والمواصفات-runtime--specs) |
+| `PipelineSpec` | فئة بيانات مجمدة | [بيئة التشغيل والمواصفات](#بيئة-التشغيل-والمواصفات-runtime--specs) |
+| `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
+| `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
+| `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
+| `ProcessorContext` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
+| `ProcessorRegistry` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
+| `ProcessorFactory` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
+| `PluginDiscoveryReport` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
+| `PluginDiscoveryFailure` | فئة بيانات مجمدة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
+| `ProcessorNotFoundError` | استثناء | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
+| `CHECKPOINT_SCHEMA_VERSION` | ثابت | [الثوابت العامة](#الثوابت-العامة) |
+| `PIPELINE_SPEC_SCHEMA_VERSION` | ثابت | [الثوابت العامة](#الثوابت-العامة) |
+| `DEFAULT_CHECKPOINT_MAX_BYTES` | ثابت | [الثوابت العامة](#الثوابت-العامة) |
+| `DEFAULT_FINGERPRINT_CHUNK_BYTES` | ثابت | [الثوابت العامة](#الثوابت-العامة) |
+| `DEFAULT_MAX_SPEC_BYTES` | ثابت | [الثوابت العامة](#الثوابت-العامة) |
+| `DEFAULT_SESSION_LOCK_SUFFIX` | ثابت | [الثوابت العامة](#الثوابت-العامة) |
+| `StreamingSession` | فئة | [المعالجة المتدفقة](#المعالجة-المتدفقة-streaming) |
+| `StreamCheckpoint` | فئة بيانات | [المعالجة المتدفقة](#المعالجة-المتدفقة-streaming) |
+| `StreamingSessionReport` | فئة بيانات | [المعالجة المتدفقة](#المعالجة-المتدفقة-streaming) |
+| `StreamingSessionError` | استثناء | [المعالجة المتدفقة](#المعالجة-المتدفقة-streaming) |
+| `StreamingSessionConflictError` | استثناء | [المعالجة المتدفقة](#المعالجة-المتدفقة-streaming) |
+| `StreamingSourceChangedError` | استثناء | [المعالجة المتدفقة](#المعالجة-المتدفقة-streaming) |
+| `CheckpointError` | استثناء | [المعالجة المتدفقة](#المعالجة-المتدفقة-streaming) |
+| `fingerprint_file` | دالة | [المعالجة المتدفقة](#المعالجة-المتدفقة-streaming) |
+| `LemmaResult` | dataclass مجمّد | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| `AraNormLemmatizer` | صنف | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| `SinaToolsLemmatizer` / `AlmaLemmatizer` | صنف (اسم بديل) | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| `CamelToolsLemmatizer` | صنف | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| `FarasaLemmatizer` | صنف | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| `get_lemmatizer` | دالة | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| `available_lemmatizers` | دالة | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| `lemmatize` | دالة | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| `lemmatize_words` | دالة | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| `StemResult` | dataclass مجمّد | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| `AraNormLightStemmer` | صنف | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| `TashaphyneStemmer` | صنف | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| `ARLStemStemmer` | صنف | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| `ARLStem2Stemmer` | صنف | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| `FarasaStemmer` | صنف | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| `get_stemmer` | دالة | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| `available_stemmers` | دالة | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| `stem_word` | دالة | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| `stem_words` | دالة | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| `stem_text` | دالة | [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming) |
+| (حزمة utils) | وحدة | [الأدوات المساعدة](#الأدوات-المساعدة-utils) |
+| `AraNormError` | استثناء | [الاستثناءات](#الاستثناءات-exceptions) |
+| `NormalizationError` | استثناء | [الاستثناءات](#الاستثناءات-exceptions) |
+| `DialectDetectionError` | استثناء | [الاستثناءات](#الاستثناءات-exceptions) |
+| `InvalidTextError` | استثناء | [الاستثناءات](#الاستثناءات-exceptions) |
+| `ConfigurationError` | استثناء | [الاستثناءات](#الاستثناءات-exceptions) |
+| `ProcessingTimeoutError` | استثناء | [الاستثناءات](#الاستثناءات-exceptions) |
+| `ProcessingCancelledError` | استثناء | [الاستثناءات](#الاستثناءات-exceptions) |
+| `DataLoadError` | استثناء | [الاستثناءات](#الاستثناءات-exceptions) |
+| `IntegrationUnavailableError` | استثناء | [الاستثناءات](#الاستثناءات-exceptions) |
+| (حزمة models) | وحدة | [النماذج](#النماذج-models) |
+
+الوحدات العامة المُصدَّرة في المستوى الأعلى: `aranorm.analysis` و`aranorm.core` و`aranorm.exceptions` و`aranorm.lemmatization` و`aranorm.processors` و`aranorm.stages` و`aranorm.stemming` و`aranorm.utils`.
+
+---
+
+## جدول المحتويات
+
+1. [خط المعالجة (Pipeline)](#خط-المعالجة-pipeline)
+2. [PipelineConfig](#pipelineconfig)
+3. [StopWordsConfig](#stopwordsconfig)
+4. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+5. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+6. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+7. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+8. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+9. [الثوابت العامة](#الثوابت-العامة)
+10. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+11. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+12. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+13. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+14. [النماذج (Models)](#النماذج-models)
+
+---
+
+## خط المعالجة (Pipeline)
+
+### `ArabicNormalizationPipeline`
+
+```python
+from aranorm import ArabicNormalizationPipeline
+
+pipeline = ArabicNormalizationPipeline(config=None)   # الافتراضي: preset قياسي
+```
+
+البناء:
+
+| التابع | التوقيع | الغرض |
+|---|---|---|
+| `__init__` | `(config=None, cleaner=None, normalizer=None, dialect_identifier=None, metrics=None, hooks=None)` | بناء بحقن تبعيات كامل |
+| `from_preset` | `(preset: str, **overrides) -> Pipeline` (تابع صنفي) | preset مع تعديلات |
+| `from_config_dict` | `(data: Dict) -> Pipeline` (تابع صنفي) | من قاموس عادي |
+| `from_spec` | `(spec) -> Pipeline` (تابع صنفي) | من `PipelineSpec` (بتحقق بصمة) |
+| `builder` | `() -> PipelineBuilder` (تابع صنفي) | البانِ الانسيابي |
+
+المعالجة:
+
+| التابع | يعيد | ملاحظات |
+|---|---|---|
+| `process(text)` | `NormalizationResult` | نص مفرد |
+| `process_long_text(text, max_chunk_tokens=512, overlap_tokens=0)` | `NormalizationResult` | دمج مجزّأ للمستندات الطويلة |
+| `process_batch(texts, batch_size=32, n_workers=1, on_error=None, progress_callback=None, policy=None, cancellation_token=None)` | `List[NormalizationResult]` | متوازٍ يحفظ الترتيب |
+| `process_batch_retry(texts, max_retries=3, ..., retry_policy=None)` | `BatchRetryReport` | إعادة محاولة محدودة لكل عنصر |
+| `process_iter(texts, ...)` | `Iterator[NormalizationResult]` | كسول، ذاكرة ثابتة |
+| `await process_async(text)` | `NormalizationResult` | مدعوم بمجموعة خيوط |
+| `await process_batch_async(texts, n_workers=4, ...)` | `List[NormalizationResult]` | دفعة غير متزامنة |
+| `await process_batch_retry_async(texts, ...)` | `BatchRetryReport` | إعادة محاولة غير متزامنة |
+
+الاستبطان:
+
+| التابع | يعيد |
+|---|---|
+| `describe()` | ملخص إعدادات مقروء بشرياً |
+| `describe_operational()` | وصف آلي مُنسّخ بالإصدار |
+| `configuration_fingerprint()` | SHA-256 للإعدادات القانونية |
+| `to_spec(metadata=None)` / `metrics_snapshot()` | `PipelineSpec` / `ProcessingMetricsSnapshot` |
+
+### `NormalizationResult` (فئة بيانات)
+
+| الحقل | النوع | المعنى |
+|---|---|---|
+| `original_text` | `str` | المدخل الخام |
+| `normalized_text` | `str` | الناتج النهائي |
+| `dialect` | `Optional[str]` | التسمية المكتشفة (EGY/GLF/LEV/.../MSA) |
+| `dialect_confidence` | `Optional[float]` | من 0 إلى 1 |
+| `coda_text` / `msa_text` | `Optional[str]` | موجودان حين تُضبط `dialect_target` |
+| `processing_metadata` | `Dict[str, Any]` | بيانات وسيطية للمراحل |
+| `applied_steps` | `List[str]` | المعالجات التي عملت |
+| `processing_time_ms` | `Optional[float]` | المدة |
+| `stop_words_removed` | `Optional[str]` | النص بعد حذف كلمات التوقف |
+| `stop_words_found` | `Optional[Set[str]]` | كلمات التوقف المطابقة |
+| `stop_words_stats` | `Optional[Dict]` | count / total_tokens / percentage / by_category |
+| `stop_words_by_category` / `stop_words_by_dialect` | `Optional[Dict]` | الإسناد |
+| `steps_trace` | `Optional[List[Tuple[str, str]]]` | حين `emit_steps_trace=True` |
+
+الخصائص: `dialect_label` و`confidence_score` و`is_msa`. التوابع: `to_dict()` و`to_json()` و`from_dict()` و`to_csv_row()`.
+
+ملاحظة تسلسل: حين تُفعَّل كلمات التوقف يحمل `processing_metadata["stop_words_result"]` كائن `StopWordsResult` حياً في الذاكرة؛ و`to_dict()` / `to_json()` يحوّلانه تلقائياً إلى قاموس متوافق مع JSON، فلا تتعثر نقاط نهاية الخادم ولا المصدّرات أبداً. فقط نداء `json.dumps` الخام على `result.processing_metadata` مباشرة سيفشل — اعبر دائماً عبر `to_dict()` / `to_json()`.
+
+### `PipelineBuilder`
+
+```python
+pipeline = (
+    ArabicNormalizationPipeline.builder()
+    .add_cleaner(clean_urls=True, clean_mentions=True)          # أعلام clean_*/remove_*
+    .add_normalizer(normalize_alef=True, normalize_tatweel=True)
+    .add_dialect_processor(identify=True, normalize_to="msa", supported_dialects=None)
+    .add_stop_words(mode="remove", scope="universal")
+    .build()
+)
+```
+
+---
+
+## PipelineConfig
+
+المرجع الكامل للحقول في [دليل الإعدادات](configuration.md). واجهة API:
+
+| العضو | التوقيع |
+|---|---|
+| `to_dict()` / `to_json()` / `to_yaml()` | التسلسل |
+| `from_dict(data)` / `from_json(s)` / `from_yaml(s)` / `from_file(path)` | إلغاء التسلسل (صارم — المفاتيح المجهولة ترفع استثناء) |
+| `from_preset(preset, **overrides)` | مصنع الـ preset |
+| `merge(other)` | دمج واعٍ بالحقول → إعدادات جديدة |
+| `copy_with(**overrides)` | تجاوز مسطح → إعدادات جديدة |
+| `validate()` | يرفع `ConfigurationError` عند التعارض |
+
+ضمان: أي حقل يُمرَّر صراحةً يتغلب دائماً على افتراضات الـ preset — `PipelineConfig(preset="social_media", clean_emojis=False)` يبقي `clean_emojis=False`. والنفس ينطبق على `from_preset(..., **overrides)` و`copy_with(...)` وجولات `from_dict()` و`dataclasses.replace(...)`.
+
+التعدادات: `Preset` (`light`/`standard`/`deep`/`social_media`) و`DialectTarget` (`none`/`coda`/`msa`).
+
+### `ResourceLimits` (مجمدة)
+
+`max_text_length=1_000_000` و`max_batch_size=10_000` و`max_workers=64` و`reject_null_bytes=True` — إضافة إلى `to_dict()` / `from_dict()`.
+
+---
+
+## StopWordsConfig
+
+فئة بيانات مجمدة — الدلالات الكاملة في [دليل كلمات التوقف](stopwords.md).
+
+| الحقل | النوع | الافتراضي |
+|---|---|---|
+| `mode` | `str` | `"remove"` (`remove`/`extract`/`highlight`/`count`) |
+| `scope` | `str` | `"universal"` (`universal`/`msa_only`/`dialect_aware`/`custom`) |
+| `dialects` | `FrozenSet[str]` | `frozenset()` (EGY/GLF/LEV/IRQ/NOR/TUN/YEM/MSA) |
+| `preserve_negation` | `bool` | `True` |
+| `preserve_emphasis` | `bool` | `False` |
+| `preserve_prepositions` | `bool` | `False` |
+| `remove_filler` | `bool` | `True` |
+| `remove_arabizi` / `remove_internet` / `remove_numbers` | `bool` | `False` |
+| `custom_stop_words` / `excluded_stop_words` | `Optional[FrozenSet[str]]` | `None` |
+
+التوابع الصنفية: `for_social_media()` و`for_dialect(*codes)` و`count_only()`.
+
+### `StopWordsRegistry`
+
+`is_stop(word, dialect=None, is_arabizi=False, is_internet=False)` · `get_words(scope, dialects=None)` · `get_by_category(category)` · `get_stats()` · `add_custom(words)` · `get_all_dialects()` — مدعوم بمحاولة Trie، بحث بتعقيد طول الكلمة، مع تخزين LRU.
+
+---
+
+## عقود الدفعات (Batch Contracts)
+
+```python
+from aranorm import (
+    BatchProcessingPolicy,   # mode: "fail_fast" | "collect" | "skip"
+    BatchRetryPolicy,        # max_retries=3 (0-10), batch_size=32, n_workers=1
+    BatchRetryReport,        # results, failed_indices, retry_report, to_dict()
+    CancellationToken,       # cancel(), is_cancelled, raise_if_cancelled()
+    PipelineHooks,           # before_process / after_process / on_error callables
+    BatchProcessingError,    # .failed_indices, .errors, .results (جزئي)
+)
+```
+
+`on_error: ErrorHandler = Callable[[int, str, Exception], Optional[str]]` — أعِد نصاً بديلاً أو `None` للتخطي.
+
+---
+
+## نقاط دخول التحليل
+
+ثلاث اختصارات بنداء واحد تكشف المحللات الأكثر استخداماً مباشرة من الحزمة العليا. كل واحدة غلاف رقيق مُختبَر حول فئة المحلل الأساسية — استخدم الاختصار للتحليل العابر، والفئة حين تريد إعادة استخدام الإعدادات عبر نداءات كثيرة.
+
+### `analyze_batch(texts) -> BatchAnalysisReport`
+
+```python
+from aranorm import analyze_batch, BatchAnalyzer
+
+texts = [
+    "السلام عليكم، كيف حالكم؟ يسعدنا أن نرحب بكم في هذا المنتدى التعليمي.",
+    "مرحبا بكم في قناة التقنية العربية، نتمنى لكم يوماً سعيداً.",
+    "thx 4 the info :)",
+]
+report = analyze_batch(texts)        # == BatchAnalyzer().analyze(texts)
+```
+
+الناتج الحقيقي للمقتطع أعلاه:
+
+```python
+report.texts_count                  # 3
+report.total_tokens                 # 27
+report.total_chars                  # 143
+report.avg_quality_score            # 83.57
+report.language_distribution        # {'arabic': 2, 'latin': 1}
+report.dialect_distribution         # {'arabic': 2, 'latin': 1}
+report.avg_readability              # 45.15
+report.spelling_issues_total        # 0
+report.unique_words                 # 25
+report.corpus_lexical_diversity     # 1.0
+report.recommendations
+# ['A significant share of texts is hard to read — shorten sentences and simplify vocabulary.']
+report.summary()
+# 'Corpus: 3 text(s), 27 words, avg quality 83.6/100 (0 spelling issue(s)).'
+report.to_dict() / report.to_json(indent=2, ensure_ascii=False)
+```
+
+### `BatchAnalyzer`
+
+`BatchAnalyzer().analyze(texts: Sequence[str]) -> BatchAnalysisReport` — الفئة خلف `analyze_batch`؛ عديمة الحالة، فمثيل واحد يخدم نداءات كثيرة (مثل تدقيق مدونات لكل طلب في خدمة).
+
+### `BatchAnalysisReport` (فئة بيانات)
+
+| الحقل | النوع | المعنى |
+|---|---|---|
+| `texts_count` | `int` | عدد النصوص المحللة |
+| `total_tokens` | `int` | الرموز الفاصلة بالمسافة عبر المدونة |
+| `total_chars` | `int` | المحارف عبر المدونة |
+| `avg_quality_score` | `float` | متوسط الجودة المركبة (0–100) |
+| `quality_distribution` | `QualityDistribution` | عدّادات الفئات (أدناه) |
+| `language_distribution` | `Dict[str, int]` | عدّادات `arabic` / `latin` / `mixed` |
+| `dialect_distribution` | `Dict[str, int]` | عدّادات تسميات اللهجات |
+| `avg_readability` | `float` | متوسط درجة المقروئية |
+| `spelling_issues_total` | `int` | مجموع مشاكل الإملاء المكتشفة |
+| `unique_words` | `int` | الرموز المميزة |
+| `top_issues` | `List[Dict[str, Any]]` | المشاكل الأكثر تكراراً (تنازلياً) |
+| `recommendations` | `List[str]` | نصائح قابلة للتنفيذ للمدونة |
+| `corpus_lexical_diversity` | `float` | مميز / إجمالي الرموز |
+
+التوابع: `summary() -> str` و`to_dict() -> Dict[str, Any]` و`to_json(indent=None, ensure_ascii=False) -> str`.
+
+### `QualityDistribution` (فئة بيانات)
+
+أربع فئات عددية: `excellent` و`good` و`fair` و`poor`. للمدونة أعلاه: `QualityDistribution(excellent=0, good=3, fair=0, poor=0)`.
+
+### `analyze_quality(text) -> TextQualityScore`
+
+```python
+from aranorm import analyze_quality, QualityScoreAnalyzer
+
+score = analyze_quality(
+    "تُعدّ القراءة من أهم العادات اليومية المفيدة؛ فهي توسّع المدارك، "
+    "وتنمّي الخيال، وتقوّي القدرة على التعبير."
+)
+score.score                  # 86.44
+score.label                  # 'good'
+score.analyzed_text_length   # عدد المحارف المحللة
+score.issues                 # ['Some quality components scored below 75.']
+score.suggestions            # تلميحات تحسين
+score.to_dict() / score.to_json()
+
+analyzer = QualityScoreAnalyzer()   # مثيل قابل لإعادة الاستخدام
+same = analyzer.analyze(text)
+```
+
+### `TextQualityScore` (فئة بيانات)
+
+| الحقل | النوع | المعنى |
+|---|---|---|
+| `score` | `float` | المركب الموزون 0–100 |
+| `label` | `str` | `excellent` / `good` / `fair` / `poor` |
+| `components` | `List[ComponentScore]` | التفصيل لكل بُعد |
+| `issues` | `List[str]` | المشاكل المجمعة |
+| `suggestions` | `List[str]` | اقتراحات التحسين |
+| `analyzed_text_length` | `int` | المحارف المحللة |
+
+### `ComponentScore` (فئة بيانات) — أبعاد الجودة وأوزانها
+
+`name: str` و`score: float` و`weight: float` و`issues: List[str]`. مجموع الأوزان = 1.0:
+
+| المكوّن | الوزن |
+|---|---|
+| `spelling` | 0.26 |
+| `consistency` | 0.22 |
+| `lexical_balance` | 0.19 |
+| `readability` | 0.10 |
+| `rhetorical_richness` | 0.08 |
+| `structural_balance` | 0.07 |
+| `diacritics` | 0.05 |
+| `rhetorical_depth` | 0.03 |
+
+### `analyze_spelling(text) -> SpellingReport`
+
+```python
+from aranorm import analyze_spelling, SpellingAnalyzer
+
+report = analyze_spelling("الاعلان عن الحدث الاهمية في الر怪的 الاثنين")
+```
+
+الناتج الحقيقي:
+
+```python
+report.original_text           # 'الاعلان عن الحدث الاهمية في الر怪的 الاثنين'
+report.corrected_text          # 'الإعلان عن الحدث الأهمية في الر怪的 الاثنين'
+report.total_words             # 7
+report.spelling_issues_found   # 2
+report.unique_issues           # 2
+report.correct_ratio           # 0.7142857142857143
+report.category_distribution   # {'typo': 2}
+report.confidence              # 0.94
+report.corrections[0]
+# SpellingCorrection(word='الاعلان', replacement='الإعلان', count=1,
+#                    category='typo',
+#                    suggestions=[{'word': 'الإعلان', 'confidence': 0.9, 'source': 'rule'}])
+report.to_dict() / report.to_json()
+
+analyzer = SpellingAnalyzer(idiom_exclusion=True)   # الافتراضي: التعبيرات الاصطلاحية لا تُحسب أخطاء
+```
+
+### `SpellingReport` (فئة بيانات)
+
+| الحقل | النوع | المعنى |
+|---|---|---|
+| `original_text` | `str` | النص المدخل |
+| `corrected_text` | `str` | النص المصحح التقديري |
+| `total_words` | `int` | عدد كلمات المدخل |
+| `spelling_issues_found` | `int` | مجموع مشاكل الكلمات (مع التكرار) |
+| `unique_issues` | `int` | الكلمات المشوّهة المميزة |
+| `correct_ratio` | `float` | الكلمات الصحيحة / الإجمالي (0–1) |
+| `corrections` | `List[SpellingCorrection]` | مدخل لكل تشويه |
+| `category_distribution` | `Dict[str, int]` | عدّ المشاكل لكل صنف (`typo`، ...) |
+| `confidence` | `float` | الثقة الإجمالية في التصحيحات (0–1) |
+
+حقول `SpellingCorrection`: `word` و`replacement` و`count` و`category` و`suggestions` (كل عنصر قاموس بمفاتيح `word` و`confidence` و`source`).
+
+`SpellingAnalyzer(processor=None, idiom_exclusion=True)` — يمكن حقن `SpellingProcessor` مخصص اختيارياً؛ و`idiom_exclusion=True` يُبقي العبارات الاصطلاحية خارج قائمة المشاكل. المنهجية الكاملة وكتالوج الفئات: [حزمة التحليل، القسم 3](analysis.md).
+
+---
+
+## مساحة `aranorm.analysis`
+
+مساحة `aranorm.analysis` تُعيد تصدير حزمة التحليل الكاملة — **110 اسماً
+عامّاً** في `__all__`: كل صنف محلِّل، وكل صنف نتيجة، وكل دالة فورية
+`analyze_*`. مسار استيراد واحد يغطي العائلة كاملة:
+
+```python
+from aranorm.analysis import ContrastAnalyzer, analyze_contrast, WordPlayAnalyzer
+
+result = analyze_contrast("العلم نور والجهل ظلام")
+result.to_json()      # كل نتيجة: to_dict() + to_json()
+```
+
+المجموعات التالية مُطابقة ومُتحقَّقة من `aranorm.analysis.__all__` في هذه
+الإصدارة:
+
+- **التحليل الأساسي للنص** (8): `TextAnalyzer`، `TextAnalysisResult`، `WordFrequencyProfiler`، `WordFrequencyResult`، `FrequencyEntry`، `ComplexityAnalyzer`، `ComplexityResult`، `analyze_complexity`
+- **الجودة والصحة** (10): `QualityScoreAnalyzer`، `TextQualityScore`، `ComponentScore`، `analyze_quality`، `SpellingAnalyzer`، `SpellingReport`، `SpellingCorrection`، `analyze_spelling`، `ArabicReadabilityAnalyzer`، `ReadabilityResult`
+- **المشاعر والانفعالات** (6): `SentimentAnalyzer`، `SentimentResult`، `EmotionAnalyzer`، `EmotionAnalysisResult`، `EmotionCounts`، `analyze_emotions`
+- **استخلاص المحتوى** (14): `KeywordExtractor`، `KeywordResult`، `ArabicTextSummarizer`، `SummaryResult`، `EntityAnalyzer`، `EntityAnalysisResult`، `EntitySpan`، `TopicClassifier`، `TopicClassificationResult`، `TopicScore`، `NumericAnalyzer`، `NumericResult`، `NumericSpan`، `analyze_numeric`
+- **المقارنة والفروق** (8): `TextComparator`، `SimilarityResult`، `TextSimilarityMatrix`، `SimilarityMatrixResult`، `ClosestPair`، `TextDiffReport`، `TextDiffResult`، `DiffToken`
+- **تحليل المجموعات النصية** (6): `CorpusAnalyzer`، `CorpusStopWordsBuilder`، `BatchAnalyzer`، `BatchAnalysisReport`، `QualityDistribution`، `analyze_batch`
+- **البنية اللغوية** (17): `PronounAnalyzer`، `PronounAnalysisResult`، `CliticSegment`، `IdiomAnalyzer`، `IdiomAnalysisResult`، `IdiomSpan`، `CoherenceAnalyzer`، `CoherenceScore`، `CoherenceBreakdown`، `analyze_coherence`، `AnaphoraAnalyzer`، `AnaphoraResult`، `AnaphoraMention`، `analyze_anaphora`، `RootDensityAnalyzer`، `RootDensityResult`، `analyze_root_density`
+- **الأسلوب والسجل اللغوي** (12): `StyleAnalyzer`، `StyleAnalysisResult`، `StyleSignals`، `analyze_style`، `LoanwordAnalyzer`، `LoanwordResult`، `LoanwordSpan`، `analyze_loanwords`، `QuotationAnalyzer`، `QuotationResult`، `QuotationSpan`، `analyze_quotations`
+- **التحليل البلاغي** (25): `RhetoricalQuestionAnalyzer`، `RhetoricalQuestionsResult`، `RhetoricalQuestion`، `analyze_rquestions`، `WordPlayAnalyzer`، `WordplayResult`، `WordplayMention`، `analyze_wordplay`، `ContrastAnalyzer`، `ContrastResult`، `ContrastPair`، `analyze_contrast`، `FillerAnalyzer`، `FillerResult`، `FillerSpan`، `RepetitionSpan`، `analyze_fillers`، `RhythmAnalyzer`، `RhythmResult`، `SajPair`، `analyze_rhythm`، `FigurateAnalyzer`، `FigurativeResult`، `FigureOccurrence`، `analyze_figurative`
+- **الملف الموحد** (4): `AnalysisProfiler`، `ProfilerResult`، `ProfilerInsight`، `profile_text`
+
+كل صنف محلِّل يستقبل عتبات ضبطه في المُنشِئ ويوفر `analyze(text)`
+و`analyze_batch(texts)`؛ وكل نتيجة تكشف `to_dict()` و`to_json()`. المنهجية
+وخيارات المُنشِئ والأمثلة المُنفَّذة فعلياً لكل محلِّل: [حزمة التحليل](analysis.md).
+
+---
+
+## بيئة التشغيل والمواصفات (Runtime & Specs)
+
+### `PipelineRuntime`
+
+```python
+from aranorm import PipelineRuntime
+
+runtime = PipelineRuntime(config)          # أو factory=callable
+runtime.process(text)                      # متسق مع اللقطة
+runtime.process_batch(texts, batch_size=32, n_workers=1)
+runtime.get_pipeline()
+runtime.reload(new_config) -> ReloadResult # ذري؛ اللقطة القديمة تبقى عند الفشل
+runtime.reload_from_file(path) / runtime.reload_from_spec_file(path)
+runtime.health() -> RuntimeHealth          # .ready و .status ("ready"/"degraded")
+runtime.describe() / runtime.spec() / runtime.generation
+```
+
+### `ReloadResult` (فئة بيانات مجمدة)
+
+يعاد من كل مسار إعادة تحميل؛ افحصه بدل الاعتماد على الاستثناءات وحدها.
+
+| الحقل | النوع | المعنى |
+|---|---|---|
+| `success` | `bool` | هل أصبحت الإعدادات الجديدة حية |
+| `generation` | `int` | يزيد مع كل إعادة تحميل ناجحة |
+| `config_fingerprint` | `Optional[str]` | SHA-256 للإعدادات النشطة الآن |
+| `error_type` | `Optional[str]` | اسم صنف الاستثناء عند الفشل |
+| `error_message` | `Optional[str]` | تفصيل الفشل منقّى |
+
+### `RuntimeHealth` (فئة بيانات مجمدة)
+
+| الحقل | النوع | المعنى |
+|---|---|---|
+| `generation` | `int` | جيل اللقطة النشطة |
+| `config_fingerprint` | `str` | بصمة الإعدادات النشطة |
+| `last_reload_error` | `Optional[str]` | يبقى بعد فشل إعادة تحميل |
+
+التيسيرات: خاصيتا `.ready` (منطقية) و`.status` (`"ready"` / `"degraded"`) — و`degraded` تعني أن بيئة التشغيل واصلت خدمة اللقطة القديمة بعد فشل إعادة تحميل.
+
+### `PipelineSpec` (مجمدة، مخطط v1)
+
+`from_pipeline(pipeline, metadata=None)` · `from_dict` / `from_json(text, max_bytes=1MiB)` / `read_file(path)` · `to_pipeline()` (بتحقق بصمة) · `to_json()` / `write_file(path)` (ذرية). راجع [الثوابت العامة](#الثوابت-العامة) لإصدار المخطط وحدود الحجم.
+
+### `PipelineSnapshot`
+
+`config` و`stage_order` و`aranorm_version` و`metadata` + `save/load/diff` — عبر `snapshot_pipeline(config)` من `aranorm.core.snapshot`، أو أمر `aranorm snapshot save|restore`.
+
+---
+
+## المقاييس والسجل (Metrics & Registry)
+
+```python
+from aranorm import (
+    ProcessingMetrics,             # record(success=, elapsed_ms=), snapshot(), reset(), merge()
+    ProcessingMetricsSnapshot,     # total_items, succeeded, failed, average_time_ms,
+                                   # throughput_per_second, to_dict/to_json/from_dict
+    ProcessorRegistry,             # register/get/names/contains/snapshot/discover_report
+    ProcessorFactory,              # create(name, **kwargs), available()
+    PluginDiscoveryReport,         # .ok, .discovered, .failures, to_dict()
+)
+```
+
+اكتشاف الإضافات: مجموعة نقاط الدخول `aranorm.processors` (الأمر `aranorm plugins --strict`).
+
+### `Processor` (صنف مجرد)
+
+أضيق واجهة تنفذها كل معالجة. سمة صنفية واحدة وتابع واحد:
+
+```python
+from aranorm import Processor, ProcessorContext
+
+class ShoutRemover(Processor):
+    name = "shout_remover"                     # مفتاح السجل + مدخل applied_steps
+
+    def process(self, text: str, context: ProcessorContext | None = None) -> str:
+        cleaned = text.replace("!!", "!")
+        if context is not None:
+            context.record(self.name)
+        return cleaned
+```
+
+والتوجيه المدمج `Processor._record(context)` ينفّذ عملية `context.record(self.name)` نيابة عنك.
+
+### `ProcessorContext` (فئة بيانات)
+
+حقيبة بيانات وسيطية قابلة للتغيير تمر عبر كل مرحلة في خط الأنابيب — الطريقة المعتمدة للمعالجات كي تتخاطب، وللمستدعي كي يرى ماذا اشتغل.
+
+| العضو | التوقيع | السلوك (متحقق منه) |
+|---|---|---|
+| `record` | `(step: str)` | يضيف اسم خطوة؛ التكرارات من النداءات المتتالية تُتخطى |
+| `record_always` | `(step: str)` | يضيف حتى لو كان الاسم موجوداً |
+| `set` | `(key, value)` | تخزين بيانات وسيطية |
+| `get` | `(key, default=None)` | قراءة بقيمة احتياطية |
+| `merge` | `(other: ProcessorContext)` | إضافة خطوات الآخر (بدون تكرار) + استبدال مفاتيح بياناته |
+| `enable_trace` | `()` | بدء تسجيل أزواج `(step, action)` |
+| `steps_trace` | `() -> List[Tuple[str, str]]` | الأثر المسجل، متضمناً فعلي `"record"` / `"merge"` |
+| `applied_steps` | `List[str]` | أسماء المعالجات التي اشتغلت بالترتيب |
+| `metadata` | `Dict[str, Any]` | مخزن حر بين المعالجات |
+
+```python
+ctx = ProcessorContext()
+ctx.record("alef_normalizer")
+ctx.record("alef_normalizer")          # بلا أثر: مكرر
+ctx.record_always("alef_normalizer")   # تكرار قسري
+ctx.set("source", "twitter")
+ctx.get("source")                      # 'twitter'
+ctx.get("missing", "fallback")         # 'fallback'
+
+other = ProcessorContext(); other.record("hamza_normalizer"); other.set("lang", "ar")
+ctx.merge(other)                       # الخطوات ['alef_normalizer', 'alef_normalizer', 'hamza_normalizer']
+ctx.enable_trace()
+ctx.record("tatweel_remover")
+ctx.steps_trace()                      # [('tatweel_remover', 'record')]
+```
+
+### `PluginDiscoveryFailure` (فئة بيانات مجمدة)
+
+إضافة طرفية واحدة فشلت أثناء اكتشاف نقاط الدخول — تظهر داخل `PluginDiscoveryReport.failures` وفي `ProcessorRegistry.discover_report(...)`. والتشخيصات منقّاة: يُحفظ فقط *نوع* الاستثناء ورسالته، أبداً لا آثار التكدس ولا المسارات.
+
+| الحقل | النوع | المعنى |
+|---|---|---|
+| `name` | `str` | اسم الإضافة / نقطة الدخول |
+| `group` | `str` | مجموعة نقاط الدخول (مثل `aranorm.processors`) |
+| `error_type` | `str` | اسم صنف الاستثناء |
+| `message` | `str` | رسالة الفشل المختصرة |
+
+```python
+from aranorm import PluginDiscoveryFailure
+
+failure = PluginDiscoveryFailure(
+    name="acme_plugin", group="aranorm.processors",
+    error_type="ImportError", message="module not found",
+)
+failure.to_dict()
+# {'name': 'acme_plugin', 'group': 'aranorm.processors',
+#  'error_type': 'ImportError', 'message': 'module not found'}
+restored = PluginDiscoveryFailure.from_dict(failure.to_dict())
+restored == failure        # True — تساوي فئة بيانات مجمدة
+```
+
+دالة `from_dict` صارمة: ترفع `ValueError` على الحقول المجهولة أو الناقصة أو القيم غير النصية — استخدمها للتحقق من JSON غير موثوق (مثل سجلات فشل الإضافات) قبل حفظه.
+
+---
+
+## الثوابت العامة
+
+ستة ثوابت على مستوى الوحدة تثبّت صيغ الملفات وحدود الأمان. وهي جزء من العقد العام — آمنة للاستيراد والمقارنة.
+
+| الثابت | القيمة | يحمي |
+|---|---|---|
+| `CHECKPOINT_SCHEMA_VERSION` | `1` | مخطط ملف `StreamCheckpoint` |
+| `PIPELINE_SPEC_SCHEMA_VERSION` | `1` | مخطط JSON الخاص بـ `PipelineSpec` |
+| `DEFAULT_CHECKPOINT_MAX_BYTES` | `1048576` (1 ميبايت) | أقصى حجم ملف نقطة فحص مقبول عند الاستئناف |
+| `DEFAULT_FINGERPRINT_CHUNK_BYTES` | `1048576` (1 ميبايت) | حجم قطعة `fingerprint_file` المتدفقة |
+| `DEFAULT_MAX_SPEC_BYTES` | `1048576` (1 ميبايت) | أقصى حمل `PipelineSpec.from_json` / `read_file` |
+| `DEFAULT_SESSION_LOCK_SUFFIX` | `'.lock'` | لاحقة ملفات قفل `StreamingSession` |
+
+```python
+import aranorm
+
+aranorm.CHECKPOINT_SCHEMA_VERSION          # 1
+aranorm.PIPELINE_SPEC_SCHEMA_VERSION       # 1
+aranorm.DEFAULT_CHECKPOINT_MAX_BYTES       # 1048576
+aranorm.DEFAULT_FINGERPRINT_CHUNK_BYTES    # 1048576
+aranorm.DEFAULT_MAX_SPEC_BYTES             # 1048576
+aranorm.DEFAULT_SESSION_LOCK_SUFFIX        # '.lock'
+```
+
+---
+
+## المعالجة المتدفقة (Streaming)
+
+```python
+from aranorm import StreamingSession, StreamCheckpoint, StreamingSessionReport, fingerprint_file
+
+fingerprint_file(path, chunk_bytes=1_048_576) -> str            # SHA-256 متدفق
+
+session = StreamingSession(
+    pipeline, source_path, output_path, checkpoint_path,
+    batch_size=32, n_workers=1, on_error=None,
+    cancellation_token=None, max_input_bytes=1_073_741_824, lock_enabled=False,
+)
+report = session.run(resume=True)   # -> StreamingSessionReport(processed_count,
+                                    #    next_index, resumed, completed, cancelled)
+```
+
+ثوابت نقطة الفحص: بصمة SHA-256 للمصدر + بصمة خط الأنابيب + مسار الإخراج يجب أن تتطابق جميعها، وإلا `CheckpointError`. تعديل المصدر أثناء التشغيل → `StreamingSourceChangedError`. عملية أخرى تحمل القفل → `StreamingSessionConflictError`. راجع [دليل التدفق](streaming.md).
+
+---
+
+## الأدوات المساعدة (Utils)
+
+```python
+from aranorm.utils import (
+    # التقسيم
+    ArabicTokenizer, word_tokenize, sent_tokenize,        # فئات Token وSentence
+    # التجذيع والجذور
+    ArabicStemmer, stem, stem_sentence, RootExtractor, extract_root,
+    # اللغة ولوحات المفاتيح
+    LanguageDetector, detect_language, is_arabic,
+    ArabicKeyboardFixer, fix_keyboard_text,
+    # المطابقة الضبابية
+    FuzzyArabicMatcher, fuzzy_search, blended_similarity, canonical_form,
+    # الإحصاء
+    compute_stats, compare_stats,                          # فئة TextStats
+    # التقطيع
+    TextChunker, chunk_text,                               # فئة TextChunk
+    # التخزين المؤقت
+    NormalizationCache,                                    # LRU + single-flight
+    # التصدير
+    BatchExporter, StreamingBatchExporter, export_jsonl,   # csv/json/jsonl
+    # التقدم
+    ProgressCallback, ConsoleProgressCallback, TqdmProgressCallback, NoOpProgressCallback,
+    # مساعدات نقية
+    normalize_alef, remove_diacritics, normalize_unicode, collapse_whitespace,
+    strip_punctuation, levenshtein, contains_arabic,
+)
+from aranorm.utils.dialect_depth import DialectAnalyzer, analyze_dialect  # تنقيط المناطق
+from aranorm.utils.validators import validate_text
+```
+
+أبرز النقاط:
+
+```python
+NormalizationCache(pipeline, maxsize=4096)     # ‎.process (single-flight)‎ و‎.stats()‎ و‎.invalidate()‎
+compute_stats(text, top_n=10) -> TextStats     # 18 مقياساً بينها readability_score
+ArabicStemmer(strip_prefixes=True, strip_suffixes=True).stem("والكتب")  # → كتب
+BatchExporter(results).to_csv/to_json/to_jsonl/to_dataframe
+```
+
+---
+
+## الـ Lemmatization والـ Stemming
+
+طبقة الإرجاع الصرفي — الدليل الكامل بكل الخلفيات في
+[الـ Lemmatization والـ Stemming](lemmatization-stemming.md)؛ وهذا القسم هو
+المرجع على مستوى التواقيع. كل المخرجات منفَّذة على الإصدار.
+
+`aranorm.lemmatization` — المُرجِّعات (`builtin` و `alma`/`sinatools` و `camel` و `farasa`):
+
+```python
+from aranorm import (
+    AraNormLemmatizer,        # المُرجِّع الخفيف المدمج، صفر تبعيات
+    SinaToolsLemmatizer,      # Alma (معجم Qabas) عبر SinaTools — aranorm[sinatools]
+    AlmaLemmatizer,           # اسم بديل لـ SinaToolsLemmatizer
+    CamelToolsLemmatizer,     # محرك MLE من CAMeL Tools — aranorm[camel]
+    FarasaLemmatizer,         # فارسا من QCRI عبر farasapy — aranorm[farasa]
+    LemmaResult,              # dataclass مجمّد: word, lemma, backend, pos, root
+    get_lemmatizer,           # get_lemmatizer(backend) -> BaseLemmatizer
+    available_lemmatizers,    # {backend: installed}
+    lemmatize,                # lemmatize(word_or_text, backend="builtin") -> str
+    lemmatize_words,          # lemmatize_words(words, backend="builtin") -> List[str]
+)
+
+AraNormLemmatizer().lemmatize("يكتبون")        # 'كتب'      (منفَّذ)
+AraNormLemmatizer().lemmatize("المدارس")        # 'مدرسة'     (منفَّذ)
+lemmatize("يقول")                               # 'قال'      (منفَّذ)
+lemmatize_words(["المدارس", "يكتبون"])           # ['مدرسة', 'كتب']  (منفَّذ)
+SinaToolsLemmatizer(task="full", flag="1")     # task: lemmatization | pos | root | full
+CamelToolsLemmatizer().lemmatize_words(["سوف", "نقرأ", "الكتب"])
+FarasaLemmatizer(binary_path="/path/to/FarasaLemmaJar.jar", interactive=False)
+lemmatize_detailed("يقول").to_dict()
+# {'word': 'يقول', 'lemma': 'قال', 'backend': 'builtin', 'pos': None, 'root': None}
+```
+
+تتشارك أصناف المُرجِّعات واجهة `BaseLemmatizer`: ‎`lemmatize(word)` و
+`lemmatize_words(words)` و `lemmatize_text(text)` و `lemmatize_detailed(word)`
+و `is_available()`.
+
+`aranorm.stemming` — المُقطِّعات (`builtin` و `tashaphyne` و `arlstem` و `arlstem2` و `farasa`):
+
+```python
+from aranorm import (
+    AraNormLightStemmer,      # يغلّف aranorm.utils.stemmer.ArabicStemmer
+    TashaphyneStemmer,        # مُقطِّع طه زروقي الخفيف — aranorm[tashaphyne]
+    ARLStemStemmer,           # ARLSTem من NLTK — aranorm[arlstem]
+    ARLStem2Stemmer,          # ARLSTem2 من NLTK (يضيف الأواسيق والدسائح) — aranorm[arlstem]
+    FarasaStemmer,            # فارسا من QCRI عبر farasapy — aranorm[farasa]
+    StemResult,              # dataclass مجمّد: word, stem, backend, root, prefix, suffix
+    get_stemmer,              # get_stemmer(backend) -> BaseStemmer
+    available_stemmers,       # {backend: installed}
+    stem_word,                # stem_word(word, backend="builtin") -> str
+    stem_words,              # stem_words(words, backend="builtin") -> List[str]
+    stem_text,               # stem_text(text, backend="builtin") -> str
+)
+
+AraNormLightStemmer().stem("المدارس")           # 'مدارس'    (منفَّذ)
+stem_word("المدارس")                            # 'مدارس'    (منفَّذ)
+stem_words(["المدارس", "يكتبون", "الدروس"])      # ['مدارس', 'يكتب', 'دروس']  (منفَّذ)
+stem_text("يكتبون الدروس بانتظام")               # 'يكتب دروس انتظام'  (منفَّذ)
+TashaphyneStemmer().stem("يكتبون")              # 'كتب'     (منفَّذ، Tashaphyne 0.3.6)
+ARLStemStemmer().stem("يكتبون")                 # 'يكتب'    (منفَّذ، NLTK)
+stem_detailed("يكتبون", backend="tashaphyne").to_dict()
+# {'word': 'يكتبون', 'stem': 'كتب', 'backend': 'tashaphyne', 'root': 'كتب',
+#  'prefix': 'ي', 'suffix': 'ون'}
+```
+
+تتشارك أصناف المُقطِّعات واجهة `BaseStemmer`: ‎`stem(word)` و
+`stem_words(words)` و `stem_text(text)` و `stem_detailed(word)` و
+`is_available()`. ويرفع كلا السجلَّين `ValueError` عند خلفية غير معروفة،
+و`ImportError` مع تلميح `pip install aranorm[extra]` الدقيق عند غياب تبعيات
+الخلفية (فشل سريع عند الإنشاء).
+
+سطر الأوامر: `aranorm lemmatize [--backend] [--json] [--list-backends]` و
+`aranorm stem [--backend] [--detail] [--json] [--list-backends]`.
+
+---
+
+## الاستثناءات (Exceptions)
+
+الجميع يرث من `AraNormError` (رسم التسلسل الهرمي في [دليل البنية](architecture.md)):
+
+```python
+from aranorm import (
+    AraNormError, NormalizationError, DialectDetectionError, InvalidTextError,
+    ProcessorNotFoundError, IntegrationUnavailableError, ConfigurationError,
+    ProcessingTimeoutError, ProcessingCancelledError, DataLoadError,
+    BatchProcessingError, StreamingSessionError, CheckpointError,
+    StreamingSessionConflictError, StreamingSourceChangedError,
+)
+```
+
+---
+
+## النماذج (Models)
+
+اختيارية — تتطلب الإضافات `[ml]` / `[camel]` (راجع [دليل التكاملات](integrations.md)):
+
+```python
+from aranorm.models import CODAModel, MSAModel, DialectIDModel
+
+coda = CODAModel("CAMeL-Lab/arabart")   # أي HF Seq2Seq؛ يُنزَّل عند أول استخدام
+coda.normalize("شلونك اليوم") -> str
+
+msa = MSAModel("Helsinki-NLP/opus-mt-ar-ar")
+msa.normalize_batch([...]) -> List[str]
+
+did = DialectIDModel(supported_dialects=["EGY", "GLF"])   # يحتاج aranorm[camel]
+did.predict("إزيك عامل إيه") -> ("EGY", 0.9)
+```

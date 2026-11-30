@@ -23,6 +23,24 @@ class StopWordsResult:
     stop_words_by_dialect: Dict[str, List[str]]
     applied_stop_words_steps: List[str]
 
+    def to_dict(self) -> Dict[str, Any]:
+        """Return a JSON-serializable dictionary of this result.
+
+        The ``stop_words_found`` set becomes a sorted list so the payload is
+        directly compatible with ``json.dumps`` (mirrors the behaviour of
+        :meth:`aranorm.core.pipeline.NormalizationResult.to_dict`).
+        """
+        return {
+            "original_text": self.original_text,
+            "processed_text": self.processed_text,
+            "stop_words_removed": self.stop_words_removed,
+            "stop_words_found": sorted(self.stop_words_found),
+            "stop_words_stats": dict(self.stop_words_stats),
+            "stop_words_by_category": {key: list(value) for key, value in self.stop_words_by_category.items()},
+            "stop_words_by_dialect": {key: list(value) for key, value in self.stop_words_by_dialect.items()},
+            "applied_stop_words_steps": list(self.applied_stop_words_steps),
+        }
+
 
 _REGISTRY_SINGLETON: Optional[StopWordsRegistry] = None
 

@@ -217,3 +217,38 @@ class TestTextChunker:
         texts = chunk_text(" ".join(["كلمة"] * 20), max_tokens=5)
         assert all(isinstance(t, str) for t in texts)
         assert len(texts) > 1
+
+    def test_overlap_with_long_sentence_terminates(self) -> None:
+        """Regression: overlap tail + a unit longer than max_tokens used to
+        loop forever (yield -> keep tail -> retry -> yield ...)."""
+        text = (
+            "يستخدم الذكاء الاصطناعي معالجة اللغة الطبيعية لفهم النصوص العربية. "
+            "التطبيع اللغوي يحسن دقة النماذج بشكل ملحوظ. "
+            "توحيد الحروف يقلل من تنوع المدخلات ويقوي التمثيل الدلالي."
+        )
+        texts = chunk_text(text, max_tokens=10, overlap_tokens=3)
+        assert 2 <= len(texts) <= 10
+        assert all(t.strip() for t in texts)
+        chunks = TextChunker(max_tokens=10, overlap_tokens=3).chunk(text)
+        assert all(c.token_count <= 10 for c in chunks)
+
+    def test_overlap_word_mode_char_offsets_valid(self) -> None:
+        """Regression: with respect_sentences=False and overlap, str.find from
+        char_offset could fail and return -1 for char_start."""
+        text = " ".join(["واحد", "اثنان", "ثلاثة", "أربعة", "خمسة",
+                          "ستة", "سبعة", "ثمانية", "تسعة", "عشرة",
+                          "أحد", "عشر"])
+        chunker = TextChunker(max_tokens=5, overlap_tokens=2,
+                              respect_sentences=False)
+        chunks = chunker.chunk(text)
+        assert all(c.char_start >= 0 for c in chunks)
+        assert all(c.char_end <= len(text) + 1 for c in chunks)
+
+    def test_overlap_no_token_loss(self) -> None:
+        """Every word of the source text must survive into at least one chunk
+        even when overlap forces a drop-and-hard-split decision."""
+        text = "أحمد خالد سامي يعمل مهندس برمجيات في شركة تقنية كبيرة اليوم منذ سنوات"
+        texts = chunk_text(text, max_tokens=4, overlap_tokens=2)
+        joined = " ".join(texts)
+        for word in text.split():
+            assert word in joined

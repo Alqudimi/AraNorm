@@ -418,6 +418,12 @@ class SentimentResult:
             "negated_words": self.negated_words,
         }
 
+    def to_json(self, indent: int = 2, ensure_ascii: bool = False) -> str:
+        """Return the result as a ready-to-write JSON string."""
+        import json
+
+        return json.dumps(self.to_dict(), indent=indent, ensure_ascii=ensure_ascii)
+
 
 # ── Analyzer ──────────────────────────────────────────────────────────────────
 

@@ -340,7 +340,21 @@ def test_nltk_adapter_register_with_nltk(monkeypatch: pytest.MonkeyPatch) -> Non
 
 
 def test_nltk_adapter_missing_nltk_raises(monkeypatch: pytest.MonkeyPatch) -> None:
-    """NLTK-requiring methods must raise when NLTK is absent."""
+    """NLTK-requiring methods must raise when NLTK is absent.
+
+    NLTK may legitimately be installed (it also powers the optional
+    ARLSTem stemmers), so absence is simulated instead of assumed.
+    """
+    import builtins
+
+    real_import = builtins.__import__
+
+    def fake_import(name, *args, **kwargs):
+        if name.startswith("nltk"):
+            raise ImportError("No module named 'nltk'")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
     adapter = NLTKStopWordsAdapter()
     with pytest.raises(IntegrationUnavailableError, match="NLTK is not installed"):
         adapter.merge_with_nltk()
@@ -394,6 +408,20 @@ def test_spacy_adapter_enrich_spacy_non_language_object_raises(monkeypatch: pyte
 
 
 def test_spacy_adapter_missing_spacy_raises(monkeypatch: pytest.MonkeyPatch) -> None:
+    """spaCy-requiring methods must raise when spaCy is absent.
+
+    spaCy may be installed in the environment, so absence is simulated.
+    """
+    import builtins
+
+    real_import = builtins.__import__
+
+    def fake_import(name, *args, **kwargs):
+        if name.startswith("spacy"):
+            raise ImportError("No module named 'spacy'")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
     adapter = SpacyStopWordsAdapter()
     with pytest.raises(IntegrationUnavailableError, match="spaCy is not installed"):
         adapter.enrich_spacy("not-a-nlp-object")

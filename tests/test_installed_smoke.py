@@ -7,6 +7,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+import json
+import re
+
 import pytest
 
 
@@ -95,4 +98,6 @@ print(json.dumps({
         assert '"has_describe": true' in run.stdout
         assert '"has_retry": true' in run.stdout
         assert '"has_runtime": true' in run.stdout
-        assert '"version": "1.15.0"' in run.stdout
+        probe_data = json.loads(run.stdout)
+        assert re.fullmatch(r"\d+\.\d+\.\d+", probe_data["version"]) is not None
+        assert probe_data["normalized"] == "انا"

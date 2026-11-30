@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import inspect
 import json
 import os
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Dict, List, Optional, Union, cast
+from functools import wraps
+from typing import Any, Dict, FrozenSet, List, Optional, Union, cast
 
 from aranorm.core.stop_words_config import StopWordsConfig  # noqa: F401 (re-exported)
 
@@ -133,36 +135,47 @@ class PipelineConfig:
         elif not isinstance(self.resource_limits, ResourceLimits):
             raise TypeError("resource_limits must be a ResourceLimits instance or dictionary")
         if self.preset != Preset.STANDARD:
-            self._apply_preset_defaults(self.preset)
+            self._apply_preset_defaults(self.preset, getattr(self, "_explicit_fields", None))
         self.supported_dialects = list(self.supported_dialects or [])
         if not isinstance(self.emit_steps_trace, bool):
             raise TypeError("emit_steps_trace must be a boolean")
 
-    def _apply_preset_defaults(self, preset: Preset) -> None:
-        """Apply only the options that distinguish a built-in preset."""
+    def _apply_preset_defaults(self, preset: Preset, explicit: Optional[FrozenSet[str]] = None) -> None:
+        """Apply only the options that distinguish a built-in preset.
+
+        Fields the caller passed explicitly to the constructor are never
+        overridden — explicit arguments always win over preset defaults.
+        """
+        skip = explicit if explicit is not None else frozenset()
+
+        def _default(name: str, value: Any) -> None:
+            if name not in skip:
+                setattr(self, name, value)
+
         if preset == Preset.LIGHT:
-            self.clean_urls = False
-            self.clean_emails = False
-            self.clean_html = False
-            self.normalize_repeated_chars = False
+            _default("clean_urls", False)
+            _default("clean_emails", False)
+            _default("clean_html", False)
+            _default("normalize_repeated_chars", False)
         elif preset == Preset.DEEP:
-            self.remove_diacritics = True
-            self.normalize_repeated_chars = True
-            self.clean_urls = True
-            self.clean_emails = True
-            self.clean_html = True
-            self.fix_spacing = True
+            _default("remove_diacritics", True)
+            _default("normalize_repeated_chars", True)
+            _default("clean_urls", True)
+            _default("clean_emails", True)
+            _default("clean_html", True)
+            _default("fix_spacing", True)
         elif preset == Preset.SOCIAL_MEDIA:
-            self.clean_urls = True
-            self.clean_emails = True
-            self.clean_mentions = True
-            self.clean_hashtags = False
-            self.clean_emojis = True
-            self.clean_html = True
-            self.normalize_repeated_chars = True
-            self.fix_spacing = True
+            _default("clean_urls", True)
+            _default("clean_emails", True)
+            _default("clean_mentions", True)
+            _default("clean_hashtags", False)
+            _default("clean_emojis", True)
+            _default("clean_html", True)
+            _default("normalize_repeated_chars", True)
+            _default("fix_spacing", True)
             # Social media preset enables filler + internet removal automatically
-            if self.stop_words_config is None:
+            # — unless the caller supplied (or explicitly nulled) the config.
+            if self.stop_words_config is None and "stop_words_config" not in skip:
                 self.stop_words_config = StopWordsConfig(
                     mode="remove",
                     scope="universal",
@@ -465,7 +478,10 @@ class PipelineConfig:
         Parameters
         ----------
         **overrides:
-            Any :class:`PipelineConfig` field and its new value.
+            Any :class:`PipelineConfig` field and its new value. Nested
+            values may be plain dictionaries or :class:`StopWordsConfig` /
+            :class:`ResourceLimits` instances; explicit overrides always
+            win over preset defaults.
 
         Example
         -------
@@ -475,8 +491,19 @@ class PipelineConfig:
         True
         """
         data = self.to_dict()
-        data.update(overrides)
-        return PipelineConfig.from_dict(data)
+        # Instances (StopWordsConfig / ResourceLimits) cannot survive the
+        # dictionary round-trip inside ``from_dict``; re-apply them verbatim
+        # after construction instead.
+        deferred: Dict[str, Any] = {}
+        for key, value in overrides.items():
+            if key in ("stop_words_config", "resource_limits") and value is not None and not isinstance(value, dict):
+                deferred[key] = value
+            else:
+                data[key] = value
+        config = PipelineConfig.from_dict(data)
+        for key, value in deferred.items():
+            setattr(config, key, value)
+        return config
 
     def validate(self) -> "PipelineConfig":
         """Validate the configuration and raise on any inconsistency.
@@ -627,3 +654,30 @@ class PipelineConfig:
             self.dialect_target.value if isinstance(self.dialect_target, DialectTarget) else self.dialect_target
         )
         return f"PipelineConfig(preset={preset!r}, dialect_target={dialect_target!r}, stop_words={sw})"
+
+
+# ── Explicit-argument tracking ────────────────────────────────────────────
+# ``PipelineConfig.__post_init__`` applies preset defaults, which must never
+# shadow values the caller passed explicitly (the documented contract in the
+# Configuration guide).  The dataclass-generated ``__init__`` cannot tell
+# explicit arguments apart from defaulted ones, so we wrap it: the wrapper
+# binds the call against the original signature, records the explicitly
+# supplied field names on the instance, and then delegates to the original
+# initializer (which runs ``__post_init__``).
+_PIPELINE_CONFIG_INIT = PipelineConfig.__init__
+_PIPELINE_CONFIG_INIT_SIGNATURE = inspect.signature(_PIPELINE_CONFIG_INIT)
+
+
+@wraps(_PIPELINE_CONFIG_INIT)
+def _pipeline_config_init(self: "PipelineConfig", *args: Any, **kwargs: Any) -> None:
+    try:
+        bound = _PIPELINE_CONFIG_INIT_SIGNATURE.bind(self, *args, **kwargs)
+        explicit: Optional[FrozenSet[str]] = frozenset(bound.arguments) - {"self"}
+    except TypeError:
+        explicit = None  # invalid call: let the original __init__ raise
+    if explicit is not None:
+        object.__setattr__(self, "_explicit_fields", explicit)
+    _PIPELINE_CONFIG_INIT(self, *args, **kwargs)
+
+
+PipelineConfig.__init__ = _pipeline_config_init  # type: ignore[method-assign]

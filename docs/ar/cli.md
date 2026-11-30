@@ -1,0 +1,1683 @@
+# مرجع واجهة سطر الأوامر (CLI) لأرَنورم
+
+> **النسخة الإنجليزية:** [CLI Reference](../cli.md)
+
+**الإصدار 1.16.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
+
+تكشف واجهة سطر الأوامر (CLI) الخاصة بالأمر `aranorm` خط المعالجة (pipeline)
+الكامل لأرَنورم (AraNorm) — التطبيع، ومعالجة كلمات الوقف (stop words)، وأكثر
+من 40 مُحلِّلاً (analyzer) للنصوص العربية — لتستخدمها من طرفيتك وسكربتات
+البناء. وكل مُحلِّل متاح في واجهة Python البرمجية يمكن الوصول إليه من واجهة
+سطر الأوامر، وكل أمر يطبع إما تقريراً مقروءاً للبشر أو JSON مقروءاً آلياً.
+
+تتوفر واجهة سطر الأوامر من نقطتي دخول متكافئتين:
+
+```console
+$ aranorm normalize "شلونك حبيبي؟"
+$ python -m aranorm.cli normalize "شلونك حبيبي؟"
+```
+
+- `aranorm` — السكربت المثبَّت مع الحزمة (`pip install aranorm`).
+- `python -m aranorm.cli` — البرنامج نفسه عند استدعائه كوحدة (مفيد في
+  البيئات الافتراضية أو الحاويات أو عندما لا يكون السكربت على `PATH`).
+
+تقبل كل الأوامر تقريباً العلم (flag) `--json` الذي يحوّل المخرجات من تقرير
+منسَّق إلى مستند JSON (مُسلسَل (serialized) بـ `ensure_ascii=False` و
+`indent=2`، فيبقى النص العربي مقروءاً). مخرجات JSON (JSON output) مستقرة
+ومخصصة للتمرير إلى `jq` أو السجلات أو الأدوات اللاحقة.
+
+> **تلميح — موضع `--json`:** ضَع `--json` دائماً **بعد** اسم الأمر الفرعي
+> (sub-command) (`aranorm version --json`). أما `--json` الموضوع *قبل* اسم
+> الأمر الفرعي فيُقبل من حيث الصياغة لكن القيمة الافتراضية للأمر الفرعي
+> تلغيه، فيُطبع التقرير بصيغة مقروءة للبشر.
+
+---
+
+## جدول المحتويات
+
+1. [الحصول على المساعدة](#getting-help)
+2. [اصطلاحات الدخل والخرج](#input--output-conventions)
+3. [التطبيع](#normalization)
+   - [`normalize`](#normalize)
+4. [أوامر التحليل](#analysis-commands)
+   - [إحصاءات النص وبنيته](#text-statistics--structure) — `analyze`, `readability`, `detect`, `tokenize`
+   - [تحديد اللغة والتشابه](#language-identification--similarity) — `dialect`, `compare`
+   - [المشاعر والعواطف](#sentiment--emotions) — `sentiment`, `emotions`
+   - [استخراج المحتوى](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`
+   - [التحليل اللغوي](#linguistic-analysis) — `pronouns`, `idioms`, `roots`, `complexity`
+   - [البلاغة والأسلوب والخطاب](#rhetoric-style--discourse) — `rhythm`, `figurate`, `contrast`, `rquestions`, `anaphora`, `quotation`, `loans`, `fillers`, `coherence`, `style`, `freqprofile`, `textprofile`
+   - [الجودة والإملاء](#quality--spelling) — `quality`, `spelling`
+5. [كلمات الوقف](#stop-words) — `stopwords`
+6. [معالجة الدفعات](#batch-processing) — `batch`, `corpus`, `profile`
+7. [إدارة خط المعالجة](#pipeline-management) — `describe`, `plugins`, `spec export`, `spec validate`, `snapshot save`, `snapshot restore`
+8. [جلسات المعالجة المتدفقة](#streaming-sessions) — `stream run`, `stream resume`, `stream status`
+9. [خادم HTTP](#http-server) — `serve`
+10. [المعلومات والإصدار](#info--version) — `info`, `version`
+11. [وصفات جاهزة](#recipes)
+12. [الإكمال في الطرفية](#shell-completion)
+
+---
+
+## الحصول على المساعدة
+
+```console
+$ aranorm --help            # list every sub-command
+$ aranorm normalize --help  # flags and defaults for one command
+$ aranorm spec --help       # sub-command groups also have help pages
+$ aranorm stream run --help # help for nested sub-commands
+```
+
+يطبع `aranorm --help` فهرس الأوامر الكامل مع وصف بسطر واحد لكل أمر. وتسرد
+صفحة `--help` الخاصة بكل أمر أعلامه والقيم المقبولة فيه والقيم الافتراضية.
+وتشغيل `aranorm` بلا وسائط (أو بأمر غير معروف) يُعد خطأ استخدام (usage
+error): يطبع محلل سطر الأوامر المشكلة إلى stderr ويخرج برمز الخروج (exit
+code) `2`.
+
+---
+
+## اصطلاحات الدخل والخرج
+
+تتبع معظم الأوامر نموذج الدخل الثلاثي نفسه. وعند تقديم أكثر من مصدر دخل
+واحد، يفوز أول مصدر متاح بحسب هذا الترتيب:
+
+| الأولوية | طريقة الدخل | مثال | ملاحظات |
+|:--------:|--------------|---------|-------|
+| 1 | وسيطة `text` الموضعية (positional) | `aranorm normalize "السلام عليكم"` | ضَع النص دائماً بين علامتي اقتباس في الطرفية. اختيارية (`text?`) في معظم الأوامر؛ و**إلزامية** في بعضها (انظر أدناه). |
+| 2 | `--file` / `-f FILE` | `aranorm sentiment -f reviews.txt` | ملف UTF-8. يُقرأ سطراً بسطر أو كمحتوى كامل حسب الأمر (انظر أدناه). |
+| 3 | الدخل القياسي (stdin) (بديل احتياطي) | `cat notes.txt \| aranorm quality` | يُستخدم فقط عندما لا تُقدَّم `text` ولا `--file`، وفقط في الأوامر التي تكون فيها وسيطة `text` اختيارية. |
+
+### أوضاع الملفات: الوضع السطري مقابل المحتوى الكامل
+
+| الوضع | السلوك | الأوامر |
+|------|----------|----------|
+| **الوضع السطري (line-oriented)** | كل سطر غير فارغ يمثل دخلاً مستقلاً واحداً؛ وتُعرض النتائج لكل سطر على حدة. | `normalize`، `keywords`، `sentiment`، `pronouns` (كلمة *واحدة* في كل سطر)، إضافة إلى `batch` و`corpus` و`profile` (الملف إلزامي) |
+| **وضع المحتوى الكامل (full content)** | يُقرأ الملف بأكمله نصاً واحداً ويُحلَّل كمستند واحد. | `spelling`، `quality`، `entities`، `topics`، `idioms`، `freqprofile`، `coherence`، `style`، `emotions`، `textprofile`، `rhythm`، `figurate`، `numbers`، `quotation`، `loans`، `roots`، `contrast`، `fillers`، `complexity`، `rquestions`، `anaphora`، `tokenize`، `summarize` |
+
+### أوامر بقواعد دخل خاصة
+
+- **نص موضعي إلزامي — لا دعم لـ `--file`/stdin:** `stopwords`، `analyze`،
+  `dialect`، `compare` (وسيطتان موضعيتان)، `readability`، `detect`.
+- **`--file` إلزامي:** `batch`، `corpus`، `profile`.
+- **لا دخل نصي إطلاقاً:** `info`، `version`، `describe`، `plugins`،
+  `spec export`، `spec validate` (يقبل وسيطة موضعية هي *ملف* المواصفات)،
+  `snapshot save`، `snapshot restore`، `stream *`، `serve`.
+
+### سلوك المخرجات
+
+- **الوضع البشري (الافتراضي).** تقارير منسَّقة وموسومة مصممة للطرفيات. وفي
+  الأوامر السطرية، كتلة نتائج واحدة لكل سطر دخل.
+- **وضع JSON (`--json`).** البيانات نفسها مُسلسَلة (serialized) بصيغة JSON
+  مع `ensure_ascii=False` (لا تُهرَّب المحارف العربية) و `indent=2`.
+  وتُستخدم مصفوفات النتائج للأوامر السطرية؛ وكائنات مفردة لأوامر
+  المستندات. وتستخدم بضعة أوامر (`version` واستجابات الخادم) تسلسلاً
+  مضغوطاً أو مرتباً — ويُذكر ذلك حيثما يكون ذا صلة.
+- **كتابة الملفات.** يقبل الأمران `normalize` و `batch` الخيار `-o/--output`
+  لكتابة النتائج إلى ملف بدلاً من الخرج القياسي (stdout). وتُكتب صادرات CSV
+  بعلامة BOM للترميز UTF-8 (`utf-8-sig`) ليفتح Excel العربية بشكل صحيح؛
+  أما صادرات JSON/JSONL فبترميز UTF-8 عادي.
+- **الأخطاء تذهب إلى stderr.** كل فشل يطبع سطر `Error: …` (أو `Warning: …`
+  للعناصر المتخطاة) على stderr؛ ويبقى stdout نظيفاً للتمرير.
+
+### رموز الخروج
+
+| الرمز | المعنى |
+|:----:|---------|
+| `0` | نجاح. |
+| `1` | خطأ أثناء التشغيل — ملف دخل مفقود أو غير قابل للقراءة، أو دخل فارغ، أو ملف مواصفات (spec)/لقطة (snapshot) غير صالح، أو فشل في إقلاع الخادم (server)، أو أي استثناء غير متوقع. |
+| `2` | خطأ استخدام — أمر غير معروف، أو وسيطة إلزامية مفقودة، أو قيمة علم غير صالحة. ويُعاد أيضاً من `normalize`/`batch` عندما تفشل بعض العناصر **بعد** أن تستنفد `--retry` جميع المحاولات. |
+| `130` | مقاطعة بـ `Ctrl+C` (SIGINT). |
+
+---
+
+## التطبيع
+
+### `normalize`
+
+يطبِّع نصاً واحداً، أو ملفاً من النصوص سطراً بسطر. هذه هي الواجهة الأمامية
+للصنف `ArabicNormalizationPipeline` في واجهة سطر الأوامر.
+
+**الصيغة العامة**
+
+```text
+aranorm normalize [text?] [-f FILE] [-o OUTPUT] [--preset PRESET]
+                  [--dialect-target TARGET] [--keep-diacritics] [--keep-urls]
+                  [--clean-emojis] [--stop-words] [--sw-scope SCOPE]
+                  [--workers N] [--retry] [--max-retries N] [--batch-size N]
+                  [--emit-steps-trace] [--json]
+```
+
+**الخيارات**
+
+| العلم | الافتراضي | الوصف |
+|------|---------|-------------|
+| `text` (موضعية، اختيارية) | — | نص واحد لتطبيعه. |
+| `-f, --file FILE` | — | ملف الدخل، **نص واحد في كل سطر** (تُتخطى الأسطر الفارغة). |
+| `-o, --output FILE` | stdout | كتابة النتائج إلى هذا الملف بدلاً من stdout. |
+| `--preset {light,standard,deep,social_media}` | `standard` | الإعداد المسبق (preset) للتطبيع (انظر الجدول أدناه). |
+| `--dialect-target {none,coda,msa}` | `none` | مرحلة اختيارية لإعادة كتابة اللهجة: `coda` يحوّل الكتابة اللهجية نحو اصطلاحات CODA، و`msa` نحو الفصحى المعاصرة. |
+| `--keep-diacritics` | off | الإبقاء على علامات التشكيل العربية (الحركات) بدلاً من إزالتها. |
+| `--keep-urls` | off | الإبقاء على الروابط في المخرجات (الافتراضي هو تنظيفها). |
+| `--clean-emojis` | off | إزالة محارف الإيموجي. |
+| `--stop-words` | off | إزالة كلمات الوقف أثناء التطبيع. |
+| `--sw-scope {universal,msa_only,dialect_aware}` | `universal` | تحدد أيّ قوائم كلمات الوقف يستخدمها الخيار `--stop-words`. |
+| `--workers N` | `1` | عدد العمال المتوازيين للتشغيلات متعددة النصوص. |
+| `--retry` | off | إعادة محاولة العناصر الفاشلة بعدد محدود من المحاولات (يضيف تقرير `retry` إلى مخرجات JSON). |
+| `--max-retries N` | `3` | الحد الأقصى لإعادة المحاولات لكل عنصر عند استخدام `--retry`. |
+| `--batch-size N` | `32` | حجم دفعة (batch) إعادة المحاولة (العناصر قيد المعالجة في كل محاولة). |
+| `--emit-steps-trace` | off | تضمين `steps_trace` الخاصة بكل مُعالِج (processor) في مخرجات JSON (خيار اختياري). |
+| `--json` | off | مخرجات JSON بدلاً من أسطر عادية. |
+
+**الإعدادات المسبقة**
+
+| الإعداد المسبق | حالة الاستخدام |
+|--------|----------|
+| `light` | تطبيع إملائي (orthographic) فقط — لا يُحذف شيء. |
+| `standard` | التوازن الافتراضي: ينظّف الروابط/البريد الإلكتروني/HTML ويطبّق التطبيع الكامل. |
+| `deep` | تنظيف أقصى مع طيّ التكرار التعبيري (مثل `ياااا` → `يا`). |
+| `social_media` | منصات التواصل: يحذف الإشارات (mentions)/الإيموجي ويطبّق إزالة كلمات الوقف تلقائياً. |
+
+يمكن ضبط كل إعداد مسبق بدقة عبر الأعلام المنطقية الفردية أعلاه (مثلاً
+`--preset standard --clean-emojis`).
+
+**الدخل.** النص الموضعي → `--file` (سطري) → stdin (نص واحد في كل سطر).
+
+**المخرجات.** يطبع الوضع البشري نصاً مطبَّعاً واحداً لكل سطر دخل. ويطبع وضع
+JSON مصفوفة من الكائنات تتضمن `original` و`normalized` و`dialect` و
+`dialect_confidence`، إضافة إلى `stop_words_removed` (عند استخدام
+`--stop-words`) و`steps_trace` (عند استخدام `--emit-steps-trace`). ومع
+`--retry` يصبح الحِمل (payload) `{"results": [...], "retry": {...},
+"schema_version": "1.0"}`.
+
+**أمثلة**
+
+تطبيع نص واحد (لاحظ إزالة التطويل وطيّ علامات الترقيم):
+
+```console
+$ aranorm normalize "شلونـك حبيبي؟؟ 😂👍 يلا نروح"
+شلونك حبيبي?? 😂👍 يلا نروح
+```
+
+تطبيع تدفق من stdin مع إزالة الإيموجي والكتابة إلى ملف:
+
+```console
+$ cat tweets.txt | aranorm normalize --clean-emojis -o clean.txt
+```
+
+تطبيع ملف سطراً بسطر بالإعداد المسبق الخاص بمنصات التواصل مع إزالة كلمات
+الوقف الواعية باللهجة:
+
+```console
+$ aranorm normalize -f tweets.txt -o normalized.txt \
+    --preset social_media --stop-words --sw-scope dialect_aware
+```
+
+مخرجات مقروءة آلياً مع وسم اللهجة:
+
+```console
+$ aranorm normalize --json "السلام عليكم ورحمة الله"
+[
+  {
+    "original": "السلام عليكم ورحمة الله",
+    "normalized": "السلام عليكم ورحمة الله",
+    "dialect": "MSA",
+    "dialect_confidence": 0.4
+  }
+]
+```
+
+---
+
+## أوامر التحليل
+
+تتشارك جميع المُحلِّلات اصطلاحات الدخل الموصوفة
+[أعلاه](#input--output-conventions). يسرد كل أمر أدناه صيغته العامة وخياراته
+ووضع دخله وشكل مخرجاته ومثالاً عليه. وما لم يُذكر خلاف ذلك، يطبع وضع JSON
+كائناً مفرداً (أو مصفوفة للأوامر السطرية).
+
+### إحصاءات النص وبنيته
+
+#### `analyze`
+
+إحصاءات النص والمقروئية (readability) لنص واحد.
+
+```text
+aranorm analyze <text> [--json]
+```
+
+**الدخل.** وسيطة `text` موضعية إلزامية — لا دعم للملف أو stdin.
+
+**المخرجات.** يطبع الوضع البشري أعداد الكلمات/الجمل والأطوال المتوسطة وحجم
+المفردات ونسبة النوع إلى الرمز (type-token ratio) ونسبة العربية ووسم
+المقروئية ودرجتها وأهم الكلمات. ويعيد وضع JSON الحقول `word_count` و
+`arabic_word_count` و`sentence_count` و`avg_word_length` و
+`avg_sentence_length` و`vocabulary_size` و`type_token_ratio` و`arabic_ratio`
+و`diacritic_ratio` و`readability_score` و`readability_label` و`top_words`.
+
+```console
+$ aranorm analyze "أعلنت وزارة التعليم عن نتائج الامتحانات النهائية للعام الدراسي."
+Word count         : 9
+Arabic words       : 9
+Sentences          : 1
+...
+Readability        : very_easy (80/100)
+```
+
+#### `readability`
+
+درجة مقروئية مخصصة (0–100) مع العوامل المؤثرة فيها.
+
+```text
+aranorm readability <text> [--json]
+```
+
+**الدخل.** وسيطة `text` موضعية إلزامية.
+
+**المخرجات.** يطبع الوضع البشري الدرجة مع الوسم ومتوسط طول الجملة ومتوسط
+طول الكلمة ونسبة الكلمات الطويلة وعدد علامات التعقيد. ويعيد وضع JSON هذه
+الحقول بالضبط: `score` و`label` و`avg_sentence_length` و`avg_word_length`
+و`long_word_ratio` و`complexity_marker_count`.
+
+```console
+$ aranorm readability "اللغة العربية من أغنى لغات العالم بالمفردات والتراكيب."
+Readability   : easy (68.5/100)
+Avg sent len  : 8.0 words
+Avg word len  : 5.8 chars
+Long word %   : 50%
+Complexity    : 0 markers
+```
+
+#### `detect`
+
+اكتشاف نظام الكتابة/اللغة. يصنّف النظام الكتابي المهيمن ويكشف العربيزي
+(Arabizi).
+
+```text
+aranorm detect <text> [--json]
+```
+
+**الدخل.** وسيطة `text` موضعية إلزامية.
+
+**المخرجات.** تكون `label` إحدى القيم `arabic` أو `arabizi` أو `latin` أو
+`mixed` أو `numeric`. يطبع الوضع البشري الوسم إضافة إلى نسب العربية/اللاتينية
+و`arabizi_score`. ويضيف وضع JSON الحقل `is_arabic`.
+
+```console
+$ aranorm detect "صباح الخير ya sadiqi"
+Label     : mixed
+Arabic    : 53%
+Latin     : 47%
+Arabizi   : 0.00
+```
+
+```console
+$ aranorm detect --json "صباح الخير ya sadiqi"
+{
+  "label": "mixed",
+  "arabic_ratio": 0.5294,
+  "latin_ratio": 0.4706,
+  "arabizi_score": 0.0,
+  "is_arabic": false
+}
+```
+
+#### `tokenize`
+
+تقطيع الكلمات أو الجمل (tokenization).
+
+```text
+aranorm tokenize [text?] [-f FILE] [-s|--sentences] [--split-clitics]
+                 [--keep-punctuation] [--json]
+```
+
+**الخيارات**
+
+| العلم | الافتراضي | الوصف |
+|------|---------|-------------|
+| `-s, --sentences` | off | التقطيع إلى جمل بدلاً من كلمات. |
+| `--split-clitics` | off | فصل اللواصق الشائعة البادئة/اللاحقة (مثل `والـ` و`ـكم`). |
+| `--keep-punctuation` | off | الإبقاء على علامات الترقيم كوحدات لغوية (tokens). |
+
+**الدخل.** النص الموضعي → `--file` (يُقرأ **كمحتوى كامل**) → stdin (محتوى
+كامل).
+
+**المخرجات.** وضع الكلمات: يصل الخرج البشري الوحدات بالفاصل ` | `؛ ويطبع
+JSON مصفوفة الوحدات. وضع الجمل: يطبع الخرج البشري أسطر بالصيغة
+`[index] sentence`؛ ويطبع JSON مصفوفة من `{"index": n, "text": "..."}`.
+
+```console
+$ aranorm tokenize "أهلاً بكم. كيف حالكم؟"
+أهلاً | بكم. | كيف | حالكم؟
+
+$ aranorm tokenize -s "أهلاً بكم. كيف حالكم؟"
+[0] أهلاً بكم.
+[1] كيف حالكم؟
+```
+
+### تحديد اللغة والتشابه
+
+#### `dialect`
+
+تحديد اللهجة (dialect) العربية لنص ما (MSA, GLF, EGY, LEV, …).
+
+```text
+aranorm dialect <text> [--json]
+```
+
+**الدخل.** وسيطة `text` موضعية إلزامية.
+
+**المخرجات.** يطبع الوضع البشري وسم اللهجة ونسبة الثقة وما إذا كان النص
+فصحى. ويعيد وضع JSON الحقول `dialect` و`confidence` و`is_msa`.
+
+```console
+$ aranorm dialect "شلونك وايد زين"
+Dialect    : GLF
+Confidence : 95%
+Is MSA     : No
+```
+
+#### `compare`
+
+مقارنة تشابه نصين.
+
+```text
+aranorm compare <text_a> <text_b> [--json]
+```
+
+**الدخل.** نصان موضعيان إلزاميان.
+
+**المخرجات.** يطبع الوضع البشري النصين (مقتطعين) وحُكم المقارنة (verdict)
+والتشابه الكلي وتشابه جاكار (Jaccard) وتشابه جاكار للكلمات الدلالية
+(content words) وحتى عشر كلمات دلالية مشتركة. ويعيد وضع JSON كائن نتيجة
+المقارنة كاملاً (`verdict` و`overall_similarity` و`jaccard_similarity` و
+`content_jaccard` و`shared_content_words`، …).
+
+```console
+$ aranorm compare "أنا أحب العربية" "أنا أعشق اللغة العربية"
+Text A    : أنا أحب العربية
+Text B    : أنا أعشق اللغة العربية
+Verdict   : somewhat_similar
+Overall   : 36%
+Jaccard   : 40%
+Content   : 25%
+Shared KW : العربية
+```
+
+### المشاعر والعواطف
+
+#### `sentiment`
+
+تحليل القطبية (polarity) (`positive` / `negative` / `neutral`) مع الكلمات
+المطابقة.
+
+```text
+aranorm sentiment [text?] [-f FILE] [--json]
+```
+
+**الدخل.** النص الموضعي → `--file` (**سطري**، نص واحد في كل سطر) → stdin
+(سطري).
+
+**المخرجات.** يطبع الوضع البشري، لكل نص، معاينةً والمشاعر (sentiment)
+الموسومة ودرجة ذات إشارة مع الثقة والكلمات الإيجابية/السلبية التي عُثر
+عليها. ويطبع وضع JSON مصفوفة من كائنات النتائج لكل نص.
+
+```console
+$ aranorm sentiment "هذا المنتج رائع جداً وممتاز"
+Text      : هذا المنتج رائع جداً وممتاز
+Sentiment : ✓ Positive
+Score     : +1.000  (confidence 52%)
+Positive  : رائع
+```
+
+#### `emotions`
+
+اكتشاف ثماني عواطف: الفرح، والحزن، والغضب، والخوف، والمفاجأة، والاشمئزاز،
+والثقة، والأمل.
+
+```text
+aranorm emotions [text?] [-f FILE] [--json]
+```
+
+**الدخل.** النص الموضعي → `--file` (**محتوى كامل**) → stdin.
+
+**المخرجات.** يطبع الوضع البشري العاطفة المهيمنة مع الثقة وأعداد كل عاطفة
+والكلمات المطابقة لكل عاطفة. ويعيد وضع JSON كائن نتيجة العواطف كاملاً.
+
+```console
+$ aranorm emotions "أشعر بالخوف والرعب من هذا الموقف المرعب المخيف"
+Dominant emotion : fear (confidence 1.0000)
+Counts           : joy=0, sadness=0, anger=0, fear=1, surprise=0, disgust=0, trust=0, hope=0
+Matched words    : fear: المرعب
+```
+
+### استخراج المحتوى
+
+#### `keywords`
+
+استخراج الكلمات المفتاحية (keywords) لكل نص.
+
+```text
+aranorm keywords [text?] [-f FILE] [--top-n N] [--json]
+```
+
+**الخيارات.** `--top-n N` — عدد الكلمات المفتاحية المُعادة (الافتراضي
+`10`).
+
+**الدخل.** النص الموضعي → `--file` (**سطري**) → stdin.
+
+**المخرجات.** يطبع الوضع البشري معاينة النص وكلماته المفتاحية مفصولة
+بفواصل لكل سطر دخل. ويطبع وضع JSON مصفوفة من الكائنات تتضمن `text_preview`
+و`keywords` و`keyword_count` و`coverage_ratio`.
+
+```console
+$ aranorm keywords --top-n 3 "الاقتصاد العالمي يشهد تحولات جذرية في ظل الأزمات المتعاقبة"
+Text    : الاقتصاد العالمي يشهد تحولات جذرية في ظل الأزمات المتعاقبة
+Keywords: الاقتصاد, تحولات, جذرية
+```
+
+#### `summarize`
+
+التلخيص الاستخلاصي (extractive summarization).
+
+```text
+aranorm summarize [text?] [-f FILE] [--max-sentences N] [--json]
+```
+
+**الخيارات.** `--max-sentences N` — الحد الأقصى لعدد الجمل في الملخص
+(الافتراضي `3`).
+
+**الدخل.** النص الموضعي → `--file` (**محتوى كامل**) → stdin.
+
+**المخرجات.** يطبع الوضع البشري نسبة الضغط وأهم الكلمات المفتاحية ونص
+الملخص. ويعيد وضع JSON الحقول `summary` و`original_sentences` و
+`summary_sentences` و`compression_ratio` و`top_keywords`.
+
+```console
+$ aranorm summarize --max-sentences 2 "يعتبر التعليم أساس التقدم في المجتمعات. وبناء عليه تنهض الأمم وتتطور. كما أن التعليم يفتح آفاق المستقبل للشباب. لكن الجهل يؤدي إلى التخلف. لذلك تستثمر الدول في التعليم."
+Compression : 5 → 2 sentences (39%)
+Keywords    : يعتبر, أساس, التقدم, المجتمعات, وبناء
+
+Summary:
+يعتبر التعليم أساس التقدم في المجتمعات. وبناء عليه تنهض الأمم وتتطور.
+```
+
+#### `entities`
+
+استخراج الكيانات المسماة (named entities): الأشخاص، والمواقع، والمؤسسات،
+والأموال، والتواريخ، وأرقام الهواتف.
+
+```text
+aranorm entities [text?] [-f FILE] [--json]
+```
+
+**الدخل.** النص الموضعي → `--file` (**محتوى كامل**) → stdin.
+
+**المخرجات.** يطبع الوضع البشري الأعداد لكل نوع وكل كيان على هيئة نطاقات
+محارف بالصيغة `[type] text (start:end)`. ويعيد وضع JSON كائن نتيجة
+الكيانات كاملاً.
+
+```console
+$ aranorm entities "التقى الرئيس عبد الفتاح السيسي في القاهرة مع وفد سعودي."
+Entities    : 2
+Persons     : 1
+Locations   : 1
+...
+Detected entities:
+  [person] عبد الفتاح السيسي (13:30)
+  [location] القاهرة (34:41)
+```
+
+#### `topics`
+
+تصنيف الموضوعات عبر 13 مجالاً (domain): الأخبار، والاجتماعي، والقانوني،
+والطبي، والديني، والرياضي، والتقنية، والاقتصاد، والتعليم، والتاريخ،
+والبيئة، والثقافة، والمجتمع.
+
+```text
+aranorm topics [text?] [-f FILE] [--json]
+```
+
+**الدخل.** النص الموضعي → `--file` (**محتوى كامل**) → stdin.
+
+**المخرجات.** يطبع الوضع البشري الموضوع الأساسي ودرجته وثقته وتغطية كلمات
+الموضوع والموضوعات الأعلى ترتيباً. ويعيد وضع JSON نتيجة التصنيف كاملة.
+
+```console
+$ aranorm topics "ارتفعت أسعار النفط في الأسواق العالمية بعد اجتماع أوبك"
+Primary topic : economy
+Score         : 1.4
+...
+```
+
+#### `numbers`
+
+استخراج التعبيرات الرقمية وتصنيفها — الأرقام الغربية والعربية الهندية،
+والأعداد المكتوبة نصاً، والنسب المئوية، والعملات.
+
+```text
+aranorm numbers [text?] [-f FILE] [--json]
+```
+
+**الدخل.** النص الموضعي → `--file` (**محتوى كامل**) → stdin.
+
+**المخرجات.** يطبع الوضع البشري الأعداد لكل فئة رقمية، وما إذا كانت أنظمة
+الأرقام مختلطة، والكثافة الرقمية، والنطاقات المستخرجة مع فئتها. ويعيد وضع
+JSON كائن النتيجة الرقمية كاملاً.
+
+```console
+$ aranorm numbers "حققت الشركة أرباحاً بلغت ١٢ مليون دولار بنسبة نمو 15٪"
+Western     : 1   Arabic-Indic : 1
+Written     : 2   Percentages  : 1
+Currency    : 1   Mix systems  : True
+Density     : 0.5000
+  western_digits   '15'
+  arabic_indic_digits '١٢'
+  currency         'مليون دولار'
+```
+
+### التحليل اللغوي
+
+#### `pronouns`
+
+تفكيك اللواصق (clitics) والضمائر المتصلة.
+
+```text
+aranorm pronouns [text?] [-f FILE] [--json]
+```
+
+**الدخل.** كلمة/نص موضعي → `--file` (**كلمة واحدة في كل سطر**) → stdin
+(كلمة واحدة في كل سطر).
+
+**المخرجات.** يطبع الوضع البشري سطراً واحداً لكل وحدة لغوية بالصيغة:
+`token -> stem='…' [role] prefix=[…] suffix=[…]`. ويطبع وضع JSON مصفوفة من
+كائنات التفكيك لكل وحدة.
+
+```console
+$ aranorm pronouns "كتابهم"
+كتابهم -> stem='كتاب' [ضمير الغائبين الجمع المتصل]  prefix=[] suffix=['هم']
+```
+
+(الدور الموضع بين القوسين هو الوصف النحوي للضمير المتصل.)
+
+#### `idioms`
+
+اكتشاف التعبيرات الاصطلاحية (idioms) والعبارات الثابتة.
+
+```text
+aranorm idioms [text?] [-f FILE] [--json]
+```
+
+**الدخل.** النص الموضعي → `--file` (**محتوى كامل**) → stdin.
+
+**المخرجات.** يطبع الوضع البشري عدد التعبيرات الاصطلاحية وكل تعبير منها
+بالصيغة `[category] text -> canonical (start:end)`. ويعيد وضع JSON كائن
+نتيجة التعبيرات الاصطلاحية كاملاً.
+
+```console
+$ aranorm idioms "الحمد لله هذا من فضل ربي، وسأعود مرة أخرى بإذن الله"
+Idioms found : 3 (3 unique)
+
+Detected idioms:
+  [دعاء] الحمد لله -> الحمد لله (0:9)
+  [تكرار] مرة أخرى -> مرة أخرى (33:41)
+  [دعاء] بإذن الله -> بإذن الله (42:51)
+```
+
+#### `roots`
+
+الملف التحليلي (profile) لكثافة الاشتقاق من الجذور الثلاثية.
+
+```text
+aranorm roots [text?] [-f FILE] [--json]
+```
+
+**الدخل.** النص الموضعي → `--file` (**محتوى كامل**) → stdin.
+
+**المخرجات.** يطبع الوضع البشري عدد الجذور والجذور الفريدة ومؤشر تنوع مع
+وسم ونسبة الكلمات أحادية التكرار (hapax ratio) والجذر الأكثر تكراراً.
+ويعيد وضع JSON كائن نتيجة كثافة الجذور كاملاً.
+
+```console
+$ aranorm roots "الكتاب مكتوب والكاتب يكتب كتابة جميلة"
+Unique roots : 2
+Diversity    : 0.5000 (moderate)
+Top root     : كتب (x3)
+```
+
+#### `complexity`
+
+التعقيد الصرفي (morphological) والملف التحليلي لأطوال الكلمات.
+
+```text
+aranorm complexity [text?] [-f FILE] [--json]
+```
+
+**الدخل.** النص الموضعي → `--file` (**محتوى كامل**) → stdin.
+
+**المخرجات.** يطبع الوضع البشري وسم التعقيد ومتوسط طول الكلمة وأقصى طول
+لها ونسبة الوحدات المدمجة (الكلمات ذات اللواصق المتصلة) وعدد الكلمات
+وتوزيع أطوال الكلمات. ويعيد وضع JSON كائن نتيجة التعقيد كاملاً.
+
+```console
+$ aranorm complexity "وبالعمل نحقق أحلامنا الكبيرة"
+Label           : complex
+Avg word length : 6.25
+Fused ratio     : 0.7500
+Distribution    : 4 letters→1, 7 letters→3
+```
+
+### البلاغة والأسلوب والخطاب
+
+تقبل جميع الأوامر في هذه المجموعة الصيغة `[text?] [-f FILE] [--json]`
+وتقرأ `--file` **كمحتوى كامل**، مع الرجوع إلى stdin بمحتوى كامل عند غيابه.
+يطبع الوضع البشري تقريراً موسوماً؛ ويطبع `--json` كائن نتيجة المُحلِّل.
+
+#### `rhythm`
+
+تحليل الأنماط الإيقاعية — السجع (sajʿ)، والتوازي (parallel balance)،
+والتكرار، وبنية السطر الشعري.
+
+```text
+aranorm rhythm [text?] [-f FILE] [--json]
+```
+
+المخرجات البشرية: أعداد الجمل/الكلمات، ومؤشر إيقاع مع وسم، وعدد إشارات
+السجع، والتوازي، وكثافة التكرار، ونسبة السطور الشعرية، وحتى خمسة أزواج سجع
+مكتشفة مع جذرها المشترك.
+
+```console
+$ aranorm rhythm "البحرُ هائجٌ، والموجُ لائجٌ، والريحُ عاصفةٌ، والنجمُ طالعٌ"
+Rhythm idx  : 0.4000 (rhythmic)
+Saj signals : 1
+  saj' pair : 'البحرُ هائجٌ' ≈ 'والموجُ لائجٌ' (ائج)
+```
+
+#### `figurate`
+
+اكتشاف الصور البلاغية — التشبيه (simile)، والطباق (antithesis)، والترادف
+(synonymy)، والتكرار/الترديد (refrain/epizeuxis).
+
+```text
+aranorm figurate [text?] [-f FILE] [--json]
+```
+
+المخرجات البشرية: مؤشر للصور البلاغية مع وسم، وأسماء الصور المكتشفة،
+وأعداد كل صورة، وكلمات الترديد، وحتى خمسة مواضع ظهور محددة.
+
+```console
+$ aranorm figurate "العلم نور والجهل ظلام، وهو كالشمس في السماء"
+Figure idx  : 0.3150 (moderate)
+Figures     : tibaq, tashbih
+Counts      : simile=1 tibaq=1 taraduf=0 takrir=0
+  occurrence: tashbih (كالشمس, السماء)
+  occurrence: tibaq (نور, ظلام)
+```
+
+#### `contrast`
+
+اكتشاف أزواج الأضداد (طباق / تضاد).
+
+```text
+aranorm contrast [text?] [-f FILE] [--json]
+```
+
+المخرجات البشرية: وسم، وعدد أزواج التضاد (الإجمالي والفريد)، وكثافة
+التضاد، وكل زوج معروضاً بالصيغة `a ⬌ b`.
+
+```console
+$ aranorm contrast "الحياة والاختبار، والنور والظلام، والخير والشر"
+Label          : contrastive
+Contrast pairs : 2
+  - والنور ⬌ والظلام @ 25
+  - والخير ⬌ والشر @ 41
+```
+
+#### `rquestions`
+
+اكتشاف الأسئلة البلاغية والاستفهامية.
+
+```text
+aranorm rquestions [text?] [-f FILE] [--json]
+```
+
+المخرجات البشرية: عدد الأسئلة مع وسم، وأعداد الأسئلة بالصيغة المقلوبة
+(inversion) مقابل المباشرة، وعدد العلامات البلاغية، وكثافة الأسئلة لكل 100
+كلمة، وحتى عشرة أسئلة محددة المواضع مع نوعها ونطاقها.
+
+```console
+$ aranorm rquestions "أليس العلمَ نوراً؟ وهل يجهل قيمته عاقل؟"
+Questions    : 2 (interrogative-rich)
+Inversion    : 1   Direct       : 0   Markers      : 1
+  [inversion] أليس (0:4)
+```
+
+#### `anaphora`
+
+تحليل الإحالة (anaphora) والترابط بين الجمل.
+
+```text
+aranorm anaphora [text?] [-f FILE] [--json]
+```
+
+المخرجات البشرية: وسم؛ وأعداد الإحالات المتصلة والمنفصلة والإشارية
+والوصلية؛ وإعادة الذكر المعجمية؛ ودرجة الترابط (cohesion)؛ وكثافة الإحالات
+لكل 100 كلمة؛ وأعداد الجمل/الكلمات.
+
+```console
+$ aranorm anaphora "زار أحمد المتحف ثم اشترى تذكرة وعاد إلى بيته مسروراً"
+Label        : moderate
+Attached     : 1   Independent  : 0
+Cohesion     : 0.1500
+```
+
+#### `quotation`
+
+تحليل أوساط الاقتباس — الكلام المباشر، والكلام المنقول، والاستشهادات.
+
+```text
+aranorm quotation [text?] [-f FILE] [--json]
+```
+
+المخرجات البشرية: نسبة الاقتباس مع وسم، وأعداد كل نوع، وعدد الاقتباسات
+الجزئية، وحتى ثمانية نطاقات مقتبسة مع فئتها.
+
+```console
+$ aranorm quotation 'قال المدير: "سنطلق المشروع قريباً" ثم غادر القاعة'
+Quotation    : 0.3750 (partially_quoted)
+Types        : standard_quotes=1
+  standard_quotes  '"سنطلق المشروع قريباً"'
+```
+
+#### `loans`
+
+اكتشاف الكلمات المستعارة المعربة (loanwords) والمقاطع المكتوبة بالحروف
+اللاتينية.
+
+```text
+aranorm loans [text?] [-f FILE] [--json]
+```
+
+المخرجات البشرية: عدد الكلمات المستعارة ونسبتها، وعدد الوحدات اللاتينية
+ونسبتها، ووسم الكثافة الأجنبية، وكلمات نموذجية، وحتى ثمانية نطاقات مع
+فئتها.
+
+```console
+$ aranorm loans "الموضوع نورمال تماماً وأوكيه"
+Loanwords    : 2 (0.5000)
+Latin        : 0 (0.0000)
+Density      : 0.5000 (loanwords)
+Samples      : نورمال, أوكيه
+  transliterated_loan 'نورمال'
+  transliterated_loan 'وأوكيه'
+```
+
+#### `fillers`
+
+كشف العبارات الحشوية (Fillers) وتكرار الكلمات.
+
+```text
+aranorm fillers [text?] [-f FILE] [--json]
+```
+
+مخرجات الوضع البشري: تسمية، وعدد العبارات الحشوية، وعدد التكرارات، وكثافة كلٍّ
+منهما، ومواضع الحشو والتكرار المحددة مع إزاحاتها.
+
+```console
+$ aranorm fillers "يعني بصراحة الموضوع يعني بصراحة ممتاز جداً جداً"
+Label             : filler_heavy
+Filler phrases    : 4
+Repetitions       : 2
+  filler  : 'يعني' @ 0
+  filler  : 'صراحة' @ 6
+  repeat  : 'جداً' @ 43
+```
+
+#### `coherence`
+
+درجة ترابط (Coherence) حتمية عبر أربعة محاور موزونة: التكرار المعجمي،
+والروابط، وتوازن الجمل، واتساق الموضوع.
+
+```text
+aranorm coherence [text?] [-f FILE] [--json]
+```
+
+مخرجات الوضع البشري: الدرجة مع تسميتها، وعدد الجمل، وعدد الروابط، وتفصيل
+موزون لكل محور على حدة.
+
+```console
+$ aranorm coherence "يعتبر التعليم أساس التقدم. وبناء عليه تنهض الأمم. كما أن التعليم يفتح آفاق المستقبل"
+Score      : 0.1600 (fragmented)
+Sentences  : 3
+Connectives: 0
+
+Axis breakdown:
+  lexical_repeat       0.0000 (weight 0.35)
+  connectors           0.0000 (weight 0.25)
+  sentence_balance     0.9275 (weight 0.15)
+  topic_consistency    0.0833 (weight 0.25)
+```
+
+#### `style`
+
+تحليل السجل اللغوي (Register): الإشارات الرسمية والعامية والرقمية.
+
+```text
+aranorm style [text?] [-f FILE] [--json]
+```
+
+مخرجات الوضع البشري: مؤشر الأسلوب مع تسميته، ودرجات الإشارات الثلاث، والكلمات
+الرسمية والعامية المطابَقة، والتطويلات، وعدد الإيموجي.
+
+```console
+$ aranorm style "علاوةً على ذلك، ينبغي الإشارة إلى أن الوزارة أعلنت في بيان رسمي"
+Style index : 0.0375 (semi_formal)
+Formal      : 0.0833   Colloquial  : 0.0000   Digital     : 0.0000
+Formal words: علاوة
+```
+
+#### `freqprofile`
+
+الملف التحليلي (Profile) لتكرار المفردات وتنوعها.
+
+```text
+aranorm freqprofile [text?] [-f FILE] [--top-n N] [--json]
+```
+
+**الخيارات.** `--top-n N` — عدد الكلمات الأعلى تكراراً في القائمة (الافتراضي `10`).
+
+مخرجات الوضع البشري: عدد الرموز (Tokens) والأنواع (Types)، ونسبة TTR، وTTR
+المصحَّح، وTTR الجذري، والكثافة المعجمية، وأُس Zipf المُقدَّر بالملاءمة (عند
+توفره)، وجدول مرتب للكلمات الأعلى تكراراً مع تكراراتها النسبية.
+
+```console
+$ aranorm freqprofile --top-n 3 "اللغة العربية لغة غنية واللغة العربية لغة عريقة واللغة جميلة"
+Tokens         : 10
+Unique types   : 7
+TTR            : 0.7000
+Corrected TTR  : 2.2136
+Root TTR       : 0.8451
+
+Top words:
+  #1   العربيه         x2    (20.00%)
+```
+
+#### `textprofile`
+
+ملف تحليلي مركّب بتمريرة واحدة عبر تقرير من 22 محوراً؛ يشغّل افتراضياً محاور
+المشاعر والترابط والجودة والمقروئية والأسلوب والعواطف وتكرار الكلمات والموضوعات
+معاً.
+
+```text
+aranorm textprofile [text?] [-f FILE] [--axes AXIS ...] [--json]
+```
+
+**الخيارات.** `--axes AXIS ...` — حصر التقرير في مجموعة فرعية من المحاور،
+تُختار من: `sentiment`، `coherence`، `quality`، `readability`، `style`،
+`emotions`، `word_frequency`، `topics`. احذف العلم للحصول على التقرير الكامل.
+
+مخرجات الوضع البشري: معاينة النص، وسطر مُعنوَن لكل محور، وقسم رؤى (Insights)
+بملاحظات قائمة على قواعد تجمع الإشارات المتقاطعة (تُطبع الرسائل بالعربية).
+
+```console
+$ aranorm textprofile --axes sentiment style quality "المقال رائع ومكتوب بأسلوب أكاديمي دقيق"
+Text     : المقال رائع ومكتوب بأسلوب أكاديمي دقيق
+sentiment       positive
+style           0.5412 (formal)
+quality         good
+
+Insights:
+  [high_quality_positive] جودة النص مرتفعة والنبرة محايدة أو إيجابية.
+```
+
+### الجودة والإملاء
+
+#### `quality`
+
+درجة جودة نصية مركّبة (0–100) مبنية من 8 مكوّنات موزونة: الإملاء، والاتساق،
+والتوازن المعجمي، والمقروئية، والتشكيل، والثراء البلاغي، والتوازن التركيبي،
+والعمق البلاغي.
+
+```text
+aranorm quality [text?] [-f FILE] [--json]
+```
+
+**الإدخال.** النص الموضعي أولاً، ثم `--file` (**المحتوى الكامل**)، ثم stdin.
+
+**المخرجات.** يطبع الوضع البشري الدرجة الكلية من 100 مع تسميتها، ودرجة كل
+مكوّن ووزنه، والمشكلات المكتشفة، والاقتراحات. ويعيد وضع JSON كائن نتيجة
+الجودة كاملاً.
+
+```console
+$ aranorm quality "شكرا جزيلا علي الحضور ونتمني لكم التوفيق"
+Quality score : 77.38/100 (good)
+
+Components:
+  spelling: 74.1 (weight 26%)
+  consistency: 95.0 (weight 22%)
+  ...
+
+Suggestions:
+  * Fix 1 spelling issue(s): علي → على
+```
+
+#### `spelling`
+
+تقرير إملائي عربي مع تصحيحات مقترحة.
+
+```text
+aranorm spelling [text?] [-f FILE] [--json]
+```
+
+**الإدخال.** النص الموضعي أولاً، ثم `--file` (**المحتوى الكامل**)، ثم stdin.
+
+**المخرجات.** يطبع الوضع البشري النص الأصلي والنص المصحَّح، وإجمالي الكلمات،
+وعدد المشكلات (الإجمالي والفريد)، ونسبة الصواب، وكل تصحيح بالصيغة
+`word -> replacement (xcount, category)`، وتوزيع الفئات. ويعيد وضع JSON كائن
+تقرير الإملاء الكامل.
+
+```console
+$ aranorm spelling "شكرا جزيلا علي الحضور ونتمني لكم التوفيق"
+Original   : شكرا جزيلا علي الحضور ونتمني لكم التوفيق
+Corrected  : شكراً جزيلا على الحضور ونتمني لكم التوفيق
+Words      : 7
+Issues     : 1 (1 unique)
+Correct    : 86%
+
+Corrections:
+  علي -> على (x1, alef)
+```
+
+---
+
+## كلمات الوقف
+
+### `stopwords`
+
+تحليل كلمات الوقف لنص واحد، بأربعة أوضاع (Modes) وأربعة نطاقات (Scopes).
+
+```text
+aranorm stopwords <text> [--mode {remove,extract,highlight,count}]
+                  [--scope {universal,msa_only,dialect_aware,custom}] [--json]
+```
+
+**الخيارات**
+
+| العلم | الافتراضي | الوصف |
+|------|---------|-------------|
+| `--mode` | `remove` | `remove` — إرجاع النص دون كلمات الوقف؛ `extract` — سرد كلمات الوقف المكتشفة؛ `highlight` — تمييز كلمات الوقف داخل النص؛ `count` — عدّ مرات الظهور. |
+| `--scope` | `universal` | `universal` — جميع القوائم المدمجة (2,449 مصطلحاً)؛ `msa_only` — قوائم الفصحى المعاصرة فقط؛ `dialect_aware` — تضمين كلمات وقف لهجية (خليجية، مصرية، شامية، …)؛ `custom` — قوائم السجل (Registry) التي يعرّفها المستخدم. |
+
+**الإدخال.** الوسيطة الموضعية `text` إلزامية — لا دعم للملفات أو stdin. لأعمال
+كلمات الوقف بالجملة، مرّر النصوص عبر `normalize --stop-words` أو استخدم
+`corpus`.
+
+**المخرجات.** يطبع الوضع البشري النص الأصلي، والنص المعالج، وكلمات الوقف
+المكتشفة مرتبةً، وسطر `count / total (percentage)`. ويعيد وضع JSON الحقول
+`original` و`processed` و`stop_words_found` و`stats`.
+
+```console
+$ aranorm stopwords "أنا سعيد جداً اليوم لأنني نجحت في الاختبار"
+Original  : أنا سعيد جداً اليوم لأنني نجحت في الاختبار
+Cleaned   : سعيد لانني نجحت الاختبار
+Stop words: اليوم, انا, جدا, في
+Count     : 4 / 8 (50.0%)
+```
+
+```console
+$ aranorm stopwords --mode count --scope msa_only "وفي هذا اليوم من الله" --json
+```
+
+يمكن فحص حجم كل قائمة كلمات وقف (msa، egy، glf، lev، …) عبر الأمر
+[`aranorm info`](#info).
+
+---
+
+## معالجة الدفعات
+
+### `batch`
+
+تطبيع بالجملة مع تصدير إلى CSV أو JSON أو JSONL.
+
+```text
+aranorm batch -f FILE [-o OUTPUT] [--format {csv,json,jsonl}]
+              [--preset PRESET] [--workers N] [--batch-size N] [--stream]
+              [--skip-errors] [--progress] [--emit-steps-trace]
+              [--retry] [--max-retries N]
+```
+
+**الخيارات**
+
+| العلم | الافتراضي | الوصف |
+|------|---------|-------------|
+| `-f, --file FILE` (إلزامي) | — | ملف الإدخال، **نص واحد في كل سطر**؛ تُتخطى الأسطر الفارغة. |
+| `-o, --output FILE` | stdout | ملف التصدير. تُكتب ملفات CSV بترميز UTF-8 مع BOM، وملفات JSON/JSONL بترميز UTF-8 عادي. |
+| `--format {csv,json,jsonl}` | `jsonl` | صيغة التصدير. تكتب `jsonl` كائن JSON واحداً لكل سطر إدخال، و`json` مصفوفة واحدة، و`csv` جدول بيانات. |
+| `--preset {light,standard,deep,social_media}` | `standard` | إعداد التطبيع المسبق (المعاني نفسها كما في [`normalize`](#normalize)). |
+| `--workers N` | `1` | عدد العمليات العاملة المتوازية. |
+| `--batch-size N` | `32` | الحد الأقصى للمدخلات قيد المعالجة في آنٍ واحد. |
+| `--stream` | off | المعالجة والتصدير التزايديان دون تحميل الملف كاملاً إلى الذاكرة (وضع الذاكرة الثابتة). لا يمكن دمجه مع `--retry`. |
+| `--skip-errors` | off | تخطي العناصر التي يفشل تطبيعها (تحذير إلى stderr) بدلاً من إحباط التشغيل بالكامل. |
+| `--progress` | off | إظهار تقارير التقدم — شريط تقدم `tqdm` عند تثبيته، وإلا فعدّاد بسيط في الطرفية. |
+| `--emit-steps-trace` | off | تضمين أثر المعالجات لكل عنصر في التصدير (خيار يجب تفعيله صراحة). |
+| `--retry` | off | إعادة محاولة العناصر الفاشلة بعدد محاولات محدود. |
+| `--max-retries N` | `3` | الحد الأقصى لعدد إعادة المحاولات لكل عنصر مع `--retry`. |
+
+**المخرجات.** يُصدِّر سجلاً واحداً لكل سطر إدخال يحوي النص الأصلي والنص المطبَّع
+مع بيانات خط المعالجة الوصفية (اللهجة، درجة الثقة، الخطوات المطبَّقة). عند
+استخدام `-o` تُطبع رسالة تأكيد `Wrote N results to FILE`. إذا بقيت عناصر فاشلة
+بعد `--retry`، يُطبع خطأ إلى stderr ويكون رمز الخروج `2`.
+
+**أمثلة**
+
+تصدير مدونة إلى JSONL مع 8 عمليات عاملة وشريط تقدم:
+
+```console
+$ aranorm batch -f corpus.txt -o normalized.jsonl --preset deep --workers 8 --progress
+Wrote 12500 results to normalized.jsonl
+```
+
+معالجة متدفقة لملف ضخم جداً بذاكرة ثابتة، مع تخطي الأسطر المعطوبة:
+
+```console
+$ aranorm batch -f huge.txt --stream --skip-errors --format jsonl -o out.jsonl
+```
+
+تصدير CSV للجداول البيانية:
+
+```console
+$ aranorm batch -f corpus.txt -o results.csv --format csv --preset social_media
+```
+
+### `corpus`
+
+تحليل كلمات الوقف والكلمات المفتاحية على مستوى المدونة (Corpus). مستند واحد
+في كل سطر.
+
+```text
+aranorm corpus -f FILE [--top-n N] [--json]
+```
+
+**الخيارات.** `-f, --file FILE` (إلزامي، مستند واحد في كل سطر)؛ `--top-n N`
+عدد الكلمات المضمونية الأعلى المعروضة (الافتراضي `10`).
+
+**المخرجات.** يطبع الوضع البشري عدد المستندات، ونسبة كلمات الوقف في المدونة،
+والتنوع المعجمي، والكلمات المضمونية الأعلى، وكلمات الوقف الأعلى. ويعيد وضع
+JSON الحقول `document_count` و`corpus_stop_word_ratio` و`lexical_diversity`
+و`top_content_words` و`top_stop_words`.
+
+```console
+$ aranorm corpus -f news.txt --top-n 15
+Documents          : 420
+Stop-word ratio    : 41.3%
+...
+```
+
+### `profile`
+
+تقرير تحليلي بالجملة على مستوى المدونة — تدقيق المدونة بأمر واحد.
+
+```text
+aranorm profile -f FILE [--json]
+```
+
+**الإدخال.** `--file` إلزامي، مستند واحد في كل سطر.
+
+**المخرجات.** يطبع الوضع البشري إجماليات النصوص/الرموز/المحارف، ومتوسط درجة
+الجودة، والتنوع المعجمي للمدونة، والكلمات الفريدة، ومتوسط المقروئية، وإجماليات
+مشكلات الإملاء، وتوزيعات نطاقات الجودة واللغة/اللهجة، وأبرز مشكلات الإملاء،
+وتوصيات قابلة للتنفيذ. ويعيد وضع JSON كائن التقرير الكامل.
+
+```console
+$ aranorm profile -f corpus.txt --json > corpus-report.json
+```
+
+---
+
+## إدارة خط المعالجة
+
+### `describe`
+
+وصف إعدادات خط المعالجة لإعداد مسبق معين.
+
+```text
+aranorm describe [--preset {light,standard,deep,social_media}] [--json]
+```
+
+**المخرجات.** يطبع الوضع البشري صنف خط المعالجة، وإصدار المخطط (Schema)،
+والإعداد المسبق، وبصمة الإعدادات (Config fingerprint). ويطبع وضع JSON وصف
+الإعدادات المرقَّم بالإصدار كاملاً (بمفاتيح مرتبة) — سلسلة المُعالجات،
+والخيارات، والبصمات.
+
+```console
+$ aranorm describe --preset deep
+Pipeline: ArabicNormalizationPipeline
+Schema version: 1
+Preset: deep
+Config fingerprint: eaadcfcf680c1e0f…
+```
+
+### `plugins`
+
+اكتشاف ملحقات المُعالجات (Plugins) من أطراف ثالثة عبر نقاط الإدخال (Entry
+points) في بايثون.
+
+```text
+aranorm plugins [--group GROUP] [--strict] [--json]
+```
+
+**الخيارات**
+
+| العلم | الافتراضي | الوصف |
+|------|---------|-------------|
+| `--group` | `aranorm.processors` | مجموعة نقاط الإدخال المراد فحصها. |
+| `--strict` | off | الفشل (برمز خروج غير صفري) عند أول خطأ في تحميل ملحق أو ازدواج. |
+
+**المخرجات.** يطبع الوضع البشري المجموعة، وحالة `ok`/`degraded`، وأسماء
+المُعالجات المكتشفة، وأي إخفاقات لكل ملحق. ويطبع وضع JSON تقرير الاكتشاف
+الكامل مع `schema_version`.
+
+```console
+$ aranorm plugins
+Plugin group : aranorm.processors
+Status       : ok
+Discovered   : <none>
+```
+
+### `spec export`
+
+تصدير مستند `PipelineSpec` قابل للنقل بصيغة JSON من إعداد مسبق أو ملف إعدادات.
+
+```text
+aranorm spec export [--config PATH] [--preset PRESET] [--metadata-json JSON]
+                    [-o OUTPUT] [--json]
+```
+
+**الخيارات**
+
+| العلم | الافتراضي | الوصف |
+|------|---------|-------------|
+| `--config PATH` | — | ملف إعدادات خط المعالجة بصيغة JSON/YAML. |
+| `--preset {light,standard,deep,social_media}` | `standard` | الإعداد المسبق المستخدم عند حذف `--config`. |
+| `--metadata-json JSON` | — | كائن JSON يُخزَّن حرفياً كبيانات وصفية غير تشغيلية (JSON غير صالح يعطي رمز خروج `1`). |
+| `-o, --output FILE` | stdout | كتابة المواصفة إلى ملف. بدونه تُطبع JSON المواصفة إلى stdout. |
+| `--json` | off | بعد الكتابة مع `-o`، طباعة مغلّف نتيجة JSON (محتوى المواصفة مع `valid: true`). |
+
+```console
+$ aranorm spec export --preset social_media -o spec.json
+Wrote PipelineSpec to spec.json
+
+$ aranorm spec export --preset light --metadata-json '{"team": "nlp"}'
+```
+
+يُثبِّت المستند المُصدَّر الإعدادات الكاملة مع بصمة الإعدادات، بحيث يمكن
+موازنة المواصفة (Spec) ومراجعتها وتثبيتها في نظام التحكم بالإصدارات.
+
+### `spec validate`
+
+التحقق من صلاحية ملف `PipelineSpec` بصيغة JSON موجود.
+
+```text
+aranorm spec validate <file> [--json]
+```
+
+**الإدخال.** مسار ملف المواصفة وسيطة موضعية إلزامية.
+
+**المخرجات.** يطبع الوضع البشري `Valid PipelineSpec` وإصدار المخطط وبصمة
+الإعدادات. ويطبع وضع JSON المواصفة الكاملة مع `valid: true`. الملفات غير
+الصالحة أو غير القابلة للقراءة تطبع `Error: invalid PipelineSpec: …` وتخرج
+برمز `1`.
+
+```console
+$ aranorm spec validate spec.json
+Valid PipelineSpec: spec.json
+Schema version: 1
+Config fingerprint: 63ab7fbab77b8f0f…
+```
+
+### `snapshot save`
+
+حفظ لقطة (Snapshot) لإعدادات خط المعالجة (الإعدادات + ترتيب المراحل +
+الإصدار) في ملف JSON.
+
+```text
+aranorm snapshot save -o OUTPUT [--preset PRESET] [--json]
+```
+
+**الخيارات.** `-o, --output FILE` (إلزامي) — ملف JSON للقطة؛
+`--preset` (الافتراضي `standard`)؛ `--json` — طباعة JSON اللقطة بعد الحفظ.
+
+```console
+$ aranorm snapshot save -o snap.json --preset deep
+Saved pipeline snapshot to snap.json
+AraNorm version: 1.16.0
+Preset: deep
+```
+
+تسجّل اللقطة إصدار المخطط، وإصدار AraNorm، والإعدادات المحلولة، وترتيب مراحل
+خط المعالجة — كل ما يلزم لإعادة إنتاج التشغيل لاحقاً.
+
+### `snapshot restore`
+
+استعادة (قراءة والتحقق من) ملف لقطة.
+
+```text
+aranorm snapshot restore -i INPUT [--json]
+```
+
+**الخيارات.** `-i, --input FILE` (إلزامي) — ملف JSON للقطة؛
+`--json` — طباعة اللقطة ككائن JSON.
+
+```console
+$ aranorm snapshot restore -i snap.json
+Snapshot     : snap.json
+AraNorm      : 1.16.0
+Preset       : deep
+Schema       : 1
+```
+
+يطبع الوضع البشري أيضاً ترتيب المراحل المخزَّن وأي بيانات وصفية للقطة.
+
+---
+
+## جلسات المعالجة المتدفقة
+
+تُطبِّع جلسات المعالجة المتدفقة (Streaming) ملف إدخال سطرياً إلى مخرجات JSONL
+مع **نقطة تفتيش (Checkpoint) دائمة** تنجو من الانهيارات وتستطيع الاستئناف من
+النقطة التي توقفت عندها تماماً.
+
+### `stream run` / `stream resume`
+
+بدء جلسة جديدة قابلة للاستئناف، أو استئناف جلسة قائمة من نقطة تفتيشها. يأخذ
+الأمران الفرعيان الوسائط نفسها تماماً:
+
+```text
+aranorm stream run     --source PATH --output PATH --checkpoint PATH [OPTIONS]
+aranorm stream resume  --source PATH --output PATH --checkpoint PATH [OPTIONS]
+```
+
+**خيارات `run` / `resume`**
+
+| العلم | الافتراضي | الوصف |
+|------|---------|-------------|
+| `--source PATH` (إلزامي) | — | ملف إدخال بترميز UTF-8، عنصر نصي واحد في كل سطر. |
+| `--output PATH` (إلزامي) | — | ملف مخرجات JSONL، يُلحَق بأمان عند الاستئناف. |
+| `--checkpoint PATH` (إلزامي) | — | ملف JSON لنقطة التفتيش الدائمة. |
+| `--preset {light,standard,deep,social_media}` | `standard` | إعداد التطبيع المسبق. |
+| `--batch-size N` | `32` | عدد المدخلات المعالجة لكل كتابة لنقطة التفتيش. |
+| `--workers N` | `1` | عدد العمليات العاملة. |
+| `--lock` | off | اقتناء قفل استشاري محلي لثلاثية المصدر/المخرجات/نقطة التفتيش، ما يمنع التشغيلات المتزامنة. |
+| `--max-input-bytes N` | `1073741824` | رفض ملفات المصدر الأكبر من هذا الحجم (1 GiB افتراضياً). |
+| `--json` | off | طباعة تقرير الجلسة بصيغة JSON. |
+
+**سير عمل الجلسة**
+
+```text
+                 ┌──────────────┐
+   input.jsonl ─▶│  stream run  │──▶ output.jsonl (JSONL, appended)
+                 └──────┬───────┘
+                        │ writes after every batch
+                        ▼
+                 ┌──────────────┐     ┌────────────────┐
+                 │ checkpoint   │────▶│ stream status  │ (inspect progress)
+                 │ next_index … │     └────────────────┘
+                 └──────┬───────┘
+                        │ crash / Ctrl+C (exit 130)
+                        ▼
+                 ┌────────────────┐
+                 │ stream resume  │──▶ continues from next_index, no duplicates
+                 └────────────────┘
+```
+
+**المخرجات.** يطبع الوضع البشري نوع الجلسة (Processed/Resumed)، ومسارات
+المصدر والمخرجات ونقطة التفتيش، وعدد العناصر المعالجة، والفهرس التالي، وعلامة
+الاكتمال، وما إذا كان التشغيل قد أُلغي. ويعيد وضع JSON
+`{"ok": true, "report": {...}}`.
+
+```console
+$ aranorm stream run --source input.jsonl --output out.jsonl --checkpoint ckpt.json --workers 4
+Processed streaming session
+Source     : input.jsonl
+Output     : out.jsonl
+Checkpoint : ckpt.json
+Processed  : 12500
+Next index : 12500
+Completed  : yes
+
+$ aranorm stream status --checkpoint ckpt.json
+Checkpoint : ckpt.json
+Source     : input.jsonl
+Output     : out.jsonl
+Next index : 12500
+Processed  : 12500
+Completed  : yes
+```
+
+يستأنف `stream resume` من `next_index` الخاصة بنقطة التفتيش — أسطر المخرجات
+المكتوبة سابقاً لا تُكرَّر أبداً. نقطة التفتيش أو المصدر المتغيّر أو التالف
+يفشل برسالة `Error: streaming session failed: …` ورمز خروج `1`.
+
+### `stream status`
+
+فحص نقطة تفتيش دون تشغيل أي شيء:
+
+```text
+aranorm stream status --checkpoint PATH [--json]
+```
+
+**الخيارات.** `--checkpoint PATH` (إلزامي) — ملف JSON لنقطة التفتيش.
+
+**المخرجات.** يطبع الوضع البشري مسار نقطة التفتيش، ومسارَي المصدر والمخرجات
+المسجَّلين، والفهرس التالي المطلوب معالجته، وعدد المدخلات المعالجة، وهل اكتملت
+الجلسة. ويعيد وضع JSON كائن نقطة التفتيش الكامل (بمفاتيح مرتبة).
+
+---
+
+## خادم HTTP
+
+### `serve`
+
+تشغيل خدمة تطبيع HTTP اختيارية مبنية على المكتبة القياسية وحدها.
+
+```text
+aranorm serve [--host HOST] [--port PORT] [--config PATH] [--spec PATH]
+              [--preset PRESET] [--max-body-bytes N] [--reload-interval SEC]
+              [--streaming-enabled] [--streaming-root PATH]
+```
+
+**الخيارات**
+
+| العلم | الافتراضي | الوصف |
+|------|---------|-------------|
+| `--host` | `127.0.0.1` | عنوان الربط. أبقِه على المضيف المحلي ما لم تضع أمامه وكيلًا عكسياً (Reverse proxy). |
+| `--port` | `8765` | منفذ الربط. |
+| `--config PATH` | — | ملف إعدادات خط المعالجة بصيغة JSON/YAML. لا يجتمع مع `--spec`. |
+| `--spec PATH` | — | ملف `PipelineSpec` بصيغة JSON تم التحقق من صلاحيته (مثلاً ناتج `spec export`). |
+| `--preset {light,standard,deep,social_media}` | `standard` | الإعداد المسبق المستخدم عندما لا يُعطى `--config` ولا `--spec`. |
+| `--max-body-bytes N` | `2000000` | الحد الأقصى لحجم متن طلب JSON (2 ميغابايت). المتن الأكبر من ذلك يُرفَض. |
+| `--reload-interval SEC` | `0.0` | استطلاع `--config` لكشف التغييرات كل N ثانية مع إعادة التحميل الحي (Hot reload)؛ معطَّل افتراضياً. |
+| `--streaming-enabled` | off | تفعيل نقطة النهاية `POST /v1/stream` للملفات المحلية (خيار يجب تفعيله صراحة). |
+| `--streaming-root PATH` | — | حصر مسارات `/v1/stream` في هذا الدليل المحلي الموجود (يتطلب `--streaming-enabled`؛ المسارات خارجها تعطي HTTP 403). |
+
+**السلوك.** يطبع الخادم `AraNorm server listening on http://HOST:PORT` إلى
+**stderr** ثم يستمر في الخدمة حتى يُقاطَع (Ctrl+C ينتج رمز خروج `130`). جميع
+الاستجابات JSON مع الترويستين `Content-Type: application/json; charset=utf-8`
+و`Cache-Control: no-store`. تستخدم الأخطاء المغلّف
+`{"schema_version": 1, "error": {"code": "…", "message": "…"}}`.
+
+**نقاط النهاية**
+
+| الطريقة والمسار | الغرض | متن الطلب | استجابة النجاح |
+|---------------|---------|--------------|------------------|
+| `GET /health/live` | فحص الحياة (Liveness) | — | `{"schema_version": 1, "status": "live"}` |
+| `GET /health/ready` | فحص الجاهزية (Readiness) | — | كائن الصحة (`503` عند عدم الجاهزية) |
+| `GET /v1/describe` | وصف خط المعالجة | — | كائن الوصف في زمن التشغيل |
+| `POST /v1/normalize` | تطبيع نص واحد | `{"text": "…"}` | `{"schema_version": 1, "result": {…}}` |
+| `POST /v1/batch` | تطبيع نصوص متعددة | `{"texts": ["…"], "batch_size": 32, "workers": 1}` | `{"schema_version": 1, "count": N, "results": [ … ]}` |
+| `POST /v1/stream` | بدء/استئناف جلسة معالجة متدفقة على ملفات الخادم المحلية (يتطلب `--streaming-enabled`) | `{"source_path": "…", "output_path": "…", "checkpoint_path": "…", "resume": true, "batch_size": 32, "workers": 1, "max_input_bytes": 1073741824}` | `{"schema_version": 1, "report": {…}}` |
+
+**أمثلة**
+
+بدء الخادم مع مواصفة وحدّ حجم متن 10 ميغابايت:
+
+```console
+$ aranorm serve --spec spec.json --port 9000 --max-body-bytes 10000000
+AraNorm server listening on http://127.0.0.1:9000
+```
+
+فحوص الصحة ووصف خط المعالجة:
+
+```console
+$ curl -s http://127.0.0.1:8765/health/live
+{"schema_version":1,"status":"live"}
+
+$ curl -s http://127.0.0.1:8765/v1/describe | jq .
+```
+
+تطبيع نص واحد:
+
+```console
+$ curl -s -X POST http://127.0.0.1:8765/v1/normalize \
+       -H 'Content-Type: application/json' \
+       -d '{"text": "شلونـك اليوم؟"}'
+{"schema_version":1,"result":{"normalized_text":"شلونك اليوم؟", …}}
+```
+
+تطبيع دفعة:
+
+```console
+$ curl -s -X POST http://127.0.0.1:8765/v1/batch \
+       -H 'Content-Type: application/json' \
+       -d '{"texts": ["أهلا وسهلا", "صباح الخير"], "batch_size": 16, "workers": 2}'
+```
+
+---
+
+## الصرف (الـ Lemmatization والـ Stemming)
+
+> **ملاحظة:** هذه أوامر `lemmatize` و `stem` — القسم الكامل في
+> [الـ Lemmatization والـ Stemming](lemmatization-stemming.md).
+
+### `lemmatize`
+
+يُرجِّع الكلمات العربية — كل صيغة مشتقة تنهار إلى lemma القاموسية.
+الخلفيات: `builtin` (الافتراضي، صفر تبعيات)، و `alma` / `sinatools`
+(معجم Qabas — `pip install aranorm[sinatools]`)، و `camel` (CAMeL Tools —
+`pip install aranorm[camel]`)، و `farasa` (من QCRI —
+`pip install aranorm[farasa]`).
+
+```console
+$ aranorm lemmatize "يكتبون"
+كتب
+
+$ aranorm lemmatize "يكتب الولد الدروس في المدارس"
+كتب ولد دروس في مدرسة
+
+$ aranorm lemmatize "المدارس يكتبون" --json
+[
+  {
+    "word": "المدارس",
+    "lemma": "مدرسة",
+    "backend": "builtin",
+    "pos": null,
+    "root": null
+  },
+  {
+    "word": "يكتبون",
+    "lemma": "كتب",
+    "backend": "builtin",
+    "pos": null,
+    "root": null
+  }
+]
+
+$ aranorm lemmatize "نص من ملف" --file input.txt
+$ echo "يكتبون" | aranorm lemmatize
+$ aranorm lemmatize --list-backends
+builtin    installed
+alma       not installed
+camel      not installed
+farasa     installed
+```
+
+*(كل المخرجات منفَّذة)*. الوسيط المفرد يُعامل ككلمة واحدة؛ والوسيط متعدد
+الكلمات (أو `--file` أو stdin) يُرجِّع كل كلمة.
+
+### `stem`
+
+يُقطِّع الكلمات العربية قطعاً خفيفاً — ينزع الأواسيق واللواحق دون تحليل
+صرفي. الخلفيات: `builtin` (الافتراضي)، و `tashaphyne`
+(`pip install aranorm[tashaphyne]`)، و `arlstem` / `arlstem2` (NLTK —
+`pip install aranorm[arlstem]`)، و `farasa`
+(`pip install aranorm[farasa]`).
+
+```console
+$ aranorm stem "المدارس"
+مدارس
+
+$ aranorm stem "يكتبون الدروس بانتظام"
+يكتب دروس انتظام
+
+$ aranorm stem "يكتبون المدارس" --backend tashaphyne --detail
+يكتبون -> كتب  [tashaphyne]  root=كتب  prefix='ي' suffix='ون'
+المدارس -> مدارس  [tashaphyne]  root=درس  prefix='الم' suffix=''
+
+$ aranorm stem "يكتبون" --backend arlstem
+يكتب
+
+$ aranorm stem --list-backends
+builtin    installed
+tashaphyne installed
+arlstem    installed
+arlstem2   installed
+farasa     installed
+```
+
+*(المخرجات منفَّذة؛ وأعلام `--list-backends` و `--detail` تعكس بيئة
+الإصدار — أعلام `tashaphyne`/`arlstem`/`arlstem2`/`farasa` تعتمد على
+ما ثبّته)*. يطبع `--detail` جدولاً لكل كلمة مع الجذر والأاسيقة واللاحقة
+متى أبلغت عنها الخلفية (وTashaphyne تفعل).
+
+---
+
+## المعلومات والإصدار
+
+### `info`
+
+طباعة إصدار المكتبة وإحصاءات سجل كلمات الوقف.
+
+```text
+aranorm info [--json]
+```
+
+**المخرجات.** يطبع الوضع البشري `AraNorm v…` يليه حجم كل قائمة كلمات وقف.
+ويعيد وضع JSON القيمة `{"version": …, "stop_words": {…}}`.
+
+```console
+$ aranorm info
+AraNorm v1.16.0
+
+Stop-words registry:
+  arabizi             :    22
+  egy                 :   102
+  ...
+  total_universal     :  2449
+```
+
+### `version`
+
+طباعة إصدار الحزمة.
+
+```text
+aranorm version [--json]
+```
+
+**المخرجات.** يطبع الوضع البشري `aranorm 1.16.0`. ويطبع وضع JSON كائناً
+مضغوطاً بمفاتيح مرتبة:
+
+```console
+$ aranorm version --json
+{"package": "aranorm", "schema_version": "1", "version": "1.16.0"}
+```
+
+---
+
+## وصفات عملية
+
+وصفات عملية للصدفة (Shell) تجمع بين الأوامر أعلاه.
+
+### 1. خط معالجة لتنظيف وسائل التواصل
+
+مرّر المنشورات مختلطة الكتابة عبر الكشف، ثم طبّع تطبيعاً صارماً وأسقط كلمات
+الوقف اللهجية:
+
+```console
+$ aranorm detect "wa9fa m3ak ya akhi 💪"          # → arabizi
+$ cat posts.txt \
+    | aranorm normalize --preset social_media --clean-emojis \
+                        --stop-words --sw-scope dialect_aware \
+                        -o clean_posts.txt
+```
+
+### 2. تدقيق جودة المدونة
+
+تقرير واحد للمدونة مع فحص معمّق لكل مستند:
+
+```console
+$ aranorm profile -f corpus.txt --json > corpus_report.json
+$ aranorm corpus -f corpus.txt --top-n 25 > top_words.txt
+$ aranorm quality -f worst_doc.txt          # full-content mode, per document
+```
+
+### 3. دفعة JSONL مع الاستئناف
+
+المدونات الضخمة تنال جلسة معالجة متدفقة مقاومة للأعطال بدلاً من دفعة عادية:
+
+```console
+$ aranorm stream run --source corpus.jsonl --output normalized.jsonl \
+                     --checkpoint ckpt.json --workers 4 --lock
+# …interrupted? resume with identical arguments:
+$ aranorm stream resume --source corpus.jsonl --output normalized.jsonl \
+                        --checkpoint ckpt.json --workers 4 --lock
+$ aranorm stream status --checkpoint ckpt.json --json | jq .report.next_index
+```
+
+### 4. تحليل مشاعر ملف
+
+يقيّم الوضع السطري كل تعليق (ترتيب المصفوفة يطابق ترتيب أسطر الإدخال)،
+ويستخرج `jq` التعليقات السلبية مع أرقام أسطرها:
+
+```console
+$ aranorm sentiment -f comments.txt --json \
+    | jq -r 'to_entries[] | select(.value.label == "negative") | "line \(.key+1): \(.value.score)"'
+```
+
+### 5. استخراج الكيانات إلى JSON
+
+استخرج الكيانات من مقال وأبقِ الأشخاص فقط:
+
+```console
+$ aranorm entities -f article.txt --json > entities.json
+$ jq '[.entities[] | select(.entity_type == "person") | .text]' entities.json
+```
+
+### 6. مشاركة خط المعالجة كمواصفة ثم تقديمه كخدمة
+
+جمّد إعدادات مضبوطة بدقة، وتحقق من صلاحيتها، ثم شغّلها كخدمة:
+
+```console
+$ aranorm spec export --preset deep --metadata-json '{"team": "search"}' -o spec.json
+$ aranorm spec validate spec.json
+$ aranorm serve --spec spec.json --port 8765
+```
+
+---
+
+## إكمال الصدفة
+
+لا تُشحن واجهة سطر الأوامر (CLI) إكمالاً خاصاً بها، لكن لأن كل أمر هو مجرد اسم
+أمر فرعي بسيط، يكفي إكمال bash خفيف. أضف هذا إلى `~/.bashrc`:
+
+```bash
+_aranorm_completions() {
+  local commands="analyze anaphora batch coherence compare complexity contrast \
+corpus describe detect dialect emotions entities figurate fillers freqprofile \
+idioms info keywords loans normalize numbers plugins profile pronouns \
+quotation readability rquestions roots sentiment serve snapshot spec spelling \
+stopwords stream style summarize textprofile tokenize topics version"
+  local cur="${COMP_WORDS[COMP_CWORD]}"
+  if [ "$COMP_CWORD" -eq 1 ]; then
+    COMPREPLY=( $(compgen -W "$commands" -- "$cur") )
+  else
+    COMPREPLY=( $(compgen -f -- "$cur") )   # fall back to filename completion
+  fi
+}
+complete -F _aranorm_completions aranorm
+```
+
+يمكن لمستخدمي Zsh الحصول على التأثير نفسه بتنفيذ
+`autoload -Uz bashcompinit && bashcompinit` قبل تحميل المقتطف.
+
+---
+
+**انظر أيضاً** — [مستودع GitHub](https://github.com/Alqudimi/AraNorm) ·
+[حزمة PyPI](https://pypi.org/project/aranorm/) ·
+واجهة المكتبة البرمجية والإعدادات المسبقة: راجع ملف `README.md` الخاص بالمشروع.
