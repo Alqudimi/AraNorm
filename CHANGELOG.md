@@ -5,6 +5,33 @@ All notable changes to AraNorm are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.2] — 2026-12-01
+
+Built-in stemmer correctness fix: fully-vocalized Arabic now stems exactly
+like plain text.
+
+### Fixed
+- **The built-in stemmer produced garbage stems for diacritized input.**
+  `stem("كِتَابِهِمْ")` returned `'ِتَابِهِمْ'` — a leading stray diacritic,
+  every other diacritic kept, and the pronoun suffix `همْ` unstripped —
+  because the affix tables are undiacritized while the input was not
+  normalized first. `ArabicStemmer` now strips Arabic diacritics and tatweel
+  from every token before stemming (`strip_diacritics=True` by default,
+  opt-out preserved), so the invariant `stem(diacritized) == stem(plain)`
+  holds: `كِتَابِهِمْ`, `الْمَدَارِسِ`, `مُحَمَّد`, `يَكْتُبُونَ`,
+  `وَالْكِتَابِ` and a fully-vocalized sentence all yield the same stems as
+  their plain forms. Every expected value was produced by executing the
+  fixed stemmer and is locked by the new `TestBuiltinStemmerDiacritics`
+  regression class (13 tests, including the tatweel and diacritics-only
+  edge cases). This also fixes `aranorm.utils.stem` / `stem_sentence` and
+  every internal consumer (`AraNormLightStemmer`, the fuzzy matcher).
+
+### Changed
+- `ArabicStemmer.__init__` gained the `strip_diacritics: bool = True`
+  parameter; the existing `normalize_fn` hook is unchanged and now runs
+  after diacritics stripping. The guide (English and Arabic) documents the
+  new behaviour with executed examples.
+
 ## [1.16.1] — 2026-12-01
 
 CI green-release maintenance: every GitHub Actions workflow now runs clean

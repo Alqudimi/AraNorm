@@ -13,6 +13,9 @@ Design principles
   most frequent nominal and verbal suffixes.
 * Provides both a single-word API (:func:`stem`) and a class API
   (:class:`ArabicStemmer`) with optional normalization hooks.
+* Strips Arabic diacritics and tatweel before stemming by default
+  (``strip_diacritics=True``), so fully-vocalized input yields exactly the
+  same stems as plain text.
 
 Limitations
 -----------
@@ -26,6 +29,8 @@ from __future__ import annotations
 
 import re
 from typing import Callable, FrozenSet, List, Optional
+
+from aranorm.utils.normalizer_utils import remove_diacritics
 
 # ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -165,10 +170,15 @@ class ArabicStemmer:
         Enable suffix stripping (default *True*).
     strip_definite_article:
         Strip the definite article ال before other prefix rules (default *True*).
+    strip_diacritics:
+        Strip Arabic diacritics and tatweel from every token before stemming
+        (default *True*).  Set to *False* only when input is guaranteed to be
+        already undiacritized and the raw forms must pass through untouched.
     normalize_fn:
-        Optional callable applied to each token *before* stemming.  Useful
-        for passing an :class:`~aranorm.processors.alef_processor.ALEFProcessor`
-        or diacritics-stripping step.
+        Optional callable applied to each token *after* diacritics stripping
+        and *before* stemming.  Useful for passing an
+        :class:`~aranorm.processors.alef_processor.ALEFProcessor` or any
+        additional normalization step.
 
     Example
     -------
@@ -177,6 +187,8 @@ class ArabicStemmer:
     'مدارس'
     >>> stemmer.stem("وكتبهم")
     'كتب'
+    >>> stemmer.stem("الْمَدَارِسِ")
+    'مدرس'
     >>> stemmer.stem_sentence("يكتبون الدروس بانتظام")
     'يكتب دروس انتظام'
     """
@@ -186,11 +198,13 @@ class ArabicStemmer:
         strip_prefixes: bool = True,
         strip_suffixes: bool = True,
         strip_definite_article: bool = True,
+        strip_diacritics: bool = True,
         normalize_fn: Optional[Callable[[str], str]] = None,
     ) -> None:
         self.strip_prefixes = strip_prefixes
         self.strip_suffixes = strip_suffixes
         self.strip_definite_article = strip_definite_article
+        self.strip_diacritics = strip_diacritics
         self.normalize_fn = normalize_fn
 
     # ── Public API ────────────────────────────────────────────────────────
@@ -209,7 +223,15 @@ class ArabicStemmer:
             The stemmed form, or the original word if no rules applied or the
             word is too short.
         """
-        if not word or len(word) < _MIN_STEM:
+        if not word:
+            return word
+
+        # Default diacritics/tatweel stripping — fully-vocalized input must
+        # stem identically to plain text (the affix tables are undiacritized).
+        if self.strip_diacritics:
+            word = remove_diacritics(word)
+
+        if len(word) < _MIN_STEM:
             return word
 
         # Skip closed-class function words

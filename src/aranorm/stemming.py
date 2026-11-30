@@ -163,6 +163,8 @@ class AraNormLightStemmer(BaseStemmer):
     >>> st = AraNormLightStemmer()
     >>> st.stem("المدارس")
     'مدارس'
+    >>> st.stem("الْمَدَارِسِ")          # diacritics and tatweel are stripped
+    'مدارس'
     >>> st.stem_text("يكتبون الدروس بانتظام")
     'يكتب دروس انتظام'
     """

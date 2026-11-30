@@ -1,6 +1,6 @@
 # Processors Reference — every processor, in depth
 
-This is the **deep reference** for every processor class shipped with AraNorm: 43 processor classes plus the two base classes you can subclass. Every code sample below was **executed against AraNorm 1.16.1 and the output shown is the real output** — not hand-written expectations.
+This is the **deep reference** for every processor class shipped with AraNorm: 43 processor classes plus the two base classes you can subclass. Every code sample below was **executed against AraNorm 1.16.2 and the output shown is the real output** — not hand-written expectations.
 
 For a shorter overview with pipeline-stage composition, see [Processors guide](processors.md). For exact constructor signatures in machine-readable form, see [API Reference](api.md).
 
@@ -1351,4 +1351,4 @@ A decision table for the most common goals:
 
 ---
 
-*This reference covers 43 processor classes + 2 base classes. Every example output was produced by running the code against AraNorm 1.16.1; the generator script is in the repository's `examples/` companion materials.*
+*This reference covers 43 processor classes + 2 base classes. Every example output was produced by running the code against AraNorm 1.16.2; the generator script is in the repository's `examples/` companion materials.*

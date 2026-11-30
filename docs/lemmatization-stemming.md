@@ -65,6 +65,7 @@ lem.lemmatize_words(["المدارس", "يكتبون", "كتاباً"])
 
 st = AraNormLightStemmer()
 st.stem("المدارس")           # 'مدارس'
+st.stem("الْمَدَارِسِ")         # 'مدارس'  (diacritics + tatweel stripped first)
 st.stem_text("يكتبون الدروس بانتظام")
 # 'يكتب دروس انتظام'
 st.stem_words(["المدارس", "يكتبون", "الدروس"])
@@ -77,6 +78,16 @@ as `aranorm.utils.stem`); the lemmatizer is new and adds exception
 lexicons: function words, ~50 high-frequency suppletive verb forms
 (`يقول → قال`, `يكون → كان`, `يرى → رأى`), and ~45 common broken plurals
 (`مدارس → مدرسة`, `رجال → رجل`).
+
+**Diacritics and tatweel.** Since 1.16.2 the built-in stemmer strips Arabic
+diacritics and tatweel from every token before applying its affix rules, so
+fully-vocalized text (Quranic style, learner texts, children's books) stems
+exactly like plain text — `stem("كِتَابِهِمْ") == stem("كتابهم") == 'تاب'`
+and a vocalized sentence stems to the same output as its plain form. The
+invariant is locked by `TestBuiltinStemmerDiacritics` in
+`tests/test_stemming.py`; pass `strip_diacritics=False` to
+`aranorm.utils.stemmer.ArabicStemmer` only if you must keep raw vocalized
+forms untouched.
 
 ---
 

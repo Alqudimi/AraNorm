@@ -63,7 +63,7 @@ Error: could not load configuration: [Errno 2] No such file or directory: 'missi
 
 `--streaming-root` without `--streaming-enabled` is rejected at startup (`Error: could not start server: --streaming-root requires --streaming-enabled`), as is passing both `--config` and `--spec`.
 
-> **Note (fixed in v1.16.1):** pipelines that enable stop words (including the `social_media` preset) serialize correctly over HTTP. In v1.15.0 they answered `422` (`Object of type StopWordsResult is not JSON serializable`); upgrading to ≥ 1.16.1 fixes `/v1/normalize`, `/v1/batch`, `/v1/stream`, and `result.to_json()`. See [Scenario 7](#7-stop-words-through-the-server).
+> **Note (fixed in v1.16.2):** pipelines that enable stop words (including the `social_media` preset) serialize correctly over HTTP. In v1.15.0 they answered `422` (`Object of type StopWordsResult is not JSON serializable`); upgrading to ≥ 1.16.2 fixes `/v1/normalize`, `/v1/batch`, `/v1/stream`, and `result.to_json()`. See [Scenario 7](#7-stop-words-through-the-server).
 
 ### Starting it programmatically
 
@@ -514,7 +514,7 @@ $ curl -s -X POST http://127.0.0.1:8765/v1/normalize -H "Content-Type: text/plai
 
 ### 7. Stop words through the server
 
-The server has **no dedicated stop-words or analysis endpoints** — stop-word behavior comes from the pipeline configuration you start it with. Since v1.16.1 the stop-words result is fully JSON-serializable, so the `social_media` preset (and any explicit `stop_words_config`) works over HTTP:
+The server has **no dedicated stop-words or analysis endpoints** — stop-word behavior comes from the pipeline configuration you start it with. Since v1.16.2 the stop-words result is fully JSON-serializable, so the `social_media` preset (and any explicit `stop_words_config`) works over HTTP:
 
 ```console
 $ aranorm serve --preset social_media
@@ -559,7 +559,7 @@ The stop-words stage stores its rich `StopWordsResult` inside `NormalizationResu
 | `404 not_found` on `/v1/stream` | Streaming not enabled on this instance | Restart with `--streaming-enabled` |
 | `409 stream_conflict` | A previous streaming request is still running for that checkpoint | Let it finish, or use a different `checkpoint_path` |
 | `413 request_too_large` on legitimate requests | Body exceeds `--max-body-bytes` (default 2,000,000) | Raise the flag at startup, or send smaller batches |
-| `422 invalid_request: Object of type StopWordsResult is not JSON serializable` | Running AraNorm 1.15.0 with a stop-words-enabled pipeline (`social_media` preset or explicit config) — fixed in 1.16.1 | Upgrade to ≥ 1.16.1; see [Scenario 7](#7-stop-words-through-the-server) |
+| `422 invalid_request: Object of type StopWordsResult is not JSON serializable` | Running AraNorm 1.15.0 with a stop-words-enabled pipeline (`social_media` preset or explicit config) — fixed in 1.16.2 | Upgrade to ≥ 1.16.2; see [Scenario 7](#7-stop-words-through-the-server) |
 | `/health/ready` says `"degraded"` | The last hot-reload attempt failed (bad config file) | Check `last_reload_error`, fix the config file — the watcher recovers on the next poll; the old pipeline keeps serving meanwhile |
 | Requests slow after a reload | New pipeline rebuilt (cold counters) | Expected; pipelines are cheap — measure with `/v1/describe` and the metrics snapshot |
 

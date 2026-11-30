@@ -48,6 +48,63 @@ class TestBuiltinStemmer:
         assert AraNormLightStemmer.is_available() is True
 
 
+class TestBuiltinStemmerDiacritics:
+    """Fully-vocalized input must stem identically to plain text (v1.16.2).
+
+    Every expected value below was produced by executing the fixed stemmer —
+    the invariant is ``stem(diacritized) == stem(plain)``.
+    """
+
+    STEMMER = AraNormLightStemmer()
+
+    @pytest.mark.parametrize(
+        ("diacritized", "plain"),
+        [
+            ("كِتَابِهِمْ", "كتابهم"),
+            ("الْمَدَارِسِ", "المدارس"),
+            ("مُحَمَّد", "محمد"),
+            ("يَكْتُبُونَ", "يكتبون"),
+            ("وَالْكِتَابِ", "والكتاب"),
+            ("مَدَارِس", "مدارس"),
+            ("كِتَاب", "كتاب"),
+        ],
+    )
+    def test_diacritized_equals_plain(self, diacritized: str, plain: str) -> None:
+        assert self.STEMMER.stem(diacritized) == self.STEMMER.stem(plain)
+
+    def test_vocalized_word_yields_clean_stem(self) -> None:
+        # Regression: before the fix this produced the garbage stem 'ِتَابِهِمْ'.
+        assert self.STEMMER.stem("كِتَابِهِمْ") == "تاب"
+
+    def test_tatweel_stripped(self) -> None:
+        assert self.STEMMER.stem("مـدارس") == self.STEMMER.stem("مدارس") == "مدارس"
+
+    def test_diacritics_only_input(self) -> None:
+        assert self.STEMMER.stem("َُِّْ") == ""
+        assert self.STEMMER.stem("ـــ") == ""
+
+    def test_vocalized_sentence(self) -> None:
+        assert self.STEMMER.stem_text("يَكْتُبُونَ الدُّروسَ بِانْتِظَامٍ") == "يكتب دروس انتظام"
+
+    def test_detailed_result_keeps_original_word(self) -> None:
+        result = self.STEMMER.stem_detailed("الْمَدَارِسِ")
+        assert result.word == "الْمَدَارِسِ"
+        assert result.stem == "مدارس"
+        assert result.backend == "builtin"
+
+    def test_opt_out_preserves_raw_form(self) -> None:
+        from aranorm.utils.stemmer import ArabicStemmer
+
+        assert ArabicStemmer(strip_diacritics=False).stem("مُحَمَّد") == "مُحَمَّد"
+
+    def test_utils_module_functions_vocalized(self) -> None:
+        from aranorm.utils.stemmer import stem as utils_stem
+        from aranorm.utils.stemmer import stem_sentence as utils_stem_sentence
+
+        assert utils_stem("الْمَدَارِسِ") == "مدارس"
+        assert utils_stem_sentence("يَكْتُبُونَ الدُّروسَ بِانْتِظَامٍ") == "يكتب دروس انتظام"
+
+
 # ── Convenience functions & registry ─────────────────────────────────────────
 
 

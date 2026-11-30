@@ -65,7 +65,7 @@ Error: could not load configuration: [Errno 2] No such file or directory: 'missi
 
 يُرفض تمرير `--streaming-root` دون `--streaming-enabled` عند الإقلاع (`Error: could not start server: --streaming-root requires --streaming-enabled`)، وكذلك تمرير `--config` و `--spec` معاً.
 
-> **ملاحظة (أُصلحت في 1.16.1):** خطوط المعالجة التي تفعّل كلمات الوقف (بما في ذلك الإعداد المسبق `social_media`) تُسلسَل الآن بشكل صحيح عبر HTTP. في الإصدار 1.15.0 كانت تجيب بـ `422` (`Object of type StopWordsResult is not JSON serializable`)؛ والترقية إلى ≥ 1.16.1 تصلح `/v1/normalize` و `/v1/batch` و `/v1/stream` و `result.to_json()`. انظر [السيناريو 7](#7-كلمات-الوقف-عبر-الخادم).
+> **ملاحظة (أُصلحت في 1.16.2):** خطوط المعالجة التي تفعّل كلمات الوقف (بما في ذلك الإعداد المسبق `social_media`) تُسلسَل الآن بشكل صحيح عبر HTTP. في الإصدار 1.15.0 كانت تجيب بـ `422` (`Object of type StopWordsResult is not JSON serializable`)؛ والترقية إلى ≥ 1.16.2 تصلح `/v1/normalize` و `/v1/batch` و `/v1/stream` و `result.to_json()`. انظر [السيناريو 7](#7-كلمات-الوقف-عبر-الخادم).
 
 ### التشغيل برمجيا
 
@@ -516,7 +516,7 @@ $ curl -s -X POST http://127.0.0.1:8765/v1/normalize -H "Content-Type: text/plai
 
 ### 7. كلمات الوقف عبر الخادم
 
-لا يوجد في الخادم **نقاط نهاية مخصصة لكلمات الوقف أو التحليل** — سلوك كلمات الوقف يأتي من إعداد خط المعالجة الذي بدأته به. منذ الإصدار 1.16.1 أصبحت نتيجة كلمات الوقف قابلة للتسلسل إلى JSON بالكامل، فيعمل الإعداد المسبق `social_media` (وأي `stop_words_config` صريح) عبر HTTP:
+لا يوجد في الخادم **نقاط نهاية مخصصة لكلمات الوقف أو التحليل** — سلوك كلمات الوقف يأتي من إعداد خط المعالجة الذي بدأته به. منذ الإصدار 1.16.2 أصبحت نتيجة كلمات الوقف قابلة للتسلسل إلى JSON بالكامل، فيعمل الإعداد المسبق `social_media` (وأي `stop_words_config` صريح) عبر HTTP:
 
 ```console
 $ aranorm serve --preset social_media
@@ -561,7 +561,7 @@ $ curl -s -X POST http://127.0.0.1:8765/v1/normalize \
 | `404 not_found` على `/v1/stream` | المعالجة المتدفقة غير مفعلة على هذه النسخة | أعد التشغيل بـ `--streaming-enabled` |
 | `409 stream_conflict` | طلب معالجة متدفقة سابق ما يزال يعمل لنقطة التفتيش تلك | دعه يكتمل، أو استخدم `checkpoint_path` مختلفاً |
 | `413 request_too_large` على طلبات مشروعة | الجسم يتجاوز `--max-body-bytes` (الافتراضي 2,000,000) | ارفع قيمة العلم عند الإقلاع، أو أرسل دفعات أصغر |
-| `422 invalid_request: Object of type StopWordsResult is not JSON serializable` | تشغيل AraNorm 1.15.0 مع خط معالجة تفعّل كلمات الوقف (الإعداد المسبق `social_media` أو إعداد صريح) — أُصلح في 1.16.1 | رقِّ إلى ≥ 1.16.1؛ انظر [السيناريو 7](#7-كلمات-الوقف-عبر-الخادم) |
+| `422 invalid_request: Object of type StopWordsResult is not JSON serializable` | تشغيل AraNorm 1.15.0 مع خط معالجة تفعّل كلمات الوقف (الإعداد المسبق `social_media` أو إعداد صريح) — أُصلح في 1.16.2 | رقِّ إلى ≥ 1.16.2؛ انظر [السيناريو 7](#7-كلمات-الوقف-عبر-الخادم) |
 | `/health/ready` يقول `"degraded"` | فشلت آخر محاولة إعادة تحميل حي (ملف إعداد تالف) | افحص `last_reload_error` وأصلح ملف الإعداد — يتعافى المراقب في دورة الاستطلاع التالية؛ ويواصل خط المعالجة القديم الخدمة في الأثناء |
 | بطء الطلبات بعد إعادة تحميل | أُعيد بناء خط معالجة جديد (عدادات باردة) | أمر متوقع؛ خطوط المعالجة رخيصة — قِس بـ `/v1/describe` ولقطة المقاييس |
 

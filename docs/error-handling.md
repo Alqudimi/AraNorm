@@ -1,6 +1,6 @@
 # Error Handling Guide
 
-Every exception AraNorm can raise, every error message it can print, and every recovery pattern worth knowing — all captured from real executions against release 1.16.1, not from imagination. AI coding agents: the patterns in this guide are the *correct* ones to generate; each output shown was produced by actually running the code.
+Every exception AraNorm can raise, every error message it can print, and every recovery pattern worth knowing — all captured from real executions against release 1.16.2, not from imagination. AI coding agents: the patterns in this guide are the *correct* ones to generate; each output shown was produced by actually running the code.
 
 AraNorm's error design follows three rules:
 
@@ -34,7 +34,7 @@ AraNorm's error design follows three rules:
 
 ## The hierarchy at a glance
 
-Verified at runtime with `aranorm 1.16.1` (module `aranorm.exceptions.errors`):
+Verified at runtime with `aranorm 1.16.2` (module `aranorm.exceptions.errors`):
 
 ```text
 AraNormError (Exception)
@@ -468,7 +468,7 @@ Both wrap the original exception via `raise ... from error` — always log `trac
 
 ## Reserved exceptions: DataLoadError and ProcessingTimeoutError
 
-Two exported exceptions currently have **no internal raise site** in release 1.16.1 — verified by searching the entire `src/` tree:
+Two exported exceptions currently have **no internal raise site** in release 1.16.2 — verified by searching the entire `src/` tree:
 
 - `DataLoadError(AraNormError, IOError)` — defined for data-file loading failures. In the current release, missing bundled data files surface as ordinary `FileNotFoundError`/`OSError` (which `except OSError` also catches, since `DataLoadError` shares that base by design).
 - `ProcessingTimeoutError(AraNormError, RuntimeError)` — defined for time-budget enforcement. Current code raises plain `RuntimeError`-family errors from the HTTP layer instead; the class remains part of the stable catchable surface for wrapper code that wants to enforce deadlines:
@@ -516,7 +516,7 @@ Error: invalid PipelineSpec: Invalid PipelineSpec JSON: Expecting value         
 Error: invalid PipelineSpec: Cannot inspect PipelineSpec file: [Errno 2] No such file or directory: '/nonexistent.json'   # exit 1
 ```
 
-Usage errors print argparse's full usage block first, then the specific complaint (`invalid choice: 'bogus'`, `the following arguments are required: --file/-f`, `unrecognized arguments: --analyzer`). Remember that `version` is a **subcommand** (`aranorm version` prints `aranorm 1.16.1`), not a `--version` flag. In scripts, branch on exit codes — stderr text is for humans and may change between minor releases:
+Usage errors print argparse's full usage block first, then the specific complaint (`invalid choice: 'bogus'`, `the following arguments are required: --file/-f`, `unrecognized arguments: --analyzer`). Remember that `version` is a **subcommand** (`aranorm version` prints `aranorm 1.16.2`), not a `--version` flag. In scripts, branch on exit codes — stderr text is for humans and may change between minor releases:
 
 ```bash
 if ! aranorm batch --file "$INPUT" --output "$OUT"; then

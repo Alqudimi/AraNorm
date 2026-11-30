@@ -1,6 +1,6 @@
 # Integrations & Optional ML Models — The Complete Guide
 
-**AraNorm v1.16.1** · zero-mandatory-dependency core · every integration is opt-in
+**AraNorm v1.16.2** · zero-mandatory-dependency core · every integration is opt-in
 
 AraNorm's core — the pipeline, 40+ processors, the stop-words engine, 45+ analyzers, the CLI, and the HTTP server — runs on the **Python standard library alone** (`dependencies = []` in `pyproject.toml`). Third-party libraries are never imported at package load time. Every integration lives behind a thin, lazy adapter that only touches the third-party import **at the moment you actually use it**. Three practical consequences:
 
@@ -8,7 +8,7 @@ AraNorm's core — the pipeline, 40+ processors, the stop-words engine, 45+ anal
 2. **Nothing is silently degraded.** Request a capability whose library is missing and AraNorm raises one specific exception — `IntegrationUnavailableError` — whose message names the exact `pip` command to run.
 3. **Mixing is safe.** Ship one code path on the dependency-free heuristic engine and another that upgrades to a neural model when the `[ml]` extra happens to be installed (see [§9](#9-error-handling-a-reusable-recipe)).
 
-This guide covers the five library integrations (scikit-learn, pandas, spaCy, NLTK, HuggingFace `datasets`), the neural models (`[ml]` extra), the CAMeL Tools integration (`[camel]` extra), the processor plugin system, and the error-handling pattern that ties it all together. Prose is in English; all example data is real Arabic; output comments were captured by running each example against AraNorm 1.16.1.
+This guide covers the five library integrations (scikit-learn, pandas, spaCy, NLTK, HuggingFace `datasets`), the neural models (`[ml]` extra), the CAMeL Tools integration (`[camel]` extra), the processor plugin system, and the error-handling pattern that ties it all together. Prose is in English; all example data is real Arabic; output comments were captured by running each example against AraNorm 1.16.2.
 
 ---
 
@@ -75,7 +75,7 @@ probe_set  = adapter.to_sklearn_set("universal")  # frozenset — O(1) membershi
 
 > **Which method goes into `stop_words=`?** Use `to_sklearn_list()`. Recent scikit-learn releases validate `stop_words` as a **list** (or `"english"`/`None`) and reject other collections, while older versions accepted any set-like object — the sorted list is accepted everywhere. Keep `to_sklearn_set()` for your own lookups.
 
-Both methods accept the standard scopes — `universal` (2,449 words in v1.16.1), `msa` (715), `filler` (98), `social` (58), `arabizi` (22), `internet` (131), `numbers` (10):
+Both methods accept the standard scopes — `universal` (2,449 words in v1.16.2), `msa` (715), `filler` (98), `social` (58), `arabizi` (22), `internet` (131), `numbers` (10):
 
 ```python
 from sklearn.feature_extraction.text import TfidfVectorizer

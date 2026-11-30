@@ -191,7 +191,7 @@
 | التحليل الرقمي (Numeric analysis) | التحليل الرقمي | استخراج وتصنيف الأعداد والترتيبيات والنسب المئوية والعملات. | `NumericAnalyzer`, أمر CLI ‏`numbers` |
 | ملف التكرار (Word frequency profile) | ملف التكرار | ملف تكرار وتنوع المفردات بنطاقات على نمط Zipf. | `WordFrequencyProfiler`, أمر CLI ‏`freqprofile` |
 | تحليل المجموعة النصية (Corpus analysis) | تحليل المجموعة النصية | إحصاءات الكلمات الوقفية والكلمات المفتاحية على مستوى المدونة. | `CorpusAnalyzer`, أمر CLI ‏`corpus` |
-| التوصيف النصي (Text profiling) | التوصيف النصي | تقرير مركب بتمريرة واحدة عبر جميع محاور المواصف (22 محوراً في 1.16.1). | `profile_text()` / `AnalysisProfiler`, أمر CLI ‏`textprofile` |
+| التوصيف النصي (Text profiling) | التوصيف النصي | تقرير مركب بتمريرة واحدة عبر جميع محاور المواصف (22 محوراً في 1.16.2). | `profile_text()` / `AnalysisProfiler`, أمر CLI ‏`textprofile` |
 | مصفوفة التشابه (Similarity matrix) | مصفوفة التشابه | تشابه ثنائي عبر نصوص كثيرة، مع كشف أقرب زوج. | `TextSimilarityMatrix` |
 | فروق النصين (Text diff) | فروق النصين | تقرير فروق على مستوى الرموز بين نصين. | `TextDiffReport`, أمر CLI ‏`compare` |
 

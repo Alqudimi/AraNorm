@@ -189,7 +189,7 @@ The 45+ analyzers in `aranorm.analysis` share one shape: a dataclass result with
 | Numeric analysis | التحليل الرقمي | Extracting and classifying numbers, ordinals, percentages, and currencies. | `NumericAnalyzer`, CLI `numbers` |
 | Word frequency profile | ملف التكرار | Vocabulary frequency and diversity profile with Zipf-style bands. | `WordFrequencyProfiler`, CLI `freqprofile` |
 | Corpus analysis | تحليل المجموعة النصية | Corpus-level stop-word and keyword statistics. | `CorpusAnalyzer`, CLI `corpus` |
-| Text profiling | التوصيف النصي | One-pass composite report across all profiler axes (22 axes in 1.16.1). | `profile_text()` / `AnalysisProfiler`, CLI `textprofile` |
+| Text profiling | التوصيف النصي | One-pass composite report across all profiler axes (22 axes in 1.16.2). | `profile_text()` / `AnalysisProfiler`, CLI `textprofile` |
 | Similarity matrix | مصفوفة التشابه | Pairwise similarity across many texts, with closest-pair detection. | `TextSimilarityMatrix` |
 | Text diff | فروق النصين | Token-level difference report between two texts. | `TextDiffReport`, CLI `compare` |
 
