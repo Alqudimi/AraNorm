@@ -1373,6 +1373,12 @@ def _build_parser() -> argparse.ArgumentParser:
     p_ana.add_argument("--file", "-f", help="Input file (reads full content)")
     p_ana.add_argument("--json", action="store_true", default=False)
 
+    # ── wordplay / jinās ─────────────────────────────────────────────────
+    p_wpl = sub.add_parser("wordplay", help="Detect Arabic wordplay (jinās, saj', puns)")
+    p_wpl.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
+    p_wpl.add_argument("--file", "-f", help="Input file (reads full content)")
+    p_wpl.add_argument("--json", action="store_true", default=False)
+
     p_lem = sub.add_parser(
         "lemmatize",
         help="Lemmatize Arabic words (builtin / alma / camel / farasa backends)",
@@ -2189,6 +2195,38 @@ def _cmd_anaphora(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_wordplay(args: argparse.Namespace) -> int:
+    """Handle the ``wordplay`` sub-command — jinās / saj' / pun detection."""
+    from aranorm.analysis.wordplay_analyzer import analyze_wordplay
+
+    text = args.text
+    if args.file:
+        try:
+            with open(args.file, encoding="utf-8") as fh:
+                text = fh.read().rstrip("\n")
+        except FileNotFoundError:
+            print(f"Error: file not found: {args.file}", file=sys.stderr)
+            return 1
+    if not text:
+        text = sys.stdin.read()
+    result = analyze_wordplay(text)
+    if args.json:
+        print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
+    else:
+        print(f"Label            : {result.label}")
+        print(f"Paronomasia pairs: {len(result.paronomasia_pairs)}")
+        print(f"Jinās tām pairs  : {len(result.tamm_pairs)}")
+        print(f"Saj' lines       : {result.saj_lines}")
+        print(f"Pun words        : {len(result.pun_words)}")
+        print(f"Wordplay density : {result.wordplay_density:.4f} per 100 words")
+        print(f"Words            : {result.word_count}")
+        for pair in result.paronomasia_pairs:
+            print(f"  - {pair[0]} ⬌ {pair[1]}")
+        for word in result.pun_words:
+            print(f"  pun: {word}")
+    return 0
+
+
 def _cmd_snapshot(args: argparse.Namespace) -> int:
     """Handle the ``snapshot`` sub-command — save or restore config snapshots."""
     from aranorm import ArabicNormalizationPipeline, PipelineConfig
@@ -2380,6 +2418,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "complexity": _cmd_complexity,
         "rquestions": _cmd_rquestions,
         "anaphora": _cmd_anaphora,
+        "wordplay": _cmd_wordplay,
         "lemmatize": _cmd_lemmatize,
         "stem": _cmd_stem,
     }

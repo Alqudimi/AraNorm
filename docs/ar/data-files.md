@@ -200,7 +200,7 @@ _DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 ```bash
 $ aranorm info
-AraNorm v1.16.2
+AraNorm v1.17.0
 
 Stop-words registry:
   arabizi             :    22

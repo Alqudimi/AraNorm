@@ -1,6 +1,6 @@
 # AraNorm CLI Reference
 
-**Version 1.16.2** · Arabic text normalization & analysis toolkit
+**Version 1.17.0** · Arabic text normalization & analysis toolkit
 
 The `aranorm` command-line interface exposes the complete AraNorm pipeline —
 normalization, stop-word handling, and more than 40 Arabic text analyzers — to
@@ -43,7 +43,7 @@ intended for piping into `jq`, logs, or downstream tools.
    - [Sentiment & emotions](#sentiment--emotions) — `sentiment`, `emotions`
    - [Content extraction](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`
    - [Linguistic analysis](#linguistic-analysis) — `pronouns`, `idioms`, `roots`, `complexity`
-   - [Rhetoric, style & discourse](#rhetoric-style--discourse) — `rhythm`, `figurate`, `contrast`, `rquestions`, `anaphora`, `quotation`, `loans`, `fillers`, `coherence`, `style`, `freqprofile`, `textprofile`
+   - [Rhetoric, style & discourse](#rhetoric-style--discourse) — `rhythm`, `figurate`, `contrast`, `rquestions`, `anaphora`, `wordplay`, `quotation`, `loans`, `fillers`, `coherence`, `style`, `freqprofile`, `textprofile`
    - [Quality & spelling](#quality--spelling) — `quality`, `spelling`
 5. [Stop words](#stop-words) — `stopwords`
 6. [Batch processing](#batch-processing) — `batch`, `corpus`, `profile`
@@ -88,7 +88,7 @@ source is supplied, the first available one in this order wins:
 | Mode | Behavior | Commands |
 |------|----------|----------|
 | **Line-oriented** | Each non-empty line is one independent input; results are reported per line. | `normalize`, `keywords`, `sentiment`, `pronouns` (one *word* per line), plus `batch`, `corpus`, `profile` (file required) |
-| **Full content** | The whole file is read as a single text and analyzed as one document. | `spelling`, `quality`, `entities`, `topics`, `idioms`, `freqprofile`, `coherence`, `style`, `emotions`, `textprofile`, `rhythm`, `figurate`, `numbers`, `quotation`, `loans`, `roots`, `contrast`, `fillers`, `complexity`, `rquestions`, `anaphora`, `tokenize`, `summarize` |
+| **Full content** | The whole file is read as a single text and analyzed as one document. | `spelling`, `quality`, `entities`, `topics`, `idioms`, `freqprofile`, `coherence`, `style`, `emotions`, `textprofile`, `rhythm`, `figurate`, `numbers`, `quotation`, `loans`, `roots`, `contrast`, `fillers`, `complexity`, `rquestions`, `anaphora`, `wordplay`, `tokenize`, `summarize` |
 
 ### Commands with special input rules
 
@@ -766,6 +766,51 @@ Attached     : 1   Independent  : 0
 Cohesion     : 0.1500
 ```
 
+#### `wordplay`
+
+Arabic wordplay detection — jinās (paronomasia), saj' (rhymed prose) and
+puns, using normalised phonetic skeletons.
+
+```text
+aranorm wordplay [text?] [-f FILE] [--json]
+```
+
+Human output: a label (`playful` / `moderate` / `literal`), paronomasia and
+jinās tām pair counts, saj' line count, pun-word count, wordplay density per
+100 words, and every detected pair.
+
+```console
+$ aranorm wordplay "العلم يبني صاحبه، والعمل يرفع صاحبه"
+Label            : moderate
+Paronomasia pairs: 1
+Jinās tām pairs  : 1
+Saj' lines       : 0
+Pun words        : 0
+Wordplay density : 16.6667 per 100 words
+Words            : 6
+  - العلم ⬌ والعمل
+```
+
+Saj' (rhymed prose) is detected across sentence-final repetitions:
+
+```console
+$ aranorm wordplay "مرّت السنون ورد. ثم جاءت الأخبار وسرد. ولم يبقَ إلا الفرد."
+Label            : playful
+Paronomasia pairs: 0
+Jinās tām pairs  : 0
+Saj' lines       : 3
+Pun words        : 0
+Wordplay density : 8.3333 per 100 words
+Words            : 12
+```
+
+With `--json` the payload carries `mentions` (with `kind`, `pair` and
+character offsets), `paronomasia_pairs`, `tamm_pairs`, `saj_lines`,
+`pun_words`, `wordplay_density`, `label` and `word_count`. The Python API
+behind it is `analyze_wordplay` in `aranorm.analysis`
+(see the [rhetorical section](analysis.md#10-rhetorical-analysis) of the
+analysis guide).
+
 #### `quotation`
 
 Quotation environment analysis — direct speech, reported speech, citations.
@@ -1243,7 +1288,7 @@ saving.
 ```console
 $ aranorm snapshot save -o snap.json --preset deep
 Saved pipeline snapshot to snap.json
-AraNorm version: 1.16.2
+AraNorm version: 1.17.0
 Preset: deep
 ```
 
@@ -1265,7 +1310,7 @@ aranorm snapshot restore -i INPUT [--json]
 ```console
 $ aranorm snapshot restore -i snap.json
 Snapshot     : snap.json
-AraNorm      : 1.16.2
+AraNorm      : 1.17.0
 Preset       : deep
 Schema       : 1
 ```
@@ -1559,7 +1604,7 @@ stop-word list. JSON mode returns `{"version": …, "stop_words": {…}}`.
 
 ```console
 $ aranorm info
-AraNorm v1.16.2
+AraNorm v1.17.0
 
 Stop-words registry:
   arabizi             :    22
@@ -1576,12 +1621,12 @@ Print the package version.
 aranorm version [--json]
 ```
 
-**Output.** Human mode prints `aranorm 1.16.2`. JSON mode prints a compact,
+**Output.** Human mode prints `aranorm 1.17.0`. JSON mode prints a compact,
 sorted object:
 
 ```console
 $ aranorm version --json
-{"package": "aranorm", "schema_version": "1", "version": "1.16.2"}
+{"package": "aranorm", "schema_version": "1", "version": "1.17.0"}
 ```
 
 ---
@@ -1669,7 +1714,7 @@ _aranorm_completions() {
 corpus describe detect dialect emotions entities figurate fillers freqprofile \
 idioms info keywords lemmatize loans normalize numbers plugins profile pronouns \
 quotation readability rquestions roots sentiment serve snapshot spec spelling \
-stopwords stem stream style summarize textprofile tokenize topics version"
+stopwords stem stream style summarize textprofile tokenize topics version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

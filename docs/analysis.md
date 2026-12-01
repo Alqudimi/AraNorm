@@ -1,6 +1,6 @@
 # Analysis Toolkit — The Complete Guide
 
-**AraNorm v1.16.2** · 45+ analyzers · 100% dependency-free · MSA + dialects
+**AraNorm v1.17.0** · 45+ analyzers · 100% dependency-free · MSA + dialects
 
 The `aranorm.analysis` package is AraNorm's measurement layer. While the
 [processors](processors.md) and the [stop-words system](stopwords.md) *change*
@@ -1363,6 +1363,10 @@ for mention in result.mentions:
     print(f"{mention.kind:12} {mention.pair}")
 ```
 
+**CLI:** `aranorm wordplay "العلم يبني صاحبه، والعمل يرفع صاحبه"` prints the
+same report in the terminal (`--json` for the structured payload) — see the
+[wordplay section](cli.md#wordplay) of the CLI reference.
+
 ### 10.4 ContrastAnalyzer — antonym pairs (ṭibāq / taḍād)
 
 Detects opposition structure through a built-in lexicon of **158 antonym
@@ -1645,7 +1649,7 @@ aranorm profile --file corpus.jsonl
 - [Configuration](configuration.md) — every `PipelineConfig` field
 - [Presets & processors](processors.md) — the 48 normalization processors
 - [Stop words](stopwords.md) — modes, scopes, dialects, and domain lists
-- [CLI reference](cli.md) — all 46 commands and their flags
+- [CLI reference](cli.md) — all 47 commands and their flags
 - [Integrations](integrations.md) — pandas, scikit-learn, spaCy, NLTK, HF
 - [API reference](api.md) — the complete programmatic surface
 - [Architecture](architecture.md) — stages, registry, contracts

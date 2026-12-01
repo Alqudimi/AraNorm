@@ -445,7 +445,7 @@ lemmatize("مدرستها", backend="builtin")     # 'مدرس'   (executed)
 ## 13. CLI
 
 Both layers are CLI commands (`aranorm lemmatize`, `aranorm stem` —
-46 subcommands total):
+47 subcommands total):
 
 ```console
 $ aranorm lemmatize "يكتبون"

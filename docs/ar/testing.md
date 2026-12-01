@@ -296,7 +296,10 @@ exclude_lines = [
 1. يبني **wheel وsdist** بأمر `python -m build --no-isolation` في مجلد مؤقت، خارج شجرة المصدر.
 2. يثبّت كل مُنتَج في مجلد هدف معزول بأمر `pip install --no-deps --no-index --no-build-isolation --target …`.
 3. يشغّل سكربت فحص مقابل كل تثبيت (مع `PYTHONPATH` موجَّه إلى الهدف المثبَّت فقط) يمارس الواجهة البرمجية العامة: `ArabicNormalizationPipeline.from_preset("light")` و`PipelineRuntime()` و`process_batch_retry` ومفتاح `config_fingerprint` لدى `describe_operational()`.
-4. يؤكد أن مخرجات الفحص تحوي `'"version": "1.16.2"'`.
+4. يؤكد أن حقل `version` في مخرجات الفحص يطابق شكل semver
+   (`\d+\.\d+\.\d+`) — يطبع الفحص `aranorm.__version__` من القطعة
+   المثبتة، فيُلتقط أي رفع نصف مُطبَّق للإصدار (أو بناء قديم) هنا بدل
+   PyPI.
 
 ذلك التأكيد الأخير هو الحاسم للإصدارات: نص الإصدارة مؤكَّد في **`tests/test_installed_smoke.py` نفسه**، لذا فإن ترقية `pyproject.toml` و`src/aranorm/__init__.py` دون لمس هذا الملف تفشل الحزمة — انظر [دليل المطور](development.md#عملية-الإصدار). شغِّله معزولاً بأمر:
 

@@ -1,6 +1,6 @@
 # API Reference — المرجع البرمجي
 
-The complete public API surface of AraNorm 1.16.2, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. All examples in this page were executed against the released package; shown outputs are real.
+The complete public API surface of AraNorm 1.17.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. All examples in this page were executed against the released package; shown outputs are real.
 
 Import roots:
 

@@ -177,7 +177,7 @@ aranorm normalize --file posts.txt --output posts.clean.txt --preset deep
 aranorm profile --file posts.txt --json
 ```
 
-الواجهة السطرية مغطاة بالكامل في [مرجع الواجهة السطرية](cli.md) — 46 أمراً فرعياً، ومخرجات `--json` في الأوامر التحليلية، والأمر `version` **أمر فرعي** (`aranorm version` وليس `--version`).
+الواجهة السطرية مغطاة بالكامل في [مرجع الواجهة السطرية](cli.md) — 47 أمراً فرعياً، ومخرجات `--json` في الأوامر التحليلية، والأمر `version` **أمر فرعي** (`aranorm version` وليس `--version`).
 
 ---
 

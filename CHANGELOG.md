@@ -5,6 +5,28 @@ All notable changes to AraNorm are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.17.0] — 2026-12-01
+
+CLI surface completion: the rhetorical analyzer family now has full terminal
+coverage with the new `aranorm wordplay` sub-command.
+
+### Added
+- **`aranorm wordplay` CLI command** — jinās (paronomasia), saj' (rhymed
+  prose) and pun detection from the terminal, the last rhetorical analyzer
+  without CLI exposure. Accepts positional text, `--file`/`-f` and stdin,
+  and `--json`. Human output prints the label (`playful` / `moderate` /
+  `literal`), paronomasia and jinās tām pair counts, saj' line count, pun
+  word count, wordplay density per 100 words and every detected pair. JSON
+  output carries `mentions` (with `kind`, `pair`, character offsets),
+  `paronomasia_pairs`, `tamm_pairs`, `saj_lines`, `pun_words`,
+  `wordplay_density`, `label` and `word_count`. Every documented example was
+  executed against the built binary and is locked by 13 new CLI tests
+  (`tests/test_cli_wordplay.py`), including a 47-command registry assertion
+  so the surface cannot silently drift again. The CLI is now 47 sub-commands;
+  bash-completion lists, both CLI guides, the analysis guide, the FAQ,
+  glossary, cookbook, AI-assistant guide, error-handling guide and README
+  were updated to match in English and Arabic.
+
 ## [1.16.2] — 2026-12-01
 
 Built-in stemmer correctness fix: fully-vocalized Arabic now stems exactly

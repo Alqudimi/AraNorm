@@ -499,7 +499,7 @@ Documented here so AI-generated code that catches them is still *correct* — th
 
 ## CLI error surfaces
 
-The 46 CLI subcommands report failures on **stderr** with three exit codes. All verified:
+The 47 CLI subcommands report failures on **stderr** with three exit codes. All verified:
 
 | Exit code | Meaning | Real examples |
 |---|---|---|
@@ -516,7 +516,7 @@ Error: invalid PipelineSpec: Invalid PipelineSpec JSON: Expecting value         
 Error: invalid PipelineSpec: Cannot inspect PipelineSpec file: [Errno 2] No such file or directory: '/nonexistent.json'   # exit 1
 ```
 
-Usage errors print argparse's full usage block first, then the specific complaint (`invalid choice: 'bogus'`, `the following arguments are required: --file/-f`, `unrecognized arguments: --analyzer`). Remember that `version` is a **subcommand** (`aranorm version` prints `aranorm 1.16.2`), not a `--version` flag. In scripts, branch on exit codes — stderr text is for humans and may change between minor releases:
+Usage errors print argparse's full usage block first, then the specific complaint (`invalid choice: 'bogus'`, `the following arguments are required: --file/-f`, `unrecognized arguments: --analyzer`). Remember that `version` is a **subcommand** (`aranorm version` prints `aranorm 1.17.0`), not a `--version` flag. In scripts, branch on exit codes — stderr text is for humans and may change between minor releases:
 
 ```bash
 if ! aranorm batch --file "$INPUT" --output "$OUT"; then

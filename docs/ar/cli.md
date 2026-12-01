@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [CLI Reference](../cli.md)
 
-**الإصدار 1.16.2** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
+**الإصدار 1.17.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
 
 تكشف واجهة سطر الأوامر (CLI) الخاصة بالأمر `aranorm` خط المعالجة (pipeline)
 الكامل لأرَنورم (AraNorm) — التطبيع، ومعالجة كلمات الوقف (stop words)، وأكثر
@@ -45,7 +45,7 @@ $ python -m aranorm.cli normalize "شلونك حبيبي؟"
    - [المشاعر والعواطف](#sentiment--emotions) — `sentiment`, `emotions`
    - [استخراج المحتوى](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`
    - [التحليل اللغوي](#linguistic-analysis) — `pronouns`, `idioms`, `roots`, `complexity`
-   - [البلاغة والأسلوب والخطاب](#rhetoric-style--discourse) — `rhythm`, `figurate`, `contrast`, `rquestions`, `anaphora`, `quotation`, `loans`, `fillers`, `coherence`, `style`, `freqprofile`, `textprofile`
+   - [البلاغة والأسلوب والخطاب](#rhetoric-style--discourse) — `rhythm`, `figurate`, `contrast`, `rquestions`, `anaphora`, `wordplay`, `quotation`, `loans`, `fillers`, `coherence`, `style`, `freqprofile`, `textprofile`
    - [الجودة والإملاء](#quality--spelling) — `quality`, `spelling`
 5. [كلمات الوقف](#stop-words) — `stopwords`
 6. [معالجة الدفعات](#batch-processing) — `batch`, `corpus`, `profile`
@@ -91,7 +91,7 @@ code) `2`.
 | الوضع | السلوك | الأوامر |
 |------|----------|----------|
 | **الوضع السطري (line-oriented)** | كل سطر غير فارغ يمثل دخلاً مستقلاً واحداً؛ وتُعرض النتائج لكل سطر على حدة. | `normalize`، `keywords`، `sentiment`، `pronouns` (كلمة *واحدة* في كل سطر)، إضافة إلى `batch` و`corpus` و`profile` (الملف إلزامي) |
-| **وضع المحتوى الكامل (full content)** | يُقرأ الملف بأكمله نصاً واحداً ويُحلَّل كمستند واحد. | `spelling`، `quality`، `entities`، `topics`، `idioms`، `freqprofile`، `coherence`، `style`، `emotions`، `textprofile`، `rhythm`، `figurate`، `numbers`، `quotation`، `loans`، `roots`، `contrast`، `fillers`، `complexity`، `rquestions`، `anaphora`، `tokenize`، `summarize` |
+| **وضع المحتوى الكامل (full content)** | يُقرأ الملف بأكمله نصاً واحداً ويُحلَّل كمستند واحد. | `spelling`، `quality`، `entities`، `topics`، `idioms`، `freqprofile`، `coherence`، `style`، `emotions`، `textprofile`، `rhythm`، `figurate`، `numbers`، `quotation`، `loans`، `roots`، `contrast`، `fillers`، `complexity`، `rquestions`، `anaphora`، `wordplay`، `tokenize`، `summarize` |
 
 ### أوامر بقواعد دخل خاصة
 
@@ -769,6 +769,50 @@ Attached     : 1   Independent  : 0
 Cohesion     : 0.1500
 ```
 
+#### `wordplay`
+
+كشف التلاعب اللفظي العربي — الجناس، والسجع، والتورية — عبر هياكل صوتية
+منظَّمة (bare skeletons) بعد إزالة الحركات والتوحيد.
+
+```text
+aranorm wordplay [text?] [-f FILE] [--json]
+```
+
+المخرجات البشرية: وسم (`playful` / `moderate` / `literal`)؛ وعدد أزواج
+الجناس التام والجناس؛ وعدد أسطر السجع؛ وعدد كلمات التورية؛ وكثافة التلاعب
+لكل 100 كلمة؛ وكل زوج مكتشف.
+
+```console
+$ aranorm wordplay "العلم يبني صاحبه، والعمل يرفع صاحبه"
+Label            : moderate
+Paronomasia pairs: 1
+Jinās tām pairs  : 1
+Saj' lines       : 0
+Pun words        : 0
+Wordplay density : 16.6667 per 100 words
+Words            : 6
+  - العلم ⬌ والعمل
+```
+
+يُكتشف السجع عبر تكرار الهيكل نفسه في نهاية الجمل المتتالية:
+
+```console
+$ aranorm wordplay "مرّت السنون ورد. ثم جاءت الأخبار وسرد. ولم يبقَ إلا الفرد."
+Label            : playful
+Paronomasia pairs: 0
+Jinās tām pairs  : 0
+Saj' lines       : 3
+Pun words        : 0
+Wordplay density : 8.3333 per 100 words
+Words            : 12
+```
+
+مع `--json` تحمل الاستجابة `mentions` (مع `kind` و`pair` وإزاحات
+الأحرف)، و`paronomasia_pairs`، و`tamm_pairs`، و`saj_lines`،
+و`pun_words`، و`wordplay_density`، و`label`، و`word_count`. الواجهة
+البرمجية خلفها هي `analyze_wordplay` في `aranorm.analysis` (راجع قسم
+[البلاغة](analysis.md#10-rhetorical-analysis) في دليل التحليل).
+
 #### `quotation`
 
 تحليل أوساط الاقتباس — الكلام المباشر، والكلام المنقول، والاستشهادات.
@@ -1248,7 +1292,7 @@ aranorm snapshot save -o OUTPUT [--preset PRESET] [--json]
 ```console
 $ aranorm snapshot save -o snap.json --preset deep
 Saved pipeline snapshot to snap.json
-AraNorm version: 1.16.2
+AraNorm version: 1.17.0
 Preset: deep
 ```
 
@@ -1269,7 +1313,7 @@ aranorm snapshot restore -i INPUT [--json]
 ```console
 $ aranorm snapshot restore -i snap.json
 Snapshot     : snap.json
-AraNorm      : 1.16.2
+AraNorm      : 1.17.0
 Preset       : deep
 Schema       : 1
 ```
@@ -1553,7 +1597,7 @@ aranorm info [--json]
 
 ```console
 $ aranorm info
-AraNorm v1.16.2
+AraNorm v1.17.0
 
 Stop-words registry:
   arabizi             :    22
@@ -1570,12 +1614,12 @@ Stop-words registry:
 aranorm version [--json]
 ```
 
-**المخرجات.** يطبع الوضع البشري `aranorm 1.16.2`. ويطبع وضع JSON كائناً
+**المخرجات.** يطبع الوضع البشري `aranorm 1.17.0`. ويطبع وضع JSON كائناً
 مضغوطاً بمفاتيح مرتبة:
 
 ```console
 $ aranorm version --json
-{"package": "aranorm", "schema_version": "1", "version": "1.16.2"}
+{"package": "aranorm", "schema_version": "1", "version": "1.17.0"}
 ```
 
 ---
@@ -1660,9 +1704,9 @@ $ aranorm serve --spec spec.json --port 8765
 _aranorm_completions() {
   local commands="analyze anaphora batch coherence compare complexity contrast \
 corpus describe detect dialect emotions entities figurate fillers freqprofile \
-idioms info keywords loans normalize numbers plugins profile pronouns \
+idioms info keywords lemmatize loans normalize numbers plugins profile pronouns \
 quotation readability rquestions roots sentiment serve snapshot spec spelling \
-stopwords stream style summarize textprofile tokenize topics version"
+stopwords stem stream style summarize textprofile tokenize topics version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

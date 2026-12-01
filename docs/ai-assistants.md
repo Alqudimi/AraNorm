@@ -177,7 +177,7 @@ aranorm normalize --file posts.txt --output posts.clean.txt --preset deep
 aranorm profile --file posts.txt --json
 ```
 
-The CLI is fully covered in the [CLI reference](cli.md) — 46 subcommands, `--json` output on the analytical ones, and a `version` **subcommand** (`aranorm version`, not `--version`).
+The CLI is fully covered in the [CLI reference](cli.md) — 47 subcommands, `--json` output on the analytical ones, and a `version` **subcommand** (`aranorm version`, not `--version`).
 
 ---
 
