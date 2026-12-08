@@ -3,7 +3,7 @@
 > AraNorm 1.17.0 — production-grade, dependency-free Arabic text
 > normalization for Python. This file flattens the full English documentation
 > set so an AI assistant can learn the library from one context window.
-> Generated 2026-12-01 from the 1.17.0 release; verify versions with
+> Generated 2026-12-08 from the 1.17.0 release; verify versions with
 > `aranorm version` (subcommand, not --version).
 
 Identity card:
@@ -230,6 +230,11 @@ AraNorm لا تستبدل أدوات التعلم الآلي — بل تكمّل
 AraNorm does not replace ML tooling — it complements it: use CAMeL Tools or Transformers through the optional extras when you need model accuracy, and use the fast AraNorm core everywhere else.
 
 ## 📚 التوثيق | Documentation
+
+**مجموعة البدء السريع** (مختصرة، ثنائية اللغة) | **Starter set** (concise, bilingual):
+[GUIDE.md](docs/GUIDE.md) · [GUIDE_AR.md](docs/GUIDE_AR.md) · [API.md](docs/API.md) · [FAQ.md](docs/FAQ.md) · [SETUP.md](docs/SETUP.md) · [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) · [ARCHITECTURE.md](docs/ARCHITECTURE.md) · [README_AR.md](README_AR.md)
+
+**الأدلة العميقة** | **Deep guides:**
 
 | الدليل | Guide | المحتوى | Contents |
 |---|---|---|---|
@@ -17428,6 +17433,13 @@ Version 1.17.0 · Python 3.9 – 3.13 · MIT License · 31 guides + full Arabic 
 > **بالعربية؟** التوثيق الكامل بالعربية (31 دلياً + الفهرس) في **[docs/ar/](ar/index.md)**.
 
 ---
+
+## مجموعة البدء السريع | Starter set
+
+دلائل مختصرة ثنائية اللغة للوصول السريع | Concise bilingual docs for a quick start:
+[GUIDE.md](GUIDE.md) · [GUIDE_AR.md](GUIDE_AR.md) · [API.md](API.md) · [FAQ.md](FAQ.md) · [SETUP.md](SETUP.md) · [TROUBLESHOOTING.md](TROUBLESHOOTING.md) · [ARCHITECTURE.md](ARCHITECTURE.md)
+
+الأدلة العميقة أدناه هي المرجع الكامل | The deep guides below are the complete reference.
 
 ## أين أبدأ؟ | Where do I start?
 

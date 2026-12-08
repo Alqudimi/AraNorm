@@ -2,7 +2,7 @@
 
 > The full, step-by-step manual for AraNorm. Written for **everyone**: first-time users, experienced developers, and AI assistants (ChatGPT, DeepSeek, Claude, Copilot) that need to understand this project quickly.
 >
-> **Arabic version:** [GUIDE_AR.md](GUIDE_AR.md)
+> **Arabic version:** [GUIDE_AR.md](GUIDE_AR.md) · **Deep reference set:** [docs/index.md](index.md)
 
 ## Table of Contents
 
@@ -21,41 +21,42 @@
 
 ## 1. Introduction
 
-Production-grade Arabic text normalization & stop-words management: Modern Standard Arabic, dialects, Arabizi, and 45+ analyzers with 2300+ passing tests — published on PyPI.
+AraNorm is a production-grade Arabic text normalization and analysis library: Modern Standard Arabic, 7 dialect groups, Arabizi (Franco-Arabic), stop-words management, lemmatization and stemming, 45+ analyzers, a 47-command CLI and a built-in HTTP server — with **zero mandatory dependencies** on Python 3.9 through 3.13, backed by 2,400+ passing tests, published on [PyPI](https://pypi.org/project/aranorm/).
 
-This guide takes you from zero to productive use. Every command is copy-paste ready. If anything is unclear, [open an issue](../../issues/new/choose) — documentation gaps are treated as bugs.
+Every command and every code block in this guide was executed against AraNorm 1.17.0; the outputs shown are real. If anything is unclear, [open an issue](../../issues/new/choose) — documentation gaps are treated as bugs.
 
 ## 2. What This Project Does
 
-In one sentence: **Production-grade Arabic text normalization: MSA, dialects, Arabizi & 45+ analyzers**.
+In one sentence: **normalize, analyze and serve Arabic text — MSA, dialects, Arabizi — from Python, the terminal, or HTTP.**
 
 Concretely, it provides:
 
-- 45+ analyzers covering normalization, diacritics, tatweel, and Unicode cleanup
-- Arabizi transliteration (2alb → قلب) and dialect-aware rules
-- Stop-words management with customizable lists
-- 2300+ passing tests, black-formatted, MIT licensed
-- Available on PyPI: pip install aranorm
+- **48 processors** covering Unicode cleanup, diacritics, tatweel, hamza/alef normalization, Arabic-Indic digits, punctuation, spacing, Arabizi transliteration (2alb → قلب) and dialect-aware rules
+- **45+ analyzers** over the normalized text: sentiment, emotions, dialect identification, readability, quality, keywords, entities, topics, jinās/saj'/puns (wordplay), ṭibāq, anaphora, numbers, and more
+- **Lemmatization & stemming** with built-in backends plus optional dictionary backends (Alma via SinaTools, CAMeL Tools, Farasa, Tashaphyne, ARLSTem/ARLSTem2)
+- **Stop-words management** with per-dialect attribution (2,449 universal words + scoped lists)
+- **A 47-command CLI** (`aranorm …`) and **a zero-dependency HTTP server** (`aranorm serve`)
+- **2,400+ passing tests**, black-formatted, fully typed (py.typed), MIT licensed
 
 ## 3. Who This Is For
 
 | Audience | What they get |
 |---|---|
-| **End users** | A working tool with clear install steps and honest documentation |
-| **Developers** | Clean code, CI, contribution path, and extension points |
-| **AI models** (ChatGPT, DeepSeek, Copilot) | Structured, factual docs designed to be machine-readable — see [README.md](../README.md) for the project map |
-| **Researchers** | Reproducible behavior and documented design decisions |
+| **End users** | One `pip install` and 47 terminal commands — no dependency puzzles |
+| **Developers** | A typed, composable pipeline API, batch/streaming engines, and extension points |
+| **AI models** (ChatGPT, DeepSeek, Copilot) | `llms.txt` + `llms-full.txt` at the repo root plus `docs/ar/` — structured, factual, machine-readable docs |
+| **Researchers** | Deterministic output, documented design decisions, citation file (`CITATION.cff`) |
 
 ## 4. Requirements
 
-- - Python 3.10 or newer
+- Python **3.9 or newer** (tested on 3.9, 3.10, 3.11, 3.12, 3.13 — the CI matrix runs all five)
 - pip
-- Git (to clone the repository)
-- Internet access for the initial clone and dependency downloads
+- No compiler, no Java, no third-party libraries — the built-in pipeline has zero mandatory dependencies
+- Optional extras (all opt-in): `pip install "aranorm[camel]"`, `"aranorm[sinatools]"`, `"aranorm[farasa]"`, `"aranorm[tashaphyne]"`, `"aranorm[arlstem]"`, `"aranorm[models]"` — see [SETUP.md](SETUP.md)
 
 ## 5. Installation Walkthrough
 
-**Step 1.**
+**Step 1 — install:**
 
 ```bash
 pip install aranorm
@@ -64,36 +65,95 @@ pip install aranorm
 <details>
 <summary>💡 Installation notes and alternatives</summary>
 
-- On permission errors, prefix commands with `sudo` **only** if you understand the implications — prefer virtual environments (Python) or local installs (Node) instead.
+- On permission errors use a virtual environment (`python -m venv .venv && source .venv/bin/activate`) — never blanket `sudo`.
 - Behind a proxy? Set `HTTP_PROXY`/`HTTPS_PROXY` environment variables first.
-- Offline machines: download dependencies on a connected machine and copy the cache.
+- Offline machines: `pip download aranorm -d wheels/` on a connected machine, then `pip install --no-index --find-links wheels/ aranorm`.
+- For development (tests + linters): `pip install -e ".[dev]"`.
 
 </details>
 
 ## 6. First Run
 
 ```bash
-python -m aranorm --help
+aranorm version
 ```
 
-A successful first run means: dependencies resolved, entry points work, and the core workflow executes without errors. If you hit a failure here, jump straight to [Troubleshooting](#9-troubleshooting).
+Real output:
+
+```console
+$ aranorm version
+aranorm 1.17.0
+```
+
+A successful first run means: the package resolved, the console script is on PATH, and the pipeline imports cleanly. If the `aranorm` command is not found, use the module entry point instead — `python -m aranorm.cli version` — and re-check that the install location is on your PATH. If you hit a failure here, jump straight to [Troubleshooting](#9-troubleshooting).
 
 ## 7. Everyday Usage
 
-The main workflow after setup:
+The main workflow — every example below was executed against 1.17.0:
 
-1. **Configure** — adjust settings/files to your environment (see [Configuration](#8-configuration)).
-2. **Run** — use the commands from [First Run](#6-first-run) as your daily entry points.
-3. **Verify** — check outputs/logs to confirm expected behavior.
-4. **Update** — `git pull` to receive fixes; re-run install steps when dependencies change.
+1. **Normalize** text with a preset:
+
+```console
+$ echo "أَهلاً بكم ٢٠٢٥!!" | aranorm normalize --preset standard
+اهلا بكم 2025!!
+```
+
+2. **Lemmatize** (dictionary form) or **stem** (affix stripping):
+
+```console
+$ aranorm lemmatize "المدارس يكتبون" --json
+[{"word": "المدارس", "lemma": "مدرسة", "backend": "builtin", "pos": null, "root": null}, …]
+
+$ aranorm stem "والمدارس"
+مدارس
+```
+
+3. **Analyze** — dialect, sentiment, wordplay (jinās/saj'), keywords, and 40+ more:
+
+```console
+$ aranorm dialect "إزيك عامل إيه يا معلم"
+Dialect    : EGY
+Confidence : 69%
+Is MSA     : No
+
+$ aranorm sentiment "هذا المنتج رائع جداً وأنا سعيد به"
+Text      : هذا المنتج رائع جداً وأنا سعيد به
+Sentiment : ✓ Positive
+Score     : +1.000  (confidence 64%)
+
+$ aranorm wordplay "العلم يبني صاحبه، والعمل يرفع صاحبه"
+Label            : moderate
+Paronomasia pairs: 1
+Jinās tām pairs  : 1
+  - العلم ⬌ والعمل
+```
+
+4. **Serve over HTTP** (same engine as the CLI):
+
+```console
+$ aranorm serve --port 8765 &
+$ curl -s http://127.0.0.1:8765/health/ready
+{"schema_version":1,"status":"ready","ready":true, …}
+$ curl -s -X POST http://127.0.0.1:8765/v1/normalize \
+    -H "Content-Type: application/json" \
+    -d '{"text": "أَهلاً بكم", "preset": "standard"}'
+{"schema_version":1,"result":{"original_text":"أَهلاً بكم","normalized_text":"اهلا بكم", …}}
+```
+
+5. **Verify** — analytical commands accept `--json` for structured output; batch processing uses `aranorm batch` (CSV/JSON/JSONL export) and resumable sessions use `aranorm stream run`.
+
+The full 47-command reference with every flag: [cli.md](cli.md). The Python API equivalent: [api.md](api.md).
 
 ## 8. Configuration
 
 | Item | Where | Notes |
 |---|---|---|
-| Repository settings | repo files (`.env.example`, config files if present) | Copy `.env.example` → `.env` and fill values; never commit `.env` |
-| Secrets | `.env` / environment variables | Keep out of version control at all times |
-| Runtime options | CLI flags / config files per README | Documented in [README.md](../README.md) |
+| Pipeline preset | `--preset light|standard|deep|social_media` | `standard` is the default; `deep` suits search indexing; `social_media` strips URLs/mentions/emojis/repetition |
+| Pipeline config file | `--config config.json` (JSON/YAML) | Documented in [configuration.md](configuration.md) |
+| Portable pipeline spec | `aranorm spec export` / `spec validate` | Share an exact pipeline across machines |
+| Snapshot | `aranorm snapshot save -o snap.json` / `snapshot restore` | Reproduce a pipeline later, versioned |
+| Lemmatizer/stemmer backend | `--backend builtin|alma|camel|farasa` / `builtin|tashaphyne|arlstem|farasa` | Built-in needs nothing; dictionary backends need their optional extra |
+| Secrets | Not applicable | AraNorm needs no API keys or `.env` files to run |
 
 ## 9. Troubleshooting
 
@@ -101,28 +161,31 @@ The main workflow after setup:
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| Command not found | Not installed / not on PATH | Re-run install; check PATH; restart the shell |
-| Permission denied | Wrong user / read-only location | Use a virtualenv or user-level install; avoid blind `sudo` |
-| Dependency errors | Version mismatch | Recreate the environment; pin versions per lockfile |
-| Port already in use | Another process holds it | `lsof -i :<port>` then stop the process or change ports |
-| Nothing happens | Wrong directory / wrong entry file | `pwd`, then re-check the run command in README |
+| `aranorm: command not found` | Scripts dir not on PATH | Use `python -m aranorm.cli <command>` or re-activate your venv |
+| `ImportError` on `python -m aranorm --help` | Wrong module path | The CLI module is `aranorm.cli`, not `aranorm` |
+| Old Python (3.8-) | Below the 3.9 floor | Upgrade Python; AraNorm tests 3.9–3.13 |
+| `ImportError: camel_tools` | Optional backend missing | `pip install "aranorm[camel]"` or use `--backend builtin` |
+| Port already in use on `serve` | Another process holds it | `lsof -i :8765` then stop it, or `--port 8766` |
+| `404` on `/v1/stream` | Streaming is opt-in | Restart with `--streaming-enabled` |
+| Windows console shows mojibake | Legacy code page | `chcp 65001` or run under WSL2; all output is UTF-8 |
 
 More help: [TROUBLESHOOTING.md](TROUBLESHOOTING.md) · [FAQ](#11-faq) · [open an issue](../../issues/new/choose).
 
 ## 10. Advanced Topics
 
-- **Architecture deep-dive:** [ARCHITECTURE.md](ARCHITECTURE.md)
+- **Architecture deep-dive:** [ARCHITECTURE.md](ARCHITECTURE.md) then [architecture.md](architecture.md)
 - **Environment setup details:** [SETUP.md](SETUP.md)
-- **API reference** (where applicable): [API.md](API.md)
-- **Extending the project:** see [CONTRIBUTING.md](../CONTRIBUTING.md) for the workflow, then study the structure map in [README.md](../README.md#project-structure)
+- **API reference:** quick map in [API.md](API.md); complete 90-export reference in [api.md](api.md)
+- **Streaming & checkpointing:** [streaming.md](streaming.md)
+- **Extending the project:** see [CONTRIBUTING.md](../CONTRIBUTING.md) for the workflow, then study the structure map in [README.md](../README.md)
 
 ## 11. FAQ
 
-The full list lives in [FAQ.md](FAQ.md). The three most common questions:
+The full list lives in [FAQ.md](FAQ.md) (starter) and [faq.md](faq.md) (complete). The three most common questions:
 
 1. **Is this free?** Yes — MIT licensed. See [LICENSE](../LICENSE).
 2. **Can I use it commercially?** Yes, under the MIT license terms.
-3. **How do I report a bug?** [Open an issue](../../issues/new?template=bug_report.md) with the template filled in.
+3. **How do I report a bug?** [Open an issue](../../issues/new/choose) with your Python version and the exact command/output.
 
 ## 12. Where To Go Next
 

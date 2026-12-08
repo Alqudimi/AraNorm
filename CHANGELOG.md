@@ -5,6 +5,23 @@ All notable changes to AraNorm are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **Corrected the starter documentation set** (README_AR.md, docs/GUIDE.md,
+  docs/GUIDE_AR.md, docs/API.md, docs/FAQ.md, docs/SETUP.md,
+  docs/TROUBLESHOOTING.md, docs/ARCHITECTURE.md) from generic template text
+  to accurate, project-specific content: docs/API.md claimed the project had
+  no public API and no HTTP server (both false — 90 top-level exports, 47
+  CLI commands, and `aranorm serve` with verified endpoints are documented
+  now); SETUP/TROUBLESHOOTING referenced a non-existent `requirements.txt`,
+  a Node.js toolchain and a `.env.example` (all removed — the real extras
+  table and PEP 668/PATH/encoding diagnoses are in); GUIDE said "Python
+  3.10 or newer" (floor is 3.9) and showed a wrong module path; every
+  command and code block in the rewritten files was executed against
+  1.17.0 and shows real output. Deep-guide maps in README and both
+  docs/index.md files now point to the starter set explicitly.
+
 ## [1.17.0] — 2026-12-01
 
 CLI surface completion: the rhetorical analyzer family now has full terminal

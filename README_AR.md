@@ -2,17 +2,16 @@
 
 # AraNorm
 
-[![CI](https://github.com/Alqudimi/AraNorm/actions/workflows/ci.yml/badge.svg)](https://github.com/Alqudimi/AraNorm/actions/workflows/ci.yml)
+[![CI](https://github.com/Alqudimi/AraNorm/actions/workflows/quality.yml/badge.svg)](https://github.com/Alqudimi/AraNorm/actions/workflows/quality.yml)
+[![PyPI](https://img.shields.io/pypi/v/aranorm)](https://pypi.org/project/aranorm/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Alqudimi/AraNorm/blob/main/LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
-[![GitHub stars](https://img.shields.io/github/stars/Alqudimi/AraNorm?style=social)](https://github.com/Alqudimi/AraNorm/stargazers)
-[![GitHub issues](https://img.shields.io/github/issues/Alqudimi/AraNorm)](https://github.com/Alqudimi/AraNorm/issues)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
 
-**تطبيع نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و45+ محللاً**
+**تطبيع نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و45+ محللاً وواجهة سطر من 47 أمراً**
 
-Production-grade Arabic text normalization: MSA, dialects, Arabizi & 45+ analyzers
+Production-grade Arabic text normalization: MSA, dialects, Arabizi, 45+ analyzers & a 47-command CLI
 
-> بناء وصيانة [Abdulaziz Mohammed Alqudimi](https://github.com/Alqudimi) — Alqudimi Technology · abodx1234freey@gmail.com
+> بناء وصيانة [Abdulaziz Mohammed Alqudimi](https://github.com/Alqudimi) — Alqudimi Technology · [صفحة PyPI](https://pypi.org/project/aranorm/)
 
 ---
 
@@ -22,9 +21,6 @@ Production-grade Arabic text normalization: MSA, dialects, Arabizi & 45+ analyze
 - [الميزات الرئيسية](#الميزات-الرئيسية)
 - [كيف يعمل](#كيف-يعمل)
 - [البدء السريع](#البدء-السريع)
-  - [المتطلبات](#المتطلبات)
-  - [التثبيت](#التثبيت)
-  - [الاستخدام](#الاستخدام)
 - [بنية المشروع](#بنية-المشروع)
 - [التوثيق](#التوثيق)
 - [المساهمة](#المساهمة)
@@ -34,29 +30,40 @@ Production-grade Arabic text normalization: MSA, dialects, Arabizi & 45+ analyze
 
 ## نظرة عامة
 
-Production-grade Arabic text normalization & stop-words management: Modern Standard Arabic, dialects, Arabizi, and 45+ analyzers with 2300+ passing tests — published on PyPI.
+**AraNorm** مكتبة بايثون بجودة إنتاجية لتوحيد النصوص العربية وتحليلها — صفر تبعيات إلزامية في وقت التشغيل، ومدعومة بأكثر من 2,400 اختبار ناجح، ومنشورة على [PyPI](https://pypi.org/project/aranorm/).
 
-**AraNorm** أحد مشاريع مجموعة [Alqudimi](https://github.com/Alqudimi?tab=repositories) — ذكاء اصطناعي، معالجة لغة عربية، أدوات مطورين، وهندسة قائمة على الأدلة. هذا المستودع يخدم مجال **arabic-nlp** وهو من نوع **library**.
+**AraNorm** أحد مشاريع مجموعة [Alqudimi](https://github.com/Alqudimi?tab=repositories) — ذكاء اصطناعي، معالجة لغة عربية، أدوات مطورين. هذا المستودع مكتبة (library) في مجال **arabic-nlp**.
 
-**التقنيات المستخدمة:** Python · PyPI
+**التقنيات المستخدمة:** Python 3.9 – 3.13 · PyPI · صفر تبعيات إلزامية
 
 ## الميزات الرئيسية
 
-- 45+ محللاً يغطون التطبيع والتشكيل والتطويل وتنظيف اليونيكود
-- تحويل العربيزي (2alb → قلب) وقواعد مراعية للهجات
-- إدارة كلمات الوقف بقوائم قابلة للتخصيص
-- أكثر من 2300 اختبار ناجح وترخيص MIT
-- متاح على PyPI
+- **48 معالجاً** للتطبيع: تشكيل، تطويل، همزات، أرقام عربية/هندية، ترقيم وترميز يونيكود، عربيزي، كلمات وقف
+- **45+ محللاً**: مشاعر، عواطف، لهجات، قراءة، جودة، كلمات مفتاحية، كيانات، مواضيع، جناس وسجع وتورية، طباق، إحالة، وترميز للتحليلات
+- **تحويل العربيزي** (2alb → قلب) وتحديد اللهجة (EGY/GLF/LEV/IRQ/NOR/TUN/YEM/MSA) والتحويل إلى CODA أو فصحى
+- **الإشتقاق والتجذيع**: وحدتا `lemmatization` و`stemming` مع ظهورات مدمجة وظرفية (Alma، CAMeL Tools، Farasa، Tashaphyne، ARLSTem)
+- **واجهة سطر من 47 أمراً** + خادم HTTP مدمج (`aranorm serve`)
+- **أكثر من 2,400 اختبار ناجح** · مصفوفة CI على بايثون 3.9 حتى 3.13 · ترخيص MIT
 
 ## كيف يعمل
 
-Analyzer pipeline: raw text passes ordered stages (Unicode → orthography → dialect/Arabizi → stop-words). Each analyzer is independently testable; the CLI exposes batch and file modes.
+خط معالجة قابل للتركيب: النص الخام يمر بمراحل مرتبة (يونيكود ← إملاء ← لهجات/عربيزي ← كلمات وقف)، وكل معالج مستقل وقابل للاختبار، والمحللات تعمل فوق الناتج الموحَّد. الواجهة البرمجية والسطرية والخادم كلها تبنى على نفس خط المعالجة.
+
+```python
+from aranorm import ArabicNormalizationPipeline
+
+pipeline = ArabicNormalizationPipeline.from_preset("standard")
+result = pipeline.process("أَهلاً بكم ٢٠٢٥!!  https://example.com")
+print(result.normalized_text)  # 'اهلا بكم 2025!!'
+```
+
+(المخرج أعلاه ناتج تنفيذ فعلي على الإصدار 1.17.0.)
 
 ## البدء السريع
 
 ### المتطلبات
 
-- بايثون 3.10 أو أحدث
+- بايثون **3.9 أو أحدث** (مُختبر حتى 3.13)
 - أداة pip (تأتي مع بايثون)
 
 ### التثبيت
@@ -68,31 +75,67 @@ pip install aranorm
 ### الاستخدام
 
 ```bash
-python -m aranorm --help
+# الطباعة الإصدار — أمر فرعي، وليس خيار --version
+aranorm version
+
+# تطبيع نص
+echo "أَهلاً بكم" | aranorm normalize --preset standard
+
+# إشتقاق (lemma)
+aranorm lemmatize "المدارس يكتبون"
+
+# تجذيع
+aranorm stem "والمدارس"
+
+# تحديد اللهجة
+aranorm dialect "إزيك عامل إيه يا معلم"
+
+# كشف الجناس والسجع
+aranorm wordplay "العلم يبني صاحبه، والعمل يرفع صاحبه"
+
+# تشغيل خادم HTTP
+aranorm serve --port 8765
 ```
+
+المرجع الكامل للأوامر السبعة والأربعين: [docs/cli.md](docs/cli.md).
 
 ## بنية المشروع
 
 | المسار | الغرض |
 |---|---|
-| `src/` | Library analyzers |
-| `tests/` | 2300+ tests |
-| `docs/` | Documentation |
+| `src/aranorm/` | المكتبة: خط المعالجة، المعالجات، المحللات، الإشتقاق والتجذيع، الخادم |
+| `tests/` | أكثر من 2,400 اختبار |
+| `docs/` | التوثيق الكامل ثنائي اللغة (31 دليلاً + مجموعة البدء السريع) |
+| `llms.txt` / `llms-full.txt` | فهرس ونص كامل مخصصان لأدوات الذكاء الاصطناعي |
 
 ## التوثيق
 
+**مجموعة البدء السريع** (مختصرة، ثنائية اللغة):
+
 | المستند | اللغة | الغرض |
 |---|---|---|
-| [README_AR.md](README_AR.md) | العربية | هذا الملف — الدليل العربي الشامل |
-| [README.md](README.md) | English | Project overview in English |
-| [docs/GUIDE_AR.md](docs/GUIDE_AR.md) | العربية | الدليل الكامل خطوة بخطوة |
-| [docs/GUIDE.md](docs/GUIDE.md) | English | Complete step-by-step guide |
+| [README_AR.md](README_AR.md) | العربية | هذا الملف — نظرة عامة بالعربية |
+| [README.md](README.md) | English | نظرة عامة بالإنجليزية |
+| [docs/GUIDE.md](docs/GUIDE.md) | English | الدليل الكامل خطوة بخطوة |
+| [docs/GUIDE_AR.md](docs/GUIDE_AR.md) | العربية | الدليل الكامل بالعربية |
 | [docs/FAQ.md](docs/FAQ.md) | عربي + English | الأسئلة الشائعة |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | عربي + English | حل المشاكل الشائعة |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | English | تصميم النظام |
 | [docs/SETUP.md](docs/SETUP.md) | English | التهيئة التفصيلية |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | English | دليل المساهمة |
-| [SECURITY.md](SECURITY.md) | English | سياسة الأمان |
+| [docs/API.md](docs/API.md) | English | خلاصة الواجهات البرمجية |
+
+**الأدلة العميقة الكاملة** (المرجع الأساسي، بالإنجليزية والعربية معاً في `docs/` و`docs/ar/`):
+
+| الدليل | الغرض |
+|---|---|
+| [docs/getting-started.md](docs/getting-started.md) | البدء التفصيلي |
+| [docs/api.md](docs/api.md) | المرجع البرمجي الكامل (90 تصديراً + 110 اسم في analysis) |
+| [docs/cli.md](docs/cli.md) | مرجع 47 أمراً بكل الخيارات |
+| [docs/processors-reference.md](docs/processors-reference.md) | مرجع 43 فئة معالج |
+| [docs/analysis.md](docs/analysis.md) | دليل المحللات الخمس والأربعين |
+| [docs/lemmatization-stemming.md](docs/lemmatization-stemming.md) | الإشتقاق والتجذيع |
+| [docs/server.md](docs/server.md) | خادم HTTP |
+| [docs/index.md](docs/index.md) | فهرس كل الأدلة (31 دليلاً + نظيرها العربي) |
 
 ## المساهمة
 
@@ -112,10 +155,6 @@ python -m aranorm --help
 
 مرخص بموجب **رخصة MIT** — راجع [LICENSE](LICENSE) للنص الكامل.
 
-```
-MIT License — Copyright (c) 2026 Abdulaziz Mohammed Alqudimi
-```
-
 ## الدعم
 
 - 📖 راجع [التوثيق](#التوثيق) و[الأسئلة الشائعة](docs/FAQ.md) أولاً
@@ -125,8 +164,6 @@ MIT License — Copyright (c) 2026 Abdulaziz Mohammed Alqudimi
 
 ---
 
-**[⬆ العودة للأعلى](#readme)**
-
-صُنع بـ ❤️ بواسطة [Abdulaziz Mohammed Alqudimi](https://github.com/Alqudimi) · [Alqudimi Technology](https://github.com/Alqudimi)
+صُنع بواسطة [Abdulaziz Mohammed Alqudimi](https://github.com/Alqudimi) · [Alqudimi Technology](https://github.com/Alqudimi)
 
 </div>

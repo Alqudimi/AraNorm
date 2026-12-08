@@ -9,6 +9,13 @@ Version 1.17.0 · Python 3.9 – 3.13 · MIT License · 31 guides + full Arabic 
 
 ---
 
+## مجموعة البدء السريع | Starter set
+
+دلائل مختصرة ثنائية اللغة للوصول السريع | Concise bilingual docs for a quick start:
+[GUIDE.md](GUIDE.md) · [GUIDE_AR.md](GUIDE_AR.md) · [API.md](API.md) · [FAQ.md](FAQ.md) · [SETUP.md](SETUP.md) · [TROUBLESHOOTING.md](TROUBLESHOOTING.md) · [ARCHITECTURE.md](ARCHITECTURE.md)
+
+الأدلة العميقة أدناه هي المرجع الكامل | The deep guides below are the complete reference.
+
 ## أين أبدأ؟ | Where do I start?
 
 | أنت... | You are... | ابدأ هنا | Start here |

@@ -192,6 +192,11 @@ AraNorm does not replace ML tooling — it complements it: use CAMeL Tools or Tr
 
 ## 📚 التوثيق | Documentation
 
+**مجموعة البدء السريع** (مختصرة، ثنائية اللغة) | **Starter set** (concise, bilingual):
+[GUIDE.md](docs/GUIDE.md) · [GUIDE_AR.md](docs/GUIDE_AR.md) · [API.md](docs/API.md) · [FAQ.md](docs/FAQ.md) · [SETUP.md](docs/SETUP.md) · [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) · [ARCHITECTURE.md](docs/ARCHITECTURE.md) · [README_AR.md](README_AR.md)
+
+**الأدلة العميقة** | **Deep guides:**
+
 | الدليل | Guide | المحتوى | Contents |
 |---|---|---|---|
 | [Getting Started](docs/getting-started.md) | البدء | التثبيت، أول pipeline، الأساسيات | Install, first pipeline, basics |

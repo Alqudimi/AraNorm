@@ -1,82 +1,82 @@
 # Troubleshooting — AraNorm
 
+> Starter troubleshooting guide. The deep guide — every exception, every error message, every recovery pattern, all captured from real executions — lives in [error-handling.md](error-handling.md).
+
 ## Before You Start
 
 1. **Read the actual error** — first and last lines carry most of the signal.
-2. **Reproduce it** — find the smallest sequence that triggers it.
-3. **Note your environment** — OS, runtime version, project commit (`git rev-parse --short HEAD`).
+2. **Reproduce it** — find the smallest text/command that triggers it.
+3. **Note your environment** — OS, Python version (`python --version`), AraNorm version (`aranorm version`).
+
+## Quick Diagnosis
+
+```bash
+aranorm version                                  # is the package installed and on PATH?
+echo "أَهلاً بكم" | aranorm normalize --preset standard   # does the core pipeline work?
+python -m aranorm.cli version                    # module entry point — works even if PATH is broken
+```
+
+If all three pass, the library is healthy and the issue is in *your* code/config. If any fails, find it below.
 
 ## General Problems
 
-### Command not found
-The tool is not installed or not on `PATH`.
+### `aranorm: command not found`
+The package is not installed, or the console script directory is not on `PATH`.
 ```bash
-which <command>        # where is it?
-echo $PATH             # is the install dir listed?
+pip show aranorm          # is it installed? where?
+python -m aranorm.cli version   # always available alternative
 ```
-Fix: reinstall per [SETUP.md](SETUP.md.md) — SETUP.md, then open a fresh shell.
+Fix: `pip install aranorm`, or re-activate your virtual environment, then open a fresh shell.
 
-### Permission denied
+### `ImportError` when running `python -m aranorm --help`
+Wrong module path — the CLI module is `aranorm.cli`, not `aranorm`. Use `python -m aranorm.cli <command>` or simply `aranorm <command>`.
+
+### `ImportError: No module named 'camel_tools'` (or `sinatools`, `farasa`, `tashaphyne`, `nltk`)
+You selected an optional dictionary backend without installing its extra.
+Fix: `pip install "aranorm[camel]"` — or keep using the default `--backend builtin`, which needs nothing.
+
+### Java errors with the Farasa backend
+Farasa needs a JVM and QCRI binaries. Install Java 8+ and the Farasa binaries, or switch backends (`--backend builtin` / `--backend alma` for lemmatization).
+
+### Permission denied on install
 ```bash
-# prefer user-level installs; avoid blind sudo
+python -m venv .venv && source .venv/bin/activate && pip install aranorm
 ```
-Fix: use a virtual environment (Python) or user prefix (`npm --prefix`, `pip --user`).
+Fix: use a virtual environment — never blanket `sudo`.
+
+### `error: externally-managed-environment` (PEP 668)
+Your system Python is protected. Fix: create a venv (above) or install with `pipx`.
 
 ### Dependency version conflicts
+Recreate the environment:
 ```bash
-# Python: recreate the venv
-rm -rf .venv && python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
-# Node: clean install
-rm -rf node_modules package-lock.json && npm install
+rm -rf .venv && python -m venv .venv && source .venv/bin/activate && pip install -e ".[dev]"
 ```
 
-### Port already in use
+### Port already in use (`aranorm serve`)
 ```bash
-lsof -i :8000          # who holds the port?
-kill <PID>             # stop it (or pick another port)
+lsof -i :8765             # who holds the port?
+kill <PID>                # stop it, or pick another port:
+aranorm serve --port 8766
 ```
 
-### Silent failure / nothing happens
-- Wrong directory: `pwd` and `ls` to confirm.
-- Wrong entry file: compare with the run command in [README.md](../README.md).
-- Look for log files (`logs/`, `*.log`) and read the tail.
+### `404` on `POST /v1/stream`
+The streaming endpoint is **opt-in** by design. Restart the server with `--streaming-enabled` (optionally restrict it with `--streaming-root <dir>`). Verified endpoints without the flag: `/v1/normalize`, `/v1/batch`, `/health/live`, `/health/ready`.
 
-## Language-Specific
+### `422 invalid_request` over HTTP
+Malformed JSON or a missing required field — the response body names the exact problem. Request/response schemas: [server.md](server.md).
 
-### Python
-- **ModuleNotFoundError:** run inside the venv where dependencies are installed; check `pip list`.
-- **SyntaxError on run:** the file needs the project's Python version (3.10+).
+### Arabic looks reversed / garbled in the terminal
+The library always emits correct UTF-8; legacy terminal code pages don't. Fix: `chcp 65001` (Windows) or use WSL2; in scripts always open files with `encoding="utf-8"`.
 
-### Node
-- **node_modules mismatch:** delete `node_modules` + lockfile, reinstall.
-- **Engine warnings:** upgrade Node to 20+.
-
-### PHP
-- **Composer issues:** run `composer install` with matching PHP 8.2+; enable required extensions.
-
-### Shell
-- **Line-ending issues (CRLF):** `sed -i 's/\r$//' script.sh`.
+### PyPI page gives 404
+The project page is exactly `https://pypi.org/project/aranorm/` — links missing the `/project/` segment 404. Verify the installed version with `aranorm version` and the latest release via `https://pypi.org/pypi/aranorm/json`.
 
 ## Still Stuck?
 
-1. Search [existing issues](../../issues?q=) — your problem may be solved.
-2. [Open a new issue](../../issues/new?template=bug_report.md) with:
-   - exact commands, exact errors, environment details
-3. Email: abodx1234freey@gmail.com (private matters / security → [SECURITY.md](../SECURITY.md) instead)
-
-## أسئلة شائعة بالعربية — حل المشاكل
-
-**س: يظهر لي `command not found`؟**
-ج: الأداة غير مثبتة أو ليست على PATH. راجع [خطوات التثبيت](GUIDE_AR.md#5-خطوات-التثبيت) ثم أعد فتح الطرفية.
-
-**س: خطأ صلاحيات `Permission denied`؟**
-ج: استخدم بيئة افتراضية بدل `sudo`. راجع [SETUP.md](SETUP.md).
-
-**س: المنفذ مستخدم؟**
-ج: نفّذ `lsof -i :رقم-المنفذ` لمعرفة العملية، ثم أوقفها أو غيّر المنفذ.
-
-**س: تعارض إصدارات الحزم؟**
-ج: أعد إنشاء البيئة الافتراضية وثبّت الاعتماديات من جديد.
+- Deep recovery patterns and every exception type: [error-handling.md](error-handling.md)
+- Server-specific: [server.md](server.md)
+- [Open an issue](../../issues/new/choose) with the output of the three Quick Diagnosis commands — that is usually enough to identify the cause.
 
 ---
 

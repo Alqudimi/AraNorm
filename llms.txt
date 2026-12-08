@@ -32,6 +32,7 @@ Docs are bilingual: English in `docs/`, full Arabic mirror in `docs/ar/`. A flat
 
 ## Getting started
 
+- [Starter guide](docs/GUIDE.md): concise end-to-end walkthrough (with Arabic twin [GUIDE_AR.md](docs/GUIDE_AR.md)) — install, first run, everyday usage, configuration, troubleshooting; plus [API quick map](docs/API.md), [starter FAQ](docs/FAQ.md), [SETUP](docs/SETUP.md), [TROUBLESHOOTING](docs/TROUBLESHOOTING.md), [ARCHITECTURE map](docs/ARCHITECTURE.md)
 - [Quick start](docs/getting-started.md): install, first pipeline, presets, result fields, batch basics
 - [Configuration](docs/configuration.md): every `PipelineConfig` field, preset tables, validation, serialization
 - [Examples](docs/examples.md): 20 runnable examples in `examples/`
