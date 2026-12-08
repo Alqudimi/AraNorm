@@ -436,7 +436,7 @@ lemmatize("مدرستها", backend="builtin")     # 'مدرس'   (منفَّذ)
 ## 13. سطر الأوامر
 
 الطبقتان كلتاهما أوامر CLI (`aranorm lemmatize` و `aranorm stem` —
-47 أمراً فرعياً بالمجموع):
+49 أمراً فرعياً بالمجموع):
 
 ```console
 $ aranorm lemmatize "يكتبون"

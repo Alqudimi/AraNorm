@@ -5,7 +5,7 @@ AraNorm ships **three real, documented interfaces** on the same normalization en
 | Interface | Entry point | Reference |
 |---|---|---|
 | **Python API** | `import aranorm` — 90 top-level public exports + 110 names in `aranorm.analysis` | [api.md](api.md) (complete, 800+ lines) |
-| **CLI** | `aranorm <command>` — 47 sub-commands (or `python -m aranorm.cli <command>`) | [cli.md](cli.md) |
+| **CLI** | `aranorm <command>` — 49 sub-commands (or `python -m aranorm.cli <command>`) | [cli.md](cli.md) |
 | **HTTP server** | `aranorm serve` — `/v1/normalize`, `/v1/batch`, opt-in `/v1/stream`, `/health/live`, `/health/ready` | [server.md](server.md) |
 
 The project **is** published as a library on [PyPI](https://pypi.org/project/aranorm/) (`pip install aranorm`) and **does** expose a public HTTP API through its built-in server — both claims verified below with executed output.
@@ -66,7 +66,7 @@ Request/response schemas, error codes (400/404/413/422/500) and the hot-reload f
 ## Where to look
 
 1. **Programmatic integration:** [api.md](api.md) — every public symbol, typed and test-covered.
-2. **Terminal workflows:** [cli.md](cli.md) — all 47 commands with flags and JSON output.
+2. **Terminal workflows:** [cli.md](cli.md) — all 49 commands with flags and JSON output.
 3. **Internal design:** [ARCHITECTURE.md](ARCHITECTURE.md) for the system map, then [architecture.md](architecture.md) for the deep dive.
 4. Need a stable programmatic surface that isn't there yet? Open an issue — requests shape roadmaps.
 

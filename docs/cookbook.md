@@ -1,6 +1,6 @@
 # Cookbook: Recipes for Every Scenario
 
-**AraNorm v1.17.0** — the copy-paste recipe book. Every recipe is verified against the library source: a one-line "when to use", a runnable block, and a `# →` comment showing representative output. Deeper theory lives in the linked guides.
+**AraNorm v1.18.0** — the copy-paste recipe book. Every recipe is verified against the library source: a one-line "when to use", a runnable block, and a `# →` comment showing representative output. Deeper theory lives in the linked guides.
 
 **Contents:** [1 Quick](#1-quick-recipes) · [2 Presets](#2-presets) · [3 Stop words](#3-stop-words) · [4 Dialects & Arabizi](#4-dialects--arabizi) · [5 Analysis](#5-text-analysis) · [6 Streaming](#6-streaming) · [7 Batch & scale](#7-batch--scale) · [8 Export](#8-exporting--reporting) · [9 Performance](#9-performance) · [10 Customization](#10-customization) · [11 Errors](#11-error-handling) · [12 Edge cases](#12-edge-cases) · [13 Integrations](#13-integrations) · [14 CLI](#14-cli-one-liners)
 ## 1. Quick recipes
@@ -8,7 +8,7 @@
 The entire core library works with zero third-party dependencies.
 ```bash
 pip install aranorm
-# → successfully installed aranorm-1.17.0
+# → successfully installed aranorm-1.18.0
 ```
 ### 1.2 Normalize one text
 The three-line hello world: diacritics, tatweel, and noise disappear.
@@ -617,7 +617,7 @@ from aranorm.core.snapshot import PipelineSnapshot
 snapshot = PipelineSnapshot(config=PipelineConfig(preset="deep").to_dict(),
                             metadata={"purpose": "nightly-index"})
 snapshot.save("pipeline-snapshot.json")
-print(PipelineSnapshot.load("pipeline-snapshot.json").aranorm_version)  # → 1.17.0
+print(PipelineSnapshot.load("pipeline-snapshot.json").aranorm_version)  # → 1.18.0
 ```
 ### 8.5 Operational metrics
 Every pipeline records throughput counters; take an immutable snapshot for monitoring dashboards.
@@ -955,9 +955,9 @@ except ImportError:
 ```
 HuggingFace is supported too: `from aranorm.integrations import HuggingFaceNormalizer` (needs `pip install datasets`), then `normalizer.normalize_dataset(dataset, text_column="text")`.
 ## 14. CLI one-liners
-The `aranorm` command mirrors the Python API with 47 subcommands (full reference in [CLI](cli.md)). The most useful:
+The `aranorm` command mirrors the Python API with 49 subcommands (full reference in [CLI](cli.md)). The most useful:
 ```bash
-aranorm version                                              # → aranorm 1.17.0
+aranorm version                                              # → aranorm 1.18.0
 aranorm normalize "أَهـــلاً شلونك؟" --preset social_media   # → اهلا شلونك?
 aranorm normalize --file posts.txt --output clean.txt --preset deep
 aranorm normalize --file corpus.txt -o out.jsonl --workers 8 --batch-size 64
@@ -975,6 +975,8 @@ aranorm summarize --file article.txt                         # extractive summar
 aranorm entities "قال الدكتور أحمد في الرياض" --json
 aranorm topics "المحامي حضر جلسة المحكمة"                    # → primary topic: legal
 aranorm compare "أنا أحب العربية" "أنا أعشق العربية"         # similarity verdict
+aranorm similar "العلم يبني صاحبه" "العلم يبني صاحبه" "الذهب يلمع بثمنه"  # duplicate detection
+aranorm diff "أنا سعيد جداً بالنجاح" "أنا فرحان بالنجاح"                   # token-level edits
 aranorm tokenize "أهلاً بكم. كيف حالكم؟" --sentences
 aranorm batch --file corpus.txt --output out.csv --format csv --workers 8 --progress
 aranorm stream run --source corpus.txt --output out.jsonl --checkpoint ck.json --lock

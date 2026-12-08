@@ -7,7 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Alqudimi/AraNorm/blob/main/LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
 
-**تطبيع نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و45+ محللاً وواجهة سطر من 47 أمراً**
+**تطبيع نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و45+ محللاً وواجهة سطر من 49 أمراً**
 
 Production-grade Arabic text normalization: MSA, dialects, Arabizi, 45+ analyzers & a 47-command CLI
 
@@ -42,7 +42,7 @@ Production-grade Arabic text normalization: MSA, dialects, Arabizi, 45+ analyzer
 - **45+ محللاً**: مشاعر، عواطف، لهجات، قراءة، جودة، كلمات مفتاحية، كيانات، مواضيع، جناس وسجع وتورية، طباق، إحالة، وترميز للتحليلات
 - **تحويل العربيزي** (2alb → قلب) وتحديد اللهجة (EGY/GLF/LEV/IRQ/NOR/TUN/YEM/MSA) والتحويل إلى CODA أو فصحى
 - **الإشتقاق والتجذيع**: وحدتا `lemmatization` و`stemming` مع ظهورات مدمجة وظرفية (Alma، CAMeL Tools، Farasa، Tashaphyne، ARLSTem)
-- **واجهة سطر من 47 أمراً** + خادم HTTP مدمج (`aranorm serve`)
+- **واجهة سطر من 49 أمراً** + خادم HTTP مدمج (`aranorm serve`)
 - **أكثر من 2,400 اختبار ناجح** · مصفوفة CI على بايثون 3.9 حتى 3.13 · ترخيص MIT
 
 ## كيف يعمل
@@ -57,7 +57,7 @@ result = pipeline.process("أَهلاً بكم ٢٠٢٥!!  https://example.com")
 print(result.normalized_text)  # 'اهلا بكم 2025!!'
 ```
 
-(المخرج أعلاه ناتج تنفيذ فعلي على الإصدار 1.17.0.)
+(المخرج أعلاه ناتج تنفيذ فعلي على الإصدار 1.18.0.)
 
 ## البدء السريع
 
@@ -130,7 +130,7 @@ aranorm serve --port 8765
 |---|---|
 | [docs/getting-started.md](docs/getting-started.md) | البدء التفصيلي |
 | [docs/api.md](docs/api.md) | المرجع البرمجي الكامل (90 تصديراً + 110 اسم في analysis) |
-| [docs/cli.md](docs/cli.md) | مرجع 47 أمراً بكل الخيارات |
+| [docs/cli.md](docs/cli.md) | مرجع 49 أمراً بكل الخيارات |
 | [docs/processors-reference.md](docs/processors-reference.md) | مرجع 43 فئة معالج |
 | [docs/analysis.md](docs/analysis.md) | دليل المحللات الخمس والأربعين |
 | [docs/lemmatization-stemming.md](docs/lemmatization-stemming.md) | الإشتقاق والتجذيع |

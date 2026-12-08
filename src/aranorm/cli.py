@@ -29,6 +29,12 @@ Usage examples::
     # Compare two texts for similarity
     aranorm compare "أنا أحب العربية" "أنا أعشق اللغة العربية"
 
+    # Pairwise similarity matrix over a text collection
+    aranorm similar "العلم يبني صاحبه" "العلم يبني صاحبه" "الذهب يلمع بثمنه"
+
+    # Token-level diff between two texts
+    aranorm diff "أنا سعيد جداً بالنجاح" "أنا فرحان بالنجاح"
+
     # Tokenize text
     aranorm tokenize "أهلاً بكم. كيف حالكم؟"
 
@@ -331,6 +337,100 @@ def _cmd_compare(args: argparse.Namespace) -> int:
         print(f"Content   : {result.content_jaccard:.0%}")
         if result.shared_content_words:
             print(f"Shared KW : {', '.join(sorted(result.shared_content_words)[:10])}")
+    return 0
+
+
+def _cmd_similar(args: argparse.Namespace) -> int:
+    """Handle the ``similar`` sub-command — pairwise similarity matrix."""
+    from aranorm.analysis.similarity_matrix import TextSimilarityMatrix
+
+    texts: List[str] = list(args.texts)
+    for path in args.files or []:
+        try:
+            texts.extend(_iter_nonempty_lines(path))
+        except FileNotFoundError:
+            print(f"Error: file not found: {path}", file=sys.stderr)
+            return 1
+    if not texts:
+        texts = [line.strip() for line in sys.stdin.read().splitlines() if line.strip()]
+    if len(texts) < 2:
+        print(f"Error: need at least 2 texts (got {len(texts)})", file=sys.stderr)
+        return 1
+
+    engine = TextSimilarityMatrix(score_key=args.score)
+    result = engine.analyze(texts)
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = texts
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    closest = result.find_closest_pairs(threshold=args.threshold, top_n=args.top)
+    print(f"Texts            : {result.text_count}")
+    print(f"Pairs compared   : {result.pair_count}")
+    print(f"Duplicate pairs  : {len(result.duplicate_pairs)}")
+    for pair in result.duplicate_pairs[:10]:
+        print(f"  - #{pair.index_a} ⬌ #{pair.index_b} (identical)")
+    if closest:
+        best = closest[0]
+        print(f"Closest pair     : #{best.index_a} ⬌ #{best.index_b} — {best.similarity:.0%} ({best.verdict})")
+    print(f"Ranked pairs (top {args.top}, threshold {args.threshold:g}):")
+    for rank, pair in enumerate(closest, start=1):
+        print(f"  {rank}. #{pair.index_a} ⬌ #{pair.index_b} : {pair.similarity:.4f} ({pair.verdict})")
+    if args.matrix:
+        print("Matrix (0-1):")
+        for index, row in enumerate(result.matrix):
+            cells = "  ".join(f"{value:.4f}" for value in row)
+            print(f"  #{index}: {cells}")
+    return 0
+
+
+def _cmd_diff(args: argparse.Namespace) -> int:
+    """Handle the ``diff`` sub-command — token-level diff of two texts."""
+    from aranorm.analysis.text_diff_report import TextDiffReport
+
+    source: Optional[str] = args.source
+    target: Optional[str] = args.target
+    if args.files:
+        try:
+            with open(args.files[0], encoding="utf-8") as fh:
+                source = fh.read().rstrip("\n")
+            with open(args.files[1], encoding="utf-8") as fh:
+                target = fh.read().rstrip("\n")
+        except FileNotFoundError as error:
+            print(f"Error: file not found: {error.filename}", file=sys.stderr)
+            return 1
+    if not source and not target:
+        stdin_value = sys.stdin.read()
+        first_line, _, rest = stdin_value.partition("\n")
+        source = first_line.strip()
+        target = rest.strip()
+    if not source or not target:
+        print("Error: diff needs exactly two texts (source and target)", file=sys.stderr)
+        return 1
+
+    result = TextDiffReport().diff(source, target)
+    if args.json:
+        print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Identical        : {'yes' if result.is_identical else 'no'}")
+    print(f"Similarity ratio : {result.similarity_ratio:.4f}")
+    print(f"Tokens (src/tgt) : {len(result.tokens_source)} / {len(result.tokens_target)}")
+    print(f"Inserted         : {result.inserted_count}")
+    print(f"Deleted          : {result.deleted_count}")
+    print(f"Replaced         : {result.changed_count}")
+    print(f"Unchanged        : {result.unchanged_count}")
+    edits = [operation for operation in result.diff if operation.op != "equal"]
+    if edits:
+        print("Edits            :")
+        for operation in edits:
+            before = " ".join(operation.before) or "∅"
+            after = " ".join(operation.after) or "∅"
+            print(f"  - {operation.op}: [{before}] → [{after}]")
+    else:
+        print("No token changes.")
     return 0
 
 
@@ -995,6 +1095,55 @@ def _build_parser() -> argparse.ArgumentParser:
     p_cmp.add_argument("text_a", help="First text")
     p_cmp.add_argument("text_b", help="Second text")
     p_cmp.add_argument("--json", action="store_true", default=False)
+
+    # ── similar ──────────────────────────────────────────────────────────
+    p_sim = sub.add_parser(
+        "similar",
+        help="Pairwise similarity matrix over a collection of Arabic texts",
+    )
+    p_sim.add_argument("texts", nargs="*", help="Two or more texts (or use --file / stdin)")
+    p_sim.add_argument(
+        "--file",
+        "-f",
+        action="append",
+        dest="files",
+        help="Input file (one text per line); repeat the flag to combine several files",
+    )
+    p_sim.add_argument("--top", type=int, default=5, help="Maximum ranked pairs shown (default: 5)")
+    p_sim.add_argument(
+        "--threshold",
+        type=float,
+        default=0.0,
+        help="Minimum similarity for ranked pairs (0-1, default: 0.0)",
+    )
+    p_sim.add_argument(
+        "--score",
+        default="overall_similarity",
+        choices=[
+            "overall_similarity",
+            "jaccard_similarity",
+            "cosine_similarity",
+            "content_jaccard",
+            "content_cosine",
+        ],
+        help="Similarity metric to rank by (default: overall_similarity)",
+    )
+    p_sim.add_argument(
+        "--matrix", action="store_true", default=False, help="Also print the full symmetric score matrix"
+    )
+    p_sim.add_argument("--json", action="store_true", default=False)
+
+    # ── diff ─────────────────────────────────────────────────────────────
+    p_diff = sub.add_parser("diff", help="Token-level diff between two Arabic texts")
+    p_diff.add_argument("source", nargs="?", help="Source text (or use --files / stdin)")
+    p_diff.add_argument("target", nargs="?", help="Target text (or use --files / stdin)")
+    p_diff.add_argument(
+        "--files",
+        nargs=2,
+        metavar=("SOURCE_FILE", "TARGET_FILE"),
+        help="Read the source and target texts from two files (full content each)",
+    )
+    p_diff.add_argument("--json", action="store_true", default=False)
 
     # ── tokenize ─────────────────────────────────────────────────────────
     p_tok = sub.add_parser("tokenize", help="Tokenize Arabic text into words or sentences")
@@ -2236,17 +2385,18 @@ def _cmd_snapshot(args: argparse.Namespace) -> int:
         try:
             pipeline = ArabicNormalizationPipeline(PipelineConfig(preset=args.preset))
             snapshot = snapshot_pipeline(pipeline.config)
-            content = snapshot.save(args.output)
+            snapshot.save(args.output)
         except (OSError, ValueError, TypeError) as error:
             print(f"Error: could not save snapshot: {error}", file=sys.stderr)
             return 1
         if args.json:
-            print(content)
+            print(snapshot.to_json())
         else:
             print(f"Saved pipeline snapshot to {args.output}")
             print(f"AraNorm version: {snapshot.aranorm_version}")
             print(f"Preset: {snapshot.config.get('preset')}")
-            print(f"Stages: {len(snapshot.stage_order)}")
+            if snapshot.stage_order:
+                print(f"Stages: {len(snapshot.stage_order)}")
         return 0
 
     if args.snapshot_command == "restore":
@@ -2381,6 +2531,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         "dialect": _cmd_dialect,
         "keywords": _cmd_keywords,
         "compare": _cmd_compare,
+        "similar": _cmd_similar,
+        "diff": _cmd_diff,
         "tokenize": _cmd_tokenize,
         "sentiment": _cmd_sentiment,
         "version": _cmd_version,

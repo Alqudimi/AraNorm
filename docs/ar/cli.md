@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [CLI Reference](../cli.md)
 
-**الإصدار 1.17.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
+**الإصدار 1.18.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
 
 تكشف واجهة سطر الأوامر (CLI) الخاصة بالأمر `aranorm` خط المعالجة (pipeline)
 الكامل لأرَنورم (AraNorm) — التطبيع، ومعالجة كلمات الوقف (stop words)، وأكثر
@@ -41,7 +41,7 @@ $ python -m aranorm.cli normalize "شلونك حبيبي؟"
    - [`normalize`](#normalize)
 4. [أوامر التحليل](#analysis-commands)
    - [إحصاءات النص وبنيته](#text-statistics--structure) — `analyze`, `readability`, `detect`, `tokenize`
-   - [تحديد اللغة والتشابه](#language-identification--similarity) — `dialect`, `compare`
+   - [تحديد اللغة والتشابه](#language-identification--similarity) — `dialect`, `compare`, `similar`, `diff`
    - [المشاعر والعواطف](#sentiment--emotions) — `sentiment`, `emotions`
    - [استخراج المحتوى](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`
    - [التحليل اللغوي](#linguistic-analysis) — `pronouns`, `idioms`, `roots`, `complexity`
@@ -90,13 +90,17 @@ code) `2`.
 
 | الوضع | السلوك | الأوامر |
 |------|----------|----------|
-| **الوضع السطري (line-oriented)** | كل سطر غير فارغ يمثل دخلاً مستقلاً واحداً؛ وتُعرض النتائج لكل سطر على حدة. | `normalize`، `keywords`، `sentiment`، `pronouns` (كلمة *واحدة* في كل سطر)، إضافة إلى `batch` و`corpus` و`profile` (الملف إلزامي) |
+| **الوضع السطري (line-oriented)** | كل سطر غير فارغ يمثل دخلاً مستقلاً واحداً؛ وتُعرض النتائج لكل سطر على حدة. | `normalize`، `keywords`، `sentiment`، `pronouns` (كلمة *واحدة* في كل سطر)، `similar` (نص واحد في كل سطر)، إضافة إلى `batch` و`corpus` و`profile` (الملف إلزامي) |
 | **وضع المحتوى الكامل (full content)** | يُقرأ الملف بأكمله نصاً واحداً ويُحلَّل كمستند واحد. | `spelling`، `quality`، `entities`، `topics`، `idioms`، `freqprofile`، `coherence`، `style`، `emotions`، `textprofile`، `rhythm`، `figurate`، `numbers`، `quotation`، `loans`، `roots`، `contrast`، `fillers`، `complexity`، `rquestions`، `anaphora`، `wordplay`، `tokenize`، `summarize` |
 
 ### أوامر بقواعد دخل خاصة
 
 - **نص موضعي إلزامي — لا دعم لـ `--file`/stdin:** `stopwords`، `analyze`،
   `dialect`، `compare` (وسيطتان موضعيتان)، `readability`، `detect`.
+- **قواعد دخل متعدد خاصة:** يأخذ `similar` وسيطين موضعيين أو أكثر، أو راية
+  `--file` قابلة للتكرار (نص واحد في كل سطر من كل ملف)، أو أسطر stdin؛
+  ويأخذ `diff` نصين موضعيين، أو زوج `--files SOURCE TARGET` (المحتوى الكامل
+  لكل ملف)، أو سطرين من stdin.
 - **`--file` إلزامي:** `batch`، `corpus`، `profile`.
 - **لا دخل نصي إطلاقاً:** `info`، `version`، `describe`، `plugins`،
   `spec export`، `spec validate` (يقبل وسيطة موضعية هي *ملف* المواصفات)،
@@ -400,6 +404,109 @@ Overall   : 36%
 Jaccard   : 40%
 Content   : 25%
 Shared KW : العربية
+```
+
+#### `similar`
+
+مصفوفة تشابه زوجية على *مجموعة* نصوص — أزواج مرتبة بالترتيب وكشف النسخ
+المطابقة تماماً عبر N دخلاً في تمريرة واحدة. مبنية على
+`TextSimilarityMatrix` التي تركّب مقاييس النصين من `compare`.
+
+```text
+aranorm similar <text...> [--file TEXTS_FILE ...] [--top N] [--threshold X]
+               [--score KEY] [--matrix] [--json]
+```
+
+**الدخل.** وسيطتان موضعيتان أو أكثر، أو ملف `--file`/`-f` واحد أو أكثر
+(يُقرأ كل ملف نصاً واحداً في كل سطر؛ كرّر الراية للجمع بين ملفات)، أو أسطر
+stdin (نص واحد في كل سطر). أقل من نصين خطأ.
+
+**الخيارات.** `--top N` يحدّ سقف قائمة الأزواج المرتبة (الافتراضي 5).
+`--threshold X` يُبقي الأزواج التي نتيجتها لا تقل عن `X` (0-1). `--score KEY`
+يرتّب بمقياس آخر: `jaccard_similarity` أو `cosine_similarity` أو
+`content_jaccard` أو `content_cosine`. `--matrix` يطبع الشبكة المتماثلة
+الكاملة إضافةً إلى التقرير.
+
+**المخرجات.** يطبع الوضع البشري عدد المدخلات والأزواج، وكل زوج مكرر
+(النتيجة المركّبة = 1.0)، وأقرب زوج مع حكمه، والأزواج المرتبة. نطاقات
+الحكم: `identical` (≥ 0.95)، `very_similar` (≥ 0.75)، `similar` (≥ 0.50)،
+`somewhat_similar` (≥ 0.25)، `different`. يضيف وضع JSON مصفوفة `texts`
+إلى حِمل المحلّل (`text_count` و`pair_count` و`matrix` و`closest_pairs`
+بالنصين والحكم لكل زوج و`duplicate_pairs`).
+
+```console
+$ aranorm similar "العلم يبني صاحبه" "العلم يبني صاحبه" "الذهب يلمع بثمنه"
+Texts            : 3
+Pairs compared   : 3
+Duplicate pairs  : 1
+  - #0 ⬌ #1 (identical)
+Closest pair     : #0 ⬌ #1 — 100% (identical)
+Ranked pairs (top 5, threshold 0):
+  1. #0 ⬌ #1 : 1.0000 (identical)
+  2. #0 ⬌ #2 : 0.0000 (different)
+  3. #1 ⬌ #2 : 0.0000 (different)
+```
+
+النصوص المتداخلة جزئياً تأخذ نتيجة وسطية (تُستبعد كلمات الوقف قبل التسجيل،
+تماماً كما في `compare`):
+
+```console
+$ aranorm similar "الاقتصاد العالمي يشهد تحولات جذرية كبيرة" \
+      "الاقتصاد العالمي يشهد تحولات رقمية هائلة" "الطقس جميل في دمشق اليوم"
+Texts            : 3
+Pairs compared   : 3
+Duplicate pairs  : 0
+Closest pair     : #0 ⬌ #1 — 53% (similar)
+Ranked pairs (top 5, threshold 0):
+  1. #0 ⬌ #1 : 0.5286 (similar)
+  2. #0 ⬌ #2 : 0.0000 (different)
+  3. #1 ⬌ #2 : 0.0000 (different)
+```
+
+#### `diff`
+
+فرق على مستوى الرموز (tokens) بين نصين — يشرح *ماذا* تغيّر كقائمة مرتبة من
+عمليات `equal` / `insert` / `delete` / `replace`.
+
+```text
+aranorm diff <source> <target> [--files SOURCE_FILE TARGET_FILE] [--json]
+```
+
+**الدخل.** نصان موضعيان، أو `--files SOURCE_FILE TARGET_FILE` (المحتوى
+الكامل لكل ملف)، أو stdin (السطر الأول = المصدر، الأسطر الباقية = الهدف).
+
+**المخرجات.** يطبع الوضع البشري الهوية، ونسبة التشابه، وعدد رموز
+المصدر/الهدف، وعدّادات الإدراج/الحذف/الاستبدال/الثبات، وكل تعديل غير
+متساوٍ. يعيد وضع JSON التقرير الكامل: عمليات `diff` بقوائم الرموز
+`before`/`after`، و`similarity_ratio`، والعدّادات الأربعة، ومتتاليتي الرموز.
+
+```console
+$ aranorm diff "أنا سعيد جداً بالنجاح" "أنا فرحان بالنجاح"
+Identical        : no
+Similarity ratio : 0.5714
+Tokens (src/tgt) : 4 / 3
+Inserted         : 0
+Deleted          : 0
+Replaced         : 2
+Unchanged        : 2
+Edits            :
+  - replace: [سعيد جداً] → [فرحان]
+```
+
+**حالة استخدام.** قارن نصاً بصيغته المطبّعة لتدقيق ما غيّره الإعداد بالضبط
+(هنا: يزيل إعداد `deep` علامة التنوين):
+
+```console
+$ aranorm diff "أهلاً بكم!" "$(echo 'أهلاً بكم!' | aranorm normalize --preset deep)"
+Identical        : no
+Similarity ratio : 0.5000
+Tokens (src/tgt) : 2 / 2
+Inserted         : 0
+Deleted          : 0
+Replaced         : 1
+Unchanged        : 1
+Edits            :
+  - replace: [أهلاً] → [اهلا]
 ```
 
 ### المشاعر والعواطف
@@ -1292,7 +1399,7 @@ aranorm snapshot save -o OUTPUT [--preset PRESET] [--json]
 ```console
 $ aranorm snapshot save -o snap.json --preset deep
 Saved pipeline snapshot to snap.json
-AraNorm version: 1.17.0
+AraNorm version: 1.18.0
 Preset: deep
 ```
 
@@ -1313,7 +1420,7 @@ aranorm snapshot restore -i INPUT [--json]
 ```console
 $ aranorm snapshot restore -i snap.json
 Snapshot     : snap.json
-AraNorm      : 1.17.0
+AraNorm      : 1.18.0
 Preset       : deep
 Schema       : 1
 ```
@@ -1597,7 +1704,7 @@ aranorm info [--json]
 
 ```console
 $ aranorm info
-AraNorm v1.17.0
+AraNorm v1.18.0
 
 Stop-words registry:
   arabizi             :    22
@@ -1614,12 +1721,12 @@ Stop-words registry:
 aranorm version [--json]
 ```
 
-**المخرجات.** يطبع الوضع البشري `aranorm 1.17.0`. ويطبع وضع JSON كائناً
+**المخرجات.** يطبع الوضع البشري `aranorm 1.18.0`. ويطبع وضع JSON كائناً
 مضغوطاً بمفاتيح مرتبة:
 
 ```console
 $ aranorm version --json
-{"package": "aranorm", "schema_version": "1", "version": "1.17.0"}
+{"package": "aranorm", "schema_version": "1", "version": "1.18.0"}
 ```
 
 ---
@@ -1703,10 +1810,11 @@ $ aranorm serve --spec spec.json --port 8765
 ```bash
 _aranorm_completions() {
   local commands="analyze anaphora batch coherence compare complexity contrast \
-corpus describe detect dialect emotions entities figurate fillers freqprofile \
-idioms info keywords lemmatize loans normalize numbers plugins profile pronouns \
-quotation readability rquestions roots sentiment serve snapshot spec spelling \
-stopwords stem stream style summarize textprofile tokenize topics version wordplay"
+corpus describe detect dialect diff emotions entities figurate fillers \
+freqprofile idioms info keywords lemmatize loans normalize numbers plugins \
+profile pronouns quotation readability rquestions roots sentiment serve \
+similar snapshot spec spelling stopwords stem stream style summarize \
+textprofile tokenize topics version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

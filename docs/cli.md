@@ -1,6 +1,6 @@
 # AraNorm CLI Reference
 
-**Version 1.17.0** · Arabic text normalization & analysis toolkit
+**Version 1.18.0** · Arabic text normalization & analysis toolkit
 
 The `aranorm` command-line interface exposes the complete AraNorm pipeline —
 normalization, stop-word handling, and more than 40 Arabic text analyzers — to
@@ -39,7 +39,7 @@ intended for piping into `jq`, logs, or downstream tools.
    - [`normalize`](#normalize)
 4. [Analysis commands](#analysis-commands)
    - [Text statistics & structure](#text-statistics--structure) — `analyze`, `readability`, `detect`, `tokenize`
-   - [Language identification & similarity](#language-identification--similarity) — `dialect`, `compare`
+   - [Language identification & similarity](#language-identification--similarity) — `dialect`, `compare`, `similar`, `diff`
    - [Sentiment & emotions](#sentiment--emotions) — `sentiment`, `emotions`
    - [Content extraction](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`
    - [Linguistic analysis](#linguistic-analysis) — `pronouns`, `idioms`, `roots`, `complexity`
@@ -87,13 +87,17 @@ source is supplied, the first available one in this order wins:
 
 | Mode | Behavior | Commands |
 |------|----------|----------|
-| **Line-oriented** | Each non-empty line is one independent input; results are reported per line. | `normalize`, `keywords`, `sentiment`, `pronouns` (one *word* per line), plus `batch`, `corpus`, `profile` (file required) |
+| **Line-oriented** | Each non-empty line is one independent input; results are reported per line. | `normalize`, `keywords`, `sentiment`, `pronouns` (one *word* per line), `similar` (one text per line), plus `batch`, `corpus`, `profile` (file required) |
 | **Full content** | The whole file is read as a single text and analyzed as one document. | `spelling`, `quality`, `entities`, `topics`, `idioms`, `freqprofile`, `coherence`, `style`, `emotions`, `textprofile`, `rhythm`, `figurate`, `numbers`, `quotation`, `loans`, `roots`, `contrast`, `fillers`, `complexity`, `rquestions`, `anaphora`, `wordplay`, `tokenize`, `summarize` |
 
 ### Commands with special input rules
 
 - **Required positional text — no `--file`/stdin support:** `stopwords`,
   `analyze`, `dialect`, `compare` (two positionals), `readability`, `detect`.
+- **Special multi-input rules:** `similar` takes two or more positional texts,
+  repeatable `--file` flags (one text per line each) or stdin lines;
+  `diff` takes two positional texts, a `--files SOURCE TARGET` pair (full
+  content) or two stdin lines.
 - **Required `--file`:** `batch`, `corpus`, `profile`.
 - **No text input at all:** `info`, `version`, `describe`, `plugins`,
   `spec export`, `spec validate` (takes a spec *file* positional),
@@ -396,6 +400,111 @@ Overall   : 36%
 Jaccard   : 40%
 Content   : 25%
 Shared KW : العربية
+```
+
+#### `similar`
+
+Pairwise similarity matrix over a *collection* of texts — ranked pairs and
+exact-duplicate detection across N inputs in one pass. Built on
+`TextSimilarityMatrix`, which composes the two-text metrics of `compare`.
+
+```text
+aranorm similar <text...> [--file TEXTS_FILE ...] [--top N] [--threshold X]
+               [--score KEY] [--matrix] [--json]
+```
+
+**Input.** Two or more positional texts, one or more `--file`/`-f` files
+(each read one text per line; repeat the flag to combine files), or stdin
+lines (one text per line). Fewer than two texts is an error.
+
+**Options.** `--top N` caps the ranked-pair list (default 5). `--threshold X`
+keeps only pairs scoring at least `X` (0-1). `--score KEY` ranks by another
+metric: `jaccard_similarity`, `cosine_similarity`, `content_jaccard` or
+`content_cosine`. `--matrix` additionally prints the full symmetric score
+grid.
+
+**Output.** Human mode prints the input/pair counts, every duplicate pair
+(composite score = 1.0), the closest pair with its verdict band, and the
+ranked pairs. Verdict bands: `identical` (≥ 0.95), `very_similar` (≥ 0.75),
+`similar` (≥ 0.50), `somewhat_similar` (≥ 0.25), `different`. JSON mode adds
+a `texts` array to the analyzer payload (`text_count`, `pair_count`,
+`matrix`, `closest_pairs` with both texts and verdicts, `duplicate_pairs`).
+
+```console
+$ aranorm similar "العلم يبني صاحبه" "العلم يبني صاحبه" "الذهب يلمع بثمنه"
+Texts            : 3
+Pairs compared   : 3
+Duplicate pairs  : 1
+  - #0 ⬌ #1 (identical)
+Closest pair     : #0 ⬌ #1 — 100% (identical)
+Ranked pairs (top 5, threshold 0):
+  1. #0 ⬌ #1 : 1.0000 (identical)
+  2. #0 ⬌ #2 : 0.0000 (different)
+  3. #1 ⬌ #2 : 0.0000 (different)
+```
+
+Partially overlapping texts score mid-band (stop words are filtered before
+scoring, exactly like `compare`):
+
+```console
+$ aranorm similar "الاقتصاد العالمي يشهد تحولات جذرية كبيرة" \
+      "الاقتصاد العالمي يشهد تحولات رقمية هائلة" "الطقس جميل في دمشق اليوم"
+Texts            : 3
+Pairs compared   : 3
+Duplicate pairs  : 0
+Closest pair     : #0 ⬌ #1 — 53% (similar)
+Ranked pairs (top 5, threshold 0):
+  1. #0 ⬌ #1 : 0.5286 (similar)
+  2. #0 ⬌ #2 : 0.0000 (different)
+  3. #1 ⬌ #2 : 0.0000 (different)
+```
+
+#### `diff`
+
+Token-level diff between two texts — explains *what* changed as an ordered
+list of `equal` / `insert` / `delete` / `replace` operations.
+
+```text
+aranorm diff <source> <target> [--files SOURCE_FILE TARGET_FILE] [--json]
+```
+
+**Input.** Two positional texts, `--files SOURCE_FILE TARGET_FILE` (the full
+content of each file), or stdin (first line = source, remaining lines =
+target).
+
+**Output.** Human mode prints identity, the similarity ratio, source/target
+token counts, inserted/deleted/replaced/unchanged counters and every
+non-equal edit. JSON mode returns the full report: `diff` operations with
+`before`/`after` token lists, `similarity_ratio`, all four counters, and both
+token sequences.
+
+```console
+$ aranorm diff "أنا سعيد جداً بالنجاح" "أنا فرحان بالنجاح"
+Identical        : no
+Similarity ratio : 0.5714
+Tokens (src/tgt) : 4 / 3
+Inserted         : 0
+Deleted          : 0
+Replaced         : 2
+Unchanged        : 2
+Edits            :
+  - replace: [سعيد جداً] → [فرحان]
+```
+
+**Use case.** Diff a text against its normalized form to audit exactly what
+a preset changed (here: `deep` strips the tanwīn diacritic):
+
+```console
+$ aranorm diff "أهلاً بكم!" "$(echo 'أهلاً بكم!' | aranorm normalize --preset deep)"
+Identical        : no
+Similarity ratio : 0.5000
+Tokens (src/tgt) : 2 / 2
+Inserted         : 0
+Deleted          : 0
+Replaced         : 1
+Unchanged        : 1
+Edits            :
+  - replace: [أهلاً] → [اهلا]
 ```
 
 ### Sentiment & emotions
@@ -1288,7 +1397,7 @@ saving.
 ```console
 $ aranorm snapshot save -o snap.json --preset deep
 Saved pipeline snapshot to snap.json
-AraNorm version: 1.17.0
+AraNorm version: 1.18.0
 Preset: deep
 ```
 
@@ -1310,7 +1419,7 @@ aranorm snapshot restore -i INPUT [--json]
 ```console
 $ aranorm snapshot restore -i snap.json
 Snapshot     : snap.json
-AraNorm      : 1.17.0
+AraNorm      : 1.18.0
 Preset       : deep
 Schema       : 1
 ```
@@ -1604,7 +1713,7 @@ stop-word list. JSON mode returns `{"version": …, "stop_words": {…}}`.
 
 ```console
 $ aranorm info
-AraNorm v1.17.0
+AraNorm v1.18.0
 
 Stop-words registry:
   arabizi             :    22
@@ -1621,12 +1730,12 @@ Print the package version.
 aranorm version [--json]
 ```
 
-**Output.** Human mode prints `aranorm 1.17.0`. JSON mode prints a compact,
+**Output.** Human mode prints `aranorm 1.18.0`. JSON mode prints a compact,
 sorted object:
 
 ```console
 $ aranorm version --json
-{"package": "aranorm", "schema_version": "1", "version": "1.17.0"}
+{"package": "aranorm", "schema_version": "1", "version": "1.18.0"}
 ```
 
 ---
@@ -1711,10 +1820,11 @@ your `~/.bashrc`:
 ```bash
 _aranorm_completions() {
   local commands="analyze anaphora batch coherence compare complexity contrast \
-corpus describe detect dialect emotions entities figurate fillers freqprofile \
-idioms info keywords lemmatize loans normalize numbers plugins profile pronouns \
-quotation readability rquestions roots sentiment serve snapshot spec spelling \
-stopwords stem stream style summarize textprofile tokenize topics version wordplay"
+corpus describe detect dialect diff emotions entities figurate fillers \
+freqprofile idioms info keywords lemmatize loans normalize numbers plugins \
+profile pronouns quotation readability rquestions roots sentiment serve \
+similar snapshot spec spelling stopwords stem stream style summarize \
+textprofile tokenize topics version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

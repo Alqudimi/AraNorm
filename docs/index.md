@@ -3,7 +3,7 @@
 **AraNorm** — Production-grade Arabic text normalization for MSA, dialects, Arabizi, and social media.
 **أرَنورم** — مكتبة احترافية لتطبيع النصوص العربية: الفصحى، اللهجات، العربيزي، ووسائل التواصل.
 
-Version 1.17.0 · Python 3.9 – 3.13 · MIT License · 31 guides + full Arabic set
+Version 1.18.0 · Python 3.9 – 3.13 · MIT License · 31 guides + full Arabic set
 
 > **بالعربية؟** التوثيق الكامل بالعربية (31 دلياً + الفهرس) في **[docs/ar/](ar/index.md)**.
 
@@ -29,7 +29,7 @@ Version 1.17.0 · Python 3.9 – 3.13 · MIT License · 31 guides + full Arabic 
 | أتعامل مع اللهجات والعربيزي | Handling dialects & Arabizi | **[Dialects](dialects.md)** + **[Arabizi](arabizi.md)** | ID, codafication, transliteration |
 | أحلل نصوصاً | Analyzing text | **[Analysis Toolkit](analysis.md)** | 45+ analyzers |
 | أُرجِّع الكلمات (lemma) أو أقطّعها (stem) | Lemmatizing or stemming words | **[Lemmatization & Stemming](lemmatization-stemming.md)** | builtin + 6 optional backends |
-| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 47 commands |
+| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 49 commands |
 | أنشر خدمة HTTP | Serving HTTP | **[Server](server.md)** + **[Deployment](deployment.md)** | Endpoints + production ops |
 | أعالج مليون مستند | Processing a million docs | **[Streaming](streaming.md)** | Resumable sessions |
 | أدمج مع أدواتي | Integrating with my stack | **[Integrations](integrations.md)** | pandas/sklearn/spaCy/NLTK/HF |
@@ -126,7 +126,7 @@ From messy Arabic text           to clean unified text + rich signals
 - **48 معالجاً** | 48 processors — تنظيف وتطبيع لكل جانب من النص / cleaning & normalization for every text aspect
 - **45+ محللاً** | 45+ analyzers — من المشاعر إلى البلاغة العربية / from sentiment to Arabic rhetoric
 - **8 لهجات** | 8 dialects — كلمات وقفية محلية لكل لهجة / per-dialect stop-word lists
-- **47 أمر CLI** | 47 CLI commands
+- **49 أمر CLI** | 49 CLI commands
 - **اختبارات** | Tests — أكثر من 2,300 اختبار / 2,300+ tests
 
 ## الروابط | Links

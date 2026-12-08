@@ -23,7 +23,7 @@
 
 AraNorm is a production-grade Arabic text normalization and analysis library: Modern Standard Arabic, 7 dialect groups, Arabizi (Franco-Arabic), stop-words management, lemmatization and stemming, 45+ analyzers, a 47-command CLI and a built-in HTTP server — with **zero mandatory dependencies** on Python 3.9 through 3.13, backed by 2,400+ passing tests, published on [PyPI](https://pypi.org/project/aranorm/).
 
-Every command and every code block in this guide was executed against AraNorm 1.17.0; the outputs shown are real. If anything is unclear, [open an issue](../../issues/new/choose) — documentation gaps are treated as bugs.
+Every command and every code block in this guide was executed against AraNorm 1.18.0; the outputs shown are real. If anything is unclear, [open an issue](../../issues/new/choose) — documentation gaps are treated as bugs.
 
 ## 2. What This Project Does
 
@@ -42,7 +42,7 @@ Concretely, it provides:
 
 | Audience | What they get |
 |---|---|
-| **End users** | One `pip install` and 47 terminal commands — no dependency puzzles |
+| **End users** | One `pip install` and 49 terminal commands — no dependency puzzles |
 | **Developers** | A typed, composable pipeline API, batch/streaming engines, and extension points |
 | **AI models** (ChatGPT, DeepSeek, Copilot) | `llms.txt` + `llms-full.txt` at the repo root plus `docs/ar/` — structured, factual, machine-readable docs |
 | **Researchers** | Deterministic output, documented design decisions, citation file (`CITATION.cff`) |
@@ -82,14 +82,14 @@ Real output:
 
 ```console
 $ aranorm version
-aranorm 1.17.0
+aranorm 1.18.0
 ```
 
 A successful first run means: the package resolved, the console script is on PATH, and the pipeline imports cleanly. If the `aranorm` command is not found, use the module entry point instead — `python -m aranorm.cli version` — and re-check that the install location is on your PATH. If you hit a failure here, jump straight to [Troubleshooting](#9-troubleshooting).
 
 ## 7. Everyday Usage
 
-The main workflow — every example below was executed against 1.17.0:
+The main workflow — every example below was executed against 1.18.0:
 
 1. **Normalize** text with a preset:
 

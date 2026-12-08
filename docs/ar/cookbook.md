@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [Cookbook: Recipes for Every Scenario](../cookbook.md)
 
-**أرَنورم (AraNorm) v1.17.0** — كتاب الوصفات (cookbook) الجاهز للنسخ واللصق. كل وصفة (recipe) فيه موثَّقة مقابل الكود المصدري للمكتبة: سطر واحد يحدد «متى تستخدمها»، ومقطع كود قابل للتشغيل، وتعليق `# →` يعرض مخرجات تمثيلية. أما النظرية الأعمق فتجدها في الأدلة المرتبطة.
+**أرَنورم (AraNorm) v1.18.0** — كتاب الوصفات (cookbook) الجاهز للنسخ واللصق. كل وصفة (recipe) فيه موثَّقة مقابل الكود المصدري للمكتبة: سطر واحد يحدد «متى تستخدمها»، ومقطع كود قابل للتشغيل، وتعليق `# →` يعرض مخرجات تمثيلية. أما النظرية الأعمق فتجدها في الأدلة المرتبطة.
 
 **المحتويات:** [1 وصفات سريعة](#1-quick-recipes) · [2 الإعدادات المسبقة](#2-presets) · [3 كلمات الوقف](#3-stop-words) · [4 اللهجات والعربيزي](#4-dialects--arabizi) · [5 التحليل النصي](#5-text-analysis) · [6 المعالجة المتدفقة](#6-streaming) · [7 الدفعات والتوسع](#7-batch--scale) · [8 التصدير والتقارير](#8-exporting--reporting) · [9 الأداء](#9-performance) · [10 التخصيص](#10-customization) · [11 الأخطاء](#11-error-handling) · [12 الحالات الحدية](#12-edge-cases) · [13 التكاملات](#13-integrations) · [14 أوامر CLI من سطر واحد](#14-cli-one-liners)
 ## 1. وصفات سريعة
@@ -10,7 +10,7 @@
 تعمل المكتبة الأساسية بأكملها بصفر اعتماديات خارجية.
 ```bash
 pip install aranorm
-# → successfully installed aranorm-1.17.0
+# → successfully installed aranorm-1.18.0
 ```
 ### 1.2 تطبيع نص واحد
 «مرحباً بالعالم» في ثلاثة أسطر: يختفي التشكيل (diacritics) والتطويل (tatweel) والضجيج.
@@ -619,7 +619,7 @@ from aranorm.core.snapshot import PipelineSnapshot
 snapshot = PipelineSnapshot(config=PipelineConfig(preset="deep").to_dict(),
                             metadata={"purpose": "nightly-index"})
 snapshot.save("pipeline-snapshot.json")
-print(PipelineSnapshot.load("pipeline-snapshot.json").aranorm_version)  # → 1.17.0
+print(PipelineSnapshot.load("pipeline-snapshot.json").aranorm_version)  # → 1.18.0
 ```
 ### 8.5 المقاييس التشغيلية (metrics)
 يسجّل كل خط معالجة عدادات الإنتاجية؛ خذ لقطة غير قابلة للتغيير للوحات المراقبة (dashboards).
@@ -957,9 +957,9 @@ except ImportError:
 ```
 HuggingFace مدعوم أيضاً: `from aranorm.integrations import HuggingFaceNormalizer` (يتطلب `pip install datasets`)، ثم `normalizer.normalize_dataset(dataset, text_column="text")`.
 ## 14. أوامر CLI من سطر واحد
-يعكس أمر `aranorm` واجهة Python البرمجية بـ 47 أمراً فرعياً (المرجع الكامل في [واجهة سطر الأوامر (CLI)](cli.md)). الأكثر فائدة:
+يعكس أمر `aranorm` واجهة Python البرمجية بـ 49 أمراً فرعياً (المرجع الكامل في [واجهة سطر الأوامر (CLI)](cli.md)). الأكثر فائدة:
 ```bash
-aranorm version                                              # → aranorm 1.17.0
+aranorm version                                              # → aranorm 1.18.0
 aranorm normalize "أَهـــلاً شلونك؟" --preset social_media   # → اهلا شلونك?
 aranorm normalize --file posts.txt --output clean.txt --preset deep
 aranorm normalize --file corpus.txt -o out.jsonl --workers 8 --batch-size 64
@@ -977,6 +977,8 @@ aranorm summarize --file article.txt                         # extractive summar
 aranorm entities "قال الدكتور أحمد في الرياض" --json
 aranorm topics "المحامي حضر جلسة المحكمة"                    # → primary topic: legal
 aranorm compare "أنا أحب العربية" "أنا أعشق العربية"         # similarity verdict
+aranorm similar "العلم يبني صاحبه" "العلم يبني صاحبه" "الذهب يلمع بثمنه"  # duplicate detection
+aranorm diff "أنا سعيد جداً بالنجاح" "أنا فرحان بالنجاح"                   # token-level edits
 aranorm tokenize "أهلاً بكم. كيف حالكم؟" --sentences
 aranorm batch --file corpus.txt --output out.csv --format csv --workers 8 --progress
 aranorm stream run --source corpus.txt --output out.jsonl --checkpoint ck.json --lock

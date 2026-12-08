@@ -1,6 +1,6 @@
 # Analysis Toolkit — The Complete Guide
 
-**AraNorm v1.17.0** · 45+ analyzers · 100% dependency-free · MSA + dialects
+**AraNorm v1.18.0** · 45+ analyzers · 100% dependency-free · MSA + dialects
 
 The `aranorm.analysis` package is AraNorm's measurement layer. While the
 [processors](processors.md) and the [stop-words system](stopwords.md) *change*
@@ -813,6 +813,11 @@ near = result.find_closest_pairs(threshold=0.3, top_n=2)
 print(f"{len(near)} pair(s) above 0.3")
 ```
 
+**CLI:** `aranorm similar "العلم يبني صاحبه" "العلم يبني صاحبه" "الذهب يلمع بثمنه"`
+prints the ranked pairs and duplicate pairs in the terminal (`--json` for the
+full matrix payload) — see the [similar section](cli.md#similar) of the CLI
+reference.
+
 ### 6.3 TextDiffReport — token-level diff
 
 A `difflib`-powered token diff between two texts — designed primarily for
@@ -853,6 +858,10 @@ original = "مسئول الاعلان سيتولى المهام"
 audit = TextDiffReport.from_normalization(original, pipeline.process(original))
 print(audit.is_identical, audit.changed_count)
 ```
+
+**CLI:** `aranorm diff "أنا سعيد جداً بالنجاح" "أنا فرحان بالنجاح"` prints the
+same token-level report in the terminal (`--json` for the structured payload) —
+see the [diff section](cli.md#diff) of the CLI reference.
 
 ---
 
@@ -1624,8 +1633,9 @@ file and printing a formatted report (add `--json` for machine output). The
 
 Related commands: `aranorm analyze` (text statistics),
 `aranorm readability`, `aranorm corpus` (corpus statistics),
-`aranorm compare` (similarity), `aranorm dialect`, `aranorm pronouns`,
-`aranorm idioms`, `aranorm detect`.
+`aranorm compare` (two texts), `aranorm similar` (pairwise matrix over N
+texts), `aranorm diff` (token-level diff), `aranorm dialect`,
+`aranorm pronouns`, `aranorm idioms`, `aranorm detect`.
 
 ```bash
 # Quality score of a file, as JSON
@@ -1649,7 +1659,7 @@ aranorm profile --file corpus.jsonl
 - [Configuration](configuration.md) — every `PipelineConfig` field
 - [Presets & processors](processors.md) — the 48 normalization processors
 - [Stop words](stopwords.md) — modes, scopes, dialects, and domain lists
-- [CLI reference](cli.md) — all 47 commands and their flags
+- [CLI reference](cli.md) — all 49 commands and their flags
 - [Integrations](integrations.md) — pandas, scikit-learn, spaCy, NLTK, HF
 - [API reference](api.md) — the complete programmatic surface
 - [Architecture](architecture.md) — stages, registry, contracts

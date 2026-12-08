@@ -2,7 +2,7 @@
 
 > Production-grade, dependency-free Arabic text normalization for Python: orthographic unification, dialect handling, Arabizi conversion, stop words, a 110-name analysis toolkit (45+ analyzers), built-in lemmatization and stemming with optional dictionary backends (Alma/SinaTools Qabas, CAMeL Tools, Farasa, Tashaphyne, ARLSTem), CLI, and an optional HTTP server — one import, `process()`, done.
 
-AraNorm (`pip install aranorm`, `import aranorm`) replaces the usual pile of incompatible Arabic tools with a single typed, tested library. It normalizes MSA and dialectal Arabic, converts Arabizi (Franco-Arabic) to Arabic script, identifies dialects (EGY/GLF/LEV/IRQ/NOR/TUN/YEM/MSA), converts them to CODA or MSA, removes or extracts stop words with per-dialect attribution, and ships a 110-name `aranorm.analysis` toolkit — 34 analyzer engines + 19 one-shot `analyze_*` functions covering sentiment, emotion, readability, quality, keywords, similarity, corpus profiling and classical rhetoric (jinās, sajʿ, ṭibāq, anaphora) — plus built-in **lemmatization** (`lemmatize("يكتبون") → "كتب"`) and **stemming** (`stem_word("المدارس") → "مدارس"`) with optional dictionary backends (Alma via SinaTools/Qabas, CAMeL Tools MLE, Farasa, Tashaphyne, ARLSTem/ARLSTem2), 47 CLI subcommands and a streaming/checkpointed batch engine. Zero required dependencies (Python >= 3.9), MIT license, deterministic output, 2300+ tests.
+AraNorm (`pip install aranorm`, `import aranorm`) replaces the usual pile of incompatible Arabic tools with a single typed, tested library. It normalizes MSA and dialectal Arabic, converts Arabizi (Franco-Arabic) to Arabic script, identifies dialects (EGY/GLF/LEV/IRQ/NOR/TUN/YEM/MSA), converts them to CODA or MSA, removes or extracts stop words with per-dialect attribution, and ships a 110-name `aranorm.analysis` toolkit — 34 analyzer engines + 19 one-shot `analyze_*` functions covering sentiment, emotion, readability, quality, keywords, similarity, corpus profiling and classical rhetoric (jinās, sajʿ, ṭibāq, anaphora) — plus built-in **lemmatization** (`lemmatize("يكتبون") → "كتب"`) and **stemming** (`stem_word("المدارس") → "مدارس"`) with optional dictionary backends (Alma via SinaTools/Qabas, CAMeL Tools MLE, Farasa, Tashaphyne, ARLSTem/ARLSTem2), 49 CLI subcommands and a streaming/checkpointed batch engine. Zero required dependencies (Python >= 3.9), MIT license, deterministic output, 2300+ tests.
 
 Quick start (verified):
 
@@ -26,7 +26,7 @@ aranorm.stem_word("المدارس")         # 'مدارس'
 aranorm.lemmatize("يقول")            # 'قال' (suppletive table)
 ```
 
-Presets: `light` (minimal touch), `standard` (default), `deep` (search indexing), `social_media` (URLs/mentions/emojis/repetition). CLI: `aranorm normalize|stopwords|analyze|dialect|batch|serve|...` (47 subcommands; `aranorm version` is a subcommand). Server: `aranorm serve` then `POST /v1/normalize`.
+Presets: `light` (minimal touch), `standard` (default), `deep` (search indexing), `social_media` (URLs/mentions/emojis/repetition). CLI: `aranorm normalize|stopwords|analyze|dialect|batch|serve|...` (49 subcommands; `aranorm version` is a subcommand). Server: `aranorm serve` then `POST /v1/normalize`.
 
 Docs are bilingual: English in `docs/`, full Arabic mirror in `docs/ar/`. A flattened single-file version of this documentation is at [llms-full.txt](llms-full.txt).
 
@@ -48,7 +48,7 @@ Docs are bilingual: English in `docs/`, full Arabic mirror in `docs/ar/`. A flat
 - [Lemmatization & stemming](docs/lemmatization-stemming.md): `aranorm.lemmatization` / `aranorm.stemming` — built-in zero-dep lemma+stem, optional Alma/SinaTools (Qabas), CAMeL Tools, Farasa, Tashaphyne, ARLSTem/ARLSTem2 backends; CLI `aranorm lemmatize` / `aranorm stem`; every documented output executed
 - [Utilities toolbox](docs/utils.md): `aranorm.utils` — tokenization, stemming/roots, language detection, quick helpers, stats, chunking for LLM/RAG, n-grams, fuzzy matching, keyboard-layout repair, cache, exporters, progress, validation
 - [Error handling](docs/error-handling.md): every exception in the hierarchy with its real message, the three batch policies (default fail_fast), recovery patterns, CLI exit codes, HTTP error envelopes, anti-patterns — all execution-verified
-- [CLI reference](docs/cli.md): all 47 subcommands, options, JSON output, error messages
+- [CLI reference](docs/cli.md): all 49 subcommands, options, JSON output, error messages
 - [Architecture](docs/architecture.md): stages, contracts, exception hierarchy
 
 ## Scenario guides

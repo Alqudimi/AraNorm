@@ -1,7 +1,7 @@
 # أدوات التحليل — الدليل الكامل
 > **النسخة الإنجليزية:** [Analysis Toolkit](../analysis.md)
 
-**أرَنورم v1.17.0** · 45+ مُحلِّلاً · بلا اعتماديات خارجية بنسبة 100% · الفصحى المعاصرة (MSA) + اللهجات
+**أرَنورم v1.18.0** · 45+ مُحلِّلاً · بلا اعتماديات خارجية بنسبة 100% · الفصحى المعاصرة (MSA) + اللهجات
 
 حزمة `aranorm.analysis` هي طبقة القياس في أرَنورم. فبينما يقوم
 [المُعالِجات](processors.md) و[نظام كلمات الوقف](stopwords.md) بتغيير النص،
@@ -1591,8 +1591,10 @@ print(result.axes["quality"]["score"])
 | `BatchAnalyzer` / `analyze_batch` | `aranorm profile` |
 
 أوامر ذات صلة: `aranorm analyze` (إحصاءات النص)، و`aranorm readability`، و
-`aranorm corpus` (إحصاءات المجموعة النصية)، و`aranorm compare` (التشابه)، و
-`aranorm dialect`، و`aranorm pronouns`، و`aranorm idioms`، و`aranorm detect`.
+`aranorm corpus` (إحصاءات المجموعة النصية)، و`aranorm compare` (نصان)، و
+`aranorm similar` (مصفوفة زوجية على N نصوص)، و`aranorm diff` (فرق على
+مستوى الرموز)، و`aranorm dialect`، و`aranorm pronouns`، و`aranorm idioms`،
+و`aranorm detect`.
 
 ```bash
 # Quality score of a file, as JSON

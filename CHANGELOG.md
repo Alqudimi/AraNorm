@@ -7,7 +7,55 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.18.0] — 2026-12-08
+
+Comparison surface completion: every analyzer in the comparison family
+(`TextComparator`, `TextSimilarityMatrix`, `TextDiffReport`) is now reachable
+from the terminal, and the CLI grows to 49 sub-commands.
+
+### Added
+- **`aranorm similar` CLI command** — pairwise similarity matrix over a
+  collection of texts, built on `TextSimilarityMatrix`. Two or more
+  positional texts, repeatable `--file`/`-f` flags (one text per line, can
+  be combined) or stdin lines. `--top N` caps the ranked-pair list (default
+  5), `--threshold X` filters pairs below a minimum score, `--score KEY`
+  ranks by `jaccard_similarity` / `cosine_similarity` / `content_jaccard` /
+  `content_cosine` instead of the composite metric, and `--matrix` prints
+  the full symmetric score grid. Human output reports text/pair counts,
+  every exact-duplicate pair (score = 1.0), the closest pair with its
+  verdict band and the ranked pairs; JSON output adds a `texts` array to
+  the analyzer payload (`text_count`, `pair_count`, `matrix`,
+  `closest_pairs`, `duplicate_pairs`). Stop words are filtered before
+  scoring, so partially overlapping texts score mid-band exactly like
+  `compare`.
+- **`aranorm diff` CLI command** — token-level diff between two texts, built
+  on `TextDiffReport`. Two positional texts, `--files SOURCE_FILE
+  TARGET_FILE` (full content of each) or two stdin lines (first line =
+  source, rest = target). Human output prints identity, similarity ratio,
+  source/target token counts, inserted/deleted/replaced/unchanged counters
+  and every non-equal edit as `op: [before] → [after]`; JSON output returns
+  the full report with ordered `diff` operations and both token sequences.
+  The documented normalization-audit recipe
+  (`aranorm diff "أهلاً بكم!" "$(echo 'أهلاً بكم!' | aranorm normalize --preset deep)"`)
+  shows the tanwīn strip as a `replace` edit.
+- **26 new CLI tests** (`tests/test_cli_similar_diff.py`) locking both
+  handlers, JSON payloads, file/stdin inputs, error paths (`--file` not
+  found, fewer than two texts, missing diff target), argparse rejection of
+  unknown `--score` values, and a 49-command registry assertion so the
+  surface cannot silently drift. Every documented example was executed
+  against the installed CLI and shows real output.
+
 ### Fixed
+- **`aranorm snapshot save --json` printed the output path, not JSON.** The
+  handler assigned `snapshot.save(...)` — which returns the absolute file
+  name — and printed it verbatim under `--json`, contradicting the
+  documented "print the snapshot JSON" behaviour. It now prints the full
+  snapshot JSON payload (`schema_version`, `aranorm_version`, `config`,
+  `stage_order`, `metadata`).
+- **`snapshot save` printed a misleading `Stages: 0` line.** Preset-based
+  configs carry no explicit stage order (stages are implied by the preset),
+  so the unconditional counter always showed zero. The line is now printed
+  only when a snapshot actually records an explicit stage order.
 - **Corrected the starter documentation set** (README_AR.md, docs/GUIDE.md,
   docs/GUIDE_AR.md, docs/API.md, docs/FAQ.md, docs/SETUP.md,
   docs/TROUBLESHOOTING.md, docs/ARCHITECTURE.md) from generic template text
@@ -20,7 +68,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   3.10 or newer" (floor is 3.9) and showed a wrong module path; every
   command and code block in the rewritten files was executed against
   1.17.0 and shows real output. Deep-guide maps in README and both
-  docs/index.md files now point to the starter set explicitly.
+  docs/index.md files now point to the starter set explicitly. These
+  documentation corrections ship inside the 1.18.0 artifacts, so they are
+  recorded here rather than under Unreleased.
 
 ## [1.17.0] — 2026-12-01
 

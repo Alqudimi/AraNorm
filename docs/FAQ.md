@@ -5,7 +5,7 @@
 ## General
 
 **Q: What is AraNorm in one line?**
-A: Production-grade Arabic text normalization and analysis: MSA, 7 dialect groups, Arabizi, 48 processors, 45+ analyzers, lemmatization & stemming, a 47-command CLI and an HTTP server — with zero mandatory dependencies / تطبيع وتحليل نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و48 معالجاً وأكثر من 45 محللاً وإشتقاق وتجذيع وواجهة سطر من 47 أمراً وخادم HTTP — بصفر تبعيات إلزامية.
+A: Production-grade Arabic text normalization and analysis: MSA, 7 dialect groups, Arabizi, 48 processors, 45+ analyzers, lemmatization & stemming, a 49-command CLI and an HTTP server — with zero mandatory dependencies / تطبيع وتحليل نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و48 معالجاً وأكثر من 45 محللاً وإشتقاق وتجذيع وواجهة سطر من 49 أمراً وخادم HTTP — بصفر تبعيات إلزامية.
 
 **Q: Is it free? Under what license?**
 A: Yes — MIT License. See [LICENSE](../LICENSE).
@@ -17,7 +17,7 @@ A: [Abdulaziz Mohammed Alqudimi](https://github.com/Alqudimi) (Alqudimi Technolo
 A: Yes — the MIT license permits commercial use, modification, and distribution; keep the license notice.
 
 **Q: Where do I get it?**
-A: [PyPI](https://pypi.org/project/aranorm/) — `pip install aranorm` (current release: 1.17.0).
+A: [PyPI](https://pypi.org/project/aranorm/) — `pip install aranorm` (current release: 1.18.0).
 
 ## Installation & Setup
 
@@ -36,10 +36,10 @@ A: All work — the package is pure Python with no compiled parts. The CI matrix
 ## Usage
 
 **Q: Where are the runnable commands?**
-A: [GUIDE.md](GUIDE.md) for a walkthrough, [cli.md](cli.md) for all 47 commands, and [api.md](api.md) for the Python API. AI agents: read [llms.txt](../llms.txt) and [llms-full.txt](../llms-full.txt) at the repo root.
+A: [GUIDE.md](GUIDE.md) for a walkthrough, [cli.md](cli.md) for all 49 commands, and [api.md](api.md) for the Python API. AI agents: read [llms.txt](../llms.txt) and [llms-full.txt](../llms-full.txt) at the repo root.
 
 **Q: How do I check the installed version?**
-A: `aranorm version` (a **subcommand**, not `--version`) — prints `aranorm 1.17.0` for the current release.
+A: `aranorm version` (a **subcommand**, not `--version`) — prints `aranorm 1.18.0` for the current release.
 
 **Q: Arabic output looks wrong / reversed in my terminal.**
 A: Your terminal, not the library — AraNorm emits correct UTF-8. Use a bidi-aware terminal or view the `--json` output, which escapes nothing and keeps logical order.
