@@ -32,6 +32,7 @@ SECTIONS: list[tuple[str, str]] = [
     ("processors", "Processors & presets"),
     ("processors-reference", "Processors reference (every class)"),
     ("analysis", "Analysis toolkit (45+ analyzers)"),
+    ("dates", "Calendar dates (Hijri + Gregorian, two-way ISO conversion)"),
     ("lemmatization-stemming", "Lemmatization & stemming (builtin + Alma/SinaTools, CAMeL Tools, Farasa, Tashaphyne, ARLSTem backends)"),
     ("utils", "Utilities toolbox (tokenize, stem, chunk, fuzzy, cache, exporters)"),
     ("error-handling", "Error handling (every exception, verified messages, recovery patterns)"),

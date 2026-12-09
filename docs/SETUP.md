@@ -13,7 +13,7 @@ A deeper version of the README quick start, covering edge cases and alternative 
 
 ```bash
 pip install aranorm
-aranorm version          # → aranorm 1.18.0
+aranorm version          # → aranorm 1.19.0
 ```
 
 ## Development Setup (contributors)
@@ -68,7 +68,7 @@ export HTTPS_PROXY=http://proxy:port
 ## Verification
 
 ```bash
-aranorm version       # → aranorm 1.18.0
+aranorm version       # → aranorm 1.19.0
 echo "أَهلاً بكم" | aranorm normalize --preset standard    # → اهلا بكم
 ```
 

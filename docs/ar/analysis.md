@@ -1,7 +1,7 @@
 # أدوات التحليل — الدليل الكامل
 > **النسخة الإنجليزية:** [Analysis Toolkit](../analysis.md)
 
-**أرَنورم v1.18.0** · 45+ مُحلِّلاً · بلا اعتماديات خارجية بنسبة 100% · الفصحى المعاصرة (MSA) + اللهجات
+**أرَنورم v1.19.0** · 45+ مُحلِّلاً · بلا اعتماديات خارجية بنسبة 100% · الفصحى المعاصرة (MSA) + اللهجات
 
 حزمة `aranorm.analysis` هي طبقة القياس في أرَنورم. فبينما يقوم
 [المُعالِجات](processors.md) و[نظام كلمات الوقف](stopwords.md) بتغيير النص،
@@ -64,7 +64,7 @@ print(read.analyze(norm.normalized_text).score) # after
 2. [التحليل النصي الأساسي](#2-core-text-analysis) — `TextAnalyzer`، و`WordFrequencyProfiler`، و`ComplexityAnalyzer`
 3. [الجودة والصحة](#3-quality--correctness) — `QualityScoreAnalyzer`، و`SpellingAnalyzer`، و`ArabicReadabilityAnalyzer`
 4. [التحليل الوجداني والمشاعر](#4-sentiment--emotion) — `SentimentAnalyzer`، و`EmotionAnalyzer`
-5. [استخلاص المحتوى](#5-content-extraction) — `KeywordExtractor`، و`ArabicTextSummarizer`، و`EntityAnalyzer`، و`TopicClassifier`، و`NumericAnalyzer`
+5. [استخلاص المحتوى](#5-content-extraction) — `KeywordExtractor`، و`ArabicTextSummarizer`، و`EntityAnalyzer`، و`TopicClassifier`، و`NumericAnalyzer`، و`DateAnalyzer`
 6. [المقارنة والفروق](#6-comparison--diff) — `TextComparator`، و`TextSimilarityMatrix`، و`TextDiffReport`
 7. [تحليل المجموعات النصية](#7-corpus-analysis) — `CorpusAnalyzer`، و`CorpusStopWordsBuilder`، و`BatchAnalyzer`
 8. [البنية اللغوية](#8-linguistic-structure) — `PronounAnalyzer`، و`IdiomAnalyzer`، و`CoherenceAnalyzer`
@@ -711,6 +711,54 @@ for span in result.spans:
 
 اقرن هذا بمطبِّع الأرقام عندما تكون `digit_system_mix` بقيمة `True` —
 انظر [processors.md](processors.md).
+
+---
+
+### 5.6 DateAnalyzer — تواريخ هجرية وميلادية مع تحويل ISO
+
+يستخرج كل تاريخ تقويمي مكتوب بالعربية — التواريخ الهجرية بعلامة `هـ`،
+والتواريخ الميلادية بأسماء الشهور العربية (أسماء الفصحى *والشامية معاً)،
+والمجموعات الرقمية بترتيبَيها — ويحوِّل كل تاريخ إلى صيغة ISO للتقويم
+الآخر بالتقويم الهجري الجدولي المدني الحتمي (خوارزمية الكويت، بفارق ±1 يوم
+عن التقويمات الرصدية، ومُذكَر على كل نطاق).
+
+```python
+from aranorm.analysis import DateAnalyzer, analyze_dates
+```
+
+**المُنشِئ:** `DateAnalyzer()` — بلا خيارات.
+
+**الطرائق:** `analyze(text) -> DateResult`، و`analyze_batch(texts)`،
+والاختصار `analyze_dates(text)`. ومحوِّلات مستقلة:
+`hijri_to_gregorian(y, m, d)` / `gregorian_to_hijri(y, m, d)` (تعيدان
+`None` خارج نافذتَي 1300–1500هـ / 1900–2100م).
+
+**حقول `DateResult`:** `date_count`، و`hijri_count`، و`gregorian_count`،
+و`numeric_count`، و`calendars` (الأنواع مرتبة)، و`years` (السنوات المحددة
+مرتبة)، و`iso_dates` (ميلادي ISO بترتيب الموضع)، و`dates` — كل عنصر
+`DateSpan(raw, kind, day, month, year, month_name, gregorian_iso,
+hijri_iso, note, start, end)` — و`word_count`. و`to_dict()` / `to_json()`
+متاحان.
+
+```python
+from aranorm.analysis import analyze_dates
+
+result = analyze_dates(
+    "اجتمع المجلس يوم ١٥ رمضان ١٤٤٧هـ الموافق 2026-03-05، ثم أُجّل إلى 15 رمضان ١٤٤٨هـ."
+)
+print(result.date_count)              # 3
+print(result.calendars)               # ['hijri', 'numeric']
+print(result.years)                   # [1447, 1448, 2026]
+
+for span in result.dates:
+    print(f"{span.kind:10} {span.raw!r} greg={span.gregorian_iso} hijri={span.hijri_iso}")
+# hijri      '١٥ رمضان ١٤٤٧هـ' greg=2026-03-04 hijri=1447-09-15
+# numeric    '2026-03-05' greg=2026-03-05 hijri=1447-09-16
+# hijri      '15 رمضان ١٤٤٨هـ' greg=2027-02-22 hijri=1448-09-15
+```
+
+انظر [دليل التواريخ المخصص](dates.md) لنوافذ التحويل وحالات الطرفية
+واستخدام سطر الأوامر.
 
 ---
 
@@ -1574,6 +1622,7 @@ print(result.axes["quality"]["score"])
 | `EntityAnalyzer` | `aranorm entities` |
 | `TopicClassifier` | `aranorm topics` |
 | `NumericAnalyzer` / `analyze_numeric` | `aranorm numbers` |
+| `DateAnalyzer` / `analyze_dates` | `aranorm dates` |
 | `CoherenceAnalyzer` / `analyze_coherence` | `aranorm coherence` |
 | `StyleAnalyzer` / `analyze_style` | `aranorm style` |
 | `RhythmAnalyzer` / `analyze_rhythm` | `aranorm rhythm` |

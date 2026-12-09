@@ -3,9 +3,9 @@
 **AraNorm** — Production-grade Arabic text normalization for MSA, dialects, Arabizi, and social media.
 **أرَنورم** — مكتبة احترافية لتطبيع النصوص العربية: الفصحى، اللهجات، العربيزي، ووسائل التواصل.
 
-Version 1.18.0 · Python 3.9 – 3.13 · MIT License · 31 guides + full Arabic set
+Version 1.19.0 · Python 3.9 – 3.13 · MIT License · 33 guides + full Arabic set
 
-> **بالعربية؟** التوثيق الكامل بالعربية (31 دلياً + الفهرس) في **[docs/ar/](ar/index.md)**.
+> **بالعربية؟** التوثيق الكامل بالعربية (33 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
 
 ---
 
@@ -57,6 +57,7 @@ Version 1.18.0 · Python 3.9 – 3.13 · MIT License · 31 guides + full Arabic 
 - **[Arabizi](arabizi.md)** — جداول التحويل الحقيقية، اختصارات الدردشة / Real mapping tables, chat abbreviations
 - **[Lemmatization & Stemming](lemmatization-stemming.md)** — lemma وstem بلا تبعيات + خلفيات Alma/SinaTools وCAMeL Tools وFarasa وTashaphyne وARLSTem / built-in lemma+stem plus dictionary backends
 - **[Analysis Toolkit](analysis.md)** — 45+ محللاً: الجودة، المشاعر، المقروئية، الترابط، البلاغة / 45+ analyzers
+- **[Dates](dates.md)** — التواريخ الهجرية والميلادية مع تحويل ISO وثنائي الاتجاه / Hijri+Gregorian calendar dates with two-way ISO conversion
 
 ### الواجهات والأدوات | Interfaces & tools
 
@@ -101,7 +102,7 @@ Version 1.18.0 · Python 3.9 – 3.13 · MIT License · 31 guides + full Arabic 
 جميع الأدلة أعلاه مترجمة بالكامل إلى العربية بنفس البنية والأمثلة:
 Every guide above has a complete Arabic mirror with identical structure and code samples:
 
-**[الفهرس العربي الكامل — docs/ar/](ar/index.md)** (31 دلياً + الفهرس)
+**[الفهرس العربي الكامل — docs/ar/](ar/index.md)** (33 دليلاً + الفهرس)
 
 ---
 

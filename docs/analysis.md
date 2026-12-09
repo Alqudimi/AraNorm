@@ -1,6 +1,6 @@
 # Analysis Toolkit — The Complete Guide
 
-**AraNorm v1.18.0** · 45+ analyzers · 100% dependency-free · MSA + dialects
+**AraNorm v1.19.0** · 45+ analyzers · 100% dependency-free · MSA + dialects
 
 The `aranorm.analysis` package is AraNorm's measurement layer. While the
 [processors](processors.md) and the [stop-words system](stopwords.md) *change*
@@ -61,7 +61,7 @@ elongations, mixed digit systems). Both are first-class use cases.
 2. [Core text analysis](#2-core-text-analysis) — `TextAnalyzer`, `WordFrequencyProfiler`, `ComplexityAnalyzer`
 3. [Quality & correctness](#3-quality--correctness) — `QualityScoreAnalyzer`, `SpellingAnalyzer`, `ArabicReadabilityAnalyzer`
 4. [Sentiment & emotion](#4-sentiment--emotion) — `SentimentAnalyzer`, `EmotionAnalyzer`
-5. [Content extraction](#5-content-extraction) — `KeywordExtractor`, `ArabicTextSummarizer`, `EntityAnalyzer`, `TopicClassifier`, `NumericAnalyzer`
+5. [Content extraction](#5-content-extraction) — `KeywordExtractor`, `ArabicTextSummarizer`, `EntityAnalyzer`, `TopicClassifier`, `NumericAnalyzer`, `DateAnalyzer`
 6. [Comparison & diff](#6-comparison--diff) — `TextComparator`, `TextSimilarityMatrix`, `TextDiffReport`
 7. [Corpus analysis](#7-corpus-analysis) — `CorpusAnalyzer`, `CorpusStopWordsBuilder`, `BatchAnalyzer`
 8. [Linguistic structure](#8-linguistic-structure) — `PronounAnalyzer`, `IdiomAnalyzer`, `CoherenceAnalyzer`
@@ -715,6 +715,52 @@ for span in result.spans:
 
 Pair this with the digits normalizer when `digit_system_mix` is `True` — see
 [processors.md](processors.md).
+
+### 5.6 DateAnalyzer — Hijri + Gregorian calendar dates with ISO conversion
+
+Extracts every calendar date written in Arabic — Hijri dates with the `هـ`
+marker, Gregorian dates with Arabic month names (MSA *and* Levantine
+naming), and numeric triplets in either order — and converts each one to
+the other calendar's ISO form with the deterministic tabular (Kuwaiti)
+civil calendar (±1 day vs observed calendars, noted on every span).
+
+```python
+from aranorm.analysis import DateAnalyzer, analyze_dates
+```
+
+**Constructor:** `DateAnalyzer()` — no options.
+
+**Methods:** `analyze(text) -> DateResult`, `analyze_batch(texts)`,
+shortcut `analyze_dates(text)`. Standalone converters:
+`hijri_to_gregorian(y, m, d)` / `gregorian_to_hijri(y, m, d)` (return `None`
+outside the 1300–1500 AH / 1900–2100 windows).
+
+**`DateResult` fields:** `date_count`, `hijri_count`, `gregorian_count`,
+`numeric_count`, `calendars` (sorted kinds), `years` (sorted specified
+years), `iso_dates` (Gregorian ISO in position order), `dates` — each a
+`DateSpan(raw, kind, day, month, year, month_name, gregorian_iso,
+hijri_iso, note, start, end)` — `word_count`. `to_dict()` / `to_json()`
+available.
+
+```python
+from aranorm.analysis import analyze_dates
+
+result = analyze_dates(
+    "اجتمع المجلس يوم ١٥ رمضان ١٤٤٧هـ الموافق 2026-03-05، ثم أُجّل إلى 15 رمضان ١٤٤٨هـ."
+)
+print(result.date_count)              # 3
+print(result.calendars)               # ['hijri', 'numeric']
+print(result.years)                   # [1447, 1448, 2026]
+
+for span in result.dates:
+    print(f"{span.kind:10} {span.raw!r} greg={span.gregorian_iso} hijri={span.hijri_iso}")
+# hijri      '١٥ رمضان ١٤٤٧هـ' greg=2026-03-04 hijri=1447-09-15
+# numeric    '2026-03-05' greg=2026-03-05 hijri=1447-09-16
+# hijri      '15 رمضان ١٤٤٨هـ' greg=2027-02-22 hijri=1448-09-15
+```
+
+See the dedicated [dates guide](dates.md) for conversion windows, edge
+cases, and CLI usage.
 
 ---
 
@@ -1615,6 +1661,7 @@ file and printing a formatted report (add `--json` for machine output). The
 | `EntityAnalyzer` | `aranorm entities` |
 | `TopicClassifier` | `aranorm topics` |
 | `NumericAnalyzer` / `analyze_numeric` | `aranorm numbers` |
+| `DateAnalyzer` / `analyze_dates` | `aranorm dates` |
 | `CoherenceAnalyzer` / `analyze_coherence` | `aranorm coherence` |
 | `StyleAnalyzer` / `analyze_style` | `aranorm style` |
 | `RhythmAnalyzer` / `analyze_rhythm` | `aranorm rhythm` |

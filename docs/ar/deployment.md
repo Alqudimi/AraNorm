@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [Production Deployment Guide](../deployment.md)
 
-**AraNorm v1.18.0** · خدمة HTTP · `PipelineRuntime` · إعادة التحميل الحي (hot reload) · الحاويات
+**AraNorm v1.19.0** · خدمة HTTP · `PipelineRuntime` · إعادة التحميل الحي (hot reload) · الحاويات
 
 يأتي AraNorm بكل ما يلزم لتقديم التطبيع العربي في الإنتاج باستخدام مكتبة
 Python القياسية فقط — دون إطار عمل ويب، ودون وسيط رسائل، ودون قاعدة
@@ -537,7 +537,7 @@ RUN useradd --create-home --shell /usr/sbin/nologin aranorm
 WORKDIR /app
 
 # Pin the version you validated
-RUN pip install --no-cache-dir aranorm==1.18.0
+RUN pip install --no-cache-dir aranorm==1.19.0
 
 COPY config.json /app/config.json
 
@@ -556,11 +556,11 @@ CMD ["aranorm", "serve", "--host", "0.0.0.0", "--port", "8765", \
 شغِّلها:
 
 ```console
-$ docker build -t aranorm:1.18.0 .
+$ docker build -t aranorm:1.19.0 .
 $ docker run -d --name aranorm \
     -p 127.0.0.1:8765:8765 \
     -v $PWD/config.json:/app/config.json:ro \
-    aranorm:1.18.0
+    aranorm:1.19.0
 ```
 
 ملاحظات:

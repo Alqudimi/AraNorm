@@ -1481,6 +1481,11 @@ def _build_parser() -> argparse.ArgumentParser:
     p_num.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_num.add_argument("--file", "-f", help="Input file (reads full content)")
     p_num.add_argument("--json", action="store_true", default=False)
+    # ── dates ─────────────────────────────────────────────────────────────
+    p_dat = sub.add_parser("dates", help="Extract Arabic calendar dates (Hijri + Gregorian) and convert to ISO")
+    p_dat.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
+    p_dat.add_argument("--file", "-f", help="Input file (reads full content)")
+    p_dat.add_argument("--json", action="store_true", default=False)
     # ── quotation ─────────────────────────────────────────────────────────
     p_quo = sub.add_parser("quotation", help="Analyze Arabic quotation environments (direct speech, reports)")
     p_quo.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
@@ -1763,6 +1768,43 @@ def _cmd_numbers(args: argparse.Namespace) -> int:
         if result.spans:
             for span in result.spans[:8]:
                 print(f"  {span.category:<16} {span.text!r}")
+    return 0
+
+
+def _cmd_dates(args: argparse.Namespace) -> int:
+    """Handle the ``dates`` sub-command — Arabic calendar-date extraction and conversion."""
+    from aranorm.analysis.date_analyzer import analyze_dates
+
+    text = args.text
+    if args.file:
+        try:
+            with open(args.file, encoding="utf-8") as fh:
+                text = fh.read().rstrip("\n")
+        except FileNotFoundError:
+            print(f"Error: file not found: {args.file}", file=sys.stderr)
+            return 1
+    if not text:
+        text = sys.stdin.read()
+    result = analyze_dates(text)
+    if args.json:
+        print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
+    else:
+        print(
+            f"Dates       : {result.date_count}   "
+            f"(hijri={result.hijri_count}  gregorian={result.gregorian_count}  numeric={result.numeric_count})"
+        )
+        print(f"Words       : {result.word_count}")
+        if result.years:
+            print(f"Years       : {', '.join(str(y) for y in result.years)}")
+        if result.dates:
+            for span in result.dates[:8]:
+                parts = []
+                if span.gregorian_iso:
+                    parts.append("greg " + span.gregorian_iso)
+                if span.hijri_iso:
+                    parts.append("hijri " + span.hijri_iso)
+                suffix = f"  ({span.note})" if span.note else ""
+                print(f"  {span.kind:<10} {span.raw!r} → {' / '.join(parts)}{suffix}")
     return 0
 
 
@@ -2562,6 +2604,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "rhythm": _cmd_rhythm,
         "figurate": _cmd_figurate,
         "numbers": _cmd_numbers,
+        "dates": _cmd_dates,
         "quotation": _cmd_quotation,
         "loans": _cmd_loans,
         "roots": _cmd_roots,

@@ -1,6 +1,6 @@
 # AraNorm CLI Reference
 
-**Version 1.18.0** · Arabic text normalization & analysis toolkit
+**Version 1.19.0** · Arabic text normalization & analysis toolkit
 
 The `aranorm` command-line interface exposes the complete AraNorm pipeline —
 normalization, stop-word handling, and more than 40 Arabic text analyzers — to
@@ -41,7 +41,7 @@ intended for piping into `jq`, logs, or downstream tools.
    - [Text statistics & structure](#text-statistics--structure) — `analyze`, `readability`, `detect`, `tokenize`
    - [Language identification & similarity](#language-identification--similarity) — `dialect`, `compare`, `similar`, `diff`
    - [Sentiment & emotions](#sentiment--emotions) — `sentiment`, `emotions`
-   - [Content extraction](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`
+   - [Content extraction](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`, `dates`
    - [Linguistic analysis](#linguistic-analysis) — `pronouns`, `idioms`, `roots`, `complexity`
    - [Rhetoric, style & discourse](#rhetoric-style--discourse) — `rhythm`, `figurate`, `contrast`, `rquestions`, `anaphora`, `wordplay`, `quotation`, `loans`, `fillers`, `coherence`, `style`, `freqprofile`, `textprofile`
    - [Quality & spelling](#quality--spelling) — `quality`, `spelling`
@@ -88,7 +88,7 @@ source is supplied, the first available one in this order wins:
 | Mode | Behavior | Commands |
 |------|----------|----------|
 | **Line-oriented** | Each non-empty line is one independent input; results are reported per line. | `normalize`, `keywords`, `sentiment`, `pronouns` (one *word* per line), `similar` (one text per line), plus `batch`, `corpus`, `profile` (file required) |
-| **Full content** | The whole file is read as a single text and analyzed as one document. | `spelling`, `quality`, `entities`, `topics`, `idioms`, `freqprofile`, `coherence`, `style`, `emotions`, `textprofile`, `rhythm`, `figurate`, `numbers`, `quotation`, `loans`, `roots`, `contrast`, `fillers`, `complexity`, `rquestions`, `anaphora`, `wordplay`, `tokenize`, `summarize` |
+| **Full content** | The whole file is read as a single text and analyzed as one document. | `spelling`, `quality`, `entities`, `topics`, `idioms`, `freqprofile`, `coherence`, `style`, `emotions`, `textprofile`, `rhythm`, `figurate`, `numbers`, `dates`, `quotation`, `loans`, `roots`, `contrast`, `fillers`, `complexity`, `rquestions`, `anaphora`, `wordplay`, `tokenize`, `summarize` |
 
 ### Commands with special input rules
 
@@ -678,6 +678,39 @@ Density     : 0.5000
   arabic_indic_digits '١٢'
   currency         'مليون دولار'
 ```
+
+#### `dates`
+
+Arabic calendar-date extraction — Hijri and Gregorian dates written in
+Arabic plus numeric triplets, each converted to the other calendar's ISO
+form via the deterministic tabular (Kuwaiti) civil calendar.
+
+```text
+aranorm dates [text?] [-f FILE] [--json]
+```
+
+**Input.** Positional text → `--file` (**full content**) → stdin.
+
+**Output.** Human mode prints the date count broken down by calendar kind
+(`hijri` / `gregorian` / `numeric`), the distinct years found, and every
+date with both ISO conversions and its note (e.g. the ±1-day tabular
+caveat). JSON mode returns the full date result object.
+
+```console
+$ aranorm dates "بدأ العمل في 15 مارس 2024، وأُعاد الاجتماع في ٢٧ رمضان ١٤٤٧هـ، والموعد النهائي 2027-01-05."
+Dates       : 3   (hijri=1  gregorian=1  numeric=1)
+Words       : 15
+Years       : 1447, 2024, 2027
+  gregorian  '15 مارس 2024' → greg 2024-03-15 / hijri 1445-09-05  (tabular conversion ±1 day)
+  hijri      '٢٧ رمضان ١٤٤٧هـ' → greg 2026-03-16 / hijri 1447-09-27  (tabular conversion ±1 day)
+  numeric    '2027-01-05' → greg 2027-01-05 / hijri 1448-07-26  (tabular conversion ±1 day)
+```
+
+Numeric triplets accept both orders: a leading 3–4 digit component is read
+as the year (`2026-12-09`), otherwise day-first is assumed (`05/01/2027`)
+and flagged in the note. Ambiguous all-small triplets (`15/3/26`) get a
+day-first + two-digit-year note. See [Dates guide](dates.md) for the full
+analyzer API, conversion windows, and edge-case behaviour.
 
 ### Linguistic analysis
 
@@ -1397,7 +1430,7 @@ saving.
 ```console
 $ aranorm snapshot save -o snap.json --preset deep
 Saved pipeline snapshot to snap.json
-AraNorm version: 1.18.0
+AraNorm version: 1.19.0
 Preset: deep
 ```
 
@@ -1419,7 +1452,7 @@ aranorm snapshot restore -i INPUT [--json]
 ```console
 $ aranorm snapshot restore -i snap.json
 Snapshot     : snap.json
-AraNorm      : 1.18.0
+AraNorm      : 1.19.0
 Preset       : deep
 Schema       : 1
 ```
@@ -1713,7 +1746,7 @@ stop-word list. JSON mode returns `{"version": …, "stop_words": {…}}`.
 
 ```console
 $ aranorm info
-AraNorm v1.18.0
+AraNorm v1.19.0
 
 Stop-words registry:
   arabizi             :    22
@@ -1730,12 +1763,12 @@ Print the package version.
 aranorm version [--json]
 ```
 
-**Output.** Human mode prints `aranorm 1.18.0`. JSON mode prints a compact,
+**Output.** Human mode prints `aranorm 1.19.0`. JSON mode prints a compact,
 sorted object:
 
 ```console
 $ aranorm version --json
-{"package": "aranorm", "schema_version": "1", "version": "1.18.0"}
+{"package": "aranorm", "schema_version": "1", "version": "1.19.0"}
 ```
 
 ---

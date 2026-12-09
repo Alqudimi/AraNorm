@@ -516,7 +516,7 @@ Error: invalid PipelineSpec: Invalid PipelineSpec JSON: Expecting value         
 Error: invalid PipelineSpec: Cannot inspect PipelineSpec file: [Errno 2] No such file or directory: '/nonexistent.json'   # exit 1
 ```
 
-Usage errors print argparse's full usage block first, then the specific complaint (`invalid choice: 'bogus'`, `the following arguments are required: --file/-f`, `unrecognized arguments: --analyzer`). Remember that `version` is a **subcommand** (`aranorm version` prints `aranorm 1.18.0`), not a `--version` flag. In scripts, branch on exit codes — stderr text is for humans and may change between minor releases:
+Usage errors print argparse's full usage block first, then the specific complaint (`invalid choice: 'bogus'`, `the following arguments are required: --file/-f`, `unrecognized arguments: --analyzer`). Remember that `version` is a **subcommand** (`aranorm version` prints `aranorm 1.19.0`), not a `--version` flag. In scripts, branch on exit codes — stderr text is for humans and may change between minor releases:
 
 ```bash
 if ! aranorm batch --file "$INPUT" --output "$OUT"; then

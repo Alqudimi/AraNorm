@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [CLI Reference](../cli.md)
 
-**الإصدار 1.18.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
+**الإصدار 1.19.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
 
 تكشف واجهة سطر الأوامر (CLI) الخاصة بالأمر `aranorm` خط المعالجة (pipeline)
 الكامل لأرَنورم (AraNorm) — التطبيع، ومعالجة كلمات الوقف (stop words)، وأكثر
@@ -43,7 +43,7 @@ $ python -m aranorm.cli normalize "شلونك حبيبي؟"
    - [إحصاءات النص وبنيته](#text-statistics--structure) — `analyze`, `readability`, `detect`, `tokenize`
    - [تحديد اللغة والتشابه](#language-identification--similarity) — `dialect`, `compare`, `similar`, `diff`
    - [المشاعر والعواطف](#sentiment--emotions) — `sentiment`, `emotions`
-   - [استخراج المحتوى](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`
+   - [استخراج المحتوى](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`, `dates`, `dates`
    - [التحليل اللغوي](#linguistic-analysis) — `pronouns`, `idioms`, `roots`, `complexity`
    - [البلاغة والأسلوب والخطاب](#rhetoric-style--discourse) — `rhythm`, `figurate`, `contrast`, `rquestions`, `anaphora`, `wordplay`, `quotation`, `loans`, `fillers`, `coherence`, `style`, `freqprofile`, `textprofile`
    - [الجودة والإملاء](#quality--spelling) — `quality`, `spelling`
@@ -91,7 +91,7 @@ code) `2`.
 | الوضع | السلوك | الأوامر |
 |------|----------|----------|
 | **الوضع السطري (line-oriented)** | كل سطر غير فارغ يمثل دخلاً مستقلاً واحداً؛ وتُعرض النتائج لكل سطر على حدة. | `normalize`، `keywords`، `sentiment`، `pronouns` (كلمة *واحدة* في كل سطر)، `similar` (نص واحد في كل سطر)، إضافة إلى `batch` و`corpus` و`profile` (الملف إلزامي) |
-| **وضع المحتوى الكامل (full content)** | يُقرأ الملف بأكمله نصاً واحداً ويُحلَّل كمستند واحد. | `spelling`، `quality`، `entities`، `topics`، `idioms`، `freqprofile`، `coherence`، `style`، `emotions`، `textprofile`، `rhythm`، `figurate`، `numbers`، `quotation`، `loans`، `roots`، `contrast`، `fillers`، `complexity`، `rquestions`، `anaphora`، `wordplay`، `tokenize`، `summarize` |
+| **وضع المحتوى الكامل (full content)** | يُقرأ الملف بأكمله نصاً واحداً ويُحلَّل كمستند واحد. | `spelling`، `quality`، `entities`، `topics`، `idioms`، `freqprofile`، `coherence`، `style`، `emotions`، `textprofile`، `rhythm`، `figurate`، `numbers`، `dates`، `quotation`، `loans`، `roots`، `contrast`، `fillers`، `complexity`، `rquestions`، `anaphora`، `wordplay`، `tokenize`، `summarize` |
 
 ### أوامر بقواعد دخل خاصة
 
@@ -680,6 +680,41 @@ Density     : 0.5000
   arabic_indic_digits '١٢'
   currency         'مليون دولار'
 ```
+
+
+#### `dates`
+
+استخراج التواريخ التقويمية العربية — التواريخ الهجرية والميلادية المكتوبة
+بالعربية، والمجموعات الرقمية الثلاثية، مع تحويل كل تاريخ إلى صيغة ISO
+للتقويم الآخر عبر التقويم الهجري الجدولي الحتمي (خوارزمية الكويت).
+
+```text
+aranorm dates [text?] [-f FILE] [--json]
+```
+
+**الدخل.** النص الموضعي → `--file` (**محتوى كامل**) → stdin.
+
+**المخرجات.** يطبع الوضع البشري عدد التواريخ موزعاً على أنواعها
+(`hijri` / `gregorian` / `numeric`)، والسنوات المميزة الموجودة، وكل تاريخ
+مع تحويليه إلى ISO وملاحظته (مثل تحذير الجدولي ±1 يوم). ويعيد وضع JSON
+كائن نتيجة التواريخ كاملاً.
+
+```console
+$ aranorm dates "بدأ العمل في 15 مارس 2024، وأعيد الاجتماع في ٢٧ رمضان ١٤٤٧هـ، والموعد النهائي 2027-01-05."
+Dates       : 3   (hijri=1  gregorian=1  numeric=1)
+Words       : 15
+Years       : 1447, 2024, 2027
+  gregorian  '15 مارس 2024' → greg 2024-03-15 / hijri 1445-09-05  (tabular conversion ±1 day)
+  hijri      '٢٧ رمضان ١٤٤٧هـ' → greg 2026-03-16 / hijri 1447-09-27  (tabular conversion ±1 day)
+  numeric    '2027-01-05' → greg 2027-01-05 / hijri 1448-07-26  (tabular conversion ±1 day)
+```
+
+تقبل المجموعات الرقمية الثلاثية الترتيبين معاً: المكوّن الأول المكوّن من
+3–4 أرقام يقرأ سنة (`2026-12-09`)، وإلا فيفترض أن اليوم أولاً
+(`05/01/2027`) ويشار إلى ذلك في الملاحظة. والمجموعات الغامضة الصغيرة كلها
+(`15/3/26`) تحصل على ملاحظة «اليوم أولاً + سنة برقمين». راجع
+[دليل التواريخ](dates.md) للواجهة البرمجية الكاملة للمحلل ونوافذ التحويل
+وحالات الطرفية.
 
 ### التحليل اللغوي
 
@@ -1399,7 +1434,7 @@ aranorm snapshot save -o OUTPUT [--preset PRESET] [--json]
 ```console
 $ aranorm snapshot save -o snap.json --preset deep
 Saved pipeline snapshot to snap.json
-AraNorm version: 1.18.0
+AraNorm version: 1.19.0
 Preset: deep
 ```
 
@@ -1420,7 +1455,7 @@ aranorm snapshot restore -i INPUT [--json]
 ```console
 $ aranorm snapshot restore -i snap.json
 Snapshot     : snap.json
-AraNorm      : 1.18.0
+AraNorm      : 1.19.0
 Preset       : deep
 Schema       : 1
 ```
@@ -1704,7 +1739,7 @@ aranorm info [--json]
 
 ```console
 $ aranorm info
-AraNorm v1.18.0
+AraNorm v1.19.0
 
 Stop-words registry:
   arabizi             :    22
@@ -1721,12 +1756,12 @@ Stop-words registry:
 aranorm version [--json]
 ```
 
-**المخرجات.** يطبع الوضع البشري `aranorm 1.18.0`. ويطبع وضع JSON كائناً
+**المخرجات.** يطبع الوضع البشري `aranorm 1.19.0`. ويطبع وضع JSON كائناً
 مضغوطاً بمفاتيح مرتبة:
 
 ```console
 $ aranorm version --json
-{"package": "aranorm", "schema_version": "1", "version": "1.18.0"}
+{"package": "aranorm", "schema_version": "1", "version": "1.19.0"}
 ```
 
 ---

@@ -100,6 +100,12 @@ from aranorm.analysis.rhetorical_question_analyzer import (
     RhetoricalQuestionsResult,
     analyze_rquestions,
 )
+from aranorm.analysis.date_analyzer import (
+    DateAnalyzer,
+    DateResult,
+    DateSpan,
+    analyze_dates,
+)
 from aranorm.analysis.rhythm_analyzer import (
     RhythmAnalyzer,
     RhythmResult,
@@ -251,6 +257,11 @@ __all__ = [
     "RhetoricalQuestionsResult",
     "RhetoricalQuestion",
     "analyze_rquestions",
+    # Calendar dates (Hijri + Gregorian)
+    "DateAnalyzer",
+    "DateResult",
+    "DateSpan",
+    "analyze_dates",
     # Rhythm & saj'
     "RhythmAnalyzer",
     "RhythmResult",

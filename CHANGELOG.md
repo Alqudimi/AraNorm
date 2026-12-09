@@ -7,6 +7,62 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.19.0] — 2026-12-09
+
+Calendar-date surface: Hijri and Gregorian dates written in Arabic are now
+first-class analysis targets, with two-way ISO conversion built on the
+deterministic tabular (Kuwaiti) civil calendar. The CLI grows to 50
+sub-commands.
+
+### Added
+- **`DateAnalyzer` / `analyze_dates()`** (`aranorm.analysis.date_analyzer`)
+  — extracts every calendar date from Arabic text and structures it:
+  `hijri` spans (day + Hijri month name + optional year with the `هـ` /
+  `هجري` marker, covering all 12 month-name variants including ذي الحجة /
+  ذوالحجة spellings and the optional definite article), `gregorian` spans
+  (day + Arabic month name — MSA and Levantine/Iraqi naming families both
+  covered, e.g. ديسمبر and كانون الأول), and `numeric` spans (digit
+  triplets `2026-12-09` / `05/01/2027` / `٢٠٢٦/٠١/٠٥` in YMD or day-first
+  order with an explicit note for every assumption). Every span carries
+  character offsets (`text[start:end] == raw`), normalized parts, the
+  canonical Arabic month name, both ISO forms (`gregorian_iso` +
+  `hijri_iso`), and a `note` describing caveats. `DateResult` exposes
+  `date_count`/`hijri_count`/`gregorian_count`/`numeric_count`/
+  `calendars`/`years`/`iso_dates`/`word_count` with `to_dict()` /
+  `to_json()`. Dependency-free and Python 3.9 compatible.
+- **`hijri_to_gregorian()` / `gregorian_to_hijri()`** — public pure-Python
+  converters over the tabular civil Islamic calendar (Kuwaiti algorithm).
+  Exact round trips are asserted over test grids; published Umm al-Qura
+  dates for 1447–1448 AH (1 Muharram, 1 Ramadan, 1 Shawwal, 10 Dhu
+  al-Hijja 1447, 1 Ramadan 1448) fall within ±1 day. Supported windows:
+  1300–1500 AH and 1900–2100 CE; outside either the converters return
+  `None` instead of silently wrong answers.
+- **`aranorm dates` CLI command** — positional text / `--file/-f` (full
+  content) / stdin, `--json` for the full payload. Human mode prints the
+  count per calendar kind, the distinct years, and one line per date with
+  both ISO conversions and its note.
+- **Bilingual dates guide** — `docs/dates.md` + `docs/ar/dates.md` (9
+  sections: detection signal tables, result-object field tables,
+  conversion algorithm & windows, CLI reference, edge cases, recipes,
+  FAQ). All examples executed against the shipped package.
+
+### Changed
+- `aranorm.analysis` exports grow by four names: `DateAnalyzer`,
+  `DateResult`, `DateSpan`, `analyze_dates` (now 114 names).
+- The CLI dispatch block now registers 50 sub-commands (`dates` added in
+  1.19.0); the drift-guard assertions in `tests/test_cli_wordplay.py` and
+  `tests/test_cli_similar_diff.py` pin the new count.
+
+### Tests
+- `tests/test_date_analyzer.py` — 34 tests: JDN sanity anchors, exact
+  Gregorian↔Hijri round-trip grids (1900–2050 / 1400–1450 AH), ±1-day
+  Umm al-Qura anchors, Hijri day-30 roll-over, year-unspecified and
+  invalid-day notes, version-number/IP false-positive guards, day-first +
+  two-digit-year pivots, offsets/raw invariants, empty-input determinism,
+  and the public export surface.
+- `tests/test_cli_dates.py` — 9 tests: human output, JSON payload, file
+  and stdin inputs, missing-file error path, help listing.
+
 ## [1.18.0] — 2026-12-08
 
 Comparison surface completion: every analyzer in the comparison family
