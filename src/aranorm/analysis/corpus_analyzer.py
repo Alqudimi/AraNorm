@@ -180,7 +180,7 @@ class CorpusAnalyzer:
     >>> analyzer = CorpusAnalyzer()
     >>> result = analyzer.analyze(["أنا سعيد اليوم", "هو يعمل بجد"])
     >>> result.corpus_stop_word_ratio
-    0.5
+    0.6667
     """
 
     def __init__(
@@ -414,9 +414,11 @@ class CorpusStopWordsBuilder:
 
     Example
     -------
-    >>> builder = CorpusStopWordsBuilder(min_doc_frequency=3)
+    >>> texts = ["الطالب في المدرسة", "الطالب في الصف", "المدرسة نظيفة"]
+    >>> builder = CorpusStopWordsBuilder(min_doc_frequency=2)
     >>> result = builder.build(texts)
-    >>> frozenset_of_new_stops = result.extracted_stop_words
+    >>> sorted(result.extracted_stop_words)
+    ['الطالب', 'المدرسة', 'في']
     """
 
     def __init__(
@@ -499,3 +501,15 @@ class CorpusStopWordsBuilder:
             vocabulary_size=len(df),
             threshold_used=threshold,
         )
+
+
+def analyze_corpus(texts: Iterable[str]) -> CorpusAnalysisResult:
+    """One-shot corpus statistics — module-level wrapper over :class:`CorpusAnalyzer`.
+
+    Example
+    -------
+    >>> result = analyze_corpus(["أنا سعيد اليوم", "هو يعمل بجد"])
+    >>> result.document_count, result.corpus_stop_word_ratio
+    (2, 0.6667)
+    """
+    return CorpusAnalyzer().analyze(texts)

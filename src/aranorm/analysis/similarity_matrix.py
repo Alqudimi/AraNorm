@@ -183,3 +183,17 @@ _VALID_SCORE_KEYS = {
     "content_cosine",
     "overall_similarity",
 }
+
+
+def analyze_similarity_matrix(texts: Iterable[str]) -> SimilarityMatrixResult:
+    """One-shot pairwise similarity — module-level wrapper over :class:`TextSimilarityMatrix`.
+
+    Example
+    -------
+    >>> result = analyze_similarity_matrix(["نص واحد", "نص واحد آخر", "مختلف تماما"])
+    >>> result.text_count, result.pair_count
+    (3, 3)
+    >>> result.closest[0].index_a, result.closest[0].index_b, result.closest[0].similarity
+    (0, 1, 0.6369)
+    """
+    return TextSimilarityMatrix().analyze(texts)

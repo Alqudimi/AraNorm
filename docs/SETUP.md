@@ -13,7 +13,7 @@ A deeper version of the README quick start, covering edge cases and alternative 
 
 ```bash
 pip install aranorm
-aranorm version          # → aranorm 1.19.0
+aranorm version          # → aranorm 1.20.0
 ```
 
 ## Development Setup (contributors)
@@ -35,7 +35,7 @@ python -m pip install -e ".[dev]"
 flake8 src tests
 mypy src
 black --check src tests --line-length=120
-pytest -q                      # 2,488 tests, ~43s
+pytest -q                      # 2,525 tests, ~43s
 ```
 
 There is **no** `requirements.txt` by design: the packaging metadata in `pyproject.toml` is the single source of truth. The extras are:
@@ -68,7 +68,7 @@ export HTTPS_PROXY=http://proxy:port
 ## Verification
 
 ```bash
-aranorm version       # → aranorm 1.19.0
+aranorm version       # → aranorm 1.20.0
 echo "أَهلاً بكم" | aranorm normalize --preset standard    # → اهلا بكم
 ```
 

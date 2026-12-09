@@ -4,7 +4,7 @@ AraNorm ships **three real, documented interfaces** on the same normalization en
 
 | Interface | Entry point | Reference |
 |---|---|---|
-| **Python API** | `import aranorm` — 90 top-level public exports + 148 names in `aranorm.analysis` | [api.md](api.md) (complete, 800+ lines) |
+| **Python API** | `import aranorm` — 90 top-level public exports + 163 names in `aranorm.analysis` | [api.md](api.md) (complete, 800+ lines) |
 | **CLI** | `aranorm <command>` — 50 sub-commands (or `python -m aranorm.cli <command>`) | [cli.md](cli.md) |
 | **HTTP server** | `aranorm serve` — `/v1/normalize`, `/v1/batch`, opt-in `/v1/stream`, `/health/live`, `/health/ready` | [server.md](server.md) |
 
@@ -31,7 +31,7 @@ print(AraNormLemmatizer().lemmatize("المدارس"))   # 'مدرسة'
 print(AraNormLightStemmer().stem("والمدارس"))     # 'مدارس'
 ```
 
-Analysis (27 analyzer engines + 19 one-shot `analyze_*` helpers in `aranorm.analysis`):
+Analysis (27 analyzer engines + 33 one-shot `analyze_*` helpers in `aranorm.analysis`):
 
 ```python
 from aranorm.analysis import SentimentAnalyzer, analyze_wordplay
@@ -41,7 +41,7 @@ print(analyze_wordplay("العلم يبني صاحبه، والعمل يرفع �
 # [('العلم', 'والعمل')]
 ```
 
-All outputs above were executed against AraNorm 1.19.0. The complete typed surface — pipeline, processors, analyzers, batch retry, streaming sessions, snapshots, specs, exceptions — is documented symbol-by-symbol in [api.md](api.md).
+All outputs above were executed against AraNorm 1.20.0. The complete typed surface — pipeline, processors, analyzers, batch retry, streaming sessions, snapshots, specs, exceptions — is documented symbol-by-symbol in [api.md](api.md).
 
 ## HTTP server — quick start
 

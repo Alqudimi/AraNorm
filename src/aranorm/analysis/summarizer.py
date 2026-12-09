@@ -18,10 +18,12 @@ Example
 >>> from aranorm.analysis.summarizer import ArabicTextSummarizer
 >>>
 >>> summarizer = ArabicTextSummarizer(ratio=0.3)
->>> text = "..."  # long Arabic article
+>>> text = "العلم نور. يفتح العقل أبواب الفهم. والعمل ثمرة العلم. من جد وجد. ومن زرع حصد. النجاح يحتاج صبراً."
 >>> summary = summarizer.summarize(text)
 >>> print(summary.summary_text)
+العلم نور. يفتح العقل أبواب الفهم.
 >>> print(f"Compressed {summary.compression_ratio:.0%}")
+Compressed 33%
 """
 
 from __future__ import annotations
@@ -157,8 +159,10 @@ class ArabicTextSummarizer:
     Example
     -------
     >>> s = ArabicTextSummarizer(max_sentences=3)
-    >>> result = s.summarize(long_arabic_text)
+    >>> text = "العلم نور. يفتح العقل أبواب الفهم. والعمل ثمرة العلم. من جد وجد. ومن زرع حصد. النجاح يحتاج صبراً."
+    >>> result = s.summarize(text)
     >>> print(result.summary_text)
+    العلم نور. يفتح العقل أبواب الفهم. والعمل ثمرة العلم.
     """
 
     def __init__(
@@ -315,3 +319,16 @@ class ArabicTextSummarizer:
             compression_ratio=compression,
             top_keywords=keywords,
         )
+
+
+def analyze_summary(text: str) -> SummaryResult:
+    """One-shot extractive summarization — module-level wrapper over :class:`ArabicTextSummarizer`.
+
+    Example
+    -------
+    >>> text = ("العلم نور. يفتح العقل أبواب الفهم. والعمل ثمرة العلم. "
+    ...         "من جد وجد. ومن زرع حصد. النجاح يحتاج صبراً. الصبر مفتاح الفرج.")
+    >>> analyze_summary(text).summary_text
+    'العلم نور. يفتح العقل أبواب الفهم.'
+    """
+    return ArabicTextSummarizer().summarize(text)

@@ -30,7 +30,7 @@ Production-grade Arabic text normalization: MSA, dialects, Arabizi, 45+ analyzer
 
 ## نظرة عامة
 
-**AraNorm** مكتبة بايثون بجودة إنتاجية لتوحيد النصوص العربية وتحليلها — صفر تبعيات إلزامية في وقت التشغيل، ومدعومة بـ 2,488 اختباراً ناجحاً، ومنشورة على [PyPI](https://pypi.org/project/aranorm/).
+**AraNorm** مكتبة بايثون بجودة إنتاجية لتوحيد النصوص العربية وتحليلها — صفر تبعيات إلزامية في وقت التشغيل، ومدعومة بـ 2,525 اختباراً ناجحاً، ومنشورة على [PyPI](https://pypi.org/project/aranorm/).
 
 **AraNorm** أحد مشاريع مجموعة [Alqudimi](https://github.com/Alqudimi?tab=repositories) — ذكاء اصطناعي، معالجة لغة عربية، أدوات مطورين. هذا المستودع مكتبة (library) في مجال **arabic-nlp**.
 
@@ -43,7 +43,7 @@ Production-grade Arabic text normalization: MSA, dialects, Arabizi, 45+ analyzer
 - **تحويل العربيزي** (2alb → قلب) وتحديد اللهجة (EGY/GLF/LEV/IRQ/NOR/TUN/YEM/MSA) والتحويل إلى CODA أو فصحى
 - **الإشتقاق والتجذيع**: وحدتا `lemmatization` و`stemming` مع ظهورات مدمجة وظرفية (Alma، CAMeL Tools، Farasa، Tashaphyne، ARLSTem)
 - **واجهة سطر من 50 أمراً** + خادم HTTP مدمج (`aranorm serve`)
-- **2,488 اختباراً ناجحاً** · مصفوفة CI على بايثون 3.9 حتى 3.13 · ترخيص MIT
+- **2,525 اختباراً ناجحاً** · مصفوفة CI على بايثون 3.9 حتى 3.13 · ترخيص MIT
 
 ## كيف يعمل
 
@@ -104,7 +104,7 @@ aranorm serve --port 8765
 | المسار | الغرض |
 |---|---|
 | `src/aranorm/` | المكتبة: خط المعالجة، المعالجات، المحللات، الإشتقاق والتجذيع، الخادم |
-| `tests/` | 2,488 اختباراً ناجحاً |
+| `tests/` | 2,525 اختباراً ناجحاً |
 | `docs/` | التوثيق الكامل ثنائي اللغة (40 دليلاً إنجليزياً + 40 عربياً بمرآة 1:1) |
 | `llms.txt` / `llms-full.txt` | فهرس ونص كامل مخصصان لأدوات الذكاء الاصطناعي |
 
@@ -129,13 +129,14 @@ aranorm serve --port 8765
 | الدليل | الغرض |
 |---|---|
 | [docs/getting-started.md](docs/getting-started.md) | البدء التفصيلي |
-| [docs/api.md](docs/api.md) | المرجع البرمجي الكامل (90 تصديراً + 148 اسماً في analysis) |
+| [docs/api.md](docs/api.md) | المرجع البرمجي الكامل (90 تصديراً + 163 اسماً في analysis) |
 | [docs/cli.md](docs/cli.md) | مرجع 50 أمراً بكل الخيارات |
 | [docs/processors-reference.md](docs/processors-reference.md) | مرجع 43 فئة معالج |
-| [docs/analysis.md](docs/analysis.md) | دليل أدوات التحليل (27 محركاً + 19 دالة فورية) |
+| [docs/analysis.md](docs/analysis.md) | دليل أدوات التحليل (27 محركاً + 33 دالة فورية) |
+| [docs/one-shots.md](docs/one-shots.md) | المرجع السريع لدوال `analyze_*` الـ 33 بمخرجات متحقَّق منها |
 | [docs/lemmatization-stemming.md](docs/lemmatization-stemming.md) | الإشتقاق والتجذيع |
 | [docs/server.md](docs/server.md) | خادم HTTP |
-| [docs/index.md](docs/index.md) | فهرس كل الأدلة (33 دليلاً عميقاً + 6 أدلة بدء + نظيرها العربي) |
+| [docs/index.md](docs/index.md) | فهرس كل الأدلة (34 دليلاً عميقاً + 6 أدلة بدء + نظيرها العربي) |
 
 ## المساهمة
 

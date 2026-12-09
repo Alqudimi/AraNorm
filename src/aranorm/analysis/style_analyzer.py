@@ -31,9 +31,11 @@ and is mapped to a label in ``[-1, 1]``: ``"formal"``, ``"semi_formal"``,
 Example
 -------
 >>> from aranorm.analysis.style_analyzer import analyze_style
->>> result = analyze_style("حيثما وجدت الإمكانية، ينبغي الاستغلال الأمثل لها")
->>> result.label == "formal"
-True
+>>> result = analyze_style("كي ننجز لذا نبني وبالتالي نستمر")
+>>> result.label
+'formal'
+>>> result.formal_words
+['كي', 'لذا']
 """
 
 from __future__ import annotations

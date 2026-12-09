@@ -1,6 +1,6 @@
 # Analysis Toolkit — The Complete Guide
 
-**AraNorm v1.19.0** · 45+ analyzers · 100% dependency-free · MSA + dialects
+**AraNorm v1.20.0** · 45+ analyzers · 100% dependency-free · MSA + dialects
 
 The `aranorm.analysis` package is AraNorm's measurement layer. While the
 [processors](processors.md) and the [stop-words system](stopwords.md) *change*
@@ -1335,7 +1335,10 @@ Every analyzer class, result dataclass and one-shot `analyze_<axis>` function
 is re-exported from the `aranorm.analysis` namespace — one import path for the
 whole family (the deep per-module path such as
 `from aranorm.analysis.contrast_analyzer import ContrastAnalyzer` also works).
-Or run them all at once via `profile_text` (§11).
+Since v1.20.0 the **complete one-shot surface is 33 `analyze_*` functions —
+every engine has one**; the full cheat sheet with verified outputs lives in
+[one-shots.md](one-shots.md). Or run them all at once via `analyze_profile`
+(§11).
 
 ### 10.1 RhetoricalQuestionAnalyzer
 
@@ -1577,7 +1580,8 @@ limits the run to a subset (default: all 22); `topic_fields` restricts the
 topics axis to specific topics.
 
 **Methods:** `profile(text) -> ProfilerResult`, `profile_batch(texts)`,
-shortcut `profile_text(text)`.
+shortcut `profile_text(text)` (or its `analyze_*`-convention twin
+`analyze_profile(text)`).
 
 **`ProfilerResult` fields:** `text`, `axes` (`{axis_name: dict}` — each
 value is the underlying result's `to_dict()`), `insights` — each a
@@ -1618,6 +1622,14 @@ not dicts), custom thresholds, or maximum speed on a single axis.
 ---
 
 ## 12. Choosing the right analyzer
+
+> **One-shot cheat sheet.** Every engine above has a module-level `analyze_*`
+> wrapper — 33 in total as of v1.20.0 (the 19 originals + `analyze_sentiment`,
+> `analyze_entities`, `analyze_idioms`, `analyze_pronoun`, `analyze_keywords`,
+> `analyze_topics`, `analyze_readability`, `analyze_summary`,
+> `analyze_word_frequency`, `analyze_profile`, `analyze_corpus`,
+> `analyze_similarity`, `analyze_similarity_matrix`, `analyze_diff` added in
+> 1.20.0). See [one-shots.md](one-shots.md) for the complete verified table.
 
 | Use case | Start with | Also consider |
 |---|---|---|

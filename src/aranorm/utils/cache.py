@@ -53,6 +53,9 @@ class NormalizationCache:
 
     Example
     -------
+    >>> from aranorm import ArabicNormalizationPipeline
+    >>> from aranorm.utils.cache import NormalizationCache
+    >>> pipeline = ArabicNormalizationPipeline.from_preset("light")
     >>> cache = NormalizationCache(pipeline, maxsize=1000)
     >>> r = cache.process("مرحباً بكم")
     >>> print(cache.stats())

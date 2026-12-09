@@ -248,3 +248,17 @@ class PronounAnalyzer:
             "pronoun_ratio": (tokens_with_pronouns / total_tokens) if total_tokens else 0.0,
             "by_role": by_role,
         }
+
+
+def analyze_pronoun(token: str) -> PronounAnalysisResult:
+    """One-shot clitic decomposition — module-level wrapper over :class:`PronounAnalyzer`.
+
+    Example
+    -------
+    >>> result = analyze_pronoun("كتابهم")
+    >>> [(s.text, s.role) for s in result.segments]
+    [('كتاب', 'stem'), ('هم', 'suffix')]
+    >>> result.stem
+    'كتاب'
+    """
+    return PronounAnalyzer().analyze(token)

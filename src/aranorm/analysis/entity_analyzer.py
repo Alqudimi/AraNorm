@@ -596,3 +596,15 @@ class EntityAnalyzer:
 
     def analyze_batch(self, texts: List[str]) -> List[EntityAnalysisResult]:
         return [self.analyze(text) for text in texts]
+
+
+def analyze_entities(text: str) -> EntityAnalysisResult:
+    """One-shot entity extraction — module-level wrapper over :class:`EntityAnalyzer`.
+
+    Example
+    -------
+    >>> result = analyze_entities("التقى الدكتور أحمد علي بسميرة في القاهرة صباح أمس")
+    >>> [(s.text, s.entity_type) for s in result.entities]
+    [('أحمد علي بسميرة', 'person'), ('القاهرة', 'location')]
+    """
+    return EntityAnalyzer().analyze(text)

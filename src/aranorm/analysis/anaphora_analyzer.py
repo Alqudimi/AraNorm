@@ -42,7 +42,9 @@ Example
 -------
 >>> from aranorm.analysis.anaphora_analyzer import analyze_anaphora
 >>> result = analyze_anaphora("جاء الرجل. هو يمشي بسرعة. كتابه مفيد.")
->>> result.independent_pronouns
+>>> result.independent_pronouns[0].text
+'هو'
+>>> len(result.independent_pronouns)
 1
 """
 

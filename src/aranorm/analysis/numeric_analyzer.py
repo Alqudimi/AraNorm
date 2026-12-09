@@ -38,7 +38,9 @@ Example
 -------
 >>> from aranorm.analysis.numeric_analyzer import analyze_numeric
 >>> result = analyze_numeric("حققنا نمواً بنسبة 25% أي ٢٥ بالمئة")
->>> result.percentage_count == 2
+>>> result.percentage_count
+1
+>>> result.digit_system_mix
 True
 """
 

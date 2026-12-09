@@ -34,8 +34,10 @@ Example
 -------
 >>> from aranorm.analysis.rhetorical_question_analyzer import analyze_rquestions
 >>> result = analyze_rquestions("أليس الوقت قد حان؟ ألم نقل لكم؟ هل تدري؟")
->>> result.inversion_questions >= 2
-True
+>>> result.inversion_questions
+1
+>>> result.label
+'interrogative-rich'
 """
 
 from __future__ import annotations

@@ -3,9 +3,9 @@
 **AraNorm** — Production-grade Arabic text normalization for MSA, dialects, Arabizi, and social media.
 **أرَنورم** — مكتبة احترافية لتطبيع النصوص العربية: الفصحى، اللهجات، العربيزي، ووسائل التواصل.
 
-Version 1.19.0 · Python 3.9 – 3.13 · MIT License · 33 deep guides + 6 starter guides, mirrored 1:1 in Arabic
+Version 1.20.0 · Python 3.9 – 3.13 · MIT License · 34 deep guides + 6 starter guides, mirrored 1:1 in Arabic
 
-> **بالعربية؟** التوثيق الكامل بالعربية (39 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
+> **بالعربية؟** التوثيق الكامل بالعربية (40 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
 
 ---
 
@@ -29,7 +29,8 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 | أريد مرجعاً معمّقاً لكل معالج | Want a deep per-processor reference | **[Processors Reference](processors-reference.md)** | 43 classes, verified examples, edge cases |
 | أعمل على الكلمات الوقفية | Working with stop words | **[Stop Words](stopwords.md)** | Modes, scopes, dialects, domains |
 | أتعامل مع اللهجات والعربيزي | Handling dialects & Arabizi | **[Dialects](dialects.md)** + **[Arabizi](arabizi.md)** | ID, codafication, transliteration |
-| أحلل نصوصاً | Analyzing text | **[Analysis Toolkit](analysis.md)** | 45+ analyzers |
+| أحلل نصوصاً | Analyzing text | **[Analysis Toolkit](analysis.md)** | 27 engines + 33 one-shot functions |
+| أريد جدول دوال تحليل سريع | Want a one-shot cheat sheet | **[One-shot Functions](one-shots.md)** | All 33 `analyze_*` with verified outputs |
 | أُرجِّع الكلمات (lemma) أو أقطّعها (stem) | Lemmatizing or stemming words | **[Lemmatization & Stemming](lemmatization-stemming.md)** | builtin + 6 optional backends |
 | أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 50 commands |
 | أنشر خدمة HTTP | Serving HTTP | **[Server](server.md)** + **[Deployment](deployment.md)** | Endpoints + production ops |
@@ -42,7 +43,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 
 ---
 
-## الدليل الكامل | Full guide list (31)
+## الدليل الكامل | Full guide list (40)
 
 ### البدء | Getting started
 
@@ -58,7 +59,8 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 - **[Dialects & Codafication](dialects.md)** — 10 مناطق، تحديد اللهجة، التقنين، التحويل للفصحى / 10 regions, ID, CODA/MSA targets
 - **[Arabizi](arabizi.md)** — جداول التحويل الحقيقية، اختصارات الدردشة / Real mapping tables, chat abbreviations
 - **[Lemmatization & Stemming](lemmatization-stemming.md)** — lemma وstem بلا تبعيات + خلفيات Alma/SinaTools وCAMeL Tools وFarasa وTashaphyne وARLSTem / built-in lemma+stem plus dictionary backends
-- **[Analysis Toolkit](analysis.md)** — 45+ محللاً: الجودة، المشاعر، المقروئية، الترابط، البلاغة / 45+ analyzers
+- **[Analysis Toolkit](analysis.md)** — 27 محركاً + 33 دالة فورية: الجودة، المشاعر، المقروئية، الترابط، البلاغة / 27 engines + 33 one-shot functions
+- **[One-shot Functions](one-shots.md)** — المرجع السريع الكامل لكل `analyze_*` بمخرجات متحقَّق منها / complete cheat sheet for all 33 `analyze_*` with verified outputs
 - **[Dates](dates.md)** — التواريخ الهجرية والميلادية مع تحويل ISO وثنائي الاتجاه / Hijri+Gregorian calendar dates with two-way ISO conversion
 
 ### الواجهات والأدوات | Interfaces & tools
@@ -92,7 +94,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 ### للمساهمين | For contributors
 
 - **[Development Guide](development.md)** — بيئة التطوير، إضافة المعالجات والأوامر، عملية الإصدار / Dev env, extending, releases
-- **[Testing Guide](testing.md)** — 2,488 اختبار وكيفية كتابة اختبارات جديدة / The suite & conventions
+- **[Testing Guide](testing.md)** — 2,525 اختبار وكيفية كتابة اختبارات جديدة / The suite & conventions
 - **[Style Guide](style-guide.md)** — معايير الكود والتوثيق / Code & documentation standards
 - [CONTRIBUTING.md](../CONTRIBUTING.md) — كيف تساهم / How to contribute
 - [SECURITY.md](../SECURITY.md) — الإبلاغ عن الثغرات / Reporting vulnerabilities
@@ -104,7 +106,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 جميع الأدلة أعلاه مترجمة بالكامل إلى العربية بنفس البنية والأمثلة:
 Every guide above has a complete Arabic mirror with identical structure and code samples:
 
-**[الفهرس العربي الكامل — docs/ar/](ar/index.md)** (33 دليلاً + الفهرس)
+**[الفهرس العربي الكامل — docs/ar/](ar/index.md)** (34 دليلاً + الفهرس)
 
 ---
 
@@ -130,7 +132,7 @@ From messy Arabic text           to clean unified text + rich signals
 - **45+ محللاً** | 45+ analyzers — من المشاعر إلى البلاغة العربية / from sentiment to Arabic rhetoric
 - **8 لهجات** | 8 dialects — كلمات وقفية محلية لكل لهجة / per-dialect stop-word lists
 - **50 أمر CLI** | 50 CLI commands
-- **اختبارات** | Tests — 2,488 اختباراً ناجحاً / 2,488 passing tests
+- **اختبارات** | Tests — 2,525 اختباراً ناجحاً / 2,525 passing tests
 
 ## الروابط | Links
 

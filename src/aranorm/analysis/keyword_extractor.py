@@ -78,7 +78,7 @@ class KeywordExtractor:
     >>> extractor = KeywordExtractor(top_n=5)
     >>> result = extractor.extract("الاقتصاد العالمي يشهد تحولات جذرية في ظل الأزمات")
     >>> result.top_keywords
-    ['الاقتصاد', 'تحولات', 'جذرية', 'الأزمات', 'العالمي']
+    ['الاقتصاد', 'تحولات', 'جذرية', 'الأزمات', 'يشهد']
     """
 
     def __init__(
@@ -183,3 +183,15 @@ class KeywordExtractor:
             for w in words:
                 df[w] = df.get(w, 0) + 1
         return {w: math.log((n_docs + 1) / (count + 1)) + 1 for w, count in df.items()}
+
+
+def analyze_keywords(text: str) -> KeywordResult:
+    """One-shot keyword extraction — module-level wrapper over :class:`KeywordExtractor`.
+
+    Example
+    -------
+    >>> result = analyze_keywords("الطاقة الشمسية مصدر مهم للطاقة النظيفة والطاقة المتجددة")
+    >>> result.keywords[0]
+    ('الطاقة', 0.625)
+    """
+    return KeywordExtractor().extract(text)

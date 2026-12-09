@@ -1,26 +1,33 @@
 """AraNorm text analysis utilities built on top of the stop-words system."""
 
-from aranorm.analysis.corpus_analyzer import CorpusAnalyzer, CorpusStopWordsBuilder
-from aranorm.analysis.keyword_extractor import KeywordExtractor, KeywordResult
-from aranorm.analysis.readability import ArabicReadabilityAnalyzer, ReadabilityResult
-from aranorm.analysis.sentiment_analyzer import SentimentAnalyzer, SentimentResult
-from aranorm.analysis.summarizer import ArabicTextSummarizer, SummaryResult
+from aranorm.analysis.corpus_analyzer import (
+    CorpusAnalyzer,
+    CorpusAnalysisResult,
+    CorpusStopWordsBuilder,
+    analyze_corpus,
+)
+from aranorm.analysis.keyword_extractor import KeywordExtractor, KeywordResult, analyze_keywords
+from aranorm.analysis.readability import ArabicReadabilityAnalyzer, ReadabilityResult, analyze_readability
+from aranorm.analysis.sentiment_analyzer import SentimentAnalyzer, SentimentResult, analyze_sentiment
+from aranorm.analysis.summarizer import ArabicTextSummarizer, SummaryResult, analyze_summary
 from aranorm.analysis.text_analyzer import TextAnalyzer, TextAnalysisResult
 from aranorm.analysis.similarity_matrix import (
     ClosestPair,
     SimilarityMatrixResult,
     TextSimilarityMatrix,
+    analyze_similarity_matrix,
 )
-from aranorm.analysis.text_comparator import TextComparator, SimilarityResult
-from aranorm.analysis.text_diff_report import DiffToken, TextDiffReport, TextDiffResult
-from aranorm.analysis.entity_analyzer import EntityAnalyzer, EntityAnalysisResult, EntitySpan
-from aranorm.analysis.topic_classifier import TopicClassifier, TopicClassificationResult, TopicScore
-from aranorm.analysis.pronoun_analyzer import CliticSegment, PronounAnalyzer, PronounAnalysisResult
-from aranorm.analysis.idiom_analyzer import IdiomAnalyzer, IdiomAnalysisResult, IdiomSpan
+from aranorm.analysis.text_comparator import TextComparator, SimilarityResult, analyze_similarity
+from aranorm.analysis.text_diff_report import DiffToken, TextDiffReport, TextDiffResult, analyze_diff
+from aranorm.analysis.entity_analyzer import EntityAnalyzer, EntityAnalysisResult, EntitySpan, analyze_entities
+from aranorm.analysis.topic_classifier import TopicClassifier, TopicClassificationResult, TopicScore, analyze_topics
+from aranorm.analysis.pronoun_analyzer import CliticSegment, PronounAnalyzer, PronounAnalysisResult, analyze_pronoun
+from aranorm.analysis.idiom_analyzer import IdiomAnalyzer, IdiomAnalysisResult, IdiomSpan, analyze_idioms
 from aranorm.analysis.word_frequency import (
     FrequencyEntry,
     WordFrequencyProfiler,
     WordFrequencyResult,
+    analyze_word_frequency,
 )
 from aranorm.analysis.coherence_score import (
     CoherenceAnalyzer,
@@ -44,6 +51,7 @@ from aranorm.analysis.profiler import (
     AnalysisProfiler,
     ProfilerInsight,
     ProfilerResult,
+    analyze_profile,
     profile_text,
 )
 from aranorm.analysis.anaphora_analyzer import (
@@ -149,49 +157,63 @@ __all__ = [
     # Sentiment
     "SentimentAnalyzer",
     "SentimentResult",
+    "analyze_sentiment",
     # Keywords
     "KeywordExtractor",
     "KeywordResult",
+    "analyze_keywords",
     # Comparison
     "TextComparator",
     "SimilarityResult",
+    "analyze_similarity",
     # Pairwise similarity
     "TextSimilarityMatrix",
     "SimilarityMatrixResult",
     "ClosestPair",
+    "analyze_similarity_matrix",
     # Diff reports
     "TextDiffReport",
     "TextDiffResult",
     "DiffToken",
+    "analyze_diff",
     # Corpus-level
     "CorpusAnalyzer",
+    "CorpusAnalysisResult",
     "CorpusStopWordsBuilder",
+    "analyze_corpus",
     # Readability
     "ArabicReadabilityAnalyzer",
     "ReadabilityResult",
+    "analyze_readability",
     # Summarization
     "ArabicTextSummarizer",
     "SummaryResult",
+    "analyze_summary",
     # Named-entity analysis
     "EntityAnalyzer",
     "EntityAnalysisResult",
     "EntitySpan",
+    "analyze_entities",
     # Topic classification
     "TopicClassifier",
     "TopicClassificationResult",
     "TopicScore",
+    "analyze_topics",
     # Pronoun / clitic decomposition
     "PronounAnalyzer",
     "PronounAnalysisResult",
     "CliticSegment",
+    "analyze_pronoun",
     # Idiom detection
     "IdiomAnalyzer",
     "IdiomAnalysisResult",
     "IdiomSpan",
+    "analyze_idioms",
     # Word frequency profiling
     "WordFrequencyProfiler",
     "WordFrequencyResult",
     "FrequencyEntry",
+    "analyze_word_frequency",
     # Coherence scoring
     "CoherenceAnalyzer",
     "CoherenceScore",
@@ -211,6 +233,7 @@ __all__ = [
     "AnalysisProfiler",
     "ProfilerResult",
     "ProfilerInsight",
+    "analyze_profile",
     "profile_text",
     # Anaphora / cohesion
     "AnaphoraAnalyzer",

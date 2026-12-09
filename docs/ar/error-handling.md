@@ -516,7 +516,7 @@ Error: invalid PipelineSpec: Invalid PipelineSpec JSON: Expecting value         
 Error: invalid PipelineSpec: Cannot inspect PipelineSpec file: [Errno 2] No such file or directory: '/nonexistent.json'   # خروج 1
 ```
 
-أخطاء الاستخدام تطبع كتلة الاستخدام الكاملة من argparse أولاً، ثم الشكوى المحددة (`invalid choice: 'bogus'`، `the following arguments are required: --file/-f`، `unrecognized arguments: --analyzer`). تذكّر أن `version` **أمر فرعي** (`aranorm version` يطبع `aranorm 1.19.0`) وليس خيار `--version`. في السكربتات، تفرّع على شيفرات الخروج — نص stderr للبشر وقد يتغير بين الإصدارات الصغرى:
+أخطاء الاستخدام تطبع كتلة الاستخدام الكاملة من argparse أولاً، ثم الشكوى المحددة (`invalid choice: 'bogus'`، `the following arguments are required: --file/-f`، `unrecognized arguments: --analyzer`). تذكّر أن `version` **أمر فرعي** (`aranorm version` يطبع `aranorm 1.20.0`) وليس خيار `--version`. في السكربتات، تفرّع على شيفرات الخروج — نص stderr للبشر وقد يتغير بين الإصدارات الصغرى:
 
 ```bash
 if ! aranorm batch --file "$INPUT" --output "$OUT"; then

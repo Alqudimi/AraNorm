@@ -8,9 +8,9 @@
 
 AraNorm **خط معالجة تطبيع قابل للتركيب** مع طبقة تحليل فوقه:
 
-1. **نواة خط المعالجة** — النص الخام يمر بمراحل مرتبة (يونيكود ← إملاء ← لهجات/عربيزي ← كلمات وقف). الإعداد المسبق `standard` يطبّق 14 خطوة: `remove_html_tags`، `remove_urls`، `remove_emails`، `normalize_whitespace`، `normalize_unicode`، `normalize_ligatures`، `normalize_alef`، `normalize_alef_maqsura`، `normalize_hamza`، `normalize_diacritics`، `normalize_tatweel`، `normalize_digits`، `normalize_punctuation`، `fix_spacing` (مُتحقَّق من المخرج فعلياً على 1.19.0 عبر `result.applied_steps`).
+1. **نواة خط المعالجة** — النص الخام يمر بمراحل مرتبة (يونيكود ← إملاء ← لهجات/عربيزي ← كلمات وقف). الإعداد المسبق `standard` يطبّق 14 خطوة: `remove_html_tags`، `remove_urls`، `remove_emails`، `normalize_whitespace`، `normalize_unicode`، `normalize_ligatures`، `normalize_alef`، `normalize_alef_maqsura`، `normalize_hamza`، `normalize_diacritics`، `normalize_tatweel`، `normalize_digits`، `normalize_punctuation`، `fix_spacing` (مُتحقَّق من المخرج فعلياً على 1.20.0 عبر `result.applied_steps`).
 2. **المعالجات** — 41 معالجاً فعلياً (+ فئتا أساس قابلتان للوراثة: `TextProcessor` و`RegexProcessor`)، كل منها قابل للاختبار مستقلاً وموثّق.
-3. **طبقة التحليل** — 27 محرك محلل + 19 دالة تحليل فورية `analyze_*` فوق النص الموحَّد (مشاعر، لهجات، مقروئية، جودة، كلمات مفتاحية، كيانات، بلاغة…)؛ 148 اسماً عاماً في `aranorm.analysis`.
+3. **طبقة التحليل** — 27 محرك محلل + 33 دالة تحليل فورية `analyze_*` فوق النص الموحَّد (مشاعر، لهجات، مقروئية، جودة، كلمات مفتاحية، كيانات، بلاغة…)؛ 163 اسماً عاماً في `aranorm.analysis`.
 4. **الإشتقاق والتجذيع** — سجل خلفيات: مدمجة (بلا اعتماديات) إضافة إلى Alma/SinaTools وCAMeL Tools وFarasa وTashaphyne وARLSTem/ARLSTem2 اختيارياً.
 5. **ثلاثة أسطح خدمة فوق المحرك نفسه** — واجهة بايثون (`import aranorm`)، وواجهة سطر من 50 أمراً (`aranorm …`)، وخادم HTTP (`aranorm serve`).
 
@@ -30,7 +30,7 @@ AraNorm **خط معالجة تطبيع قابل للتركيب** مع طبقة �
 | `src/aranorm/lemmatization.py` / `stemming.py` | سجلات الخلفيات + المشتق والجذّاع المدمجان |
 | `src/aranorm/server.py` | خدمة HTTP بلا اعتماديات |
 | `src/aranorm/data/` | القواميس: كلمات وقف (شاملة + لهجات)، جداول العربيزي |
-| `tests/` | 2,488 اختباراً ناجحاً |
+| `tests/` | 2,525 اختباراً ناجحاً |
 | `docs/` | مجموعة الأدلة العميقة ثنائية اللغة (40 إنجليزياً + 40 عربياً بمرآة 1:1) + المجموعة الافتتاحية (GUIDE/API/FAQ/…) |
 | `llms.txt` / `llms-full.txt` | فهرس منتقى + نص مسطّح لوكلاء الذكاء الاصطناعي |
 
@@ -54,7 +54,7 @@ ArabicNormalizationPipeline (إعداد مسبق أو إعدادات أو موا
    ▼
 NormalizationResult (normalized_text + applied_steps + معلومات اللهجة)
    │
-   ├── طبقة التحليل (27 محركاً + 19 دالة فورية) ← نتائج موصوفة الأنواع
+   ├── طبقة التحليل (27 محركاً + 33 دالة فورية) ← نتائج موصوفة الأنواع
    ├── خلفيات الإشتقاق/التجذيع ← LemmaResult / صيغ الجذع
    └── سطح CLI أو HTTP ← مخرج طرفية / استجابة JSON
 ```

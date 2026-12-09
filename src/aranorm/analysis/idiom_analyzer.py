@@ -242,3 +242,17 @@ class IdiomAnalyzer:
             for i in range(span.start, span.end):
                 covered.add(i)
         return covered
+
+
+def analyze_idioms(text: str) -> IdiomAnalysisResult:
+    """One-shot idiom detection — module-level wrapper over :class:`IdiomAnalyzer`.
+
+    Example
+    -------
+    >>> result = analyze_idioms("إن شاء الله سافر غداً على أي حال")
+    >>> [(s.canonical, s.category) for s in result.idioms]
+    [('إن شاء الله', 'دعاء'), ('على أي حال', 'استدراك')]
+    >>> result.idiom_count
+    2
+    """
+    return IdiomAnalyzer().analyze(text)

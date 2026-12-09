@@ -514,3 +514,18 @@ class TopicClassifier:
         for result in self.classify_batch(texts):
             counts[result.primary_topic] = counts.get(result.primary_topic, 0) + 1
         return counts
+
+
+def analyze_topics(text: str) -> TopicClassificationResult:
+    """One-shot topic classification — module-level wrapper over :class:`TopicClassifier`
+    (default lexicons, all built-in topics).
+
+    Example
+    -------
+    >>> result = analyze_topics("المحامي حضر جلسة المحكمة بعد الاطلاع على القانون")
+    >>> result.primary_topic
+    'legal'
+    >>> result.confidence
+    1.0
+    """
+    return TopicClassifier().classify(text)

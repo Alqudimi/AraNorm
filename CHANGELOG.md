@@ -7,27 +7,61 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Documentation
-- **Complete Arabic mirror of the starter set (docs/ar/):** new full Arabic
-  guides `docs/ar/GUIDE.md`, `docs/ar/API.md`, `docs/ar/ARCHITECTURE.md`,
-  `docs/ar/FAQ.md`, `docs/ar/SETUP.md`, `docs/ar/TROUBLESHOOTING.md` — every
-  English document now has a 1:1 Arabic counterpart (40 EN + 40 AR). Every
-  code example in the new guides was executed against the installed package
-  and shows real output.
-- `docs/GUIDE_AR.md` is now a redirect pointer to the canonical
-  `docs/ar/GUIDE.md` (single source of truth for the Arabic guide; no links
-  break).
-- **Fact consistency sweep across the whole doc set** (starter + deep guides,
-  EN + AR, README, README_AR, llms.txt), all measured on the installed 1.19.0:
-  CLI commands 47/49 → **50**; processors 48/43 → **41 implementations + 2
-  base classes**; analyzer engines 34 → **27** (plus 19 one-shot
-  `analyze_*` functions = 46 analysis entry points); `aranorm.analysis`
-  surface 110 → **114 names in `__all__` (148 public names incl. submodules)**; test count 2,300+/2,400+ → **2,488 passing**; universal stop words → **2,449**. Corrected the real
-  `python -m aranorm` error message in the troubleshooting guides and replaced
-  abbreviated CLI outputs with the real full outputs (lemmatize `--json`,
-  `sentiment`, `wordplay`).
-- Regenerated `llms-full.txt` and updated the `llms.txt` index (new Arabic
-  starter guides listed, header facts corrected).
+- (nothing yet)
+
+## [1.20.0] — 2026-12-10
+
+The one-shot analysis surface is now complete: every analyzer engine in
+`aranorm.analysis` has a module-level `analyze_*` convenience function, so a
+single import line covers the whole toolkit. The surface grows from 19 to
+**33 one-shot functions** (163 public names in `aranorm.analysis`), backed by
+37 new tests and a dedicated bilingual cheat-sheet guide.
+
+### Added
+- **14 new one-shot `analyze_*` functions** (all exported from
+  `aranorm.analysis`): `analyze_sentiment`, `analyze_entities`,
+  `analyze_idioms`, `analyze_pronoun` (single-token clitic decomposition),
+  `analyze_keywords`, `analyze_topics`, `analyze_readability`,
+  `analyze_summary`, `analyze_word_frequency`, `analyze_profile` (22-axis
+  profiler in the `analyze_*` convention; alias of `profile_text`),
+  `analyze_corpus`, `analyze_similarity` (two texts),
+  `analyze_similarity_matrix` (a collection), and `analyze_diff`
+  (token-level diff). Every wrapper follows the existing one-shot pattern:
+  construct the engine with defaults, delegate, return the engine's typed
+  result dataclass.
+- **`CorpusAnalysisResult` is now exported** from `aranorm.analysis` (it was
+  previously reachable only via the deep module path).
+- **New guide `docs/one-shots.md` + full Arabic mirror
+  `docs/ar/one-shots.md`** — the complete cheat sheet for all 33 one-shot
+  functions: quick-reference table (function → engine class → result type),
+  a dedicated section for each of the 14 newcomers with executable examples,
+  one executed example per legacy function, JSON-export notes and
+  pipeline-integration notes. Every documented output was executed against
+  the package.
+- **37 new tests** (`tests/test_analysis_one_shots.py`): surface-completeness
+  assertions (the `analyze_*` set is pinned so it cannot silently drift),
+  per-function behavioural checks with real outputs, `__all__` importability,
+  JSON round-trips and pipeline integration.
+
+### Fixed
+- **Documentation truthfulness audit of the analysis modules' docstring
+  examples.** 16 stale doctest examples that no longer matched the real
+  output were corrected (all verified by re-running `python -m doctest` over
+  `src/aranorm/analysis/*.py` + `utils/cache.py`): `SentimentAnalyzer`
+  (negation example now yields `neutral`, not the stale `negative`),
+  `KeywordExtractor` (5th keyword), `TextComparator` (`overall_similarity`
+  0.35 → 0.1), `CorpusAnalyzer` (`corpus_stop_word_ratio` 0.5 → 0.6667),
+  `CorpusStopWordsBuilder` (undefined doctest variables),
+  `ComplexityAnalyzer` (`max_word_length` 7 → 8 for «استفادوا»),
+  `EmotionAnalyzer` (joy example now matches the lexicon),
+  `NumericAnalyzer` (percentage/digit-mix example now matches the real
+  spans), `QuotationAnalyzer` (removed non-existent `angle_count` field),
+  `ReadabilityAnalyzer` (module + class examples now show real labels),
+  `StyleAnalyzer` (formal example now yields `formal`),
+  `TextAnalyzer` (`content_words` / `stop_words_ratio`), `Summarizer`
+  (undefined `long_arabic_text` variable), `RhetoricalQuestionAnalyzer`
+  (inversion count 2 → 1), `AnaphoraAnalyzer` (list-valued field),
+  `NormalizationCache` (real import path for the pipeline and cache).
 
 ## [1.19.0] — 2026-12-09
 

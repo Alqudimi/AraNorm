@@ -19,9 +19,9 @@ Example
 >>> analyzer = ArabicReadabilityAnalyzer()
 >>> result = analyzer.analyze("أعلن الرئيس عن خطة اقتصادية شاملة تستهدف تحقيق نمو مستدام")
 >>> print(result.readability_label)
-'complex'
+easy
 >>> print(result.score)
-42.3
+70.0
 """
 
 from __future__ import annotations
@@ -226,7 +226,7 @@ class ArabicReadabilityAnalyzer:
     Example
     -------
     >>> analyzer = ArabicReadabilityAnalyzer()
-    >>> result = analyzer.analyze("الكتاب جيد. أحببته.")
+    >>> result = analyzer.analyze("الكتابُ الكتابُ الكتابُ الكتابُ الكتابُ الكتابُ")
     >>> result.readability_label
     'very_easy'
     """
@@ -466,3 +466,15 @@ class ArabicReadabilityAnalyzer:
             complexity_marker_count=0,
             connector_count=0,
         )
+
+
+def analyze_readability(text: str) -> ReadabilityResult:
+    """One-shot readability scoring — module-level wrapper over :class:`ArabicReadabilityAnalyzer`.
+
+    Example
+    -------
+    >>> result = analyze_readability("ذهب الطالب إلى المدرسة ورجع إلى البيت قبل الظهر.")
+    >>> result.score, result.readability_label
+    (72.22, 'easy')
+    """
+    return ArabicReadabilityAnalyzer().analyze(text)

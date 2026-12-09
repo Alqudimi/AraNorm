@@ -183,3 +183,15 @@ class TextDiffReport:
         """
         instance = cls()
         return instance.diff(source, result.normalized_text)
+
+
+def analyze_diff(source: str, target: str) -> TextDiffResult:
+    """One-shot token-level diff — module-level wrapper over :class:`TextDiffReport`.
+
+    Example
+    -------
+    >>> result = analyze_diff("أنا سعيد", "أنا فرحان")
+    >>> (result.is_identical, result.changed_count, result.similarity_ratio)
+    (False, 1, 0.5)
+    """
+    return TextDiffReport().diff(source, target)

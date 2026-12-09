@@ -395,3 +395,19 @@ class AnalysisProfiler:
 def profile_text(text: str) -> ProfilerResult:
     """Module-level convenience wrapper over :class:`AnalysisProfiler`."""
     return AnalysisProfiler().profile(text)
+
+
+def analyze_profile(text: str) -> ProfilerResult:
+    """One-shot text profiling across all axes — module-level wrapper over
+    :class:`AnalysisProfiler`.  Alias of :func:`profile_text` with the
+    ``analyze_*`` naming convention.
+
+    Example
+    -------
+    >>> result = analyze_profile("شكراً لك على المساعدة السريعة. لكن هناك مشكلة صغيرة في التوقيت.")
+    >>> len(result.axes)
+    22
+    >>> result.axes["sentiment"]["label"]
+    'negative'
+    """
+    return AnalysisProfiler().profile(text)

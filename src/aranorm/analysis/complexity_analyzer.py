@@ -25,7 +25,7 @@ Example
 -------
 >>> from aranorm.analysis.complexity_analyzer import analyze_complexity
 >>> result = analyze_complexity('استفادوا')
->>> result.max_word_length == 7
+>>> result.max_word_length == 8
 True
 """
 

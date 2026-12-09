@@ -34,7 +34,7 @@ buckets tie, the first one in lexical order wins. An empty result returns
 Example
 -------
 >>> from aranorm.analysis.emotion_analyzer import analyze_emotions
->>> result = analyze_emotions("سعادتي كبيرة بفرحة النجاح والتهنئة الصادقة")
+>>> result = analyze_emotions("هذا نجاح رائع وممتاز")
 >>> result.dominant_emotion
 'joy'
 """

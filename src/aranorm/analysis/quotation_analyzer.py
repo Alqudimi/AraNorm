@@ -28,8 +28,8 @@ Example
 -------
 >>> from aranorm.analysis.quotation_analyzer import analyze_quotations
 >>> result = analyze_quotations('قال المدير: «سنحقق النمو المستهدف هذا العام»')
->>> result.angle_count == 1
-True
+>>> result.quotation_types["angle_quotes"]
+1
 >>> result.label
 'quoted'
 """

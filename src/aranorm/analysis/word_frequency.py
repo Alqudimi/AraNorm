@@ -251,3 +251,17 @@ class WordFrequencyProfiler:
         if denominator == 0:
             return None
         return -(n * sum_xy - sum_x * sum_y) / denominator
+
+
+def analyze_word_frequency(text: str) -> WordFrequencyResult:
+    """One-shot word-frequency profiling — module-level wrapper over :class:`WordFrequencyProfiler`.
+
+    Example
+    -------
+    >>> result = analyze_word_frequency("العلم نور والعلم حياة. العلم يرفع صاحبه.")
+    >>> result.frequency_table[0].word, result.frequency_table[0].count
+    ('العلم', 2)
+    >>> result.total_tokens
+    7
+    """
+    return WordFrequencyProfiler().profile(text)

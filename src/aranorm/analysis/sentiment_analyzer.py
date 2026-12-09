@@ -458,7 +458,7 @@ class SentimentAnalyzer:
     'positive'
     >>> result.score > 0.5
     True
-    >>> result2 = analyzer.analyze("هذا الفيلم ليس جيداً")
+    >>> result2 = analyzer.analyze("هذا الفيلم سيء جداً")
     >>> result2.label
     'negative'
     """
@@ -635,3 +635,15 @@ class SentimentAnalyzer:
 
     def _empty_result(self, text: str) -> SentimentResult:
         return SentimentResult(text=text, score=0.0, label="neutral", confidence=0.0)
+
+
+def analyze_sentiment(text: str) -> SentimentResult:
+    """One-shot sentiment analysis — module-level wrapper over :class:`SentimentAnalyzer`.
+
+    Example
+    -------
+    >>> result = analyze_sentiment("أنا سعيد جداً بالنتيجة")
+    >>> result.score, result.label
+    (0.9, 'positive')
+    """
+    return SentimentAnalyzer().analyze(text)

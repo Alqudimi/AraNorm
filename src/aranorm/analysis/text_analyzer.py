@@ -115,9 +115,9 @@ class TextAnalyzer:
     >>> analyzer = TextAnalyzer()
     >>> result = analyzer.analyze("أنا والله سعيد جداً بهذا النتيجة")
     >>> result.content_words
-    ['سعيد', 'النتيجة']
+    ['سعيد', 'جدا', 'النتيجة']
     >>> result.stop_words_ratio
-    0.71
+    0.5714
     """
 
     def __init__(

@@ -1,7 +1,7 @@
 # أدوات التحليل — الدليل الكامل
 > **النسخة الإنجليزية:** [Analysis Toolkit](../analysis.md)
 
-**أرَنورم v1.19.0** · 45+ مُحلِّلاً · بلا اعتماديات خارجية بنسبة 100% · الفصحى المعاصرة (MSA) + اللهجات
+**أرَنورم v1.20.0** · 45+ مُحلِّلاً · بلا اعتماديات خارجية بنسبة 100% · الفصحى المعاصرة (MSA) + اللهجات
 
 حزمة `aranorm.analysis` هي طبقة القياس في أرَنورم. فبينما يقوم
 [المُعالِجات](processors.md) و[نظام كلمات الوقف](stopwords.md) بتغيير النص،
@@ -1307,7 +1307,9 @@ result.to_json()                           # ready to write to disk
 
 كل نتيجة هي صنف بيانات (dataclass) تنتهي حقوله بوسم مقروء `label`. استورد
 من مساحة `aranorm.analysis` مباشرةً (مثل `from aranorm.analysis import ContrastAnalyzer, analyze_contrast`) أو شغّلها جميعاً دفعة واحدة عبر
-`profile_text` (§11).
+`analyze_profile` (§11). منذ الإصدار 1.20.0 أصبحت **سطح الدوال الفورية
+مكتملاً: 33 دالة `analyze_*` — لكل محرّك واحدة منها**؛ والجدول المرجعي
+الكامل بمخرجاته المتحقَّق منها في [one-shots.md](one-shots.md).
 
 ### 10.1 RhetoricalQuestionAnalyzer
 
@@ -1537,7 +1539,8 @@ from aranorm.analysis import AnalysisProfiler, profile_text
 `topic_fields` محور المواضيع على مواضيع محددة.
 
 **التوابع:** `profile(text) -> ProfilerResult` و`profile_batch(texts)`،
-والاختصار `profile_text(text)`.
+والاختصار `profile_text(text)` (أو توأمه بنمط `analyze_*` وهو
+`analyze_profile(text)`).
 
 **حقول `ProfilerResult`:** `text` و`axes` (`{axis_name: dict}` — كل قيمة هي
 `to_dict()` للنتيجة الكامنة) و`insights` — كل عنصر منها
@@ -1578,6 +1581,15 @@ print(result.axes["quality"]["score"])
 ---
 
 ## 12. اختيار المحلل المناسب
+
+> **المرجع السريع للدوال الفورية.** لكل محرّك أعلاه غلاف على مستوى الوحدة
+> بنمط `analyze_*` — 33 دالة إجمالاً اعتباراً من الإصدار 1.20.0 (الأصلية
+> الـ 19 + `analyze_sentiment` و`analyze_entities` و`analyze_idioms`
+> و`analyze_pronoun` و`analyze_keywords` و`analyze_topics`
+> و`analyze_readability` و`analyze_summary` و`analyze_word_frequency`
+> و`analyze_profile` و`analyze_corpus` و`analyze_similarity`
+> و`analyze_similarity_matrix` و`analyze_diff` المضافة في 1.20.0). راجع
+> [one-shots.md](one-shots.md) للجدول المتحقَّق منه بالكامل.
 
 | حالة الاستخدام | ابدأ بـ | فكّر أيضاً في |
 |---|---|---|

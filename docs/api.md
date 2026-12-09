@@ -1,12 +1,12 @@
 # API Reference — المرجع البرمجي
 
-The complete public API surface of AraNorm 1.19.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. All examples in this page were executed against the released package; shown outputs are real.
+The complete public API surface of AraNorm 1.20.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. All examples in this page were executed against the released package; shown outputs are real.
 
 Import roots:
 
 ```python
 import aranorm                          # pipeline, config, runtime, streaming, exceptions, analysis shortcuts
-from aranorm.analysis import ...        # 148-name analysis toolkit (every analyzer family)
+from aranorm.analysis import ...        # 163-name analysis toolkit (every analyzer family)
 from aranorm.processors import ...      # all processor classes (full catalogue)
 from aranorm.utils import ...           # tokenizers, stemmers, cache, exporters
 from aranorm.integrations import ...    # pandas, sklearn, spaCy, NLTK, HF adapters

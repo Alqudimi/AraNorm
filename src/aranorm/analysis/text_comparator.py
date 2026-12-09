@@ -170,7 +170,7 @@ class TextComparator:
     >>> result.content_jaccard
     0.0
     >>> result.overall_similarity
-    0.35
+    0.1
     """
 
     def __init__(
@@ -329,3 +329,17 @@ class TextComparator:
         if score >= 0.25:
             return "somewhat_similar"
         return "different"
+
+
+def analyze_similarity(text_a: str, text_b: str) -> SimilarityResult:
+    """One-shot two-text similarity — module-level wrapper over :class:`TextComparator`.
+
+    Example
+    -------
+    >>> result = analyze_similarity("أنا سعيد اليوم", "أنا فرحان اليوم")
+    >>> (result.overall_similarity, result.verdict)
+    (0.1, 'different')
+    >>> result.jaccard_similarity
+    0.5
+    """
+    return TextComparator().compare(text_a, text_b)
