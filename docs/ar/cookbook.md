@@ -957,7 +957,7 @@ except ImportError:
 ```
 HuggingFace مدعوم أيضاً: `from aranorm.integrations import HuggingFaceNormalizer` (يتطلب `pip install datasets`)، ثم `normalizer.normalize_dataset(dataset, text_column="text")`.
 ## 14. أوامر CLI من سطر واحد
-يعكس أمر `aranorm` واجهة Python البرمجية بـ 49 أمراً فرعياً (المرجع الكامل في [واجهة سطر الأوامر (CLI)](cli.md)). الأكثر فائدة:
+يعكس أمر `aranorm` واجهة Python البرمجية بـ 50 أمراً فرعياً (المرجع الكامل في [واجهة سطر الأوامر (CLI)](cli.md)). الأكثر فائدة:
 ```bash
 aranorm version                                              # → aranorm 1.19.0
 aranorm normalize "أَهـــلاً شلونك؟" --preset social_media   # → اهلا شلونك?

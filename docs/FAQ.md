@@ -5,7 +5,7 @@
 ## General
 
 **Q: What is AraNorm in one line?**
-A: Production-grade Arabic text normalization and analysis: MSA, 7 dialect groups, Arabizi, 48 processors, 45+ analyzers, lemmatization & stemming, a 49-command CLI and an HTTP server — with zero mandatory dependencies / تطبيع وتحليل نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و48 معالجاً وأكثر من 45 محللاً وإشتقاق وتجذيع وواجهة سطر من 49 أمراً وخادم HTTP — بصفر تبعيات إلزامية.
+A: Production-grade Arabic text normalization and analysis: MSA, 7 dialect groups, Arabizi, 41 processors, 46 analysis entry points (27 engines + 19 one-shot helpers), lemmatization & stemming, a 50-command CLI and an HTTP server — with zero mandatory dependencies / تطبيع وتحليل نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و41 معالجاً و46 أداة تحليل وإشتقاق وتجذيع وواجهة سطر من 50 أمراً وخادم HTTP — بصفر تبعيات إلزامية.
 
 **Q: Is it free? Under what license?**
 A: Yes — MIT License. See [LICENSE](../LICENSE).
@@ -36,7 +36,7 @@ A: All work — the package is pure Python with no compiled parts. The CI matrix
 ## Usage
 
 **Q: Where are the runnable commands?**
-A: [GUIDE.md](GUIDE.md) for a walkthrough, [cli.md](cli.md) for all 49 commands, and [api.md](api.md) for the Python API. AI agents: read [llms.txt](../llms.txt) and [llms-full.txt](../llms-full.txt) at the repo root.
+A: [GUIDE.md](GUIDE.md) for a walkthrough, [cli.md](cli.md) for all 50 commands, and [api.md](api.md) for the Python API. AI agents: read [llms.txt](../llms.txt) and [llms-full.txt](../llms-full.txt) at the repo root.
 
 **Q: How do I check the installed version?**
 A: `aranorm version` (a **subcommand**, not `--version`) — prints `aranorm 1.19.0` for the current release.
@@ -50,7 +50,7 @@ A: That is a documentation bug — please [open an issue](../../issues/new/choos
 ## Development
 
 **Q: How do I run the test suite?**
-A: `pip install -e ".[dev]"` then `pytest -q` — 2,400+ tests run in under a minute on a laptop. Quality gates: `flake8 src tests && mypy src && black --check src tests --line-length=120`.
+A: `pip install -e ".[dev]"` then `pytest -q` — 2,488 tests run in under a minute on a laptop. Quality gates: `flake8 src tests && mypy src && black --check src tests --line-length=120`.
 
 **Q: How is this different from other Arabic NLP tools?**
 A: One typed package instead of a pile of incompatible tools — normalization, Arabizi, dialect handling, stop words, lemmatization, stemming, 45+ analyzers and serving in one dependency-free install, with deterministic output and an llms.txt surface for AI agents. Comparison table: [README.md](../README.md).

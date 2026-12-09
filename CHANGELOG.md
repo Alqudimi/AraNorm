@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+- **Complete Arabic mirror of the starter set (docs/ar/):** new full Arabic
+  guides `docs/ar/GUIDE.md`, `docs/ar/API.md`, `docs/ar/ARCHITECTURE.md`,
+  `docs/ar/FAQ.md`, `docs/ar/SETUP.md`, `docs/ar/TROUBLESHOOTING.md` — every
+  English document now has a 1:1 Arabic counterpart (40 EN + 40 AR). Every
+  code example in the new guides was executed against the installed package
+  and shows real output.
+- `docs/GUIDE_AR.md` is now a redirect pointer to the canonical
+  `docs/ar/GUIDE.md` (single source of truth for the Arabic guide; no links
+  break).
+- **Fact consistency sweep across the whole doc set** (starter + deep guides,
+  EN + AR, README, README_AR, llms.txt), all measured on the installed 1.19.0:
+  CLI commands 47/49 → **50**; processors 48/43 → **41 implementations + 2
+  base classes**; analyzer engines 34 → **27** (plus 19 one-shot
+  `analyze_*` functions = 46 analysis entry points); `aranorm.analysis`
+  surface 110 → **114 names in `__all__` (148 public names incl. submodules)**; test count 2,300+/2,400+ → **2,488 passing**; universal stop words → **2,449**. Corrected the real
+  `python -m aranorm` error message in the troubleshooting guides and replaced
+  abbreviated CLI outputs with the real full outputs (lemmatize `--json`,
+  `sentiment`, `wordplay`).
+- Regenerated `llms-full.txt` and updated the `llms.txt` index (new Arabic
+  starter guides listed, header facts corrected).
+
 ## [1.19.0] — 2026-12-09
 
 Calendar-date surface: Hijri and Gregorian dates written in Arabic are now

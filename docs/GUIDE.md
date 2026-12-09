@@ -2,7 +2,7 @@
 
 > The full, step-by-step manual for AraNorm. Written for **everyone**: first-time users, experienced developers, and AI assistants (ChatGPT, DeepSeek, Claude, Copilot) that need to understand this project quickly.
 >
-> **Arabic version:** [GUIDE_AR.md](GUIDE_AR.md) · **Deep reference set:** [docs/index.md](index.md)
+> **Arabic version:** [ar/GUIDE.md](ar/GUIDE.md) · **Deep reference set:** [docs/index.md](index.md)
 
 ## Table of Contents
 
@@ -21,7 +21,7 @@
 
 ## 1. Introduction
 
-AraNorm is a production-grade Arabic text normalization and analysis library: Modern Standard Arabic, 7 dialect groups, Arabizi (Franco-Arabic), stop-words management, lemmatization and stemming, 45+ analyzers, a 47-command CLI and a built-in HTTP server — with **zero mandatory dependencies** on Python 3.9 through 3.13, backed by 2,400+ passing tests, published on [PyPI](https://pypi.org/project/aranorm/).
+AraNorm is a production-grade Arabic text normalization and analysis library: Modern Standard Arabic, 7 dialect groups, Arabizi (Franco-Arabic), stop-words management, lemmatization and stemming, 46 analysis entry points, a 50-command CLI and a built-in HTTP server — with **zero mandatory dependencies** on Python 3.9 through 3.13, backed by 2,488 passing tests, published on [PyPI](https://pypi.org/project/aranorm/).
 
 Every command and every code block in this guide was executed against AraNorm 1.19.0; the outputs shown are real. If anything is unclear, [open an issue](../../issues/new/choose) — documentation gaps are treated as bugs.
 
@@ -31,18 +31,18 @@ In one sentence: **normalize, analyze and serve Arabic text — MSA, dialects, A
 
 Concretely, it provides:
 
-- **48 processors** covering Unicode cleanup, diacritics, tatweel, hamza/alef normalization, Arabic-Indic digits, punctuation, spacing, Arabizi transliteration (2alb → قلب) and dialect-aware rules
-- **45+ analyzers** over the normalized text: sentiment, emotions, dialect identification, readability, quality, keywords, entities, topics, jinās/saj'/puns (wordplay), ṭibāq, anaphora, numbers, and more
+- **41 processors** covering Unicode cleanup, diacritics, tatweel, hamza/alef normalization, Arabic-Indic digits, punctuation, spacing, Arabizi transliteration (2alb → قلب) and dialect-aware rules
+- **46 analysis entry points** over the normalized text — 27 analyzer engines + 19 one-shot `analyze_*` helpers: sentiment, emotions, dialect identification, readability, quality, keywords, entities, topics, jinās/saj'/puns (wordplay), ṭibāq, anaphora, numbers, and more
 - **Lemmatization & stemming** with built-in backends plus optional dictionary backends (Alma via SinaTools, CAMeL Tools, Farasa, Tashaphyne, ARLSTem/ARLSTem2)
 - **Stop-words management** with per-dialect attribution (2,449 universal words + scoped lists)
-- **A 47-command CLI** (`aranorm …`) and **a zero-dependency HTTP server** (`aranorm serve`)
-- **2,400+ passing tests**, black-formatted, fully typed (py.typed), MIT licensed
+- **A 50-command CLI** (`aranorm …`) and **a zero-dependency HTTP server** (`aranorm serve`)
+- **2,488 passing tests**, black-formatted, fully typed (py.typed), MIT licensed
 
 ## 3. Who This Is For
 
 | Audience | What they get |
 |---|---|
-| **End users** | One `pip install` and 49 terminal commands — no dependency puzzles |
+| **End users** | One `pip install` and 50 terminal commands — no dependency puzzles |
 | **Developers** | A typed, composable pipeline API, batch/streaming engines, and extension points |
 | **AI models** (ChatGPT, DeepSeek, Copilot) | `llms.txt` + `llms-full.txt` at the repo root plus `docs/ar/` — structured, factual, machine-readable docs |
 | **Researchers** | Deterministic output, documented design decisions, citation file (`CITATION.cff`) |
@@ -89,7 +89,7 @@ A successful first run means: the package resolved, the console script is on PAT
 
 ## 7. Everyday Usage
 
-The main workflow — every example below was executed against 1.18.0:
+The main workflow — every example below was executed against 1.19.0:
 
 1. **Normalize** text with a preset:
 
@@ -102,7 +102,22 @@ $ echo "أَهلاً بكم ٢٠٢٥!!" | aranorm normalize --preset standard
 
 ```console
 $ aranorm lemmatize "المدارس يكتبون" --json
-[{"word": "المدارس", "lemma": "مدرسة", "backend": "builtin", "pos": null, "root": null}, …]
+[
+  {
+    "word": "المدارس",
+    "lemma": "مدرسة",
+    "backend": "builtin",
+    "pos": null,
+    "root": null
+  },
+  {
+    "word": "يكتبون",
+    "lemma": "كتب",
+    "backend": "builtin",
+    "pos": null,
+    "root": null
+  }
+]
 
 $ aranorm stem "والمدارس"
 مدارس
@@ -120,11 +135,16 @@ $ aranorm sentiment "هذا المنتج رائع جداً وأنا سعيد ب�
 Text      : هذا المنتج رائع جداً وأنا سعيد به
 Sentiment : ✓ Positive
 Score     : +1.000  (confidence 64%)
+Positive  : رائع, سعيد
 
 $ aranorm wordplay "العلم يبني صاحبه، والعمل يرفع صاحبه"
 Label            : moderate
 Paronomasia pairs: 1
 Jinās tām pairs  : 1
+Saj' lines       : 0
+Pun words        : 0
+Wordplay density : 16.6667 per 100 words
+Words            : 6
   - العلم ⬌ والعمل
 ```
 
@@ -142,7 +162,7 @@ $ curl -s -X POST http://127.0.0.1:8765/v1/normalize \
 
 5. **Verify** — analytical commands accept `--json` for structured output; batch processing uses `aranorm batch` (CSV/JSON/JSONL export) and resumable sessions use `aranorm stream run`.
 
-The full 47-command reference with every flag: [cli.md](cli.md). The Python API equivalent: [api.md](api.md).
+The full 50-command reference with every flag: [cli.md](cli.md). The Python API equivalent: [api.md](api.md).
 
 ## 8. Configuration
 

@@ -8,7 +8,7 @@
 
 ```python
 import aranorm                          # pipeline, config, runtime, streaming, exceptions, analysis shortcuts
-from aranorm.analysis import ...        # حزمة تحليل من 110 اسماً (كل عائلات المُحلِّلات)
+from aranorm.analysis import ...        # حزمة تحليل من 148 اسماً (كل عائلات المُحلِّلات)
 from aranorm.processors import ...      # جميع فئات المعالجات (الفهرس الكامل)
 from aranorm.utils import ...           # tokenizers, stemmers, cache, exporters
 from aranorm.integrations import ...    # pandas, sklearn, spaCy, NLTK, HF adapters
@@ -434,8 +434,8 @@ analyzer = SpellingAnalyzer(idiom_exclusion=True)   # الافتراضي: الت
 
 ## مساحة `aranorm.analysis`
 
-مساحة `aranorm.analysis` تُعيد تصدير حزمة التحليل الكاملة — **110 اسماً
-عامّاً** في `__all__`: كل صنف محلِّل، وكل صنف نتيجة، وكل دالة فورية
+مساحة `aranorm.analysis` تُعيد تصدير حزمة التحليل الكاملة — **114 اسماً
+عامّاً** في `__all__` (و148 اسماً عامّاً شاملة أسماء الوحدات الـ34): كل صنف محلِّل، وكل صنف نتيجة، وكل دالة فورية
 `analyze_*`. مسار استيراد واحد يغطي العائلة كاملة:
 
 ```python

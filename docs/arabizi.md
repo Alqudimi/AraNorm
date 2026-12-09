@@ -435,7 +435,7 @@ registry.get("gulf_arabizi")       # <class 'GulfArabiziProcessor'>
 
 - [Getting started](getting-started.md) — first pipeline, core concepts
 - [Configuration](configuration.md) — every `PipelineConfig` field
-- [Processors](processors.md) — all 48 processors and the `TextProcessor` contract
+- [Processors](processors.md) — all 41 processors and the `TextProcessor` contract
 - [Stop words](stopwords.md) — modes, scopes, dialect lists, the registry
 - [Dialects](dialects.md) — Arabizi is mostly dialectal; how dialect data interacts
 - [Data files](data-files.md) — what each shipped data file contains (and which are dead)

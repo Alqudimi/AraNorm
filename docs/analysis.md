@@ -1705,9 +1705,9 @@ aranorm profile --file corpus.jsonl
 
 - [Getting started](getting-started.md) — install and first pipeline
 - [Configuration](configuration.md) — every `PipelineConfig` field
-- [Presets & processors](processors.md) — the 48 normalization processors
+- [Presets & processors](processors.md) — the 41 normalization processors
 - [Stop words](stopwords.md) — modes, scopes, dialects, and domain lists
-- [CLI reference](cli.md) — all 49 commands and their flags
+- [CLI reference](cli.md) — all 50 commands and their flags
 - [Integrations](integrations.md) — pandas, scikit-learn, spaCy, NLTK, HF
 - [API reference](api.md) — the complete programmatic surface
 - [Architecture](architecture.md) — stages, registry, contracts

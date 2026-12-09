@@ -6,7 +6,7 @@ Import roots:
 
 ```python
 import aranorm                          # pipeline, config, runtime, streaming, exceptions, analysis shortcuts
-from aranorm.analysis import ...        # 110-name analysis toolkit (every analyzer family)
+from aranorm.analysis import ...        # 148-name analysis toolkit (every analyzer family)
 from aranorm.processors import ...      # all processor classes (full catalogue)
 from aranorm.utils import ...           # tokenizers, stemmers, cache, exporters
 from aranorm.integrations import ...    # pandas, sklearn, spaCy, NLTK, HF adapters
@@ -433,7 +433,7 @@ analyzer = SpellingAnalyzer(idiom_exclusion=True)   # default: idioms are not co
 ## The `aranorm.analysis` namespace
 
 The `aranorm.analysis` namespace re-exports the complete analysis toolkit —
-**110 public names** in `__all__`: every analyzer class, every result dataclass
+**114 public names** in `__all__` (148 public names including the 34 submodule aliases): every analyzer class, every result dataclass
 and every one-shot `analyze_*` function. One import path covers the whole
 family:
 

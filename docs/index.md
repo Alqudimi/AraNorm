@@ -3,16 +3,18 @@
 **AraNorm** — Production-grade Arabic text normalization for MSA, dialects, Arabizi, and social media.
 **أرَنورم** — مكتبة احترافية لتطبيع النصوص العربية: الفصحى، اللهجات، العربيزي، ووسائل التواصل.
 
-Version 1.19.0 · Python 3.9 – 3.13 · MIT License · 33 guides + full Arabic set
+Version 1.19.0 · Python 3.9 – 3.13 · MIT License · 33 deep guides + 6 starter guides, mirrored 1:1 in Arabic
 
-> **بالعربية؟** التوثيق الكامل بالعربية (33 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
+> **بالعربية؟** التوثيق الكامل بالعربية (39 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
 
 ---
 
 ## مجموعة البدء السريع | Starter set
 
 دلائل مختصرة ثنائية اللغة للوصول السريع | Concise bilingual docs for a quick start:
-[GUIDE.md](GUIDE.md) · [GUIDE_AR.md](GUIDE_AR.md) · [API.md](API.md) · [FAQ.md](FAQ.md) · [SETUP.md](SETUP.md) · [TROUBLESHOOTING.md](TROUBLESHOOTING.md) · [ARCHITECTURE.md](ARCHITECTURE.md)
+[GUIDE.md](GUIDE.md) · [API.md](API.md) · [FAQ.md](FAQ.md) · [SETUP.md](SETUP.md) · [TROUBLESHOOTING.md](TROUBLESHOOTING.md) · [ARCHITECTURE.md](ARCHITECTURE.md)
+
+Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.md](ar/FAQ.md) · [ar/SETUP.md](ar/SETUP.md) · [ar/TROUBLESHOOTING.md](ar/TROUBLESHOOTING.md) · [ar/ARCHITECTURE.md](ar/ARCHITECTURE.md) — the legacy [GUIDE_AR.md](GUIDE_AR.md) now redirects to [ar/GUIDE.md](ar/GUIDE.md)
 
 الأدلة العميقة أدناه هي المرجع الكامل | The deep guides below are the complete reference.
 
@@ -23,13 +25,13 @@ Version 1.19.0 · Python 3.9 – 3.13 · MIT License · 33 guides + full Arabic 
 | مستخدم جديد أريد التجربة سريعاً | New — want results in 5 minutes | **[Getting Started](getting-started.md)** | Installation + first pipeline |
 | أريد وصفات جاهزة للنسخ | Want copy-paste recipes | **[Cookbook](cookbook.md)** | 101 verified recipes |
 | أعرف ما أريد، أحتاج الإعدادات | Know the goal, need the knobs | **[Configuration](configuration.md)** | Every `PipelineConfig` field |
-| أريد فهم المعالجات كلها | Want every processor explained | **[Processors](processors.md)** | All 48 processors |
+| أريد فهم المعالجات كلها | Want every processor explained | **[Processors](processors.md)** | All 41 processors |
 | أريد مرجعاً معمّقاً لكل معالج | Want a deep per-processor reference | **[Processors Reference](processors-reference.md)** | 43 classes, verified examples, edge cases |
 | أعمل على الكلمات الوقفية | Working with stop words | **[Stop Words](stopwords.md)** | Modes, scopes, dialects, domains |
 | أتعامل مع اللهجات والعربيزي | Handling dialects & Arabizi | **[Dialects](dialects.md)** + **[Arabizi](arabizi.md)** | ID, codafication, transliteration |
 | أحلل نصوصاً | Analyzing text | **[Analysis Toolkit](analysis.md)** | 45+ analyzers |
 | أُرجِّع الكلمات (lemma) أو أقطّعها (stem) | Lemmatizing or stemming words | **[Lemmatization & Stemming](lemmatization-stemming.md)** | builtin + 6 optional backends |
-| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 49 commands |
+| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 50 commands |
 | أنشر خدمة HTTP | Serving HTTP | **[Server](server.md)** + **[Deployment](deployment.md)** | Endpoints + production ops |
 | أعالج مليون مستند | Processing a million docs | **[Streaming](streaming.md)** | Resumable sessions |
 | أدمج مع أدواتي | Integrating with my stack | **[Integrations](integrations.md)** | pandas/sklearn/spaCy/NLTK/HF |
@@ -50,7 +52,7 @@ Version 1.19.0 · Python 3.9 – 3.13 · MIT License · 33 guides + full Arabic 
 
 ### الميزات الأساسية | Core features
 
-- **[Processors](processors.md)** — المعالجات الـ 48: التنظيف، التطبيع الإملائي، المنصات / All 48 processors
+- **[Processors](processors.md)** — المعالجات الـ 41: التنظيف، التطبيع الإملائي، المنصات / All 41 processors
 - **[Processors Reference](processors-reference.md)** — مرجع معمّق لكل معالج: الغرض، الخيارات، أمثلة محقّقة، الحالات الحدية / Deep per-processor reference with verified outputs
 - **[Stop Words](stopwords.md)** — محرك الكلمات الوقفية: 4 أوضاع، نطاقات، 8 لهجات، مجالات / The stop-word engine
 - **[Dialects & Codafication](dialects.md)** — 10 مناطق، تحديد اللهجة، التقنين، التحويل للفصحى / 10 regions, ID, CODA/MSA targets
@@ -90,7 +92,7 @@ Version 1.19.0 · Python 3.9 – 3.13 · MIT License · 33 guides + full Arabic 
 ### للمساهمين | For contributors
 
 - **[Development Guide](development.md)** — بيئة التطوير، إضافة المعالجات والأوامر، عملية الإصدار / Dev env, extending, releases
-- **[Testing Guide](testing.md)** — 2,300+ اختبار وكيفية كتابة اختبارات جديدة / The suite & conventions
+- **[Testing Guide](testing.md)** — 2,488 اختبار وكيفية كتابة اختبارات جديدة / The suite & conventions
 - **[Style Guide](style-guide.md)** — معايير الكود والتوثيق / Code & documentation standards
 - [CONTRIBUTING.md](../CONTRIBUTING.md) — كيف تساهم / How to contribute
 - [SECURITY.md](../SECURITY.md) — الإبلاغ عن الثغرات / Reporting vulnerabilities
@@ -124,11 +126,11 @@ From messy Arabic text           to clean unified text + rich signals
 ```
 
 - **صفر تبعيات إلزامية** | Zero mandatory dependencies — النواة بايثون قياسي فقط / pure standard library
-- **48 معالجاً** | 48 processors — تنظيف وتطبيع لكل جانب من النص / cleaning & normalization for every text aspect
+- **41 معالجاً** | 41 processors — تنظيف وتطبيع لكل جانب من النص / cleaning & normalization for every text aspect
 - **45+ محللاً** | 45+ analyzers — من المشاعر إلى البلاغة العربية / from sentiment to Arabic rhetoric
 - **8 لهجات** | 8 dialects — كلمات وقفية محلية لكل لهجة / per-dialect stop-word lists
-- **49 أمر CLI** | 49 CLI commands
-- **اختبارات** | Tests — أكثر من 2,300 اختبار / 2,300+ tests
+- **50 أمر CLI** | 50 CLI commands
+- **اختبارات** | Tests — 2,488 اختباراً ناجحاً / 2,488 passing tests
 
 ## الروابط | Links
 

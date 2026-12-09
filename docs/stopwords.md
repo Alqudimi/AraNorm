@@ -1,6 +1,6 @@
 # Stop Words — محرك الكلمات الوقفية
 
-AraNorm's stop-word engine is one of its most powerful subsystems: a multi-dialect, multi-scope, context-aware system built on a Trie-backed registry with **2,400+ universal stop words**, per-dialect lists, domain lists, phrase matching, and morphological expansion — all dependency-free.
+AraNorm's stop-word engine is one of its most powerful subsystems: a multi-dialect, multi-scope, context-aware system built on a Trie-backed registry with **2,449 universal stop words**, per-dialect lists, domain lists, phrase matching, and morphological expansion — all dependency-free.
 
 ```python
 from aranorm import ArabicNormalizationPipeline, PipelineConfig, StopWordsConfig

@@ -1,8 +1,8 @@
 # AraNorm
 
-> Production-grade, dependency-free Arabic text normalization for Python: orthographic unification, dialect handling, Arabizi conversion, stop words, a 114-name analysis toolkit (45+ analyzers), built-in lemmatization and stemming with optional dictionary backends (Alma/SinaTools Qabas, CAMeL Tools, Farasa, Tashaphyne, ARLSTem), CLI, and an optional HTTP server — one import, `process()`, done.
+> Production-grade, dependency-free Arabic text normalization for Python: orthographic unification, dialect handling, Arabizi conversion, stop words, a 148-name analysis toolkit (27 analyzer engines + 19 one-shot `analyze_*` functions), built-in lemmatization and stemming with optional dictionary backends (Alma/SinaTools Qabas, CAMeL Tools, Farasa, Tashaphyne, ARLSTem), CLI, and an optional HTTP server — one import, `process()`, done.
 
-AraNorm (`pip install aranorm`, `import aranorm`) replaces the usual pile of incompatible Arabic tools with a single typed, tested library. It normalizes MSA and dialectal Arabic, converts Arabizi (Franco-Arabic) to Arabic script, identifies dialects (EGY/GLF/LEV/IRQ/NOR/TUN/YEM/MSA), converts them to CODA or MSA, removes or extracts stop words with per-dialect attribution, and ships a 114-name `aranorm.analysis` toolkit — 34 analyzer engines + 20 one-shot `analyze_*` functions covering sentiment, emotion, readability, quality, keywords, similarity, corpus profiling and classical rhetoric (jinās, sajʿ, ṭibāq, anaphora) — plus built-in **lemmatization** (`lemmatize("يكتبون") → "كتب"`) and **stemming** (`stem_word("المدارس") → "مدارس"`) with optional dictionary backends (Alma via SinaTools/Qabas, CAMeL Tools MLE, Farasa, Tashaphyne, ARLSTem/ARLSTem2), 50 CLI subcommands and a streaming/checkpointed batch engine. Zero required dependencies (Python >= 3.9), MIT license, deterministic output, 2300+ tests.
+AraNorm (`pip install aranorm`, `import aranorm`) replaces the usual pile of incompatible Arabic tools with a single typed, tested library. It normalizes MSA and dialectal Arabic, converts Arabizi (Franco-Arabic) to Arabic script, identifies dialects (EGY/GLF/LEV/IRQ/NOR/TUN/YEM/MSA), converts them to CODA or MSA, removes or extracts stop words with per-dialect attribution, and ships a 148-name `aranorm.analysis` toolkit — 27 analyzer engines + 19 one-shot `analyze_*` functions covering sentiment, emotion, readability, quality, keywords, similarity, corpus profiling and classical rhetoric (jinās, sajʿ, ṭibāq, anaphora) — plus built-in **lemmatization** (`lemmatize("يكتبون") → "كتب"`) and **stemming** (`stem_word("المدارس") → "مدارس"`) with optional dictionary backends (Alma via SinaTools/Qabas, CAMeL Tools MLE, Farasa, Tashaphyne, ARLSTem/ARLSTem2), 50 CLI subcommands and a streaming/checkpointed batch engine. Zero required dependencies (Python >= 3.9), MIT license, deterministic output, 2,488 passing tests.
 
 Quick start (verified):
 
@@ -26,13 +26,13 @@ aranorm.stem_word("المدارس")         # 'مدارس'
 aranorm.lemmatize("يقول")            # 'قال' (suppletive table)
 ```
 
-Presets: `light` (minimal touch), `standard` (default), `deep` (search indexing), `social_media` (URLs/mentions/emojis/repetition). CLI: `aranorm normalize|stopwords|analyze|dialect|batch|serve|...` (49 subcommands; `aranorm version` is a subcommand). Server: `aranorm serve` then `POST /v1/normalize`.
+Presets: `light` (minimal touch), `standard` (default), `deep` (search indexing), `social_media` (URLs/mentions/emojis/repetition). CLI: `aranorm normalize|stopwords|analyze|dialect|batch|serve|...` (50 subcommands; `aranorm version` is a subcommand). Server: `aranorm serve` then `POST /v1/normalize`.
 
 Docs are bilingual: English in `docs/`, full Arabic mirror in `docs/ar/`. A flattened single-file version of this documentation is at [llms-full.txt](llms-full.txt).
 
 ## Getting started
 
-- [Starter guide](docs/GUIDE.md): concise end-to-end walkthrough (with Arabic twin [GUIDE_AR.md](docs/GUIDE_AR.md)) — install, first run, everyday usage, configuration, troubleshooting; plus [API quick map](docs/API.md), [starter FAQ](docs/FAQ.md), [SETUP](docs/SETUP.md), [TROUBLESHOOTING](docs/TROUBLESHOOTING.md), [ARCHITECTURE map](docs/ARCHITECTURE.md)
+- [Starter guide](docs/GUIDE.md): concise end-to-end walkthrough — install, first run, everyday usage, configuration, troubleshooting; plus [API quick map](docs/API.md), [starter FAQ](docs/FAQ.md), [SETUP](docs/SETUP.md), [TROUBLESHOOTING](docs/TROUBLESHOOTING.md), [ARCHITECTURE map](docs/ARCHITECTURE.md). Arabic twins with the same names live in `docs/ar/`: [ar/GUIDE.md](docs/ar/GUIDE.md), [ar/API.md](docs/ar/API.md), [ar/FAQ.md](docs/ar/FAQ.md), [ar/SETUP.md](docs/ar/SETUP.md), [ar/TROUBLESHOOTING.md](docs/ar/TROUBLESHOOTING.md), [ar/ARCHITECTURE.md](docs/ar/ARCHITECTURE.md)
 - [Quick start](docs/getting-started.md): install, first pipeline, presets, result fields, batch basics
 - [Configuration](docs/configuration.md): every `PipelineConfig` field, preset tables, validation, serialization
 - [Examples](docs/examples.md): 20 runnable examples in `examples/`
@@ -41,7 +41,7 @@ Docs are bilingual: English in `docs/`, full Arabic mirror in `docs/ar/`. A flat
 
 ## Core references
 
-- [API reference](docs/api.md): all 90 top-level public exports plus the complete 114-name `aranorm.analysis` namespace, verified signatures and outputs
+- [API reference](docs/api.md): all 90 top-level public exports plus the complete 148-name `aranorm.analysis` namespace, verified signatures and outputs
 - [Processors reference](docs/processors-reference.md): every processor class — options, verified examples, edge cases, ordering rules
 - [Processors & presets](docs/processors.md): the processor catalogue grouped by stage
 - [Analysis toolkit](docs/analysis.md): 45+ analyzers — sentiment, quality, readability, keywords, comparison, corpus, rhetoric; every analyzer class + result dataclass + one-shot `analyze_*` function importable from `aranorm.analysis` directly; every result has `to_dict()` + `to_json()`
@@ -78,4 +78,5 @@ Docs are bilingual: English in `docs/`, full Arabic mirror in `docs/ar/`. A flat
 
 ## Arabic documentation
 
-- [الفهرس العربي](docs/ar/index.md): الدليل الكامل بالعربية — 33 ملفاً تطابق الإنجليزية بنيةً وأمثلة
+- [الفهرس العربي](docs/ar/index.md): الدليل الكامل بالعربية — 39 دليلاً + الفهرس، مرآة 1:1 للأدلة الإنجليزية بنيةً وأمثلة
+- أدلة البدء السريع بالعربية: [الدليل الكامل](docs/ar/GUIDE.md) · [خلاصة الواجهات](docs/ar/API.md) · [الأسئلة الشائعة](docs/ar/FAQ.md) · [التهيئة](docs/ar/SETUP.md) · [حل المشاكل](docs/ar/TROUBLESHOOTING.md) · [المعمارية](docs/ar/ARCHITECTURE.md)

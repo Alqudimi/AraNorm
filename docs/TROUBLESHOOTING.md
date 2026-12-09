@@ -28,8 +28,8 @@ python -m aranorm.cli version   # always available alternative
 ```
 Fix: `pip install aranorm`, or re-activate your virtual environment, then open a fresh shell.
 
-### `ImportError` when running `python -m aranorm --help`
-Wrong module path — the CLI module is `aranorm.cli`, not `aranorm`. Use `python -m aranorm.cli <command>` or simply `aranorm <command>`.
+### `No module named aranorm.__main__` when running `python -m aranorm --help`
+Wrong module path — the CLI module is `aranorm.cli`, and the package deliberately ships no `__main__.py`. Use `python -m aranorm.cli <command>` or simply `aranorm <command>`.
 
 ### `ImportError: No module named 'camel_tools'` (or `sinatools`, `farasa`, `tashaphyne`, `nltk`)
 You selected an optional dictionary backend without installing its extra.

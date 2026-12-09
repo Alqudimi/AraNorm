@@ -955,7 +955,7 @@ except ImportError:
 ```
 HuggingFace is supported too: `from aranorm.integrations import HuggingFaceNormalizer` (needs `pip install datasets`), then `normalizer.normalize_dataset(dataset, text_column="text")`.
 ## 14. CLI one-liners
-The `aranorm` command mirrors the Python API with 49 subcommands (full reference in [CLI](cli.md)). The most useful:
+The `aranorm` command mirrors the Python API with 50 subcommands (full reference in [CLI](cli.md)). The most useful:
 ```bash
 aranorm version                                              # → aranorm 1.19.0
 aranorm normalize "أَهـــلاً شلونك؟" --preset social_media   # → اهلا شلونك?

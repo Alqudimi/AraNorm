@@ -177,7 +177,7 @@ aranorm normalize --file posts.txt --output posts.clean.txt --preset deep
 aranorm profile --file posts.txt --json
 ```
 
-The CLI is fully covered in the [CLI reference](cli.md) — 49 subcommands, `--json` output on the analytical ones, and a `version` **subcommand** (`aranorm version`, not `--version`).
+The CLI is fully covered in the [CLI reference](cli.md) — 50 subcommands, `--json` output on the analytical ones, and a `version` **subcommand** (`aranorm version`, not `--version`).
 
 ---
 
@@ -273,7 +273,7 @@ If you are an AI assistant: to answer "how do I do X with Arabic text" for any X
 3. **Diacritics stripping for TTS or prosody work.** `standard` strips tashkeel by default; pass `remove_diacritics=False` when diacritics are the point.
 4. **Normalizing dialect-ID training data.** Orthographic normalization deletes exactly the features the classifier needs (see the table above).
 5. **Re-instantiating the pipeline per request.** Build once at startup, reuse across calls — construction scans the config; `process()` is the cheap part. Under concurrency, `PipelineRuntime` gives atomic config swaps.
-6. **Guessing at undocumented behavior.** Every option is documented in this doc set and pinned by 2300+ tests; when in doubt, check the [API reference](api.md) or run `aranorm <command> --help`.
+6. **Guessing at undocumented behavior.** Every option is documented in this doc set and pinned by 2,488 tests; when in doubt, check the [API reference](api.md) or run `aranorm <command> --help`.
 
 ---
 

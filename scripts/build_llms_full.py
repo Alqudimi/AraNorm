@@ -31,7 +31,7 @@ SECTIONS: list[tuple[str, str]] = [
     ("configuration", "Configuration"),
     ("processors", "Processors & presets"),
     ("processors-reference", "Processors reference (every class)"),
-    ("analysis", "Analysis toolkit (45+ analyzers)"),
+    ("analysis", "Analysis toolkit (27 analyzer engines + 19 one-shot analyze_* helpers)"),
     ("dates", "Calendar dates (Hijri + Gregorian, two-way ISO conversion)"),
     ("lemmatization-stemming", "Lemmatization & stemming (builtin + Alma/SinaTools, CAMeL Tools, Farasa, Tashaphyne, ARLSTem backends)"),
     ("utils", "Utilities toolbox (tokenize, stem, chunk, fuzzy, cache, exporters)"),
@@ -89,8 +89,8 @@ Identity card:
 
 - Package: `pip install aranorm` — https://pypi.org/project/aranorm/
 - Import: `import aranorm` (package name == import name)
-- Zero required dependencies, Python >= 3.9, MIT license, 2300+ tests
-- Entrypoints: Python API · CLI `aranorm` (46 subcommands) · optional HTTP server `aranorm serve`
+- Zero required dependencies, Python >= 3.9, MIT license, 2,488 passing tests
+- Entrypoints: Python API · CLI `aranorm` (50 subcommands) · optional HTTP server `aranorm serve`
 - Bilingual docs: English at docs/, full Arabic mirror at docs/ar/
 - Curated index for LLMs: llms.txt (this repo root)
 
