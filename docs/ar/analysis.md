@@ -729,9 +729,10 @@ from aranorm.analysis import DateAnalyzer, analyze_dates
 **المُنشِئ:** `DateAnalyzer()` — بلا خيارات.
 
 **الطرائق:** `analyze(text) -> DateResult`، و`analyze_batch(texts)`،
-والاختصار `analyze_dates(text)`. ومحوِّلات مستقلة:
-`hijri_to_gregorian(y, m, d)` / `gregorian_to_hijri(y, m, d)` (تعيدان
-`None` خارج نافذتَي 1300–1500هـ / 1900–2100م).
+والاختصار `analyze_dates(text)`. ومحوِّلات مستقلة (تُستورد من
+`aranorm.analysis.date_analyzer`): `hijri_to_gregorian(y, m, d)` /
+`gregorian_to_hijri(y, m, d)` (تعيدان `None` خارج نافذتَي 1300–1500هـ /
+1900–2100م).
 
 **حقول `DateResult`:** `date_count`، و`hijri_count`، و`gregorian_count`،
 و`numeric_count`، و`calendars` (الأنواع مرتبة)، و`years` (السنوات المحددة

@@ -731,9 +731,10 @@ from aranorm.analysis import DateAnalyzer, analyze_dates
 **Constructor:** `DateAnalyzer()` — no options.
 
 **Methods:** `analyze(text) -> DateResult`, `analyze_batch(texts)`,
-shortcut `analyze_dates(text)`. Standalone converters:
-`hijri_to_gregorian(y, m, d)` / `gregorian_to_hijri(y, m, d)` (return `None`
-outside the 1300–1500 AH / 1900–2100 windows).
+shortcut `analyze_dates(text)`. Standalone converters (imported from
+`aranorm.analysis.date_analyzer`): `hijri_to_gregorian(y, m, d)` /
+`gregorian_to_hijri(y, m, d)` (return `None` outside the 1300–1500 AH /
+1900–2100 windows).
 
 **`DateResult` fields:** `date_count`, `hijri_count`, `gregorian_count`,
 `numeric_count`, `calendars` (sorted kinds), `years` (sorted specified
