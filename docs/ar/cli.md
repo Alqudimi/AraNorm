@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [CLI Reference](../cli.md)
 
-**الإصدار 1.21.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
+**الإصدار 1.22.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
 
 تكشف واجهة سطر الأوامر (CLI) الخاصة بالأمر `aranorm` خط المعالجة (pipeline)
 الكامل لأرَنورم (AraNorm) — التطبيع، ومعالجة كلمات الوقف (stop words)، وأكثر
@@ -49,10 +49,10 @@ $ python -m aranorm.cli normalize "شلونك حبيبي؟"
    - [الجودة والإملاء](#quality--spelling) — `quality`, `spelling`
 5. [كلمات الوقف](#stop-words) — `stopwords`
 6. [معالجة الدفعات](#batch-processing) — `batch`, `corpus`, `profile`
-7. [إدارة خط المعالجة](#pipeline-management) — `describe`, `plugins`, `spec export`, `spec validate`, `snapshot save`, `snapshot restore`
+7. [إدارة خط المعالجة](#pipeline-management) — `describe`, `plugins`, `spec export`, `spec validate`, `spec run`, `snapshot save`, `snapshot restore`
 8. [جلسات المعالجة المتدفقة](#streaming-sessions) — `stream run`, `stream resume`, `stream status`
 9. [خادم HTTP](#http-server) — `serve`
-10. [المعلومات والإصدار](#info--version) — `info`, `version`
+10. [المعلومات والإصدار](#info--version) — `info`, `version`, `capabilities`
 11. [وصفات جاهزة](#recipes)
 12. [الإكمال في الطرفية](#shell-completion)
 
@@ -103,7 +103,7 @@ code) `2`.
   لكل ملف)، أو سطرين من stdin.
 - **`--file` إلزامي:** `batch`، `corpus`، `profile`.
 - **لا دخل نصي إطلاقاً:** `info`، `version`، `describe`، `plugins`،
-  `spec export`، `spec validate` (يقبل وسيطة موضعية هي *ملف* المواصفات)،
+  `spec export`، `spec validate`، `spec run` (يقبل وسيطة موضعية هي *ملف* المواصفات)،
   `snapshot save`، `snapshot restore`، `stream *`، `serve`.
 
 ### سلوك المخرجات
@@ -1419,6 +1419,48 @@ Schema version: 1
 Config fingerprint: 63ab7fbab77b8f0f…
 ```
 
+### `spec run`
+
+تشغيل التطبيع من ملف `PipelineSpec` JSON موجود — الخطوة الأخيرة في دورة الحياة
+القابلة للنقل `export → validate → run` (منذ 1.22.0).
+
+```text
+aranorm spec run <file> [text] [--text-file FILE] [--json]
+```
+
+**الإدخال.** مسار ملف المواصفة وسيطة موضعية إلزامية، ثم النص المطلوب تطبيعه
+إما وسيطة موضعية أو عبر `--text-file` أو من stdin عندما لا يُعطى أيٌّ منهما.
+
+**المخرجات.** يطبع الوضع البشري النص المطبع فقط (مناسبٌ للأنابيب). ويطبع وضع
+JSON مغلّفاً يتضمن `ok` وكتلة `spec` (الملف، جيل بيئة التشغيل، بصمة الإعدادات)
+وكتلة `result` (الأصل، المطبع، اللهجة، ثقة اللهجة). مواصفة مفقودة أو غير قابلة
+للقراءة تخرج برمز `1`، وغياب النص يخرج برمز `2`.
+
+```console
+$ aranorm spec export --preset standard -o spec.json
+$ aranorm spec run spec.json "شلونك حبيبي؟"
+شلونك حبيبي?
+
+$ aranorm spec run spec.json "أنا سعيد جداً اليوم" --json
+{
+  "ok": true,
+  "result": {
+    "dialect": "MSA",
+    "dialect_confidence": 0.4,
+    "normalized": "انا سعيد جدا اليوم",
+    "original": "أنا سعيد جداً اليوم"
+  },
+  "spec": {
+    "config_fingerprint": "e5144fa23504f33e7cc430627ba0ac536ba70e8690787250a19763d51628b3ed",
+    "file": "spec.json",
+    "generation": 1
+  }
+}
+```
+
+لأن بيئة التشغيل تعيد تحميل بصمة المواصفة قبل المعالجة، فالمخرجات قابلة للتكرار
+عبر الأجهزة: الملف نفسه والنص نفسه يعطيان النص المطبع نفسه والبصمة نفسها.
+
 ### `snapshot save`
 
 حفظ لقطة (Snapshot) لإعدادات خط المعالجة (الإعدادات + ترتيب المراحل +
@@ -1434,7 +1476,7 @@ aranorm snapshot save -o OUTPUT [--preset PRESET] [--json]
 ```console
 $ aranorm snapshot save -o snap.json --preset deep
 Saved pipeline snapshot to snap.json
-AraNorm version: 1.21.0
+AraNorm version: 1.22.0
 Preset: deep
 ```
 
@@ -1455,7 +1497,7 @@ aranorm snapshot restore -i INPUT [--json]
 ```console
 $ aranorm snapshot restore -i snap.json
 Snapshot     : snap.json
-AraNorm      : 1.21.0
+AraNorm      : 1.22.0
 Preset       : deep
 Schema       : 1
 ```
@@ -1739,7 +1781,7 @@ aranorm info [--json]
 
 ```console
 $ aranorm info
-AraNorm v1.21.0
+AraNorm v1.22.0
 
 Stop-words registry:
   arabizi             :    22
@@ -1756,13 +1798,47 @@ Stop-words registry:
 aranorm version [--json]
 ```
 
-**المخرجات.** يطبع الوضع البشري `aranorm 1.21.0`. ويطبع وضع JSON كائناً
+**المخرجات.** يطبع الوضع البشري `aranorm 1.22.0`. ويطبع وضع JSON كائناً
 مضغوطاً بمفاتيح مرتبة:
 
 ```console
 $ aranorm version --json
-{"package": "aranorm", "schema_version": "1", "version": "1.21.0"}
+{"package": "aranorm", "schema_version": "1", "version": "1.22.0"}
 ```
+
+### `capabilities`
+
+طباعة بيان القدرات المقروء آلياً للمكتبة المثبتة — نداء واحد يصف المجموعة
+الكاملة لأدوات الذكاء الاصطناعي والتكاملات واكتشاف القدرات (منذ 1.22.0).
+
+```text
+aranorm capabilities [--json]
+```
+
+**المخرجات.** يطبع الوضع البشري كتلة ملخصة (الإصدار، الرخصة، رابط PyPI،
+الأعداد) تليها كل أوامر CLI وكل دالة تحليل فورية مع وصف من سطر واحد. ويطبع
+وضع JSON البيان الكامل: `library` (الإصدار، الرخصة، الروابط)، `counts`،
+`cli` (51 ملخصاً منقّياً للأوامر)، `one_shot_analysis` (33 مدخلاً)،
+`pipeline_stages` (6)، `presets` (4)، `lemmatization` / `stemming`
+(توافر الـ backends)، `exceptions`، و`ai` (مؤشرات إلى `llms.txt`
+و`llms-full.txt` ودليل الذكاء الاصطناعي).
+
+```console
+$ aranorm capabilities
+AraNorm 1.22.0 — capability manifest (schema 1.0)
+License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
+Counts : 116 public exports, 51 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+
+CLI commands (51):
+  analyze        — Text statistics and readability
+  anaphora       — Arabic anaphora and cross-sentence cohesion analysis
+  batch          — Bulk normalize with export (CSV/JSON/JSONL)
+  ...
+```
+
+البيان حتمي (بلا طوابع زمنية) ومُصدَّر عبر `manifest_schema_version`؛ وعلى
+المستهلكين تقبل المفاتيح المجهولة. ومن بايثون: `aranorm.capabilities()`
+ثم `manifest.to_dict()`.
 
 ---
 

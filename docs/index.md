@@ -3,7 +3,7 @@
 **AraNorm** — Production-grade Arabic text normalization for MSA, dialects, Arabizi, and social media.
 **أرَنورم** — مكتبة احترافية لتطبيع النصوص العربية: الفصحى، اللهجات، العربيزي، ووسائل التواصل.
 
-Version 1.21.0 · Python 3.9 – 3.13 · MIT License · 34 deep guides + 6 starter guides, mirrored 1:1 in Arabic
+Version 1.22.0 · Python 3.9 – 3.13 · MIT License · 34 deep guides + 6 starter guides, mirrored 1:1 in Arabic
 
 > **بالعربية؟** التوثيق الكامل بالعربية (40 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
 
@@ -32,7 +32,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 | أحلل نصوصاً | Analyzing text | **[Analysis Toolkit](analysis.md)** | 27 engines + 33 one-shot functions |
 | أريد جدول دوال تحليل سريع | Want a one-shot cheat sheet | **[One-shot Functions](one-shots.md)** | All 33 `analyze_*` with verified outputs — callable as `aranorm.analyze_*` since 1.21.0 |
 | أُرجِّع الكلمات (lemma) أو أقطّعها (stem) | Lemmatizing or stemming words | **[Lemmatization & Stemming](lemmatization-stemming.md)** | builtin + 6 optional backends |
-| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 50 commands |
+| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 51 commands |
 | أنشر خدمة HTTP | Serving HTTP | **[Server](server.md)** + **[Deployment](deployment.md)** | Endpoints + production ops |
 | أعالج مليون مستند | Processing a million docs | **[Streaming](streaming.md)** | Resumable sessions |
 | أدمج مع أدواتي | Integrating with my stack | **[Integrations](integrations.md)** | pandas/sklearn/spaCy/NLTK/HF |
@@ -94,7 +94,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 ### للمساهمين | For contributors
 
 - **[Development Guide](development.md)** — بيئة التطوير، إضافة المعالجات والأوامر، عملية الإصدار / Dev env, extending, releases
-- **[Testing Guide](testing.md)** — 2,525 اختبار وكيفية كتابة اختبارات جديدة / The suite & conventions
+- **[Testing Guide](testing.md)** — 2,591 اختبار وكيفية كتابة اختبارات جديدة / The suite & conventions
 - **[Style Guide](style-guide.md)** — معايير الكود والتوثيق / Code & documentation standards
 - [CONTRIBUTING.md](../CONTRIBUTING.md) — كيف تساهم / How to contribute
 - [SECURITY.md](../SECURITY.md) — الإبلاغ عن الثغرات / Reporting vulnerabilities
@@ -131,8 +131,9 @@ From messy Arabic text           to clean unified text + rich signals
 - **41 معالجاً** | 41 processors — تنظيف وتطبيع لكل جانب من النص / cleaning & normalization for every text aspect
 - **45+ محللاً** | 45+ analyzers — من المشاعر إلى البلاغة العربية / from sentiment to Arabic rhetoric
 - **8 لهجات** | 8 dialects — كلمات وقفية محلية لكل لهجة / per-dialect stop-word lists
-- **50 أمر CLI** | 50 CLI commands
-- **اختبارات** | Tests — 2,525 اختباراً ناجحاً / 2,525 passing tests
+- **51 أمر CLI** | 51 CLI commands
+- **بيان القدرات** | Capability manifest — `aranorm.capabilities()` يصف كل شيء بنداء واحد / self-describes the whole toolkit in one call
+- **اختبارات** | Tests — 2,591 اختباراً ناجحاً / 2,591 passing tests
 
 ## الروابط | Links
 

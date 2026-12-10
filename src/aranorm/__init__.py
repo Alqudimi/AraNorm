@@ -180,6 +180,11 @@ from aranorm.stemming import (
     stem_words,
     stem_text,
 )
+from aranorm.capabilities import (
+    CapabilitiesManifest,
+    capabilities,
+    MANIFEST_SCHEMA_VERSION,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -198,7 +203,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.21.0"
+__version__ = "1.22.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -324,6 +329,10 @@ __all__ = [
     "stem_word",
     "stem_words",
     "stem_text",
+    # Capability manifest (since 1.22.0)
+    "CapabilitiesManifest",
+    "capabilities",
+    "MANIFEST_SCHEMA_VERSION",
     # Version
     "__version__",
 ]

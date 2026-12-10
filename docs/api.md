@@ -1,6 +1,6 @@
 # API Reference — المرجع البرمجي
 
-The complete public API surface of AraNorm 1.21.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
+The complete public API surface of AraNorm 1.22.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
 
 Import roots:
 
@@ -80,6 +80,9 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `ReloadResult` | frozen dataclass | [Runtime & specs](#runtime--specs) |
 | `RuntimeHealth` | frozen dataclass | [Runtime & specs](#runtime--specs) |
 | `PipelineSpec` | frozen dataclass | [Runtime & specs](#runtime--specs) |
+| `capabilities` | function | [Capability manifest](#capability-manifest) |
+| `CapabilitiesManifest` | frozen dataclass | [Capability manifest](#capability-manifest) |
+| `MANIFEST_SCHEMA_VERSION` | constant | [Capability manifest](#capability-manifest) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -148,13 +151,14 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 5. [Analysis entry points](#analysis-entry-points)
 6. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
 7. [Runtime & specs](#runtime--specs)
-8. [Metrics & registry](#metrics--registry)
-9. [Public constants](#public-constants)
-10. [Streaming](#streaming)
-11. [Utils](#utils)
-12. [Lemmatization & stemming](#lemmatization--stemming)
-13. [Exceptions](#exceptions-1)
-14. [Models](#models-1)
+8. [Capability manifest](#capability-manifest)
+9. [Metrics & registry](#metrics--registry)
+10. [Public constants](#public-constants)
+11. [Streaming](#streaming)
+12. [Utils](#utils)
+13. [Lemmatization & stemming](#lemmatization--stemming)
+14. [Exceptions](#exceptions-1)
+15. [Models](#models-1)
 
 ---
 
@@ -579,6 +583,40 @@ Convenience: `.ready` (bool) and `.status` (`"ready"` / `"degraded"`) properties
 ### `PipelineSnapshot`
 
 `config`, `stage_order`, `aranorm_version`, `metadata` + `save/load/diff` — via `snapshot_pipeline(config)` from `aranorm.core.snapshot`, or the `aranorm snapshot save|restore` CLI.
+
+---
+
+## Capability manifest
+
+Since 1.22.0 the library can describe itself: one deterministic, JSON-serializable manifest covers every CLI command, all 33 one-shot analyzers, pipeline stages, presets, lemmatization/stemming backends, exception types, and the AI-facing resources. Designed for AI agents and integration discovery.
+
+```python
+from aranorm import CapabilitiesManifest, MANIFEST_SCHEMA_VERSION, capabilities
+
+manifest = capabilities()          # -> CapabilitiesManifest (frozen dataclass)
+MANIFEST_SCHEMA_VERSION            # '1.0' — manifest format version
+manifest.library["version"]        # installed version (reads aranorm.__version__)
+manifest.counts["cli_commands"]    # 51
+manifest.to_dict()                 # plain dict — json.dumps works as-is
+
+# Determinism: two calls compare equal (no timestamps).
+assert capabilities().to_dict() == capabilities().to_dict()
+```
+
+| Field | Kind | Content |
+|---|---|---|
+| `library` | dict | name, version, summary, license, author, email, python_requires, homepage, pypi, documentation |
+| `install` | dict | the pip command |
+| `counts` | dict | 9 integers computed from the installed package (exports, CLI commands, one-shots, analysis names, stages, presets, backends available, exception types) |
+| `cli` | tuple | 51 entries `{name, summary}` — kept in sync with the parser by a drift-prevention test |
+| `one_shot_analysis` | tuple | 33 entries `{name, summary}` (first docstring line) |
+| `pipeline_stages` | tuple | 6 entries `{name, class, summary}` |
+| `presets` | tuple | 4 entries `{name, summary}` |
+| `lemmatization` / `stemming` | dict | default backend + per-backend availability flags |
+| `exceptions` | tuple | all 15 exception class names |
+| `ai` | dict | `llms_txt`, `llms_full_txt`, `ai_assistants_guide`, `faq`, `quick_start_code` |
+
+CLI equivalent: `aranorm capabilities [--json]`. Consumers should tolerate unknown keys — the schema only ever grows.
 
 ---
 

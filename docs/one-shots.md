@@ -4,7 +4,7 @@
 > from `aranorm.analysis` **and directly from the top-level `aranorm` namespace
 > since 1.21.0** (`import aranorm; aranorm.analyze_sentiment(...)`), all
 > dependency-free, all deterministic, every example below executed against the
-> shipped package (v1.21.0).
+> shipped package (v1.22.0).
 
 One-shot functions are the fastest way to get an answer:
 

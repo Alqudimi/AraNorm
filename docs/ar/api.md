@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [API Reference](../api.md)
 
-الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.21.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
+الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.22.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
 
 جذور الاستيراد:
 
@@ -82,6 +82,9 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `ReloadResult` | فئة بيانات مجمدة | [بيئة التشغيل والمواصفات](#بيئة-التشغيل-والمواصفات-runtime--specs) |
 | `RuntimeHealth` | فئة بيانات مجمدة | [بيئة التشغيل والمواصفات](#بيئة-التشغيل-والمواصفات-runtime--specs) |
 | `PipelineSpec` | فئة بيانات مجمدة | [بيئة التشغيل والمواصفات](#بيئة-التشغيل-والمواصفات-runtime--specs) |
+| `capabilities` | دالة | [بيان القدرات](#بيان-القدرات-capability-manifest) |
+| `CapabilitiesManifest` | فئة بيانات مجمدة | [بيان القدرات](#بيان-القدرات-capability-manifest) |
+| `MANIFEST_SCHEMA_VERSION` | ثابت | [بيان القدرات](#بيان-القدرات-capability-manifest) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -150,13 +153,14 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 5. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
 6. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
 7. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-8. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-9. [الثوابت العامة](#الثوابت-العامة)
-10. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-11. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-12. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-13. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-14. [النماذج (Models)](#النماذج-models)
+8. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+9. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+10. [الثوابت العامة](#الثوابت-العامة)
+11. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+12. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+13. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+14. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+15. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -580,6 +584,40 @@ runtime.describe() / runtime.spec() / runtime.generation
 ### `PipelineSnapshot`
 
 `config` و`stage_order` و`aranorm_version` و`metadata` + `save/load/diff` — عبر `snapshot_pipeline(config)` من `aranorm.core.snapshot`، أو أمر `aranorm snapshot save|restore`.
+
+---
+
+## بيان القدرات (Capability Manifest)
+
+منذ 1.22.0 تستطيع المكتبة وصف نفسها: بيان واحد حتمي قابل للتسلسل إلى JSON يغطي كل أوامر CLI، والدوال التحليلية الفورية الـ33، ومراحل خط المعالجة، والإعدادات المسبقة، وواجهات lemmatization/stemming الخلفية، وأنواع الاستثناءات، والموارد الموجهة للذكاء الاصطناعي. مصمم لأدوات الذكاء الاصطناعي واكتشاف التكاملات.
+
+```python
+from aranorm import CapabilitiesManifest, MANIFEST_SCHEMA_VERSION, capabilities
+
+manifest = capabilities()          # -> CapabilitiesManifest (فئة بيانات مجمدة)
+MANIFEST_SCHEMA_VERSION            # '1.0' — إصدار شكل البيان
+manifest.library["version"]        # الإصدار المثبت (يقرأ aranorm.__version__)
+manifest.counts["cli_commands"]    # 51
+manifest.to_dict()                 # قاموس عادي — json.dumps يعمل مباشرة
+
+# الحتمية: نداءان يتساويان (بلا طوابع زمنية).
+assert capabilities().to_dict() == capabilities().to_dict()
+```
+
+| الحقل | النوع | المحتوى |
+|---|---|---|
+| `library` | قاموس | الاسم، الإصدار، الملخص، الرخصة، المؤلف، البريد، python_requires، الصفحة الرئيسية، PyPI، التوثيق |
+| `install` | قاموس | أمر pip |
+| `counts` | قاموس | 9 أعداد صحيحة محسوبة من الحزمة المثبتة (الصادرات، أوامر CLI، الدوال الفورية، أسماء التحليل، المراحل، الإعدادات المسبقة، الواجهات المتاحة، أنواع الاستثناءات) |
+| `cli` | مجموعة | 51 مدخلاً `{name, summary}` — تزامن مع المُحلّل عبر اختبار منع انجراف |
+| `one_shot_analysis` | مجموعة | 33 مدخلاً `{name, summary}` (أول سطر من docstring) |
+| `pipeline_stages` | مجموعة | 6 مداخل `{name, class, summary}` |
+| `presets` | مجموعة | 4 مداخل `{name, summary}` |
+| `lemmatization` / `stemming` | قاموس | الواجهة الافتراضية + أعلام توافر كل واجهة خلفية |
+| `exceptions` | مجموعة | أسماء أصناف الاستثناءات الـ15 كلها |
+| `ai` | قاموس | `llms_txt`، `llms_full_txt`، `ai_assistants_guide`، `faq`، `quick_start_code` |
+
+المكافئ السطري: `aranorm capabilities [--json]`. وعلى المستهلكين تقبل المفاتيح المجهولة — فالمخطط يتوسع فقط بالزيادة.
 
 ---
 

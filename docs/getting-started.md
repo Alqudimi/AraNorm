@@ -63,7 +63,7 @@ Verify the installation:
 
 ```bash
 $ aranorm version
-aranorm 1.21.0
+aranorm 1.22.0
 ```
 
 ## Your first pipeline

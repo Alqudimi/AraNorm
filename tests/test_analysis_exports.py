@@ -186,10 +186,13 @@ def test_top_level_surface_unchanged() -> None:
         "utils",
     }
     public = {n for n in dir(aranorm) if not n.startswith("_")}
-    assert len(named) == 112
+    # 1.22.0 adds the capability-manifest trio: capabilities,
+    # CapabilitiesManifest and MANIFEST_SCHEMA_VERSION (112 -> 115).
+    assert len(named) == 115
     assert named <= public
     assert submodules <= public
-    assert len(named | submodules) == 120
+    # 1.22.0 capability-manifest trio pushes the union from 120 to 123.
+    assert len(named | submodules) == 123
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

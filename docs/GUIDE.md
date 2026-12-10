@@ -21,7 +21,7 @@
 
 ## 1. Introduction
 
-AraNorm is a production-grade Arabic text normalization and analysis library: Modern Standard Arabic, 7 dialect groups, Arabizi (Franco-Arabic), stop-words management, lemmatization and stemming, 60 analysis entry points, a 50-command CLI and a built-in HTTP server — with **zero mandatory dependencies** on Python 3.9 through 3.13, backed by 2,525 passing tests, published on [PyPI](https://pypi.org/project/aranorm/).
+AraNorm is a production-grade Arabic text normalization and analysis library: Modern Standard Arabic, 7 dialect groups, Arabizi (Franco-Arabic), stop-words management, lemmatization and stemming, 60 analysis entry points, a 51-command CLI and a built-in HTTP server — with **zero mandatory dependencies** on Python 3.9 through 3.13, backed by 2,591 passing tests, published on [PyPI](https://pypi.org/project/aranorm/).
 
 Every command and every code block in this guide was executed against AraNorm 1.20.0; the outputs shown are real. If anything is unclear, [open an issue](../../issues/new/choose) — documentation gaps are treated as bugs.
 
@@ -35,8 +35,8 @@ Concretely, it provides:
 - **60 analysis entry points** over the normalized text — 27 analyzer engines + 33 one-shot `analyze_*` helpers: sentiment, emotions, dialect identification, readability, quality, keywords, entities, topics, jinās/saj'/puns (wordplay), ṭibāq, anaphora, numbers, and more
 - **Lemmatization & stemming** with built-in backends plus optional dictionary backends (Alma via SinaTools, CAMeL Tools, Farasa, Tashaphyne, ARLSTem/ARLSTem2)
 - **Stop-words management** with per-dialect attribution (2,449 universal words + scoped lists)
-- **A 50-command CLI** (`aranorm …`) and **a zero-dependency HTTP server** (`aranorm serve`)
-- **2,525 passing tests**, black-formatted, fully typed (py.typed), MIT licensed
+- **A 51-command CLI** (`aranorm …`) and **a zero-dependency HTTP server** (`aranorm serve`)
+- **2,591 passing tests**, black-formatted, fully typed (py.typed), MIT licensed
 
 ## 3. Who This Is For
 
@@ -82,7 +82,7 @@ Real output:
 
 ```console
 $ aranorm version
-aranorm 1.21.0
+aranorm 1.22.0
 ```
 
 A successful first run means: the package resolved, the console script is on PATH, and the pipeline imports cleanly. If the `aranorm` command is not found, use the module entry point instead — `python -m aranorm.cli version` — and re-check that the install location is on your PATH. If you hit a failure here, jump straight to [Troubleshooting](#9-troubleshooting).
@@ -162,7 +162,7 @@ $ curl -s -X POST http://127.0.0.1:8765/v1/normalize \
 
 5. **Verify** — analytical commands accept `--json` for structured output; batch processing uses `aranorm batch` (CSV/JSON/JSONL export) and resumable sessions use `aranorm stream run`.
 
-The full 50-command reference with every flag: [cli.md](cli.md). The Python API equivalent: [api.md](api.md).
+The full 51-command reference with every flag: [cli.md](cli.md). The Python API equivalent: [api.md](api.md).
 
 ## 8. Configuration
 

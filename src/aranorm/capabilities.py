@@ -1,0 +1,289 @@
+"""Machine-readable capability manifest for AraNorm (since 1.22.0).
+
+One call describes the entire library: version, every CLI command, every
+one-shot analysis function, pipeline stages, presets, lemmatization and
+stemming backends, exception types and the AI-facing resources (``llms.txt``,
+``llms-full.txt``).  The manifest is deterministic — no timestamps, no
+randomness, no environment-dependent ordering — so an AI agent can call
+``aranorm.capabilities()`` once and reason about the whole toolkit, and a test
+suite can assert exact equality between two manifests.
+
+CLI quick start::
+
+    aranorm capabilities          # human-readable summary
+    aranorm capabilities --json   # the full manifest as JSON
+
+Python quick start::
+
+    import aranorm, json
+
+    manifest = aranorm.capabilities()
+    print(manifest.library["version"], manifest.counts["cli_commands"])
+    print(json.dumps(manifest.to_dict(), ensure_ascii=False)[:200])
+
+The manifest is versioned through :data:`MANIFEST_SCHEMA_VERSION`; consumers
+should tolerate unknown keys — only additions have been made so far.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import inspect
+from typing import Any, Dict, Tuple
+
+MANIFEST_SCHEMA_VERSION = "1.0"
+
+_PYPI_URL = "https://pypi.org/project/aranorm/"
+_GITHUB_URL = "https://github.com/Alqudimi/AraNorm"
+_DOCS_URL = _GITHUB_URL + "/tree/main/docs"
+_LLMSTXT_URL = _GITHUB_URL + "/blob/main/llms.txt"
+_LLMSTXT_FULL_URL = _GITHUB_URL + "/blob/main/llms-full.txt"
+_AI_GUIDE_URL = _GITHUB_URL + "/blob/main/docs/ai-assistants.md"
+_FAQ_URL = _GITHUB_URL + "/blob/main/docs/FAQ.md"
+
+_LIBRARY_SUMMARY = (
+    "AraNorm: a composable Arabic text normalization, analysis and morphology stack "
+    "(normalize, analyze, lemmatize, stem; 51 CLI commands; Python >= 3.9, MIT)."
+)
+
+_QUICK_START_CODE = (
+    "import aranorm\n"
+    "result = aranorm.normalize('شلونك حبيبي؟', preset='standard')\n"
+    "sentiment = aranorm.analyze_sentiment('هذا المنتج رائع جداً')\n"
+    "manifest = aranorm.capabilities()  # this manifest"
+)
+
+# Curated one-line summary for every CLI sub-command.  The drift-prevention
+# test (tests/test_capabilities.py) asserts that this mapping covers exactly
+# the same command names as ``aranorm.cli._build_parser()`` — a new CLI
+# command must be added here (and to the parser) in the same change.
+_CLI_COMMAND_SUMMARIES: Dict[str, str] = {
+    "analyze": "Text statistics and readability",
+    "anaphora": "Arabic anaphora and cross-sentence cohesion analysis",
+    "batch": "Bulk normalize with export (CSV/JSON/JSONL)",
+    "capabilities": "Machine-readable capability manifest for AI agents and integrations",
+    "coherence": "Deterministic Arabic text coherence score",
+    "compare": "Compare two Arabic texts for similarity",
+    "complexity": "Morphological complexity and word-length profile",
+    "contrast": "Detect Arabic antonym pairs (تضاد / طباق)",
+    "corpus": "Corpus-level stop-word & keyword analysis",
+    "dates": "Extract Arabic calendar dates (Hijri + Gregorian) and convert to ISO",
+    "describe": "Show versioned pipeline metadata",
+    "detect": "Detect script / language of text",
+    "dialect": "Identify dialect of Arabic text",
+    "diff": "Token-level diff between two Arabic texts",
+    "emotions": "Detect emotions (Plutchik-style) in Arabic text",
+    "entities": "Extract named entities from Arabic text",
+    "figurate": "Detect Arabic rhetorical figures (simile, antithesis, ...)",
+    "fillers": "Detect filler phrases and word repetition",
+    "freqprofile": "Vocabulary frequency and diversity profile",
+    "idioms": "Detect Arabic idioms and fixed expressions",
+    "info": "Library version and data stats",
+    "keywords": "Extract keywords from Arabic text",
+    "lemmatize": "Lemmatize Arabic words (builtin / alma / camel / farasa backends)",
+    "loans": "Detect Arabicised loanwords and Latin-script fragments",
+    "normalize": "Normalize Arabic text",
+    "numbers": "Extract and classify Arabic numbers, percentages, currencies",
+    "plugins": "Discover processor plugins",
+    "profile": "Corpus-level batch analysis report",
+    "pronouns": "Decompose Arabic clitics and attached pronouns",
+    "quality": "Composite Arabic text quality score",
+    "quotation": "Analyze Arabic quotation environments (direct speech, reports)",
+    "readability": "Compute readability score for text",
+    "rhythm": "Arabic rhythmic patterns (saj', balance, repetition)",
+    "roots": "Arabic trilateral-root derivation density profile",
+    "rquestions": "Detect rhetorical and interrogative questions in Arabic text",
+    "sentiment": "Analyze sentiment of Arabic text",
+    "serve": "Run the optional HTTP normalization service",
+    "similar": "Pairwise similarity matrix over a collection of Arabic texts",
+    "snapshot": "Save or restore a pipeline configuration snapshot",
+    "spec": "Create, validate, or run a portable pipeline specification",
+    "spelling": "Arabic spelling report for text",
+    "stem": "Stem Arabic words (builtin / tashaphyne / arlstem / arlstem2 / farasa backends)",
+    "stopwords": "Analyze stop words in text",
+    "stream": "Run resumable file-to-file normalization",
+    "style": "Arabic register (formal / informal / digital) analysis",
+    "summarize": "Summarize Arabic text (extractive)",
+    "textprofile": "Composite one-pass text profiling report",
+    "tokenize": "Tokenize Arabic text into words or sentences",
+    "topics": "Classify the topic of Arabic text",
+    "version": "Print the library version and exit",
+    "wordplay": "Detect Arabic wordplay (jinās, saj', puns)",
+}
+
+# The canonical pipeline stages, in execution order.  Each entry pairs the
+# stage name with the class that implements it in ``aranorm.stages``.
+_PIPELINE_STAGES: Tuple[Tuple[str, str], ...] = (
+    ("cleaner", "ContentCleaner"),
+    ("normalizer", "OrthographicNormalizer"),
+    ("morphological", "MorphologicalProcessor"),
+    ("dialect_id", "DialectIdentifier"),
+    ("dialect_norm", "DialectNormalizer"),
+    ("stop_words_stage", "StopWordsStage"),
+)
+
+# Curated preset descriptions; the drift-prevention test asserts that the
+# names here match ``aranorm.Preset`` exactly.
+_PRESET_DESCRIPTIONS: Dict[str, str] = {
+    "light": "Minimal safe cleanup — whitespace, punctuation and digits only",
+    "standard": "Balanced normalization for most pipelines — orthography + punctuation + spacing",
+    "deep": "Aggressive normalization — adds non-Arabic removal and heavy cleanup",
+    "social_media": "Social-media aware — keeps emojis/hashtags/mentions handling and lenient cleanup",
+}
+
+
+@dataclasses.dataclass(frozen=True)
+class _Entry:
+    """One named capability with a one-line summary."""
+
+    name: str
+    summary: str
+
+    def to_dict(self) -> Dict[str, str]:
+        return {"name": self.name, "summary": self.summary}
+
+
+@dataclasses.dataclass(frozen=True)
+class _StageEntry:
+    """One pipeline stage with its implementing class."""
+
+    name: str
+    class_name: str
+    summary: str
+
+    def to_dict(self) -> Dict[str, str]:
+        return {"name": self.name, "class": self.class_name, "summary": self.summary}
+
+
+@dataclasses.dataclass(frozen=True)
+class CapabilitiesManifest:
+    """The full, deterministic capability manifest of the installed AraNorm."""
+
+    library: Dict[str, str]
+    install: Dict[str, str]
+    counts: Dict[str, int]
+    cli: Tuple[_Entry, ...]
+    one_shot_analysis: Tuple[_Entry, ...]
+    pipeline_stages: Tuple[_StageEntry, ...]
+    presets: Tuple[_Entry, ...]
+    lemmatization: Dict[str, Any]
+    stemming: Dict[str, Any]
+    exceptions: Tuple[str, ...]
+    ai: Dict[str, str]
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Return the manifest as a plain, JSON-serializable dictionary."""
+        return {
+            "manifest_schema_version": MANIFEST_SCHEMA_VERSION,
+            "library": dict(self.library),
+            "install": dict(self.install),
+            "counts": dict(self.counts),
+            "cli": [entry.to_dict() for entry in self.cli],
+            "one_shot_analysis": [entry.to_dict() for entry in self.one_shot_analysis],
+            "pipeline_stages": [entry.to_dict() for entry in self.pipeline_stages],
+            "presets": [entry.to_dict() for entry in self.presets],
+            "lemmatization": dict(self.lemmatization),
+            "stemming": dict(self.stemming),
+            "exceptions": list(self.exceptions),
+            "ai": dict(self.ai),
+        }
+
+
+def _first_doc_line(obj: Any) -> str:
+    """Return the first non-empty line of ``obj``'s docstring ('' if absent)."""
+    doc = inspect.getdoc(obj) or ""
+    for line in doc.splitlines():
+        stripped = line.strip()
+        if stripped:
+            return stripped
+    return ""
+
+
+def capabilities() -> CapabilitiesManifest:
+    """Build the deterministic capability manifest of the installed library.
+
+    Every field is derived from the *installed* package at call time (version,
+    exports, backends), except for the curated CLI command summaries and stage
+    descriptions, which are static text guarded by drift-prevention tests.
+
+    Returns
+    -------
+    CapabilitiesManifest
+        Frozen manifest; call ``.to_dict()`` for a JSON-serializable payload.
+    """
+    import aranorm
+    from aranorm import available_lemmatizers, available_stemmers
+    from aranorm import exceptions as _exceptions
+
+    one_shots = tuple(
+        _Entry(name=name, summary=_first_doc_line(getattr(aranorm, name)))
+        for name in sorted(n for n in dir(aranorm) if n.startswith("analyze_"))
+    )
+
+    cli_entries = tuple(
+        _Entry(name=name, summary=_CLI_COMMAND_SUMMARIES[name]) for name in sorted(_CLI_COMMAND_SUMMARIES)
+    )
+
+    from aranorm import stages as _stages
+
+    stage_entries = tuple(
+        _StageEntry(name=stage_name, class_name=class_name, summary=_first_doc_line(getattr(_stages, class_name)))
+        for stage_name, class_name in _PIPELINE_STAGES
+    )
+
+    preset_entries = tuple(
+        _Entry(name=name, summary=_PRESET_DESCRIPTIONS[name]) for name in sorted(_PRESET_DESCRIPTIONS)
+    )
+
+    exception_names = tuple(sorted(getattr(_exceptions, "__all__", [])))
+
+    manifest = CapabilitiesManifest(
+        library={
+            "name": "AraNorm",
+            "version": aranorm.__version__,
+            "summary": _LIBRARY_SUMMARY,
+            "license": "MIT",
+            "author": "Abdulaziz Mohammed Alqudimi",
+            "email": "eng7mi@gmail.com",
+            "python_requires": ">=3.9",
+            "homepage": _GITHUB_URL,
+            "pypi": _PYPI_URL,
+            "documentation": _DOCS_URL,
+        },
+        install={"pip": "pip install aranorm"},
+        counts={
+            "public_exports": len(aranorm.__all__),
+            "cli_commands": len(cli_entries),
+            "one_shot_analysis_functions": len(one_shots),
+            "analysis_toolkit_names": len(getattr(aranorm.analysis, "__all__", ())),
+            "pipeline_stages": len(stage_entries),
+            "presets": len(preset_entries),
+            "lemmatization_backends_available": sum(1 for ok in available_lemmatizers().values() if ok),
+            "stemming_backends_available": sum(1 for ok in available_stemmers().values() if ok),
+            "exception_types": len(exception_names),
+        },
+        cli=cli_entries,
+        one_shot_analysis=one_shots,
+        pipeline_stages=stage_entries,
+        presets=preset_entries,
+        lemmatization={
+            "default_backend": "builtin",
+            "available_backends": available_lemmatizers(),
+        },
+        stemming={
+            "default_backend": "builtin",
+            "available_backends": available_stemmers(),
+        },
+        exceptions=exception_names,
+        ai={
+            "llms_txt": _LLMSTXT_URL,
+            "llms_full_txt": _LLMSTXT_FULL_URL,
+            "ai_assistants_guide": _AI_GUIDE_URL,
+            "faq": _FAQ_URL,
+            "quick_start_code": _QUICK_START_CODE,
+        },
+    )
+    return manifest
+
+
+__all__ = ["MANIFEST_SCHEMA_VERSION", "CapabilitiesManifest", "capabilities"]

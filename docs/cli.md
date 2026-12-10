@@ -1,6 +1,6 @@
 # AraNorm CLI Reference
 
-**Version 1.21.0** · Arabic text normalization & analysis toolkit
+**Version 1.22.0** · Arabic text normalization & analysis toolkit
 
 The `aranorm` command-line interface exposes the complete AraNorm pipeline —
 normalization, stop-word handling, and more than 40 Arabic text analyzers — to
@@ -47,10 +47,10 @@ intended for piping into `jq`, logs, or downstream tools.
    - [Quality & spelling](#quality--spelling) — `quality`, `spelling`
 5. [Stop words](#stop-words) — `stopwords`
 6. [Batch processing](#batch-processing) — `batch`, `corpus`, `profile`
-7. [Pipeline management](#pipeline-management) — `describe`, `plugins`, `spec export`, `spec validate`, `snapshot save`, `snapshot restore`
+7. [Pipeline management](#pipeline-management) — `describe`, `plugins`, `spec export`, `spec validate`, `spec run`, `snapshot save`, `snapshot restore`
 8. [Streaming sessions](#streaming-sessions) — `stream run`, `stream resume`, `stream status`
 9. [HTTP server](#http-server) — `serve`
-10. [Info & version](#info--version) — `info`, `version`
+10. [Info & version](#info--version) — `info`, `version`, `capabilities`
 11. [Recipes](#recipes)
 12. [Shell completion](#shell-completion)
 
@@ -100,7 +100,7 @@ source is supplied, the first available one in this order wins:
   content) or two stdin lines.
 - **Required `--file`:** `batch`, `corpus`, `profile`.
 - **No text input at all:** `info`, `version`, `describe`, `plugins`,
-  `spec export`, `spec validate` (takes a spec *file* positional),
+  `spec export`, `spec validate`, `spec run` (takes a spec *file* positional),
   `snapshot save`, `snapshot restore`, `stream *`, `serve`.
 
 ### Output behavior
@@ -1414,6 +1414,50 @@ Schema version: 1
 Config fingerprint: 63ab7fbab77b8f0f…
 ```
 
+### `spec run`
+
+Run normalization from an existing `PipelineSpec` JSON file — the final step
+of the portable lifecycle `export → validate → run` (since 1.22.0).
+
+```text
+aranorm spec run <file> [text] [--text-file FILE] [--json]
+```
+
+**Input.** Required positional spec file path, then the text to normalize as a
+positional argument, via `--text-file`, or from stdin when neither is given.
+
+**Output.** Human mode prints only the normalized text (pipeline-friendly).
+JSON mode prints an envelope with `ok`, the `spec` block (file, runtime
+generation, config fingerprint) and the `result` block (original, normalized,
+dialect, dialect confidence). A missing/unreadable spec exits `1`; no input
+text exits `2`.
+
+```console
+$ aranorm spec export --preset standard -o spec.json
+$ aranorm spec run spec.json "شلونك حبيبي؟"
+شلونك حبيبي?
+
+$ aranorm spec run spec.json "أنا سعيد جداً اليوم" --json
+{
+  "ok": true,
+  "result": {
+    "dialect": "MSA",
+    "dialect_confidence": 0.4,
+    "normalized": "انا سعيد جدا اليوم",
+    "original": "أنا سعيد جداً اليوم"
+  },
+  "spec": {
+    "config_fingerprint": "e5144fa23504f33e7cc430627ba0ac536ba70e8690787250a19763d51628b3ed",
+    "file": "spec.json",
+    "generation": 1
+  }
+}
+```
+
+Because the runtime reloads the spec's fingerprint before processing, the
+output is reproducible across machines: the same spec file plus the same text
+yields the same normalized text and the same fingerprint.
+
 ### `snapshot save`
 
 Save a pipeline configuration snapshot (config + stage order + version) to a
@@ -1430,7 +1474,7 @@ saving.
 ```console
 $ aranorm snapshot save -o snap.json --preset deep
 Saved pipeline snapshot to snap.json
-AraNorm version: 1.21.0
+AraNorm version: 1.22.0
 Preset: deep
 ```
 
@@ -1452,7 +1496,7 @@ aranorm snapshot restore -i INPUT [--json]
 ```console
 $ aranorm snapshot restore -i snap.json
 Snapshot     : snap.json
-AraNorm      : 1.21.0
+AraNorm      : 1.22.0
 Preset       : deep
 Schema       : 1
 ```
@@ -1746,7 +1790,7 @@ stop-word list. JSON mode returns `{"version": …, "stop_words": {…}}`.
 
 ```console
 $ aranorm info
-AraNorm v1.21.0
+AraNorm v1.22.0
 
 Stop-words registry:
   arabizi             :    22
@@ -1763,13 +1807,48 @@ Print the package version.
 aranorm version [--json]
 ```
 
-**Output.** Human mode prints `aranorm 1.21.0`. JSON mode prints a compact,
+**Output.** Human mode prints `aranorm 1.22.0`. JSON mode prints a compact,
 sorted object:
 
 ```console
 $ aranorm version --json
-{"package": "aranorm", "schema_version": "1", "version": "1.21.0"}
+{"package": "aranorm", "schema_version": "1", "version": "1.22.0"}
 ```
+
+### `capabilities`
+
+Print the machine-readable capability manifest of the installed library —
+one call that describes the whole toolkit for AI agents, integrations, and
+capability discovery (since 1.22.0).
+
+```text
+aranorm capabilities [--json]
+```
+
+**Output.** Human mode prints a summary block (version, license, PyPI URL,
+counts) followed by every CLI command and every one-shot analyzer with a
+one-line description. JSON mode prints the full manifest: `library` (version,
+license, URLs), `counts`, `cli` (51 curated command summaries),
+`one_shot_analysis` (33 entries), `pipeline_stages` (6), `presets` (4),
+`lemmatization` / `stemming` (backend availability), `exceptions`, and `ai`
+(pointers to `llms.txt`, `llms-full.txt`, and the AI guide).
+
+```console
+$ aranorm capabilities
+AraNorm 1.22.0 — capability manifest (schema 1.0)
+License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
+Counts : 116 public exports, 51 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+
+CLI commands (51):
+  analyze        — Text statistics and readability
+  anaphora       — Arabic anaphora and cross-sentence cohesion analysis
+  batch          — Bulk normalize with export (CSV/JSON/JSONL)
+  ...
+```
+
+The manifest is deterministic (no timestamps) and versioned through
+`manifest_schema_version`; consumers should tolerate unknown keys. From
+Python, call `aranorm.capabilities()` and `manifest.to_dict()`.
 
 ---
 

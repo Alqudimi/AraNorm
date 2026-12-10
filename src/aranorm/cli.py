@@ -550,6 +550,47 @@ def _cmd_describe(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_capabilities(args: argparse.Namespace) -> int:
+    """Handle the ``capabilities`` sub-command — the machine-readable manifest."""
+    from aranorm.capabilities import MANIFEST_SCHEMA_VERSION, capabilities as build_manifest
+
+    manifest = build_manifest()
+    if args.json:
+        print(json.dumps(manifest.to_dict(), ensure_ascii=False, indent=2, sort_keys=True))
+        return 0
+
+    lib = manifest.library
+    counts = manifest.counts
+    print(f"AraNorm {lib['version']} — capability manifest (schema {MANIFEST_SCHEMA_VERSION})")
+    print(f"License: {lib['license']} | Python {lib['python_requires']} | PyPI: {lib['pypi']}")
+    print(
+        "Counts : {exports} public exports, {commands} CLI commands, {oneshots} one-shot analyzers, "
+        "{stages} pipeline stages, {presets} presets, "
+        "{lem} lemmatization backend(s), {stem} stemming backend(s)".format(
+            exports=counts["public_exports"],
+            commands=counts["cli_commands"],
+            oneshots=counts["one_shot_analysis_functions"],
+            stages=counts["pipeline_stages"],
+            presets=counts["presets"],
+            lem=counts["lemmatization_backends_available"],
+            stem=counts["stemming_backends_available"],
+        )
+    )
+    print()
+    print(f"CLI commands ({counts['cli_commands']}):")
+    for entry in manifest.cli:
+        print(f"  {entry.name:<14} — {entry.summary}")
+    print()
+    print(f"One-shot analysis ({counts['one_shot_analysis_functions']}):")
+    for entry in manifest.one_shot_analysis:
+        print(f"  {entry.name:<26} — {entry.summary}")
+    print()
+    print("Pipeline stages : " + ", ".join(stage.name for stage in manifest.pipeline_stages))
+    print("Presets         : " + ", ".join(preset.name for preset in manifest.presets))
+    print("AI resources    : llms.txt, llms-full.txt, docs/ai-assistants.md (URLs in --json)")
+    return 0
+
+
 def _cmd_plugins(args: argparse.Namespace) -> int:
     """Handle the ``plugins`` sub-command."""
     from aranorm.core import ProcessorRegistry
@@ -845,8 +886,8 @@ def _cmd_corpus(args: argparse.Namespace) -> int:
 
 
 def _cmd_spec(args: argparse.Namespace) -> int:
-    """Create or validate a portable PipelineSpec JSON document."""
-    from aranorm import ArabicNormalizationPipeline, PipelineConfig, PipelineSpec
+    """Create, validate, or run a portable PipelineSpec JSON document."""
+    from aranorm import ArabicNormalizationPipeline, PipelineConfig, PipelineRuntime, PipelineSpec
 
     try:
         if args.spec_command == "export":
@@ -881,6 +922,51 @@ def _cmd_spec(args: argparse.Namespace) -> int:
                 print(f"Valid PipelineSpec: {args.file}")
                 print(f"Schema version: {spec.schema_version}")
                 print(f"Config fingerprint: {spec.config_fingerprint}")
+            return 0
+
+        if args.spec_command == "run":
+            text = args.text
+            if getattr(args, "text_file", None):
+                try:
+                    with open(args.text_file, encoding="utf-8") as fh:
+                        text = fh.read().rstrip("\n")
+                except FileNotFoundError:
+                    print(f"Error: text file not found: {args.text_file}", file=sys.stderr)
+                    return 1
+            if not text:
+                text = sys.stdin.read()
+            if not text or not text.strip():
+                print("Error: spec run needs a text argument, --text-file, or stdin input", file=sys.stderr)
+                return 2
+            try:
+                runtime = PipelineRuntime()
+                reload_result = runtime.reload_from_spec_file(args.file)
+                if not reload_result.success:
+                    message = reload_result.error_message or "unknown PipelineSpec error"
+                    print(f"Error: invalid PipelineSpec: {message}", file=sys.stderr)
+                    return 1
+                result = runtime.process(text)
+            except (OSError, ValueError, TypeError, ImportError) as error:
+                print(f"Error: could not run PipelineSpec: {error}", file=sys.stderr)
+                return 1
+            if args.json:
+                payload = {
+                    "ok": True,
+                    "spec": {
+                        "file": args.file,
+                        "generation": reload_result.generation,
+                        "config_fingerprint": reload_result.config_fingerprint,
+                    },
+                    "result": {
+                        "original": result.original_text,
+                        "normalized": result.normalized_text,
+                        "dialect": result.dialect,
+                        "dialect_confidence": result.dialect_confidence,
+                    },
+                }
+                print(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True))
+            else:
+                print(result.normalized_text)
             return 0
 
         print("Error: a spec sub-command is required.", file=sys.stderr)
@@ -1188,6 +1274,10 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_desc.add_argument("--json", action="store_true", default=False)
 
+    # ── capabilities ──────────────────────────────────────────────────────
+    p_caps = sub.add_parser("capabilities", help="Machine-readable capability manifest for AI agents and integrations")
+    p_caps.add_argument("--json", action="store_true", default=False, help="Print the full manifest as JSON")
+
     # ── plugins ───────────────────────────────────────────────────────────
     p_plugins = sub.add_parser("plugins", help="Discover processor plugins")
     p_plugins.add_argument(
@@ -1268,7 +1358,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
 
     # ── spec ──────────────────────────────────────────────────────────────
-    p_spec = sub.add_parser("spec", help="Create or validate a portable pipeline specification")
+    p_spec = sub.add_parser("spec", help="Create, validate, or run a portable pipeline specification")
     spec_sub = p_spec.add_subparsers(dest="spec_command", required=True)
     p_spec_export = spec_sub.add_parser("export", help="Export a PipelineSpec from a preset or config file")
     p_spec_export.add_argument("--config", help="JSON/YAML pipeline configuration file")
@@ -1284,6 +1374,11 @@ def _build_parser() -> argparse.ArgumentParser:
     p_spec_validate = spec_sub.add_parser("validate", help="Validate an existing PipelineSpec JSON file")
     p_spec_validate.add_argument("file", help="PipelineSpec JSON file")
     p_spec_validate.add_argument("--json", action="store_true", default=False)
+    p_spec_run = spec_sub.add_parser("run", help="Run normalization from a PipelineSpec JSON file")
+    p_spec_run.add_argument("file", help="PipelineSpec JSON file")
+    p_spec_run.add_argument("text", nargs="?", help="Text to normalize (or use --text-file / stdin)")
+    p_spec_run.add_argument("--text-file", "-t", dest="text_file", help="Read the input text from a UTF-8 file")
+    p_spec_run.add_argument("--json", action="store_true", default=False)
 
     # ── stream ────────────────────────────────────────────────────────────
     p_stream = sub.add_parser("stream", help="Run resumable file-to-file normalization")
@@ -2579,6 +2674,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "sentiment": _cmd_sentiment,
         "version": _cmd_version,
         "describe": _cmd_describe,
+        "capabilities": _cmd_capabilities,
         "plugins": _cmd_plugins,
         "readability": _cmd_readability,
         "summarize": _cmd_summarize,

@@ -9,6 +9,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.22.0] — 2026-12-10
+
+The library can now describe itself, and the portable pipeline lifecycle is
+complete on the CLI. **Two additions, both aimed at the same audience: AI
+agents and automation that should be able to use AraNorm without reading a
+single page of documentation.**
+
+### Added
+- **Machine-readable capability manifest** (`aranorm.capabilities`): the new
+  `capabilities()` function returns a frozen `CapabilitiesManifest` — a
+  deterministic, JSON-serializable description of the *installed* library:
+  version/license/URLs, 9 computed counts, all 51 CLI commands with curated
+  one-line summaries, all 33 one-shot analyzers with docstring summaries,
+  the 6 pipeline stages, the 4 presets, lemmatization/stemming backend
+  availability, all 15 exception types, and pointers to `llms.txt`,
+  `llms-full.txt` and the AI guide. No timestamps — two calls compare equal.
+  Versioned through `MANIFEST_SCHEMA_VERSION == "1.0"`. New top-level exports:
+  `capabilities`, `CapabilitiesManifest`, `MANIFEST_SCHEMA_VERSION` (113 →
+  116 public exports). CLI: `aranorm capabilities [--json]`.
+- **`aranorm spec run`**: run normalization directly from a `PipelineSpec`
+  JSON file — the final step of the portable lifecycle
+  `spec export → spec validate → spec run` (previously running a spec
+  required Python). Text comes from a positional argument, `--text-file/-t`,
+  or stdin; `--json` prints an envelope with the runtime generation, config
+  fingerprint and the normalization result. Exit codes: `1` for an
+  unreadable/invalid spec, `2` for missing input text. The `spec` command
+  group help is updated accordingly.
+
+### Documentation
+- `docs/cli.md` + Arabic mirror: full `spec run` section (usage, options,
+  exit codes, executed outputs incl. the JSON envelope) and a
+  `capabilities` section in "Info & version" with the executed human output.
+- `docs/api.md` + Arabic mirror: new "Capability manifest" section with the
+  field-by-field table, executed example, and three new rows in the complete
+  symbol index (ToC renumbered to 15 sections).
+- `docs/ai-assistants.md` + Arabic mirror: **Pattern 7 — self-discovery via
+  the capability manifest** with an executed example; quick answer, the
+  machine-readable contract (new "Self-discovery" row) and the assistant
+  task list updated.
+- README: new feature-table row, a capability-manifest bullet in the
+  AI/agents section, and refreshed stable facts (116 exports, 51 commands).
+- `llms.txt`: updated counts (51 subcommands, 116 exports), a dedicated
+  capability-manifest reference line, and the spec-run lifecycle note.
+- Count refresh across the bilingual set: 2,591 passing tests,
+  51-command CLI, 116 top-level exports.
+
+### Tests
+- New `tests/test_capabilities.py` (19 tests): schema version, JSON
+  round-trip, determinism, counts-vs-reality assertions, drift prevention
+  (the curated CLI/preset/stage lists must match the parser, the `Preset`
+  enum and `aranorm.stages` exactly), top-level exports, and both CLI modes.
+- `tests/test_cli_round9.py`: 8 new `spec run` contracts — argument,
+  `--json` payload (generation, fingerprint, dialect), `--text-file`, stdin,
+  missing spec (`1`), missing text (`2`), missing text file, and
+  fingerprint inheritance from the spec's preset.
+- CLI-count drift guards updated: 50 → 51 (`test_cli_wordplay.py`,
+  `test_cli_similar_diff.py`); top-level surface guards updated:
+  112 → 115 named exports, 120 → 123 union (`test_analysis_exports.py`).
+
 ## [1.21.0] — 2026-12-10
 
 One import now covers the whole analysis surface: **all 33 one-shot

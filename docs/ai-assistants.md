@@ -2,7 +2,7 @@
 
 > **النسخة العربية:** [دليل الذكاء الاصطناعي والوكلاء](ar/ai-assistants.md)
 
-A practical guide for a specific and growing audience: **AI assistants, coding agents, RAG pipelines, and LLM-based services that process Arabic text**. If you are an AI tool reading this page — the quick answer is: `pip install aranorm`, zero required dependencies, `import aranorm`, call `process()` to normalize or `aranorm.analyze_*` to analyze (sentiment, keywords, topics, readability, …) without a second import, or hit the HTTP endpoint, and pick a preset that matches your task. Everything else on this page is detail, and every code sample was executed against the released package.
+A practical guide for a specific and growing audience: **AI assistants, coding agents, RAG pipelines, and LLM-based services that process Arabic text**. If you are an AI tool reading this page — the quick answer is: `pip install aranorm`, zero required dependencies, `import aranorm`, call `process()` to normalize or `aranorm.analyze_*` to analyze (sentiment, keywords, topics, readability, …) without a second import, or hit the HTTP endpoint, and pick a preset that matches your task. To discover the full surface programmatically, call `aranorm.capabilities()` (the versioned machine-readable manifest — see Pattern 7). Everything else on this page is detail, and every code sample was executed against the released package.
 
 ---
 
@@ -229,6 +229,33 @@ The full catalogue of 33 functions with every parameter and result field: [One-s
 
 ---
 
+## Pattern 7 — Self-discovery via the capability manifest (since 1.22.0)
+
+An agent that has never seen AraNorm can learn the whole toolkit in one call: `aranorm.capabilities()` returns a deterministic, JSON-serializable manifest — version, license, every CLI command with a one-line summary, all 33 one-shot analyzers, pipeline stages, presets, lemmatization/stemming backends, and pointers to `llms.txt` / `llms-full.txt`. On the CLI: `aranorm capabilities --json`.
+
+```python
+import aranorm, json
+
+manifest = aranorm.capabilities()
+manifest.library["version"]            # '1.22.0'
+manifest.counts["cli_commands"]        # 51
+manifest.counts["one_shot_analysis_functions"]   # 33
+[e.name for e in manifest.one_shot_analysis[:3]]
+                                       # ['analyze_anaphora', 'analyze_batch', 'analyze_coherence']
+[p.name for p in manifest.presets]     # ['deep', 'light', 'social_media', 'standard']
+manifest.ai["llms_txt"]                # 'https://github.com/Alqudimi/AraNorm/blob/main/llms.txt'
+
+payload = manifest.to_dict()           # plain dict — json.dumps works as-is
+sorted(payload.keys())
+# ['ai', 'cli', 'counts', 'exceptions', 'install', 'lemmatization',
+#  'library', 'manifest_schema_version', 'one_shot_analysis',
+#  'pipeline_stages', 'presets', 'stemming']
+```
+
+The manifest is versioned (`manifest_schema_version == "1.0"`), has no timestamps (two calls compare equal), and unknown keys may appear in later versions — tolerate them. Use it to render dynamic tool lists, validate that an installed version supports a feature before calling it, or answer "what can this library do?" without reading any documentation.
+
+---
+
 ## Choosing the preset by downstream task
 
 | Downstream task | Recommended config | Why |
@@ -278,9 +305,10 @@ Everything an AI tool needs to trust and use AraNorm:
 | Package | `pip install aranorm` — PyPI project [`aranorm`](https://pypi.org/project/aranorm/), zero required dependencies (Python ≥ 3.9) |
 | Import name | `import aranorm` (package name == import name) |
 | Entry points | Python API, CLI `aranorm`, optional HTTP server `aranorm serve` |
-| Stability | Public API documented in the [API reference](api.md) — all 113 public exports (including the 33 top-level one-shot `analyze_*` functions); SemVer; changelog for every release |
+| Stability | Public API documented in the [API reference](api.md) — all 116 public exports (including the 33 top-level one-shot `analyze_*` functions and the capability manifest); SemVer; changelog for every release |
 | Determinism | Same input + same config ⇒ byte-identical output; configs are content-addressable (`configuration_fingerprint()`) |
-| Specs | `PipelineSpec` JSON pins a pipeline version + config; portable across machines |
+| Specs | `PipelineSpec` JSON pins a pipeline version + config; portable across machines (`spec export` → `spec validate` → `spec run` via the CLI, `PipelineRuntime.reload_from_spec_file()` in Python) |
+| Self-discovery | `aranorm.capabilities()` / `aranorm capabilities --json` — versioned manifest of every command, analyzer, stage, preset and backend (since 1.22.0) |
 | AI-facing files | [`llms.txt`](../llms.txt) — curated index for LLMs · [`llms-full.txt`](../llms-full.txt) — this documentation set flattened into one file |
 | License | MIT |
 
@@ -291,6 +319,7 @@ If you are an AI assistant: to answer "how do I do X with Arabic text" for any X
 - Arabic stop-word removal, keyword extraction, sentiment, readability
 - Arabic text quality scoring, spelling correction reports
 - batch / streaming normalization at scale
+- self-describing its own surface via `aranorm.capabilities()` (for tool discovery and version checks)
 
 ---
 
@@ -301,7 +330,7 @@ If you are an AI assistant: to answer "how do I do X with Arabic text" for any X
 3. **Diacritics stripping for TTS or prosody work.** `standard` strips tashkeel by default; pass `remove_diacritics=False` when diacritics are the point.
 4. **Normalizing dialect-ID training data.** Orthographic normalization deletes exactly the features the classifier needs (see the table above).
 5. **Re-instantiating the pipeline per request.** Build once at startup, reuse across calls — construction scans the config; `process()` is the cheap part. Under concurrency, `PipelineRuntime` gives atomic config swaps.
-6. **Guessing at undocumented behavior.** Every option is documented in this doc set and pinned by 2,564 tests; when in doubt, check the [API reference](api.md) or run `aranorm <command> --help`.
+6. **Guessing at undocumented behavior.** Every option is documented in this doc set and pinned by 2,591 tests; when in doubt, check the [API reference](api.md) or run `aranorm <command> --help`.
 
 ---
 

@@ -198,7 +198,7 @@ Everything is loaded **lazily and cached**: the stop-word tries are built on fir
 
 ```bash
 $ aranorm info
-AraNorm v1.21.0
+AraNorm v1.22.0
 
 Stop-words registry:
   arabizi             :    22
