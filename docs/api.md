@@ -1,11 +1,11 @@
 # API Reference — المرجع البرمجي
 
-The complete public API surface of AraNorm 1.20.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. All examples in this page were executed against the released package; shown outputs are real.
+The complete public API surface of AraNorm 1.21.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
 
 Import roots:
 
 ```python
-import aranorm                          # pipeline, config, runtime, streaming, exceptions, analysis shortcuts
+import aranorm                          # pipeline, config, runtime, streaming, exceptions + all 33 one-shot analyze_* functions
 from aranorm.analysis import ...        # 163-name analysis toolkit (every analyzer family)
 from aranorm.processors import ...      # all processor classes (full catalogue)
 from aranorm.utils import ...           # tokenizers, stemmers, cache, exporters
@@ -36,14 +36,44 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `BatchProcessingError` | exception | [Batch contracts](#batch-contracts) |
 | `CancellationToken` | class | [Batch contracts](#batch-contracts) |
 | `PipelineHooks` | class | [Batch contracts](#batch-contracts) |
+| `analyze_anaphora` | function | [Analysis entry points](#analysis-entry-points) |
 | `analyze_batch` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_coherence` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_complexity` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_contrast` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_corpus` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_dates` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_diff` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_emotions` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_entities` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_figurative` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_fillers` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_idioms` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_keywords` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_loanwords` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_numeric` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_profile` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_pronoun` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_quality` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_quotations` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_readability` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_rhythm` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_root_density` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_rquestions` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_sentiment` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_similarity` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_similarity_matrix` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_spelling` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_style` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_summary` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_topics` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_word_frequency` | function | [Analysis entry points](#analysis-entry-points) |
+| `analyze_wordplay` | function | [Analysis entry points](#analysis-entry-points) |
 | `BatchAnalyzer` | class | [Analysis entry points](#analysis-entry-points) |
 | `BatchAnalysisReport` | dataclass | [Analysis entry points](#analysis-entry-points) |
 | `QualityDistribution` | dataclass | [Analysis entry points](#analysis-entry-points) |
-| `analyze_quality` | function | [Analysis entry points](#analysis-entry-points) |
 | `QualityScoreAnalyzer` | class | [Analysis entry points](#analysis-entry-points) |
 | `TextQualityScore` | dataclass | [Analysis entry points](#analysis-entry-points) |
-| `analyze_spelling` | function | [Analysis entry points](#analysis-entry-points) |
 | `SpellingAnalyzer` | class | [Analysis entry points](#analysis-entry-points) |
 | `SpellingReport` | dataclass | [Analysis entry points](#analysis-entry-points) |
 | `PipelineRuntime` | class | [Runtime & specs](#runtime--specs) |
@@ -273,7 +303,46 @@ from aranorm import (
 
 ## Analysis entry points
 
-Three one-call shortcuts expose the most used analyzers directly from the top-level package. Each is a thin, tested wrapper around the underlying analyzer class — use the shortcut for ad-hoc analysis, the class when you want to reuse configuration across many calls.
+Thirty-three one-call shortcuts expose every analyzer family directly from the top-level package (since 1.21.0 — before that only `analyze_batch`, `analyze_quality` and `analyze_spelling` were top-level). Each is the exact same object that `aranorm.analysis` exports, so both import paths are interchangeable:
+
+```python
+import aranorm
+
+sentiment = aranorm.analyze_sentiment("أنا سعيد جداً بالنتيجة")
+sentiment.label                       # 'positive'
+sentiment.score                       # 0.9
+
+keywords = aranorm.analyze_keywords("العلم نور والجهل ظلام")
+keywords.keywords                     # [('والجهل', 0.75), ('ظلام', 0.65), ('نور', 0.55)]
+
+diff = aranorm.analyze_diff("ذهب أحمد إلى السوق صباحاً", "ذهب أحمد إلى المكتبة صباحاً")
+diff.similarity_ratio                 # 0.8
+diff.changed_count                    # 1
+[part.op for part in diff.diff]       # ['equal', 'replace', 'equal']
+
+readability = aranorm.analyze_readability("الشمس نجم كبير يشرق كل صباح ويغيب كل مساء")
+readability.readability_label         # 'easy'
+readability.score                     # 72.22
+
+topics = aranorm.analyze_topics("فاز المنتخب بالمباراة النهائية بعد هدف رائع في الدقيقة الأخيرة")
+topics.primary_topic                  # 'sport'
+topics.confidence                     # 1.0
+
+spelling = aranorm.analyze_spelling("الاعلان عن الحدث الاهمية")
+[(c.word, c.replacement) for c in spelling.corrections]
+                                      # [('الاعلان', 'الإعلان'), ('الاهمية', 'الأهمية')]
+
+wordplay = aranorm.analyze_wordplay("العلم يبني صاحبه، والعمل يرفع صاحبه")
+wordplay.label                        # 'moderate'
+
+dates = aranorm.analyze_dates("اجتمع الفريق يوم 2026-01-15 في تمام الساعة 10:30")
+dates.date_count                      # 1
+dates.iso_dates                       # ['2026-01-15']
+```
+
+The complete list of top-level one-shot functions: `analyze_anaphora`, `analyze_batch`, `analyze_coherence`, `analyze_complexity`, `analyze_contrast`, `analyze_corpus`, `analyze_dates`, `analyze_diff`, `analyze_emotions`, `analyze_entities`, `analyze_figurative`, `analyze_fillers`, `analyze_idioms`, `analyze_keywords`, `analyze_loanwords`, `analyze_numeric`, `analyze_profile`, `analyze_pronoun`, `analyze_quality`, `analyze_quotations`, `analyze_readability`, `analyze_rhythm`, `analyze_root_density`, `analyze_rquestions`, `analyze_sentiment`, `analyze_similarity`, `analyze_similarity_matrix`, `analyze_spelling`, `analyze_style`, `analyze_summary`, `analyze_topics`, `analyze_word_frequency`, `analyze_wordplay`.
+
+Each one is a thin, tested wrapper around the underlying analyzer class — use the shortcut for ad-hoc analysis, the class when you want to reuse configuration across many calls. The three most-used shortcuts are detailed below; every other function follows the same contract and is documented in [One-shot analysis functions](one-shots.md).
 
 ### `analyze_batch(texts) -> BatchAnalysisReport`
 

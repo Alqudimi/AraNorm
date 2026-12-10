@@ -167,11 +167,13 @@ def test_all_exports_resolvable() -> None:
 def test_top_level_surface_unchanged() -> None:
     import aranorm
 
-    # The documented "90 public exports" = 82 named exports + 8 public
+    # The documented "113 public exports" = 112 named exports + 8 public
     # sub-modules (analysis, core, exceptions, lemmatization, processors,
-    # stages, stemming, utils). dir() may also pick up lazily-imported
-    # submodules from earlier test-module imports, so assert the subset,
-    # not exact dir() length.
+    # stages, stemming, utils). Since 1.21.0 the named surface includes all
+    # 33 one-shot analyze_* functions (30 newly promoted; analyze_batch,
+    # analyze_quality and analyze_spelling were already top-level).
+    # dir() may also pick up lazily-imported submodules from earlier
+    # test-module imports, so assert the subset, not exact dir() length.
     named = set(aranorm.__all__) - {"__version__"}
     submodules = {
         "analysis",
@@ -184,10 +186,12 @@ def test_top_level_surface_unchanged() -> None:
         "utils",
     }
     public = {n for n in dir(aranorm) if not n.startswith("_")}
-    assert len(named) == 82
+    assert len(named) == 112
     assert named <= public
     assert submodules <= public
-    assert len(named | submodules) == 90
+    assert len(named | submodules) == 120
+    ones = {n for n in named if n.startswith("analyze_")}
+    assert len(ones) == 33
 
 
 @pytest.mark.parametrize("analyzer_name,function_name", ANALYZER_RESULT_PAIRS)

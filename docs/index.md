@@ -3,7 +3,7 @@
 **AraNorm** — Production-grade Arabic text normalization for MSA, dialects, Arabizi, and social media.
 **أرَنورم** — مكتبة احترافية لتطبيع النصوص العربية: الفصحى، اللهجات، العربيزي، ووسائل التواصل.
 
-Version 1.20.0 · Python 3.9 – 3.13 · MIT License · 34 deep guides + 6 starter guides, mirrored 1:1 in Arabic
+Version 1.21.0 · Python 3.9 – 3.13 · MIT License · 34 deep guides + 6 starter guides, mirrored 1:1 in Arabic
 
 > **بالعربية؟** التوثيق الكامل بالعربية (40 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
 
@@ -30,7 +30,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 | أعمل على الكلمات الوقفية | Working with stop words | **[Stop Words](stopwords.md)** | Modes, scopes, dialects, domains |
 | أتعامل مع اللهجات والعربيزي | Handling dialects & Arabizi | **[Dialects](dialects.md)** + **[Arabizi](arabizi.md)** | ID, codafication, transliteration |
 | أحلل نصوصاً | Analyzing text | **[Analysis Toolkit](analysis.md)** | 27 engines + 33 one-shot functions |
-| أريد جدول دوال تحليل سريع | Want a one-shot cheat sheet | **[One-shot Functions](one-shots.md)** | All 33 `analyze_*` with verified outputs |
+| أريد جدول دوال تحليل سريع | Want a one-shot cheat sheet | **[One-shot Functions](one-shots.md)** | All 33 `analyze_*` with verified outputs — callable as `aranorm.analyze_*` since 1.21.0 |
 | أُرجِّع الكلمات (lemma) أو أقطّعها (stem) | Lemmatizing or stemming words | **[Lemmatization & Stemming](lemmatization-stemming.md)** | builtin + 6 optional backends |
 | أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 50 commands |
 | أنشر خدمة HTTP | Serving HTTP | **[Server](server.md)** + **[Deployment](deployment.md)** | Endpoints + production ops |

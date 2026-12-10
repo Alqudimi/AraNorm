@@ -9,6 +9,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.21.0] — 2026-12-10
+
+One import now covers the whole analysis surface: **all 33 one-shot
+`analyze_*` functions are promoted from `aranorm.analysis` to the top-level
+`aranorm` namespace**. `import aranorm` alone exposes normalization, the
+analysis shortcuts, lemmatization, stemming, and every analyzer entry point —
+the natural call an AI assistant or a new user writes first
+(`aranorm.analyze_sentiment(...)`) now just works. The public top-level surface
+grows from 80 to **113 exports**; import time is unchanged because
+`aranorm.analysis` was already loaded eagerly.
+
+### Added
+- **33 top-level one-shot functions**: `analyze_anaphora`, `analyze_batch`,
+  `analyze_coherence`, `analyze_complexity`, `analyze_contrast`,
+  `analyze_corpus`, `analyze_dates`, `analyze_diff`, `analyze_emotions`,
+  `analyze_entities`, `analyze_figurative`, `analyze_fillers`,
+  `analyze_idioms`, `analyze_keywords`, `analyze_loanwords`,
+  `analyze_numeric`, `analyze_profile`, `analyze_pronoun`, `analyze_quality`,
+  `analyze_quotations`, `analyze_readability`, `analyze_rhythm`,
+  `analyze_root_density`, `analyze_rquestions`, `analyze_sentiment`,
+  `analyze_similarity`, `analyze_similarity_matrix`, `analyze_spelling`,
+  `analyze_style`, `analyze_summary`, `analyze_topics`,
+  `analyze_word_frequency`, `analyze_wordplay` — each is the exact same object
+  `aranorm.analysis` exports; engine classes and result types remain there.
+- Module docstring of `aranorm` now opens with a one-shot analysis quick start.
+
+### Documentation
+- `docs/api.md`: the complete symbol index lists all 33 functions; the
+  "Analysis entry points" section rewritten around the top-level surface with
+  an executed multi-analyzer example; export counts updated (113).
+- `docs/one-shots.md` + Arabic mirror: new "Top-level access (since 1.21.0)"
+  section with executed examples.
+- `docs/ai-assistants.md` + Arabic mirror: new Pattern 6 (one-call analysis at
+  the top level), updated quick answer, machine-readable contract and
+  anti-patterns (2,564 tests).
+- README: analysis quick start leads with `aranorm.analyze_*`, FAQ one-shot
+  answer updated, stable-facts line updated, CITATION block bumped.
+
+### Tests
+- New `tests/test_top_level_oneshots.py` (39 tests): exact 33-name set equality
+  on the top level, object identity with `aranorm.analysis`, `__all__`
+  coverage, and a canonical executed call + result-type assertion for every
+  one-shot function.
+
 ## [1.20.0] — 2026-12-10
 
 The one-shot analysis surface is now complete: every analyzer engine in

@@ -1,8 +1,10 @@
 # One-shot analysis functions
 
-> **33 one-shot `analyze_*` functions** — one per analysis engine, all importable
-> from `aranorm.analysis`, all dependency-free, all deterministic, every example
-> below executed against the shipped package (v1.20.0).
+> **33 one-shot `analyze_*` functions** — one per analysis engine, importable
+> from `aranorm.analysis` **and directly from the top-level `aranorm` namespace
+> since 1.21.0** (`import aranorm; aranorm.analyze_sentiment(...)`), all
+> dependency-free, all deterministic, every example below executed against the
+> shipped package (v1.21.0).
 
 One-shot functions are the fastest way to get an answer:
 
@@ -21,6 +23,44 @@ custom configuration or batch helpers, instantiate the class instead — each
 section below names its engine class.
 
 ---
+
+## Top-level access (since 1.21.0)
+
+All 33 functions are promoted to the top-level package — no second import
+needed:
+
+```python
+import aranorm
+
+sentiment = aranorm.analyze_sentiment("أنا سعيد جداً بالنتيجة")
+sentiment.label                        # 'positive'
+sentiment.score                        # 0.9
+
+readability = aranorm.analyze_readability("الشمس نجم كبير يشرق كل صباح ويغيب كل مساء")
+readability.readability_label          # 'easy'
+readability.score                      # 72.22
+readability.word_count                 # 9
+
+topics = aranorm.analyze_topics("فاز المنتخب بالمباراة النهائية بعد هدف رائع في الدقيقة الأخيرة")
+topics.primary_topic                   # 'sport'
+topics.confidence                      # 1.0
+
+diff = aranorm.analyze_diff("ذهب أحمد إلى السوق صباحاً", "ذهب أحمد إلى المكتبة صباحاً")
+diff.similarity_ratio                  # 0.8
+diff.changed_count                     # 1
+
+report = aranorm.analyze_batch(["أنا سعيد بالنجاح", "أنا حزين من الخبر"])
+sorted(report.to_dict())
+# ['avg_quality_score', 'avg_readability', 'corpus_lexical_diversity',
+#  'dialect_distribution', 'language_distribution', 'quality_distribution',
+#  'recommendations', 'spelling_issues_total', 'texts_count', 'top_issues',
+#  'total_chars', 'total_tokens', 'unique_words']
+```
+
+`aranorm.analyze_*` and `aranorm.analysis.analyze_*` are the same objects
+(verified by `test_top_level_oneshots.py`), so either import path gives
+identical results. Engine classes and result types remain in
+`aranorm.analysis`.
 
 ## Quick reference
 

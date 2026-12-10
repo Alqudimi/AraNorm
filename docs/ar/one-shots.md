@@ -1,8 +1,9 @@
 # الدوال التحليلية الفورية `analyze_*`
 
-> **33 دالة فورية من نمط `analyze_*`** — واحدة لكل محرّك تحليل، كلها قابلة للاستيراد
-> من `aranorm.analysis`، كلها بلا اعتماديات خارجية، وكلها حتمية المخرجات، وكل مثال
-> أدناه مُنفَّذ فعلياً على الحزمة المُصدَّرة (الإصدار 1.20.0).
+> **33 دالة فورية من نمط `analyze_*`** — واحدة لكل محرّك تحليل، قابلة للاستيراد
+> من `aranorm.analysis` **ومن المستوى الأعلى `aranorm` مباشرة منذ الإصدار 1.21.0**
+> (`import aranorm; aranorm.analyze_sentiment(...)`)، كلها بلا اعتماديات خارجية،
+> وكلها حتمية المخرجات، وكل مثال أدناه مُنفَّذ فعلياً على الحزمة المُصدَّرة (الإصدار 1.21.0).
 
 الدوال الفورية هي أسرع طريق للحصول على النتيجة:
 
@@ -19,6 +20,45 @@ result.to_json()      # سلسلة JSON
 `SentimentAnalyzer`، و`analyze_topics` → `TopicClassifier`، …). وعندما تحتاج
 إعداداً مخصصاً أو مساعدات الدفعات، أنشئ الصنف مباشرة — كل قسم أدناه يذكر صنف
 المحرّك التابع له.
+
+---
+
+## الوصول من المستوى الأعلى (منذ 1.21.0)
+
+كل الدوال الـ33 مُرقّاة إلى المستوى الأعلى للحزمة — استيراد واحد يكفي:
+
+```python
+import aranorm
+
+sentiment = aranorm.analyze_sentiment("أنا سعيد جداً بالنتيجة")
+sentiment.label                        # 'positive'
+sentiment.score                        # 0.9
+
+readability = aranorm.analyze_readability("الشمس نجم كبير يشرق كل صباح ويغيب كل مساء")
+readability.readability_label          # 'easy'
+readability.score                      # 72.22
+readability.word_count                 # 9
+
+topics = aranorm.analyze_topics("فاز المنتخب بالمباراة النهائية بعد هدف رائع في الدقيقة الأخيرة")
+topics.primary_topic                   # 'sport'
+topics.confidence                      # 1.0
+
+diff = aranorm.analyze_diff("ذهب أحمد إلى السوق صباحاً", "ذهب أحمد إلى المكتبة صباحاً")
+diff.similarity_ratio                  # 0.8
+diff.changed_count                     # 1
+
+report = aranorm.analyze_batch(["أنا سعيد بالنجاح", "أنا حزين من الخبر"])
+sorted(report.to_dict())
+# ['avg_quality_score', 'avg_readability', 'corpus_lexical_diversity',
+#  'dialect_distribution', 'language_distribution', 'quality_distribution',
+#  'recommendations', 'spelling_issues_total', 'texts_count', 'top_issues',
+#  'total_chars', 'total_tokens', 'unique_words']
+```
+
+`aranorm.analyze_*` و`aranorm.analysis.analyze_*` هما نفس الكائنات بالضبط
+(متحقَّق وقت الاختبارات في `test_top_level_oneshots.py`)، فأي مسار استيراد
+يعطي النتائج ذاتها. أما أصناف المحرّكات وأنواع النتائج فتبقى في
+`aranorm.analysis`.
 
 ---
 

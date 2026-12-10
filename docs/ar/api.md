@@ -2,12 +2,12 @@
 
 > **النسخة الإنجليزية:** [API Reference](../api.md)
 
-الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.20.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
+الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.21.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
 
 جذور الاستيراد:
 
 ```python
-import aranorm                          # pipeline, config, runtime, streaming, exceptions, analysis shortcuts
+import aranorm                          # pipeline, config, runtime, streaming, exceptions + كل دوال analyze_* الفورية الـ33
 from aranorm.analysis import ...        # حزمة تحليل من 163 اسماً (كل عائلات المُحلِّلات)
 from aranorm.processors import ...      # جميع فئات المعالجات (الفهرس الكامل)
 from aranorm.utils import ...           # tokenizers, stemmers, cache, exporters
@@ -38,14 +38,44 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `BatchProcessingError` | استثناء | [عقود الدفعات](#عقود-الدفعات-batch-contracts) |
 | `CancellationToken` | فئة | [عقود الدفعات](#عقود-الدفعات-batch-contracts) |
 | `PipelineHooks` | فئة | [عقود الدفعات](#عقود-الدفعات-batch-contracts) |
+| `analyze_anaphora` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
 | `analyze_batch` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_coherence` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_complexity` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_contrast` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_corpus` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_dates` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_diff` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_emotions` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_entities` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_figurative` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_fillers` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_idioms` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_keywords` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_loanwords` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_numeric` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_profile` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_pronoun` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_quality` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_quotations` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_readability` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_rhythm` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_root_density` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_rquestions` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_sentiment` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_similarity` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_similarity_matrix` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_spelling` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_style` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_summary` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_topics` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_word_frequency` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
+| `analyze_wordplay` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
 | `BatchAnalyzer` | فئة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
 | `BatchAnalysisReport` | فئة بيانات | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
 | `QualityDistribution` | فئة بيانات | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
-| `analyze_quality` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
 | `QualityScoreAnalyzer` | فئة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
 | `TextQualityScore` | فئة بيانات | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
-| `analyze_spelling` | دالة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
 | `SpellingAnalyzer` | فئة | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
 | `SpellingReport` | فئة بيانات | [نقاط دخول التحليل](#نقاط-دخول-التحليل) |
 | `PipelineRuntime` | فئة | [بيئة التشغيل والمواصفات](#بيئة-التشغيل-والمواصفات-runtime--specs) |
@@ -275,7 +305,46 @@ from aranorm import (
 
 ## نقاط دخول التحليل
 
-ثلاث اختصارات بنداء واحد تكشف المحللات الأكثر استخداماً مباشرة من الحزمة العليا. كل واحدة غلاف رقيق مُختبَر حول فئة المحلل الأساسية — استخدم الاختصار للتحليل العابر، والفئة حين تريد إعادة استخدام الإعدادات عبر نداءات كثيرة.
+ثلاث وثلاثون اختصاراً بنداء واحد تكشف كل عائلات المُحلِّلات مباشرة من الحزمة العليا (منذ 1.21.0 — قبل ذلك كانت فقط `analyze_batch` و`analyze_quality` و`analyze_spelling` على المستوى الأعلى). كل واحدة هي الكائن نفسه الذي تصدّره `aranorm.analysis`، فمسارا الاستيراد متكافئان:
+
+```python
+import aranorm
+
+sentiment = aranorm.analyze_sentiment("أنا سعيد جداً بالنتيجة")
+sentiment.label                       # 'positive'
+sentiment.score                       # 0.9
+
+keywords = aranorm.analyze_keywords("العلم نور والجهل ظلام")
+keywords.keywords                     # [('والجهل', 0.75), ('ظلام', 0.65), ('نور', 0.55)]
+
+diff = aranorm.analyze_diff("ذهب أحمد إلى السوق صباحاً", "ذهب أحمد إلى المكتبة صباحاً")
+diff.similarity_ratio                 # 0.8
+diff.changed_count                    # 1
+[part.op for part in diff.diff]       # ['equal', 'replace', 'equal']
+
+readability = aranorm.analyze_readability("الشمس نجم كبير يشرق كل صباح ويغيب كل مساء")
+readability.readability_label         # 'easy'
+readability.score                     # 72.22
+
+topics = aranorm.analyze_topics("فاز المنتخب بالمباراة النهائية بعد هدف رائع في الدقيقة الأخيرة")
+topics.primary_topic                  # 'sport'
+topics.confidence                     # 1.0
+
+spelling = aranorm.analyze_spelling("الاعلان عن الحدث الاهمية")
+[(c.word, c.replacement) for c in spelling.corrections]
+                                      # [('الاعلان', 'الإعلان'), ('الاهمية', 'الأهمية')]
+
+wordplay = aranorm.analyze_wordplay("العلم يبني صاحبه، والعمل يرفع صاحبه")
+wordplay.label                        # 'moderate'
+
+dates = aranorm.analyze_dates("اجتمع الفريق يوم 2026-01-15 في تمام الساعة 10:30")
+dates.date_count                      # 1
+dates.iso_dates                       # ['2026-01-15']
+```
+
+القائمة الكاملة لدوال المستوى الأعلى: `analyze_anaphora`، `analyze_batch`، `analyze_coherence`، `analyze_complexity`، `analyze_contrast`، `analyze_corpus`، `analyze_dates`، `analyze_diff`، `analyze_emotions`، `analyze_entities`، `analyze_figurative`، `analyze_fillers`، `analyze_idioms`، `analyze_keywords`، `analyze_loanwords`، `analyze_numeric`، `analyze_profile`، `analyze_pronoun`، `analyze_quality`، `analyze_quotations`، `analyze_readability`، `analyze_rhythm`، `analyze_root_density`، `analyze_rquestions`، `analyze_sentiment`، `analyze_similarity`، `analyze_similarity_matrix`، `analyze_spelling`، `analyze_style`، `analyze_summary`، `analyze_topics`، `analyze_word_frequency`، `analyze_wordplay`.
+
+كل واحدة غلاف رقيق مُختبَر حول فئة المحلل الأساسية — استخدم الاختصار للتحليل العابر، والفئة حين تريد إعادة استخدام الإعدادات عبر نداءات كثيرة. الاختصارات الثلاثة الأكثر استخداماً مفصلة أدناه؛ وكل دالة أخرى تتبع العقد نفسه وهي موثقة في [الدوال التحليلية الفورية](one-shots.md).
 
 ### `analyze_batch(texts) -> BatchAnalysisReport`
 

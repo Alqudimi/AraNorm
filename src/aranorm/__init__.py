@@ -21,21 +21,28 @@ Stop-words quick start::
     print(result.stop_words_removed)   # → "سعيد جداً"
     print(result.stop_words_found)     # → {"أنا", "اليوم"}
 
-Text analysis quick start::
+One-shot analysis quick start (one import, every analyzer one call away)::
+
+    import aranorm
+
+    sentiment = aranorm.analyze_sentiment("هذا المنتج رائع جداً")
+    print(sentiment.label, sentiment.score)
+
+    keywords = aranorm.analyze_keywords("العلم نور والجهل ظلام")
+    print(keywords.keywords)
+
+    diff = aranorm.analyze_diff("ذهب أحمد إلى السوق", "ذهب أحمد إلى المكتبة")
+    print(diff.summary)
+
+Engine classes, result types and the full 163-name toolkit live in
+``aranorm.analysis``::
 
     from aranorm.analysis import TextAnalyzer, KeywordExtractor, SentimentAnalyzer
-    from aranorm.analysis.spelling_report import analyze_spelling
-    from aranorm.analysis.quality_score import analyze_quality
-    from aranorm.analysis.batch_analysis import analyze_batch
     from aranorm.utils import compute_stats, word_tokenize, stem, extract_root
 
     analyzer = TextAnalyzer()
     result = analyzer.analyze("النص العربي الذي تريد تحليله")
     print(result.content_words)
-
-    sa = SentimentAnalyzer()
-    sentiment = sa.analyze("هذا المنتج رائع جداً")
-    print(sentiment.label, sentiment.score)
 
 Caching & export::
 
@@ -95,19 +102,56 @@ from aranorm.core import (
     StreamingSessionReport,
     fingerprint_file,
 )
+
+# One-shot analysis: all 33 analyze_* functions are promoted to the top-level
+# namespace (since 1.21.0) so a single ``import aranorm`` exposes the whole
+# analysis surface. These are the exact same objects as ``aranorm.analysis``
+# exports; the engine classes and result types remain in ``aranorm.analysis``.
+from aranorm.analysis import (
+    analyze_anaphora,
+    analyze_batch,
+    analyze_coherence,
+    analyze_complexity,
+    analyze_contrast,
+    analyze_corpus,
+    analyze_dates,
+    analyze_diff,
+    analyze_emotions,
+    analyze_entities,
+    analyze_figurative,
+    analyze_fillers,
+    analyze_idioms,
+    analyze_keywords,
+    analyze_loanwords,
+    analyze_numeric,
+    analyze_profile,
+    analyze_pronoun,
+    analyze_quality,
+    analyze_quotations,
+    analyze_readability,
+    analyze_rhythm,
+    analyze_root_density,
+    analyze_rquestions,
+    analyze_sentiment,
+    analyze_similarity,
+    analyze_similarity_matrix,
+    analyze_spelling,
+    analyze_style,
+    analyze_summary,
+    analyze_topics,
+    analyze_word_frequency,
+    analyze_wordplay,
+)
 from aranorm.analysis.spelling_report import (
     SpellingAnalyzer,
-    analyze_spelling,
     SpellingReport,
 )
 from aranorm.analysis.quality_score import (
     QualityScoreAnalyzer,
-    analyze_quality,
     TextQualityScore,
 )
 from aranorm.analysis.batch_analysis import (
     BatchAnalyzer,
-    analyze_batch,
     BatchAnalysisReport,
     QualityDistribution,
 )
@@ -154,7 +198,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.20.0"
+__version__ = "1.21.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -215,15 +259,46 @@ __all__ = [
     "StreamingSessionConflictError",
     "StreamingSessionError",
     "StreamingSourceChangedError",
-    # Advanced analysis
-    "SpellingAnalyzer",
+    # One-shot analysis (33 analyze_* functions, top-level since 1.21.0)
+    "analyze_anaphora",
+    "analyze_batch",
+    "analyze_coherence",
+    "analyze_complexity",
+    "analyze_contrast",
+    "analyze_corpus",
+    "analyze_dates",
+    "analyze_diff",
+    "analyze_emotions",
+    "analyze_entities",
+    "analyze_figurative",
+    "analyze_fillers",
+    "analyze_idioms",
+    "analyze_keywords",
+    "analyze_loanwords",
+    "analyze_numeric",
+    "analyze_profile",
+    "analyze_pronoun",
+    "analyze_quality",
+    "analyze_quotations",
+    "analyze_readability",
+    "analyze_rhythm",
+    "analyze_root_density",
+    "analyze_rquestions",
+    "analyze_sentiment",
+    "analyze_similarity",
+    "analyze_similarity_matrix",
     "analyze_spelling",
+    "analyze_style",
+    "analyze_summary",
+    "analyze_topics",
+    "analyze_word_frequency",
+    "analyze_wordplay",
+    # Analyzer engine classes & report types behind the top-level shortcuts
+    "SpellingAnalyzer",
     "SpellingReport",
     "QualityScoreAnalyzer",
-    "analyze_quality",
     "TextQualityScore",
     "BatchAnalyzer",
-    "analyze_batch",
     "BatchAnalysisReport",
     "QualityDistribution",
     # Lemmatization (builtin / Alma-SinaTools / CAMeL Tools / Farasa)
