@@ -245,7 +245,7 @@
 | إعادة التحميل الحي (Hot reload) | إعادة التحميل الحي | مراقبة ملف إعدادات/مواصفات ونشر لقطات خط معالجة جديدة ذرّياً. | `ConfigReloadWatcher`, `--reload-interval` |
 | الجيل (Generation) | الجيل | عدّاد رتيب لنشر لقطات خط المعالجة. | `PipelineRuntime.generation` |
 | أثر الخطوات (Steps trace) | أثر الخطوات | تسجيل اختياري (step, action) لما فعله خط المعالجة بالضبط. | `emit_steps_trace`, `steps_trace()` |
-| واجهة السطر (CLI) | واجهة السطر | أمر `aranorm` بـ 51 أمراً فرعياً يعكس واجهة Python. | [دليل CLI](cli.md) |
+| واجهة السطر (CLI) | واجهة السطر | أمر `aranorm` بـ 52 أمراً فرعياً يعكس واجهة Python. | [دليل CLI](cli.md) |
 | وصف الإعداد (Preset describe) | وصف الإعداد | بيانات وصفية مسنَدة الإصدار تصف إعداداً مسبقاً. | `describe_operational()`, أمر CLI ‏`describe` |
 | اختبار التثبيت (Installed smoke) | اختبار التثبيت | بناء وفحص الـ wheel + sdist في عزلة قبل الإصدار. | `test_installed_smoke.py`, [دليل الاختبارات](testing.md) |
 | بوابة الجودة (Quality gate) | بوابة الجودة | تسلسل فحص التنسيق + التدقيق + فحص الأنواع + الاختبار الذي يجب أن يمر به كل طلب دمج. | `make verify`, [دليل المطور](development.md) |

@@ -33,6 +33,7 @@ SECTIONS: list[tuple[str, str]] = [
     ("processors-reference", "Processors reference (every class)"),
     ("analysis", "Analysis toolkit (27 analyzer engines + 33 one-shot analyze_* helpers)"),
     ("dates", "Calendar dates (Hijri + Gregorian, two-way ISO conversion)"),
+    ("explain", "Explain surface (per-processor before/after trace)"),
     ("lemmatization-stemming", "Lemmatization & stemming (builtin + Alma/SinaTools, CAMeL Tools, Farasa, Tashaphyne, ARLSTem backends)"),
     ("utils", "Utilities toolbox (tokenize, stem, chunk, fuzzy, cache, exporters)"),
     ("error-handling", "Error handling (every exception, verified messages, recovery patterns)"),
@@ -72,8 +73,28 @@ def read_version() -> str:
     return match.group(1)
 
 
+def count_public_exports() -> int:
+    """Count the entries of ``aranorm.__all__`` without importing the package."""
+    text = (ROOT / "src" / "aranorm" / "__init__.py").read_text(encoding="utf-8")
+    match = re.search(r"__all__\s*=\s*\[(.*?)\n\]", text, re.DOTALL)
+    if not match:
+        raise SystemExit("could not parse __all__ in src/aranorm/__init__.py")
+    return len(re.findall(r'"([^"]+)"', match.group(1)))
+
+
+def count_cli_commands() -> int:
+    """Count the curated CLI command summaries without importing the package."""
+    text = (ROOT / "src" / "aranorm" / "capabilities.py").read_text(encoding="utf-8")
+    match = re.search(r"_CLI_COMMAND_SUMMARIES[^{]*\{(.*?)\n\}", text, re.DOTALL)
+    if not match:
+        raise SystemExit("could not parse _CLI_COMMAND_SUMMARIES in src/aranorm/capabilities.py")
+    return len(re.findall(r'"([^"]+)"\s*:', match.group(1)))
+
+
 def build() -> int:
     version = read_version()
+    exports = count_public_exports()
+    cli_commands = count_cli_commands()
     today = _dt.date.today().isoformat()
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
@@ -89,8 +110,8 @@ Identity card:
 
 - Package: `pip install aranorm` — https://pypi.org/project/aranorm/
 - Import: `import aranorm` (package name == import name)
-- Zero required dependencies, Python >= 3.9, MIT license, 2,525 passing tests
-- Entrypoints: Python API · CLI `aranorm` (50 subcommands) · optional HTTP server `aranorm serve`
+- Zero required dependencies, Python >= 3.9, MIT license, 2,630+ passing tests
+- Entrypoints: Python API ({exports} top-level exports) · CLI `aranorm` ({cli_commands} subcommands) · optional HTTP server `aranorm serve`
 - Bilingual docs: English at docs/, full Arabic mirror at docs/ar/
 - Curated index for LLMs: llms.txt (this repo root)
 

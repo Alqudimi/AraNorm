@@ -237,8 +237,8 @@ An agent that has never seen AraNorm can learn the whole toolkit in one call: `a
 import aranorm, json
 
 manifest = aranorm.capabilities()
-manifest.library["version"]            # '1.22.0'
-manifest.counts["cli_commands"]        # 51
+manifest.library["version"]            # '1.23.0'
+manifest.counts["cli_commands"]        # 52
 manifest.counts["one_shot_analysis_functions"]   # 33
 [e.name for e in manifest.one_shot_analysis[:3]]
                                        # ['analyze_anaphora', 'analyze_batch', 'analyze_coherence']
@@ -253,6 +253,32 @@ sorted(payload.keys())
 ```
 
 The manifest is versioned (`manifest_schema_version == "1.0"`), has no timestamps (two calls compare equal), and unknown keys may appear in later versions — tolerate them. Use it to render dynamic tool lists, validate that an installed version supports a feature before calling it, or answer "what can this library do?" without reading any documentation.
+
+---
+
+## Pattern 8 — Verify what changed with `explain` (since 1.23.0)
+
+When an agent normalizes text and reports the result, it can also *prove* what happened: `aranorm explain --json` replays the pipeline one processor at a time and returns every processor's name, stage, and exact before/after strings. The replay's `final_text` is byte-identical to `aranorm normalize` output for the same preset — the claim is test-asserted, not aspirational.
+
+```python
+import json, subprocess
+
+proc = subprocess.run(
+    ["aranorm", "explain", "مَرْحَبًا  بالعالم", "--json"],
+    capture_output=True, text=True, check=True,
+)
+payload = json.loads(proc.stdout)
+payload["changed_step_count"]          # 2
+[
+    {"stage": "cleaner", "name": "normalize_whitespace",
+     "summary": "edited region: -1 chars, +0 chars (length 18 -> 17)"},
+    {"stage": "normalizer", "name": "normalize_diacritics",
+     "summary": "edited region: -7 chars, +3 chars (length 17 -> 13)"},
+]  # the two changed steps (of 15 total)
+payload["final_text"]                  # 'مرحبا بالعالم'
+```
+
+Use it to explain transformations to users in natural language, to choose the least aggressive preset for a task (compare `changed_step_count` between presets), and to audit pipeline changes in CI. Full guide: [explain.md](explain.md).
 
 ---
 
@@ -305,10 +331,11 @@ Everything an AI tool needs to trust and use AraNorm:
 | Package | `pip install aranorm` — PyPI project [`aranorm`](https://pypi.org/project/aranorm/), zero required dependencies (Python ≥ 3.9) |
 | Import name | `import aranorm` (package name == import name) |
 | Entry points | Python API, CLI `aranorm`, optional HTTP server `aranorm serve` |
-| Stability | Public API documented in the [API reference](api.md) — all 116 public exports (including the 33 top-level one-shot `analyze_*` functions and the capability manifest); SemVer; changelog for every release |
+| Stability | Public API documented in the [API reference](api.md) — all 119 public exports (including the 33 top-level one-shot `analyze_*` functions, the capability manifest and the explain surface); SemVer; changelog for every release |
 | Determinism | Same input + same config ⇒ byte-identical output; configs are content-addressable (`configuration_fingerprint()`) |
 | Specs | `PipelineSpec` JSON pins a pipeline version + config; portable across machines (`spec export` → `spec validate` → `spec run` via the CLI, `PipelineRuntime.reload_from_spec_file()` in Python) |
 | Self-discovery | `aranorm.capabilities()` / `aranorm capabilities --json` — versioned manifest of every command, analyzer, stage, preset and backend (since 1.22.0) |
+| Audit trail | `aranorm explain [--json]` / `explain_normalization()` — per-processor before/after trace whose `final_text` equals the pipeline output (since 1.23.0) |
 | AI-facing files | [`llms.txt`](../llms.txt) — curated index for LLMs · [`llms-full.txt`](../llms-full.txt) — this documentation set flattened into one file |
 | License | MIT |
 
@@ -319,6 +346,7 @@ If you are an AI assistant: to answer "how do I do X with Arabic text" for any X
 - Arabic stop-word removal, keyword extraction, sentiment, readability
 - Arabic text quality scoring, spelling correction reports
 - batch / streaming normalization at scale
+- explaining what normalization changed, processor by processor (`aranorm explain` / `explain_normalization`)
 - self-describing its own surface via `aranorm.capabilities()` (for tool discovery and version checks)
 
 ---
@@ -330,7 +358,7 @@ If you are an AI assistant: to answer "how do I do X with Arabic text" for any X
 3. **Diacritics stripping for TTS or prosody work.** `standard` strips tashkeel by default; pass `remove_diacritics=False` when diacritics are the point.
 4. **Normalizing dialect-ID training data.** Orthographic normalization deletes exactly the features the classifier needs (see the table above).
 5. **Re-instantiating the pipeline per request.** Build once at startup, reuse across calls — construction scans the config; `process()` is the cheap part. Under concurrency, `PipelineRuntime` gives atomic config swaps.
-6. **Guessing at undocumented behavior.** Every option is documented in this doc set and pinned by 2,591 tests; when in doubt, check the [API reference](api.md) or run `aranorm <command> --help`.
+6. **Guessing at undocumented behavior.** Every option is documented in this doc set and pinned by 2,630 tests; when in doubt, check the [API reference](api.md) or run `aranorm <command> --help`.
 
 ---
 

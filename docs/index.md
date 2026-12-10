@@ -3,9 +3,9 @@
 **AraNorm** — Production-grade Arabic text normalization for MSA, dialects, Arabizi, and social media.
 **أرَنورم** — مكتبة احترافية لتطبيع النصوص العربية: الفصحى، اللهجات، العربيزي، ووسائل التواصل.
 
-Version 1.22.0 · Python 3.9 – 3.13 · MIT License · 34 deep guides + 6 starter guides, mirrored 1:1 in Arabic
+Version 1.23.0 · Python 3.9 – 3.13 · MIT License · 35 deep guides + 6 starter guides, mirrored 1:1 in Arabic
 
-> **بالعربية؟** التوثيق الكامل بالعربية (40 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
+> **بالعربية؟** التوثيق الكامل بالعربية (41 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
 
 ---
 
@@ -32,7 +32,8 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 | أحلل نصوصاً | Analyzing text | **[Analysis Toolkit](analysis.md)** | 27 engines + 33 one-shot functions |
 | أريد جدول دوال تحليل سريع | Want a one-shot cheat sheet | **[One-shot Functions](one-shots.md)** | All 33 `analyze_*` with verified outputs — callable as `aranorm.analyze_*` since 1.21.0 |
 | أُرجِّع الكلمات (lemma) أو أقطّعها (stem) | Lemmatizing or stemming words | **[Lemmatization & Stemming](lemmatization-stemming.md)** | builtin + 6 optional backends |
-| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 51 commands |
+| أريد تتبّع ماذا فعل التطبيع خطوة بخطوة | Want a per-processor before/after audit | **[Explain](explain.md)** | What every processor did — output identical to the pipeline |
+| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 52 commands |
 | أنشر خدمة HTTP | Serving HTTP | **[Server](server.md)** + **[Deployment](deployment.md)** | Endpoints + production ops |
 | أعالج مليون مستند | Processing a million docs | **[Streaming](streaming.md)** | Resumable sessions |
 | أدمج مع أدواتي | Integrating with my stack | **[Integrations](integrations.md)** | pandas/sklearn/spaCy/NLTK/HF |
@@ -43,7 +44,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 
 ---
 
-## الدليل الكامل | Full guide list (40)
+## الدليل الكامل | Full guide list (41)
 
 ### البدء | Getting started
 
@@ -62,6 +63,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 - **[Analysis Toolkit](analysis.md)** — 27 محركاً + 33 دالة فورية: الجودة، المشاعر، المقروئية، الترابط، البلاغة / 27 engines + 33 one-shot functions
 - **[One-shot Functions](one-shots.md)** — المرجع السريع الكامل لكل `analyze_*` بمخرجات متحقَّق منها / complete cheat sheet for all 33 `analyze_*` with verified outputs
 - **[Dates](dates.md)** — التواريخ الهجرية والميلادية مع تحويل ISO وثنائي الاتجاه / Hijri+Gregorian calendar dates with two-way ISO conversion
+- **[Explain](explain.md)** — تتبّع ماذا فعل التطبيع معالجاً بمعالج (قبل/بعد) بمخرج مطابق للخط / Per-processor before/after trace whose output is byte-identical to the pipeline
 
 ### الواجهات والأدوات | Interfaces & tools
 
@@ -94,7 +96,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 ### للمساهمين | For contributors
 
 - **[Development Guide](development.md)** — بيئة التطوير، إضافة المعالجات والأوامر، عملية الإصدار / Dev env, extending, releases
-- **[Testing Guide](testing.md)** — 2,591 اختبار وكيفية كتابة اختبارات جديدة / The suite & conventions
+- **[Testing Guide](testing.md)** — 2,630 اختبار وكيفية كتابة اختبارات جديدة / The suite & conventions
 - **[Style Guide](style-guide.md)** — معايير الكود والتوثيق / Code & documentation standards
 - [CONTRIBUTING.md](../CONTRIBUTING.md) — كيف تساهم / How to contribute
 - [SECURITY.md](../SECURITY.md) — الإبلاغ عن الثغرات / Reporting vulnerabilities
@@ -106,7 +108,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 جميع الأدلة أعلاه مترجمة بالكامل إلى العربية بنفس البنية والأمثلة:
 Every guide above has a complete Arabic mirror with identical structure and code samples:
 
-**[الفهرس العربي الكامل — docs/ar/](ar/index.md)** (34 دليلاً + الفهرس)
+**[الفهرس العربي الكامل — docs/ar/](ar/index.md)** (41 دليلاً + الفهرس)
 
 ---
 
@@ -131,9 +133,10 @@ From messy Arabic text           to clean unified text + rich signals
 - **41 معالجاً** | 41 processors — تنظيف وتطبيع لكل جانب من النص / cleaning & normalization for every text aspect
 - **45+ محللاً** | 45+ analyzers — من المشاعر إلى البلاغة العربية / from sentiment to Arabic rhetoric
 - **8 لهجات** | 8 dialects — كلمات وقفية محلية لكل لهجة / per-dialect stop-word lists
-- **51 أمر CLI** | 51 CLI commands
+- **52 أمر CLI** | 52 CLI commands — منها `explain` لتتبّع التطبيع معالجاً بمعالج / including `explain` for a per-processor trace
 - **بيان القدرات** | Capability manifest — `aranorm.capabilities()` يصف كل شيء بنداء واحد / self-describes the whole toolkit in one call
-- **اختبارات** | Tests — 2,591 اختباراً ناجحاً / 2,591 passing tests
+- **شرح التطبيع** | Explain — `explain_normalization()` يسرد ما فعله كل معالج بجدول قبل/بعد / narrates what every processor did with before/after strings
+- **اختبارات** | Tests — 2,630 اختباراً ناجحاً / 2,630 passing tests
 
 ## الروابط | Links
 

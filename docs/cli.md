@@ -1,6 +1,6 @@
 # AraNorm CLI Reference
 
-**Version 1.22.0** · Arabic text normalization & analysis toolkit
+**Version 1.23.0** · Arabic text normalization & analysis toolkit
 
 The `aranorm` command-line interface exposes the complete AraNorm pipeline —
 normalization, stop-word handling, and more than 40 Arabic text analyzers — to
@@ -47,7 +47,7 @@ intended for piping into `jq`, logs, or downstream tools.
    - [Quality & spelling](#quality--spelling) — `quality`, `spelling`
 5. [Stop words](#stop-words) — `stopwords`
 6. [Batch processing](#batch-processing) — `batch`, `corpus`, `profile`
-7. [Pipeline management](#pipeline-management) — `describe`, `plugins`, `spec export`, `spec validate`, `spec run`, `snapshot save`, `snapshot restore`
+7. [Pipeline management](#pipeline-management) — `describe`, `explain`, `plugins`, `spec export`, `spec validate`, `spec run`, `snapshot save`, `snapshot restore`
 8. [Streaming sessions](#streaming-sessions) — `stream run`, `stream resume`, `stream status`
 9. [HTTP server](#http-server) — `serve`
 10. [Info & version](#info--version) — `info`, `version`, `capabilities`
@@ -1337,6 +1337,45 @@ Preset: deep
 Config fingerprint: eaadcfcf680c1e0f…
 ```
 
+### `explain`
+
+Show the per-processor before/after trace of normalization on real input
+(since 1.23.0). The replay runs the same processors in the same order as the
+pipeline, and its final text is byte-identical to `aranorm normalize` output
+for the same preset — an equality asserted by the test suite.
+
+```text
+aranorm explain [TEXT] [--file/-f FILE] [--preset PRESET] [--changed-only] [--json]
+```
+
+**Options.** `--preset` selects the pipeline preset (`light`, `standard`
+default, `deep`, `social_media`); `--changed-only` prints only processors
+that modified the text; `--json` prints the full payload: `input_text`,
+`preset`, `final_text`, `dialect`, `dialect_confidence`, `total_step_count`,
+`changed_step_count`, `steps` (one object per processor with `stage`, `name`,
+`changed`, `before`, `after`, `summary`), `msa_text`, `coda_text`,
+`stop_words_summary`.
+
+**Exit codes.** `0` success · `1` unreadable file or runtime error · `2` no
+input text was provided.
+
+```console
+$ aranorm explain "مَرْحَبًا  بالعالم" --changed-only
+Preset : standard
+Steps  : 15 total, 2 changed
+Dialect: MSA
+  [cleaner.normalize_whitespace] changed (edited region: -1 chars, +0 chars (length 18 -> 17))
+      before: مَرْحَبًا  بالعالم
+      after : مَرْحَبًا بالعالم
+  [normalizer.normalize_diacritics] changed (edited region: -7 chars, +3 chars (length 17 -> 13))
+      before: مَرْحَبًا بالعالم
+      after : مرحبا بالعالم
+Final  : مرحبا بالعالم
+```
+
+Without `--changed-only` the trace lists every step (`changed` and
+`unchanged`) in execution order. Full guide: [explain.md](explain.md).
+
 ### `plugins`
 
 Discover third-party processor plugins through Python entry points.
@@ -1474,7 +1513,7 @@ saving.
 ```console
 $ aranorm snapshot save -o snap.json --preset deep
 Saved pipeline snapshot to snap.json
-AraNorm version: 1.22.0
+AraNorm version: 1.23.0
 Preset: deep
 ```
 
@@ -1496,7 +1535,7 @@ aranorm snapshot restore -i INPUT [--json]
 ```console
 $ aranorm snapshot restore -i snap.json
 Snapshot     : snap.json
-AraNorm      : 1.22.0
+AraNorm      : 1.23.0
 Preset       : deep
 Schema       : 1
 ```
@@ -1790,7 +1829,7 @@ stop-word list. JSON mode returns `{"version": …, "stop_words": {…}}`.
 
 ```console
 $ aranorm info
-AraNorm v1.22.0
+AraNorm v1.23.0
 
 Stop-words registry:
   arabizi             :    22
@@ -1807,12 +1846,12 @@ Print the package version.
 aranorm version [--json]
 ```
 
-**Output.** Human mode prints `aranorm 1.22.0`. JSON mode prints a compact,
+**Output.** Human mode prints `aranorm 1.23.0`. JSON mode prints a compact,
 sorted object:
 
 ```console
 $ aranorm version --json
-{"package": "aranorm", "schema_version": "1", "version": "1.22.0"}
+{"package": "aranorm", "schema_version": "1", "version": "1.23.0"}
 ```
 
 ### `capabilities`
@@ -1828,18 +1867,18 @@ aranorm capabilities [--json]
 **Output.** Human mode prints a summary block (version, license, PyPI URL,
 counts) followed by every CLI command and every one-shot analyzer with a
 one-line description. JSON mode prints the full manifest: `library` (version,
-license, URLs), `counts`, `cli` (51 curated command summaries),
+license, URLs), `counts`, `cli` (52 curated command summaries),
 `one_shot_analysis` (33 entries), `pipeline_stages` (6), `presets` (4),
 `lemmatization` / `stemming` (backend availability), `exceptions`, and `ai`
 (pointers to `llms.txt`, `llms-full.txt`, and the AI guide).
 
 ```console
 $ aranorm capabilities
-AraNorm 1.22.0 — capability manifest (schema 1.0)
+AraNorm 1.23.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
-Counts : 116 public exports, 51 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+Counts : 119 public exports, 52 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 
-CLI commands (51):
+CLI commands (52):
   analyze        — Text statistics and readability
   anaphora       — Arabic anaphora and cross-sentence cohesion analysis
   batch          — Bulk normalize with export (CSV/JSON/JSONL)

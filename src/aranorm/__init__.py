@@ -34,6 +34,16 @@ One-shot analysis quick start (one import, every analyzer one call away)::
     diff = aranorm.analyze_diff("ذهب أحمد إلى السوق", "ذهب أحمد إلى المكتبة")
     print(diff.summary)
 
+Normalization explanation quick start (per-processor before/after trace)::
+
+    from aranorm import explain_normalization
+
+    result = explain_normalization("مَرْحَبًا  بالعالم", preset="standard")
+    print(result.total_step_count, result.changed_step_count)
+    for step in result.changed_steps():
+        print(step.stage, step.name, step.before, "->", step.after)
+    print(result.final_text)   # identical to pipeline.process(...).normalized_text
+
 Engine classes, result types and the full 163-name toolkit live in
 ``aranorm.analysis``::
 
@@ -185,6 +195,11 @@ from aranorm.capabilities import (
     capabilities,
     MANIFEST_SCHEMA_VERSION,
 )
+from aranorm.explain import (
+    ExplainResult,
+    ExplainStep,
+    explain_normalization,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -203,7 +218,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.22.0"
+__version__ = "1.23.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -333,6 +348,9 @@ __all__ = [
     "CapabilitiesManifest",
     "capabilities",
     "MANIFEST_SCHEMA_VERSION",
+    "ExplainResult",
+    "ExplainStep",
+    "explain_normalization",
     # Version
     "__version__",
 ]

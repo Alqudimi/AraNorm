@@ -66,7 +66,7 @@ Request/response schemas, error codes (400/404/413/422/500) and the hot-reload f
 ## Where to look
 
 1. **Programmatic integration:** [api.md](api.md) — every public symbol, typed and test-covered.
-2. **Terminal workflows:** [cli.md](cli.md) — all 51 commands with flags and JSON output.
+2. **Terminal workflows:** [cli.md](cli.md) — all 52 commands with flags and JSON output.
 3. **Internal design:** [ARCHITECTURE.md](ARCHITECTURE.md) for the system map, then [architecture.md](architecture.md) for the deep dive.
 4. Need a stable programmatic surface that isn't there yet? Open an issue — requests shape roadmaps.
 

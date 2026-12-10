@@ -188,11 +188,14 @@ def test_top_level_surface_unchanged() -> None:
     public = {n for n in dir(aranorm) if not n.startswith("_")}
     # 1.22.0 adds the capability-manifest trio: capabilities,
     # CapabilitiesManifest and MANIFEST_SCHEMA_VERSION (112 -> 115).
-    assert len(named) == 115
+    # 1.23.0 adds the explain trio: explain_normalization, ExplainResult
+    # and ExplainStep (115 -> 118).
+    assert len(named) == 118
     assert named <= public
     assert submodules <= public
-    # 1.22.0 capability-manifest trio pushes the union from 120 to 123.
-    assert len(named | submodules) == 123
+    # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
+    # the 1.23.0 explain trio pushes it from 123 to 126.
+    assert len(named | submodules) == 126
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

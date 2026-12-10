@@ -6,8 +6,8 @@
 
 | الواجهة | نقطة الدخول | المرجع |
 |---|---|---|
-| **واجهة بايثون** | `import aranorm` — 116 تصديراً عاماً في الطبقة العليا + 163 اسماً في `aranorm.analysis` | [api.md](api.md) (كامل، أكثر من 800 سطر) |
-| **سطر الأوامر** | `aranorm <أمر>` — 51 أمراً فرعياً (أو `python -m aranorm.cli <أمر>`) | [cli.md](cli.md) |
+| **واجهة بايثون** | `import aranorm` — 119 تصديراً عاماً في الطبقة العليا + 163 اسماً في `aranorm.analysis` | [api.md](api.md) (كامل، أكثر من 800 سطر) |
+| **سطر الأوامر** | `aranorm <أمر>` — 52 أمراً فرعياً (أو `python -m aranorm.cli <أمر>`) | [cli.md](cli.md) |
 | **خادم HTTP** | `aranorm serve` — `/v1/normalize`، `/v1/batch`، `/v1/stream` اختياري، `/health/live`، `/health/ready` | [server.md](server.md) |
 
 المشروع **منشور فعلاً** كمكتبة على [PyPI](https://pypi.org/project/aranorm/) (`pip install aranorm`) ويكشف **فعلاً** واجهة HTTP عامة عبر خادمه المدمج — وكلا الادعاءين مُتحقَّق منه أدناه بمخرجات منفَّذة.

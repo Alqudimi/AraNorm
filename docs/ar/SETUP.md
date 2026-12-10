@@ -15,7 +15,7 @@
 
 ```bash
 pip install aranorm
-aranorm version          # ← aranorm 1.22.0
+aranorm version          # ← aranorm 1.23.0
 ```
 
 ## تهيئة التطوير (المساهمون)
@@ -37,7 +37,7 @@ python -m pip install -e ".[dev]"
 flake8 src tests
 mypy src
 black --check src tests --line-length=120
-pytest -q                      # 2,591 اختباراً، ~43 ثانية
+pytest -q                      # 2,630 اختباراً، ~43 ثانية
 ```
 
 لا يوجد `requirements.txt` **عن قصد**: بيانات التغليف في `pyproject.toml` هي مصدر الحقيقة الوحيد. الحزم الاختيارية:
@@ -70,7 +70,7 @@ export HTTPS_PROXY=http://proxy:port
 ## التحقق
 
 ```bash
-aranorm version       # ← aranorm 1.22.0
+aranorm version       # ← aranorm 1.23.0
 echo "أَهلاً بكم" | aranorm normalize --preset standard    # ← اهلا بكم
 ```
 

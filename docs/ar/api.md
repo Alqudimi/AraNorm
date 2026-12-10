@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [API Reference](../api.md)
 
-الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.22.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
+الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.23.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
 
 جذور الاستيراد:
 
@@ -85,6 +85,9 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `capabilities` | دالة | [بيان القدرات](#بيان-القدرات-capability-manifest) |
 | `CapabilitiesManifest` | فئة بيانات مجمدة | [بيان القدرات](#بيان-القدرات-capability-manifest) |
 | `MANIFEST_SCHEMA_VERSION` | ثابت | [بيان القدرات](#بيان-القدرات-capability-manifest) |
+| `explain_normalization` | دالة | [سطح الشرح](#سطح-الشرح-explain-surface) |
+| `ExplainResult` | فئة بيانات | [سطح الشرح](#سطح-الشرح-explain-surface) |
+| `ExplainStep` | فئة بيانات | [سطح الشرح](#سطح-الشرح-explain-surface) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -154,13 +157,14 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 6. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
 7. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
 8. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-9. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-10. [الثوابت العامة](#الثوابت-العامة)
-11. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-12. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-13. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-14. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-15. [النماذج (Models)](#النماذج-models)
+9. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+10. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+11. [الثوابت العامة](#الثوابت-العامة)
+12. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+13. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+14. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+15. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+16. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -597,7 +601,7 @@ from aranorm import CapabilitiesManifest, MANIFEST_SCHEMA_VERSION, capabilities
 manifest = capabilities()          # -> CapabilitiesManifest (فئة بيانات مجمدة)
 MANIFEST_SCHEMA_VERSION            # '1.0' — إصدار شكل البيان
 manifest.library["version"]        # الإصدار المثبت (يقرأ aranorm.__version__)
-manifest.counts["cli_commands"]    # 51
+manifest.counts["cli_commands"]    # 52
 manifest.to_dict()                 # قاموس عادي — json.dumps يعمل مباشرة
 
 # الحتمية: نداءان يتساويان (بلا طوابع زمنية).
@@ -609,7 +613,7 @@ assert capabilities().to_dict() == capabilities().to_dict()
 | `library` | قاموس | الاسم، الإصدار، الملخص، الرخصة، المؤلف، البريد، python_requires، الصفحة الرئيسية، PyPI، التوثيق |
 | `install` | قاموس | أمر pip |
 | `counts` | قاموس | 9 أعداد صحيحة محسوبة من الحزمة المثبتة (الصادرات، أوامر CLI، الدوال الفورية، أسماء التحليل، المراحل، الإعدادات المسبقة، الواجهات المتاحة، أنواع الاستثناءات) |
-| `cli` | مجموعة | 51 مدخلاً `{name, summary}` — تزامن مع المُحلّل عبر اختبار منع انجراف |
+| `cli` | مجموعة | 52 مدخلاً `{name, summary}` — تزامن مع المُحلّل عبر اختبار منع انجراف |
 | `one_shot_analysis` | مجموعة | 33 مدخلاً `{name, summary}` (أول سطر من docstring) |
 | `pipeline_stages` | مجموعة | 6 مداخل `{name, class, summary}` |
 | `presets` | مجموعة | 4 مداخل `{name, summary}` |
@@ -618,6 +622,46 @@ assert capabilities().to_dict() == capabilities().to_dict()
 | `ai` | قاموس | `llms_txt`، `llms_full_txt`، `ai_assistants_guide`، `faq`، `quick_start_code` |
 
 المكافئ السطري: `aranorm capabilities [--json]`. وعلى المستهلكين تقبل المفاتيح المجهولة — فالمخطط يتوسع فقط بالزيادة.
+
+---
+
+## سطح الشرح (Explain Surface)
+
+منذ 1.23.0 تستطيع عملية التطبيع سرد نفسها: يعيد `explain_normalization()`
+تشغيل الخط الحقيقي على مُدخل حقيقي معالجاً بمعالج، ونص إعادة التشغيل النهائي
+مطابق بايتياً ببايت لـ `pipeline.process(text).normalized_text` بنفس
+الإعدادات — وهي مساواة يؤكدها مجموعة الاختبارات لكل preset.
+
+```python
+from aranorm import explain_normalization
+
+result = explain_normalization("مَرْحَبًا  بالعالم", preset="standard")
+result.preset              # 'standard'
+result.total_step_count    # 15
+result.changed_step_count  # 2
+result.final_text          # 'مرحبا بالعالم' — مطابق لمخرج الخط
+result.dialect             # 'MSA'
+
+for step in result.changed_steps():
+    print(step.stage, step.name, step.before, '->', step.after)
+# cleaner.normalize_whitespace مَرْحَبًا  بالعالم -> مَرْحَبًا بالعالم
+# normalizer.normalize_diacritics مَرْحَبًا بالعالم -> مرحبا بالعالم
+
+payload = result.to_dict()            # آمن للـ JSON، ويضيف العددين
+ExplainResult.from_dict(payload) == result  # True — رحلة ذهاب وعودة كاملة
+```
+
+| العضو | النوع | المحتوى |
+|---|---|---|
+| `explain_normalization(text, *, preset=None, config=None, pipeline=None)` | دالة | إعادة تشغيل عملية واحدة؛ يقبل اسم preset أو `PipelineConfig` كاملة أو خطًا بُني مسبقاً (يُعاد استخدام hooks وحدوده الموارد). يرفع `InvalidTextError` على مُدخل غير صالح |
+| `ExplainResult` | فئة بيانات | `input_text`، `preset`، `final_text`، `dialect`، `dialect_confidence`، `steps`، `msa_text`، `coda_text`، `stop_words_summary` + خاصيتا `total_step_count` / `changed_step_count` و`changed_steps()` و`to_dict()` / `to_json()` / `from_dict()` |
+| `ExplainStep` | فئة بيانات | `stage` (`"cleaner"` / `"normalizer"`)، `name`، `changed` (يساوي تماماً `before != after`)، `before`، `after`، `summary` حتمي |
+
+الطواقم الجانبية تُبلَّغ ولا تُدمج في السلسلة: إعدادات كلمات الوقف تمتلئ
+`stop_words_summary`، وإعدادات `dialect_target` تمتلئ `msa_text` / `coda_text`،
+بينما يبقى `final_text` مخرَج المُطبّع — تماماً كما يبلغ
+`NormalizationResult`. المكافئ السطري: `aranorm explain [--json]`.
+الدليل الكامل: [explain.md](explain.md).
 
 ---
 

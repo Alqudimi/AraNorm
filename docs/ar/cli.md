@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [CLI Reference](../cli.md)
 
-**الإصدار 1.22.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
+**الإصدار 1.23.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
 
 تكشف واجهة سطر الأوامر (CLI) الخاصة بالأمر `aranorm` خط المعالجة (pipeline)
 الكامل لأرَنورم (AraNorm) — التطبيع، ومعالجة كلمات الوقف (stop words)، وأكثر
@@ -49,7 +49,7 @@ $ python -m aranorm.cli normalize "شلونك حبيبي؟"
    - [الجودة والإملاء](#quality--spelling) — `quality`, `spelling`
 5. [كلمات الوقف](#stop-words) — `stopwords`
 6. [معالجة الدفعات](#batch-processing) — `batch`, `corpus`, `profile`
-7. [إدارة خط المعالجة](#pipeline-management) — `describe`, `plugins`, `spec export`, `spec validate`, `spec run`, `snapshot save`, `snapshot restore`
+7. [إدارة خط المعالجة](#pipeline-management) — `describe`, `explain`, `plugins`, `spec export`, `spec validate`, `spec run`, `snapshot save`, `snapshot restore`
 8. [جلسات المعالجة المتدفقة](#streaming-sessions) — `stream run`, `stream resume`, `stream status`
 9. [خادم HTTP](#http-server) — `serve`
 10. [المعلومات والإصدار](#info--version) — `info`, `version`, `capabilities`
@@ -1341,6 +1341,45 @@ Preset: deep
 Config fingerprint: eaadcfcf680c1e0f…
 ```
 
+### `explain`
+
+عرض تتبّع ماذا فعل التطبيع معالجاً بمعالج على مُدخل حقيقي (قبل/بعد) (منذ
+1.23.0). تعيد إعادة التشغيل تنفيذ المعالجات نفسها بالترتيب نفسه الذي ينفّذه
+الخط، ونصها النهائي مطابق بايتياً ببايت لمخرج `aranorm normalize` لنفس
+الـ preset — وهي مساواة يؤكدها مجموعة الاختبارات.
+
+```text
+aranorm explain [TEXT] [--file/-f FILE] [--preset PRESET] [--changed-only] [--json]
+```
+
+**الخيارات.** `--preset` يختار الـ preset (`light` أو `standard` الافتراضي
+أو `deep` أو `social_media`)؛ `--changed-only` يطبع المعالجات التي عدّلت
+النص فقط؛ `--json` يطبع الحمولة الكاملة: `input_text`، `preset`,
+`final_text`، `dialect`، `dialect_confidence`، `total_step_count`,
+`changed_step_count`، `steps` (كائن لكل معالج يحوي `stage` و`name` و
+`changed` و`before` و`after` و`summary`)، `msa_text`، `coda_text`,
+`stop_words_summary`.
+
+**رموز الخروج.** `0` نجاح · `1` ملف غير مقروء أو خطأ تشغيل · `2` لم يُقدّم
+نص إدخال.
+
+```console
+$ aranorm explain "مَرْحَبًا  بالعالم" --changed-only
+Preset : standard
+Steps  : 15 total, 2 changed
+Dialect: MSA
+  [cleaner.normalize_whitespace] changed (edited region: -1 chars, +0 chars (length 18 -> 17))
+      before: مَرْحَبًا  بالعالم
+      after : مَرْحَبًا بالعالم
+  [normalizer.normalize_diacritics] changed (edited region: -7 chars, +3 chars (length 17 -> 13))
+      before: مَرْحَبًا بالعالم
+      after : مرحبا بالعالم
+Final  : مرحبا بالعالم
+```
+
+ودون `--changed-only` يسرد التتبّع كل خطوة (المعدِّلة وغير المعدِّلة) بترتيب
+التنفيذ. الدليل الكامل: [explain.md](explain.md).
+
 ### `plugins`
 
 اكتشاف ملحقات المُعالجات (Plugins) من أطراف ثالثة عبر نقاط الإدخال (Entry
@@ -1476,7 +1515,7 @@ aranorm snapshot save -o OUTPUT [--preset PRESET] [--json]
 ```console
 $ aranorm snapshot save -o snap.json --preset deep
 Saved pipeline snapshot to snap.json
-AraNorm version: 1.22.0
+AraNorm version: 1.23.0
 Preset: deep
 ```
 
@@ -1497,7 +1536,7 @@ aranorm snapshot restore -i INPUT [--json]
 ```console
 $ aranorm snapshot restore -i snap.json
 Snapshot     : snap.json
-AraNorm      : 1.22.0
+AraNorm      : 1.23.0
 Preset       : deep
 Schema       : 1
 ```
@@ -1781,7 +1820,7 @@ aranorm info [--json]
 
 ```console
 $ aranorm info
-AraNorm v1.22.0
+AraNorm v1.23.0
 
 Stop-words registry:
   arabizi             :    22
@@ -1798,12 +1837,12 @@ Stop-words registry:
 aranorm version [--json]
 ```
 
-**المخرجات.** يطبع الوضع البشري `aranorm 1.22.0`. ويطبع وضع JSON كائناً
+**المخرجات.** يطبع الوضع البشري `aranorm 1.23.0`. ويطبع وضع JSON كائناً
 مضغوطاً بمفاتيح مرتبة:
 
 ```console
 $ aranorm version --json
-{"package": "aranorm", "schema_version": "1", "version": "1.22.0"}
+{"package": "aranorm", "schema_version": "1", "version": "1.23.0"}
 ```
 
 ### `capabilities`
@@ -1818,18 +1857,18 @@ aranorm capabilities [--json]
 **المخرجات.** يطبع الوضع البشري كتلة ملخصة (الإصدار، الرخصة، رابط PyPI،
 الأعداد) تليها كل أوامر CLI وكل دالة تحليل فورية مع وصف من سطر واحد. ويطبع
 وضع JSON البيان الكامل: `library` (الإصدار، الرخصة، الروابط)، `counts`،
-`cli` (51 ملخصاً منقّياً للأوامر)، `one_shot_analysis` (33 مدخلاً)،
+`cli` (52 ملخصاً منقّياً للأوامر)، `one_shot_analysis` (33 مدخلاً)،
 `pipeline_stages` (6)، `presets` (4)، `lemmatization` / `stemming`
 (توافر الـ backends)، `exceptions`، و`ai` (مؤشرات إلى `llms.txt`
 و`llms-full.txt` ودليل الذكاء الاصطناعي).
 
 ```console
 $ aranorm capabilities
-AraNorm 1.22.0 — capability manifest (schema 1.0)
+AraNorm 1.23.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
-Counts : 116 public exports, 51 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+Counts : 119 public exports, 52 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 
-CLI commands (51):
+CLI commands (52):
   analyze        — Text statistics and readability
   anaphora       — Arabic anaphora and cross-sentence cohesion analysis
   batch          — Bulk normalize with export (CSV/JSON/JSONL)

@@ -1628,6 +1628,26 @@ def _build_parser() -> argparse.ArgumentParser:
     p_wpl.add_argument("--file", "-f", help="Input file (reads full content)")
     p_wpl.add_argument("--json", action="store_true", default=False)
 
+    # ── explain / per-processor normalization trace ──────────────────────
+    p_expl = sub.add_parser(
+        "explain",
+        help="Per-processor before/after trace of normalization on real input",
+    )
+    p_expl.add_argument("text", nargs="?", help="Arabic text to explain (or use --file / stdin)")
+    p_expl.add_argument("--file", "-f", help="Input file (reads full content)")
+    p_expl.add_argument(
+        "--preset",
+        default="standard",
+        help="Pipeline preset: light, standard (default), deep, social_media",
+    )
+    p_expl.add_argument(
+        "--changed-only",
+        action="store_true",
+        default=False,
+        help="Show only processors that modified the text",
+    )
+    p_expl.add_argument("--json", action="store_true", default=False)
+
     p_lem = sub.add_parser(
         "lemmatize",
         help="Lemmatize Arabic words (builtin / alma / camel / farasa backends)",
@@ -2513,6 +2533,50 @@ def _cmd_wordplay(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_explain(args: argparse.Namespace) -> int:
+    """Handle the ``explain`` sub-command — per-processor normalization trace."""
+    from aranorm.explain import explain_normalization
+
+    text = args.text
+    if args.file:
+        try:
+            with open(args.file, encoding="utf-8") as fh:
+                text = fh.read().rstrip("\n")
+        except FileNotFoundError:
+            print(f"Error: file not found: {args.file}", file=sys.stderr)
+            return 1
+    if not text:
+        text = sys.stdin.read()
+    if not text.strip():
+        print("Error: explain needs a text argument, --file, or stdin input", file=sys.stderr)
+        return 2
+    result = explain_normalization(text, preset=args.preset)
+    if args.json:
+        print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
+        return 0
+    print(f"Preset : {result.preset}")
+    print(f"Steps  : {result.total_step_count} total, {result.changed_step_count} changed")
+    print(f"Dialect: {result.dialect or '-'}")
+    for step in result.steps:
+        if args.changed_only and not step.changed:
+            continue
+        flag = "changed" if step.changed else "unchanged"
+        print(f"  [{step.stage}.{step.name}] {flag} ({step.summary})")
+        if step.changed:
+            print(f"      before: {step.before}")
+            print(f"      after : {step.after}")
+    if result.msa_text is not None:
+        print(f"MSA text   : {result.msa_text}")
+    if result.coda_text is not None:
+        print(f"CODA text  : {result.coda_text}")
+    if result.stop_words_summary is not None:
+        found = result.stop_words_summary["found"]
+        print(f"Stop words : found {len(found)} -> {', '.join(found) if found else '-'}")
+        print(f"             removed text: {result.stop_words_summary['removed_text']}")
+    print(f"Final  : {result.final_text}")
+    return 0
+
+
 def _cmd_snapshot(args: argparse.Namespace) -> int:
     """Handle the ``snapshot`` sub-command — save or restore config snapshots."""
     from aranorm import ArabicNormalizationPipeline, PipelineConfig
@@ -2710,6 +2774,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "rquestions": _cmd_rquestions,
         "anaphora": _cmd_anaphora,
         "wordplay": _cmd_wordplay,
+        "explain": _cmd_explain,
         "lemmatize": _cmd_lemmatize,
         "stem": _cmd_stem,
     }

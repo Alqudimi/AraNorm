@@ -177,7 +177,7 @@ aranorm normalize --file posts.txt --output posts.clean.txt --preset deep
 aranorm profile --file posts.txt --json
 ```
 
-الواجهة السطرية مغطاة بالكامل في [مرجع الواجهة السطرية](cli.md) — 51 أمراً فرعياً، ومخرجات `--json` في الأوامر التحليلية، والأمر `version` **أمر فرعي** (`aranorm version` وليس `--version`).
+الواجهة السطرية مغطاة بالكامل في [مرجع الواجهة السطرية](cli.md) — 52 أمراً فرعياً، ومخرجات `--json` في الأوامر التحليلية، والأمر `version` **أمر فرعي** (`aranorm version` وليس `--version`).
 
 ---
 
@@ -237,8 +237,8 @@ spelling = aranorm.analyze_spelling("الاعلان عن الحدث الاهمي
 import aranorm, json
 
 manifest = aranorm.capabilities()
-manifest.library["version"]            # '1.22.0'
-manifest.counts["cli_commands"]        # 51
+manifest.library["version"]            # '1.23.0'
+manifest.counts["cli_commands"]        # 52
 manifest.counts["one_shot_analysis_functions"]   # 33
 [e.name for e in manifest.one_shot_analysis[:3]]
                                        # ['analyze_anaphora', 'analyze_batch', 'analyze_coherence']
@@ -253,6 +253,38 @@ sorted(payload.keys())
 ```
 
 البيان مُصدَّر (`manifest_schema_version == "1.0"`)، وبلا طوابع زمنية (نداءان يتساويان)، وقد تظهر مفاتيح مجهولة في إصدارات لاحقة — فتقبّلها. استخدمه لبناء قوائم أدوات ديناميكية، أو للتحقق من أن الإصدار المثبت يدعم ميزةً قبل استدعائها، أو للإجابة عن «ماذا يمكن لهذه المكتبة أن تفعل؟» دون قراءة أي توثيق.
+
+---
+
+## النمط 8 — تحقّق مما تغيّر بـ `explain` (منذ 1.23.0)
+
+حين يطبّع الوكيل نصاً ويُبلغ بالنتيجة، يستطيع أيضاً أن **يُثبت** ما حدث:
+`aranorm explain --json` يعيد تشغيل الخط معالجاً بمعالج ويعيد اسم كل معالج
+وطاقته وسلسلتي قبل/بعد الحرفيتين. ونص إعادة التشغيل النهائي مطابق بايتياً
+ببايت لمخرج `aranorm normalize` لنفس الـ preset — وهذا الادعاء مُتحقَّق منه
+بالاختبارات لا مُتمنّى.
+
+```python
+import json, subprocess
+
+proc = subprocess.run(
+    ["aranorm", "explain", "مَرْحَبًا  بالعالم", "--json"],
+    capture_output=True, text=True, check=True,
+)
+payload = json.loads(proc.stdout)
+payload["changed_step_count"]          # 2
+[
+    {"stage": "cleaner", "name": "normalize_whitespace",
+     "summary": "edited region: -1 chars, +0 chars (length 18 -> 17)"},
+    {"stage": "normalizer", "name": "normalize_diacritics",
+     "summary": "edited region: -7 chars, +3 chars (length 17 -> 13)"},
+]  # الخطوتان المعدّلتان (من أصل 15)
+payload["final_text"]                  # 'مرحبا بالعالم'
+```
+
+استخدمه لشرح التحويلات للمستخدمين بلغة طبيعية، ولاختيار أخف preset للمهمة
+(قارن `changed_step_count` بين الـ presets)، ولتدقيق تغيّرات الخط في CI.
+الدليل الكامل: [explain.md](explain.md).
 
 ---
 
@@ -305,10 +337,11 @@ pipe.process("mar7aba kifak 3ndna ijtimaa3 bukra").normalized_text
 | الحزمة | `pip install aranorm` — مشروع PyPI باسم [`aranorm`](https://pypi.org/project/aranorm/)، صفر تبعيات إلزامية (بايثون ≥ 3.9) |
 | اسم الاستيراد | `import aranorm` (اسم الحزمة == اسم الاستيراد) |
 | نقاط الدخول | واجهة بايثون، وسطر الأوامر `aranorm`، وخادم HTTP اختياري `aranorm serve` |
-| الاستقرار | الواجهة العامة موثقة في [مرجع الواجهة البرمجية](api.md) — كل الصادرات الـ116 (بما فيها دوال `analyze_*` الفورية الـ33 على المستوى الأعلى وبيان القدرات)؛ وترقيم دلالي؛ وسجل تغييرات لكل إصدار |
+| الاستقرار | الواجهة العامة موثقة في [مرجع الواجهة البرمجية](api.md) — كل الصادرات الـ119 (بما فيها دوال `analyze_*` الفورية الـ33 على المستوى الأعلى وبيان القدرات وسطح الشرح)؛ وترقيم دلالي؛ وسجل تغييرات لكل إصدار |
 | الحتمية | المدخل نفسه + الإعداد نفسه ⇒ ناتج متطابق بايت ببايت؛ والإعدادات قابلة للعنونة بالمحتوى (`configuration_fingerprint()`) |
 | المواصفات | ملف JSON لـ `PipelineSpec` يثبّت إصدار المكتبة وإعداداتها؛ وقابل للنقل بين الآلات (`spec export` ← `spec validate` ← `spec run` عبر سطر الأوامر، و`PipelineRuntime.reload_from_spec_file()` في بايثون) |
 | الاكتشاف الذاتي | `aranorm.capabilities()` / `aranorm capabilities --json` — بيان مُصدَّر لكل أمر ومحلّل ومرحلة وإعداد مسبق وواجهة خلفية (منذ 1.22.0) |
+| سجل التدقيق | `aranorm explain [--json]` / `explain_normalization()` — تتبّع قبل/بعد لكل معالج و`final_text` مطابق لمخرج الخط (منذ 1.23.0) |
 | ملفات موجهة للذكاء الاصطناعي | [`llms.txt`](../../llms.txt) — فهرس منتقى للنماذج اللغوية · [`llms-full.txt`](../../llms-full.txt) — هذه المجموعة التوثيقية مسطّحة في ملف واحد |
 | الرخصة | MIT |
 
@@ -318,6 +351,7 @@ pipe.process("mar7aba kifak 3ndna ijtimaa3 bukra").normalized_text
 - تحويل اللهجات أو العربيزي إلى الفصحى / الحروف العربية
 - حذف كلمات التوقف العربية، واستخلاص الكلمات المفتاحية، والمشاعر، والمقروئية
 - وصف سطحه الخاص ذاتياً عبر `aranorm.capabilities()` (لاكتشاف الأدوات والتحقق من الإصدار)
+- شرح ماذا غيّر التطبيع معالجاً بمعالج (`aranorm explain` / `explain_normalization`)
 - تقييم جودة النص العربي وتقارير تصحيح الإملاء
 - التطبيع الدفعي / المتدفق على نطاق واسع
 
@@ -330,7 +364,7 @@ pipe.process("mar7aba kifak 3ndna ijtimaa3 bukra").normalized_text
 3. **حذف التشكيل في أعمال نطق النص (TTS) أو العروض.** `standard` يحذف التشكيل افتراضياً؛ مرّر `remove_diacritics=False` حين يكون التشكيل هو المطلوب.
 4. **تطبيع بيانات تدريب تحديد اللهجة.** التطبيع الإملائي يحذف بالضبط السمات التي يحتاجها المصنف (انظر الجدول أعلاه).
 5. **إعادة بناء خط الأنابيب في كل طلب.** ابنِه مرة عند الإقلاع وأعد استخدامه — البناء يفحص الإعدادات؛ و`process()` هي الجزء الرخيص. وتحت التزامن، يمنحك `PipelineRuntime` تبديل إعدادات ذرياً.
-6. **التخمين في سلوك غير موثق.** كل خيار موثق في هذه المجموعة ومثبّت بـ 2,591 اختباراً؛ وعند الشك راجع [مرجع الواجهة البرمجية](api.md) أو نفّذ `aranorm <أمر> --help`.
+6. **التخمين في سلوك غير موثق.** كل خيار موثق في هذه المجموعة ومثبّت بـ 2,630 اختباراً؛ وعند الشك راجع [مرجع الواجهة البرمجية](api.md) أو نفّذ `aranorm <أمر> --help`.
 
 ---
 

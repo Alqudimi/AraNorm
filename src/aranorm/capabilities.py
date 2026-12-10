@@ -43,7 +43,7 @@ _FAQ_URL = _GITHUB_URL + "/blob/main/docs/FAQ.md"
 
 _LIBRARY_SUMMARY = (
     "AraNorm: a composable Arabic text normalization, analysis and morphology stack "
-    "(normalize, analyze, lemmatize, stem; 51 CLI commands; Python >= 3.9, MIT)."
+    "(normalize, analyze, explain, lemmatize, stem; 52 CLI commands; Python >= 3.9, MIT)."
 )
 
 _QUICK_START_CODE = (
@@ -74,6 +74,7 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "diff": "Token-level diff between two Arabic texts",
     "emotions": "Detect emotions (Plutchik-style) in Arabic text",
     "entities": "Extract named entities from Arabic text",
+    "explain": "Per-processor before/after trace of normalization on real input",
     "figurate": "Detect Arabic rhetorical figures (simile, antithesis, ...)",
     "fillers": "Detect filler phrases and word repetition",
     "freqprofile": "Vocabulary frequency and diversity profile",

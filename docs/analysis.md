@@ -1,6 +1,6 @@
 # Analysis Toolkit — The Complete Guide
 
-**AraNorm v1.22.0** · 45+ analyzers · 100% dependency-free · MSA + dialects
+**AraNorm v1.23.0** · 45+ analyzers · 100% dependency-free · MSA + dialects
 
 The `aranorm.analysis` package is AraNorm's measurement layer. While the
 [processors](processors.md) and the [stop-words system](stopwords.md) *change*
@@ -1719,7 +1719,7 @@ aranorm profile --file corpus.jsonl
 - [Configuration](configuration.md) — every `PipelineConfig` field
 - [Presets & processors](processors.md) — the 41 normalization processors
 - [Stop words](stopwords.md) — modes, scopes, dialects, and domain lists
-- [CLI reference](cli.md) — all 51 commands and their flags
+- [CLI reference](cli.md) — all 52 commands and their flags
 - [Integrations](integrations.md) — pandas, scikit-learn, spaCy, NLTK, HF
 - [API reference](api.md) — the complete programmatic surface
 - [Architecture](architecture.md) — stages, registry, contracts

@@ -9,6 +9,78 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.23.0] — 2026-12-11
+
+Normalization can now explain itself, processor by processor. **One new
+public surface — `explain_normalization()` plus the `aranorm explain` CLI
+command — turns any normalization run into a step-by-step audit trail with
+exact before/after strings for every processor.**
+
+### Added
+- **`explain_normalization()`** (new `aranorm.explain` module): replays the
+  real pipeline on real input one processor at a time and records, for every
+  processor: its stage (`cleaner` / `normalizer`), its registered name,
+  whether it changed the text (`changed` is exactly `before != after`), and
+  the exact `before` / `after` strings plus a deterministic one-line
+  `summary` (`"edited region: -7 chars, +3 chars (length 17 -> 13)"` —
+  common prefix/suffix trimmed, no timestamps). Side stages are explained
+  without polluting the main chain: a stop-words config produces a
+  `stop_words_summary` dict and a `dialect_target` config produces
+  `msa_text` / `coda_text` on the result, while `final_text` remains the
+  normalizer's output — exactly what `pipeline.process(...)` reports.
+  **Guarantee (tested for every preset): `result.final_text ==
+  ArabicNormalizationPipeline.process(text).normalized_text`** — explanation
+  and execution can never drift apart. Accepts `preset=`, a full
+  `PipelineConfig`, or a pre-built `pipeline` (hooks and resource limits
+  reused). Result types: `ExplainResult` (with `total_step_count`,
+  `changed_step_count`, `changed_steps()`, `to_dict()`, `to_json()`,
+  `from_dict()` round-trip) and `ExplainStep` (`to_dict()` / `from_dict()`).
+  New top-level exports: `explain_normalization`, `ExplainResult`,
+  `ExplainStep` (118 named public exports, 126 with sub-modules).
+- **`aranorm explain` CLI command**: positional text / `--file/-f` / stdin
+  input, `--preset` (`light` 12 steps, `standard` 15, `deep` 16,
+  `social_media` 18 on the doc example), `--changed-only` to hide unchanged
+  steps, and `--json` printing the full payload. Exit codes: `0` success,
+  `1` unreadable file or runtime error, `2` missing input text. 52 CLI
+  commands total.
+
+### Documentation
+- New deep guide `docs/explain.md` + full Arabic mirror `docs/ar/explain.md`
+  (9 sections: why, quick start, result objects, preset step counts,
+  custom pipelines, CLI usage, the agent verification pattern, the
+  `steps_trace` comparison, FAQ) — every example executed against the
+  package, all outputs real.
+- `docs/cli.md` + Arabic mirror: new `explain` section under Pipeline
+  management (usage, options, exit codes, executed output) and refreshed
+  `info` / `version` / `capabilities` executed samples (119 public exports,
+  52 CLI commands).
+- `docs/api.md` + Arabic mirror: new "Explain surface" section with the
+  field-by-field table and executed example; three new rows in the complete
+  symbol index.
+- `docs/ai-assistants.md` + Arabic mirror: a new agent verification pattern
+  built on `explain --json`, and the self-discovery/stability rows updated.
+- `docs/index.md` + `docs/ar/index.md`: explain card in "Where do I start",
+  guide list grown to 41 (+ Arabic set), refreshed at-a-glance facts.
+- README: feature-table row, an explain bullet in the AI/agents section, and
+  refreshed stable facts (119 exports, 52 commands, 2,630 tests).
+- `llms.txt`: explain guide line + refreshed counts; `llms-full.txt`
+  regenerated.
+
+### Tests
+- New `tests/test_explain.py` (25 tests): final-text-equals-pipeline
+  invariant across 8 text × preset combinations, `changed` consistency and
+  chain contiguity, JSON/round-trip equality, step names matching the real
+  processor lists, preset labels, custom config/pipeline reuse,
+  `InvalidTextError` paths (non-string, null bytes), stop-words summary
+  parity with `NormalizationResult`, dialect-target parity, deterministic
+  summaries, stable `repr`.
+- New `tests/test_cli_explain.py` (11 tests): help listing, 52-command
+  registration, human trace, full JSON payload, `--changed-only` filtering,
+  preset comparison, file input, missing-file exit code, stdin, missing-text
+  exit code, no-traceback error paths.
+- `tests/test_capabilities.py` and the surface test updated for the new
+  counts (52 commands, 118 named exports).
+
 ## [1.22.0] — 2026-12-10
 
 The library can now describe itself, and the portable pipeline lifecycle is
