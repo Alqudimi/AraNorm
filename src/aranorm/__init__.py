@@ -200,6 +200,10 @@ from aranorm.explain import (
     ExplainStep,
     explain_normalization,
 )
+from aranorm.transliteration import (
+    from_buckwalter,
+    to_buckwalter,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -218,7 +222,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.23.0"
+__version__ = "1.24.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -351,6 +355,9 @@ __all__ = [
     "ExplainResult",
     "ExplainStep",
     "explain_normalization",
+    # Buckwalter transliteration (since 1.24.0)
+    "to_buckwalter",
+    "from_buckwalter",
     # Version
     "__version__",
 ]

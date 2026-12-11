@@ -1,6 +1,6 @@
 # AraNorm CLI Reference
 
-**Version 1.23.0** · Arabic text normalization & analysis toolkit
+**Version 1.24.0** · Arabic text normalization & analysis toolkit
 
 The `aranorm` command-line interface exposes the complete AraNorm pipeline —
 normalization, stop-word handling, and more than 40 Arabic text analyzers — to
@@ -37,6 +37,7 @@ intended for piping into `jq`, logs, or downstream tools.
 2. [Input & output conventions](#input--output-conventions)
 3. [Normalization](#normalization)
    - [`normalize`](#normalize)
+   - [`buckwalter`](#buckwalter)
 4. [Analysis commands](#analysis-commands)
    - [Text statistics & structure](#text-statistics--structure) — `analyze`, `readability`, `detect`, `tokenize`
    - [Language identification & similarity](#language-identification--similarity) — `dialect`, `compare`, `similar`, `diff`
@@ -224,6 +225,39 @@ $ aranorm normalize --json "السلام عليكم ورحمة الله"
     "dialect_confidence": 0.4
   }
 ]
+```
+
+### `buckwalter`
+
+Transliterate Arabic text to the standard Buckwalter ASCII scheme — or back
+(since 1.24.0). Every Arabic character maps to exactly one ASCII character
+(47 mappings: letters, hamza variants, alif wasla, dagger alif, tatweel, the
+8 harakat); characters without a mapping pass through unchanged. Full guide:
+[transliteration.md](transliteration.md).
+
+```text
+aranorm buckwalter [TEXT] [--file/-f FILE] [--decode] [--json]
+```
+
+**Options.** `--decode` reverses the direction (Buckwalter → Arabic); `--json`
+prints `{"direction", "input", "output"}`.
+
+**Exit codes.** `0` success · `1` unreadable file · `2` no input text was
+provided.
+
+```console
+$ aranorm buckwalter "السلام عليكم ورحمة الله وبركاته"
+Arabic input     : السلام عليكم ورحمة الله وبركاته
+Buckwalter output: AlslAm Elykm wrHmp Allh wbrkAth
+$ aranorm buckwalter "AlslAm Elykm" --decode
+Buckwalter input : AlslAm Elykm
+Arabic output    : السلام عليكم
+$ aranorm buckwalter "كتاب" --json
+{
+  "direction": "encode",
+  "input": "كتاب",
+  "output": "ktAb"
+}
 ```
 
 ---
@@ -1513,7 +1547,7 @@ saving.
 ```console
 $ aranorm snapshot save -o snap.json --preset deep
 Saved pipeline snapshot to snap.json
-AraNorm version: 1.23.0
+AraNorm version: 1.24.0
 Preset: deep
 ```
 
@@ -1535,7 +1569,7 @@ aranorm snapshot restore -i INPUT [--json]
 ```console
 $ aranorm snapshot restore -i snap.json
 Snapshot     : snap.json
-AraNorm      : 1.23.0
+AraNorm      : 1.24.0
 Preset       : deep
 Schema       : 1
 ```
@@ -1829,7 +1863,7 @@ stop-word list. JSON mode returns `{"version": …, "stop_words": {…}}`.
 
 ```console
 $ aranorm info
-AraNorm v1.23.0
+AraNorm v1.24.0
 
 Stop-words registry:
   arabizi             :    22
@@ -1846,12 +1880,12 @@ Print the package version.
 aranorm version [--json]
 ```
 
-**Output.** Human mode prints `aranorm 1.23.0`. JSON mode prints a compact,
+**Output.** Human mode prints `aranorm 1.24.0`. JSON mode prints a compact,
 sorted object:
 
 ```console
 $ aranorm version --json
-{"package": "aranorm", "schema_version": "1", "version": "1.23.0"}
+{"package": "aranorm", "schema_version": "1", "version": "1.24.0"}
 ```
 
 ### `capabilities`
@@ -1867,21 +1901,23 @@ aranorm capabilities [--json]
 **Output.** Human mode prints a summary block (version, license, PyPI URL,
 counts) followed by every CLI command and every one-shot analyzer with a
 one-line description. JSON mode prints the full manifest: `library` (version,
-license, URLs), `counts`, `cli` (52 curated command summaries),
+license, URLs), `counts`, `cli` (53 curated command summaries),
 `one_shot_analysis` (33 entries), `pipeline_stages` (6), `presets` (4),
-`lemmatization` / `stemming` (backend availability), `exceptions`, and `ai`
+`lemmatization` / `stemming` / `transliteration` (backend availability and
+the Buckwalter scheme size), `exceptions`, and `ai`
 (pointers to `llms.txt`, `llms-full.txt`, and the AI guide).
 
 ```console
 $ aranorm capabilities
-AraNorm 1.23.0 — capability manifest (schema 1.0)
+AraNorm 1.24.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
-Counts : 119 public exports, 52 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+Counts : 121 public exports, 53 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 
-CLI commands (52):
+CLI commands (53):
   analyze        — Text statistics and readability
   anaphora       — Arabic anaphora and cross-sentence cohesion analysis
   batch          — Bulk normalize with export (CSV/JSON/JSONL)
+  buckwalter     — Arabic to Buckwalter transliteration and back (standard ASCII scheme)
   ...
 ```
 

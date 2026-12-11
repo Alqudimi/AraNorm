@@ -64,7 +64,7 @@ pip install "aranorm[full]"    # Everything
 
 ```bash
 $ aranorm version
-aranorm 1.23.0
+aranorm 1.24.0
 ```
 
 ## أول خط معالجة لك

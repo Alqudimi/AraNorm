@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [API Reference](../api.md)
 
-الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.23.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
+الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.24.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
 
 جذور الاستيراد:
 
@@ -88,6 +88,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `explain_normalization` | دالة | [سطح الشرح](#سطح-الشرح-explain-surface) |
 | `ExplainResult` | فئة بيانات | [سطح الشرح](#سطح-الشرح-explain-surface) |
 | `ExplainStep` | فئة بيانات | [سطح الشرح](#سطح-الشرح-explain-surface) |
+| `to_buckwalter` | دالة | [تحويل Buckwalter](#تحويل-buckwalter-buckwalter-transliteration) |
+| `from_buckwalter` | دالة | [تحويل Buckwalter](#تحويل-buckwalter-buckwalter-transliteration) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -158,13 +160,14 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 7. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
 8. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
 9. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-10. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-11. [الثوابت العامة](#الثوابت-العامة)
-12. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-13. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-14. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-15. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-16. [النماذج (Models)](#النماذج-models)
+10. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+11. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+12. [الثوابت العامة](#الثوابت-العامة)
+13. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+14. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+15. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+16. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+17. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -662,6 +665,43 @@ ExplainResult.from_dict(payload) == result  # True — رحلة ذهاب وعو�
 بينما يبقى `final_text` مخرَج المُطبّع — تماماً كما يبلغ
 `NormalizationResult`. المكافئ السطري: `aranorm explain [--json]`.
 الدليل الكامل: [explain.md](explain.md).
+
+---
+
+## تحويل Buckwalter (Buckwalter Transliteration)
+
+منذ 1.24.0 يقدم أرَنورم مخطط Buckwalter القياسي — القياس الفعلي واحداً
+لواحد بين العربية وASCII المستخدم في Quranic Arabic Corpus ومدوّنات LDC
+وأدوات معالجة العربية الكلاسيكية — عبر دالتين نقيّتين على جدول تقابلي من
+47 محرفاً:
+
+```python
+from aranorm import to_buckwalter, from_buckwalter
+
+print(to_buckwalter("السلام عليكم"))
+print(from_buckwalter("AlslAm Elykm"))
+```
+
+المخرج المنفَّذ فعلاً:
+
+```text
+AlslAm Elykm
+السلام عليكم
+```
+
+| العضو | النوع | العقد |
+|---|---|---|
+| `to_buckwalter(text)` | دالة | عربي → ASCII. يطبّع بـ NFKC أولاً (تتفكك الحروف المتصلة)، يحوّل محارف المخطط الـ 47، ويمر كل ما عداها دون تغيير. يرفع `InvalidTextError` على إدخال غير نصي ويعيد `""` للنص الفارغ |
+| `from_buckwalter(text)` | دالة | ASCII → عربي. يحوّل محارف المخطط الـ 47 ويمر كل ما عداها دون تغيير. يرفع `InvalidTextError` على إدخال غير نصي |
+| `aranorm.transliteration.ARABIC_TO_BUCKWALTER` | dict | الجدول الأمامي (47 مدخلاً)؛ جزء من السطح العام للوحدة |
+| `aranorm.transliteration.BUCKWALTER_TO_ARABIC` | dict | الجدول العكسي الدقيق |
+
+ضمانة الذهاب والإياب (مثبتة بالاختبارات): لمُدخل مغطى بالجدول بالكامل،
+`from_buckwalter(to_buckwalter(t)) == unicodedata.normalize("NFKC", t)`.
+وغمض المخطط الموثّق — النص اللاتيني الذي يحوي حروف المخطط (`a`، `I`، `$`…)
+يفك إلى حركات عربية — ملازمة للمعيار ومثبت كسلوك. المكافئ السطري:
+`aranorm buckwalter [--decode] [--json]`. الدليل الكامل:
+[transliteration.md](transliteration.md).
 
 ---
 

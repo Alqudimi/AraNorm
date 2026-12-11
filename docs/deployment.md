@@ -1,6 +1,6 @@
 # Production Deployment Guide
 
-**AraNorm v1.23.0** · HTTP service · `PipelineRuntime` · hot reload · containers
+**AraNorm v1.24.0** · HTTP service · `PipelineRuntime` · hot reload · containers
 
 AraNorm ships with everything needed to serve Arabic normalization in
 production using only the Python standard library — no web framework, no
@@ -532,7 +532,7 @@ RUN useradd --create-home --shell /usr/sbin/nologin aranorm
 WORKDIR /app
 
 # Pin the version you validated
-RUN pip install --no-cache-dir aranorm==1.23.0
+RUN pip install --no-cache-dir aranorm==1.24.0
 
 COPY config.json /app/config.json
 
@@ -551,11 +551,11 @@ CMD ["aranorm", "serve", "--host", "0.0.0.0", "--port", "8765", \
 Run it:
 
 ```console
-$ docker build -t aranorm:1.23.0 .
+$ docker build -t aranorm:1.24.0 .
 $ docker run -d --name aranorm \
     -p 127.0.0.1:8765:8765 \
     -v $PWD/config.json:/app/config.json:ro \
-    aranorm:1.23.0
+    aranorm:1.24.0
 ```
 
 Notes:

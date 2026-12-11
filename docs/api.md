@@ -1,6 +1,6 @@
 # API Reference — المرجع البرمجي
 
-The complete public API surface of AraNorm 1.23.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
+The complete public API surface of AraNorm 1.24.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
 
 Import roots:
 
@@ -86,6 +86,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `explain_normalization` | function | [Explain surface](#explain-surface) |
 | `ExplainResult` | dataclass | [Explain surface](#explain-surface) |
 | `ExplainStep` | dataclass | [Explain surface](#explain-surface) |
+| `to_buckwalter` | function | [Buckwalter transliteration](#buckwalter-transliteration) |
+| `from_buckwalter` | function | [Buckwalter transliteration](#buckwalter-transliteration) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -626,7 +628,7 @@ CLI equivalent: `aranorm capabilities [--json]`. Consumers should tolerate unkno
 
 ## Explain surface
 
-Since 1.23.0 a normalization run can narrate itself: `explain_normalization()`
+Since 1.24.0 a normalization run can narrate itself: `explain_normalization()`
 replays the real pipeline on real input one processor at a time, and the final
 text of the replay is byte-identical to `pipeline.process(text).normalized_text`
 for the same configuration — an equality the test suite asserts for every preset.
@@ -661,6 +663,43 @@ Side stages are reported, not merged into the chain: a stop-words config fills
 while `final_text` stays the normalizer's output — exactly what
 `NormalizationResult` reports. CLI equivalent: `aranorm explain [--json]`.
 Full guide: [explain.md](explain.md).
+
+---
+
+## Buckwalter transliteration
+
+Since 1.24.0 AraNorm ships the standard Buckwalter scheme — the de-facto
+one-to-one Arabic↔ASCII mapping used by the Quranic Arabic Corpus, LDC
+corpora and classical Arabic NLP tooling — as two pure functions over a
+bijective 47-character table:
+
+```python
+from aranorm import to_buckwalter, from_buckwalter
+
+print(to_buckwalter("السلام عليكم"))
+print(from_buckwalter("AlslAm Elykm"))
+```
+
+Executed output:
+
+```text
+AlslAm Elykm
+السلام عليكم
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `to_buckwalter(text)` | function | Arabic → ASCII. NFKC-normalizes first (presentation-form ligatures decompose), maps the 47 scheme characters, passes everything else through unchanged. Raises `InvalidTextError` on non-string input, returns `""` for empty input |
+| `from_buckwalter(text)` | function | ASCII → Arabic. Maps the 47 scheme characters, passes everything else through unchanged. Raises `InvalidTextError` on non-string input |
+| `aranorm.transliteration.ARABIC_TO_BUCKWALTER` | dict | The forward table (47 entries); part of the public module surface |
+| `aranorm.transliteration.BUCKWALTER_TO_ARABIC` | dict | The exact inverse table |
+
+Round-trip guarantee (locked by tests): for input fully covered by the table,
+`from_buckwalter(to_buckwalter(t)) == unicodedata.normalize("NFKC", t)`. The
+documented scheme ambiguity — Latin text containing scheme letters (`a`,
+`I`, `$`…) decodes to Arabic marks — is inherent to the standard and locked
+as behaviour. CLI equivalent: `aranorm buckwalter [--decode] [--json]`.
+Full guide: [transliteration.md](transliteration.md).
 
 ---
 

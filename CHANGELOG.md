@@ -9,6 +9,55 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.24.0] — 2026-12-11
+
+AraNorm now speaks the ASCII dialect of Arabic NLP. **One new public surface —
+`to_buckwalter()` / `from_buckwalter()` plus the `aranorm buckwalter` CLI
+command — adds the standard Buckwalter transliteration scheme (Tim Buckwalter,
+as used by the Quranic Arabic Corpus, LDC annotation corpora and classical
+Arabic NLP tooling) as a bijective 47-character Arabic↔ASCII codec.**
+
+### Added
+- **`to_buckwalter()` / `from_buckwalter()`** (new `aranorm.transliteration`
+  module): the standard 47-character mapping — 28 letters, 8 hamza/alef
+  variants (`ء '`, `آ >`, `أ &`, `ؤ }`, `إ <`, `ئ {`, `ى Y`, `ة p`), alif
+  wasla (`ٱ ]`), dagger alif (`ٰ ^`), tatweel (`ـ ~`) and the 8 harakat
+  (`ّ N`, `ً F`, `ٌ K`, `ٍ i`, `َ a`, `ُ u`, `ِ I`, `ْ o`). Guarantees, all
+  locked by tests: the two direction dicts are exact inverses; for
+  fully-covered input `from_buckwalter(to_buckwalter(t))` returns the NFKC
+  form of `t`; characters without a mapping (punctuation `،` `؟` `؛`, digits,
+  Persian letters, Quranic ornaments) pass through unchanged in both
+  directions; `to_buckwalter` applies NFKC first so presentation-form
+  ligatures such as `ﻻ` (U+FEFB) decompose to `لا` before mapping.
+  Punctuation is deliberately not mapped so mixed-script text and
+  CSV/JSON keep their separators. The documented scheme ambiguity (Latin
+  text containing scheme letters like `a`/`I`/`$` decodes to Arabic marks)
+  is locked by tests as behaviour, not fixed away. New top-level exports:
+  `to_buckwalter`, `from_buckwalter` (121 named public exports, 128 with
+  sub-modules).
+- **`aranorm buckwalter` CLI command**: positional text / `--file/-f` / stdin
+  input, `--decode` for the reverse direction, and `--json` printing
+  `{"direction", "input", "output"}`. Exit codes: `0` success, `1` unreadable
+  file, `2` missing input text. 53 CLI commands total.
+- **Capability manifest**: new `transliteration` section
+  (`{"scheme": "buckwalter", "characters_mapped": 47, "functions": [...]}`)
+  and the library summary now reads "…, transliterate; 53 CLI commands; …".
+
+### Documentation
+- New deep guide `docs/transliteration.md` + full Arabic mirror
+  `docs/ar/transliteration.md` (9 sections: why, quick start, the complete
+  mapping table, guarantees, documented limitations, CLI usage, the agent
+  pattern, use cases, FAQ) — every example executed against the package,
+  all outputs real.
+- `docs/cli.md` + Arabic mirror: new `buckwalter` section under
+  Normalization (usage, options, exit codes, executed output) and refreshed
+  `capabilities` executed sample (121 public exports, 53 CLI commands).
+- `docs/index.md` + Arabic mirror: Buckwalter guide added to the core
+  feature list and the stats block (53 CLI commands, 2,665 passing tests,
+  36 deep guides).
+- `docs/api.md` + Arabic mirror and `docs/glossary.md` + Arabic mirror:
+  Buckwalter surface and terminology entries.
+
 ## [1.23.0] — 2026-12-11
 
 Normalization can now explain itself, processor by processor. **One new

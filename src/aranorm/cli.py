@@ -1648,6 +1648,21 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_expl.add_argument("--json", action="store_true", default=False)
 
+    # ── buckwalter / ASCII transliteration ─────────────────────────────
+    p_bkw = sub.add_parser(
+        "buckwalter",
+        help="Arabic to Buckwalter transliteration and back (standard ASCII scheme)",
+    )
+    p_bkw.add_argument("text", nargs="?", help="Text to transliterate (or use --file / stdin)")
+    p_bkw.add_argument("--file", "-f", help="Input file (reads full content)")
+    p_bkw.add_argument(
+        "--decode",
+        action="store_true",
+        default=False,
+        help="Decode Buckwalter to Arabic script instead of encoding",
+    )
+    p_bkw.add_argument("--json", action="store_true", default=False)
+
     p_lem = sub.add_parser(
         "lemmatize",
         help="Lemmatize Arabic words (builtin / alma / camel / farasa backends)",
@@ -2577,6 +2592,42 @@ def _cmd_explain(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_buckwalter(args: argparse.Namespace) -> int:
+    """Handle the ``buckwalter`` sub-command — ASCII <-> Arabic transliteration."""
+    from aranorm.transliteration import from_buckwalter, to_buckwalter
+
+    text = args.text
+    if args.file:
+        try:
+            with open(args.file, encoding="utf-8") as fh:
+                text = fh.read().rstrip("\n")
+        except FileNotFoundError:
+            print(f"Error: file not found: {args.file}", file=sys.stderr)
+            return 1
+    if not text:
+        text = sys.stdin.read()
+    if not text.strip():
+        print("Error: buckwalter needs a text argument, --file, or stdin input", file=sys.stderr)
+        return 2
+    direction = "decode" if args.decode else "encode"
+    output = from_buckwalter(text) if args.decode else to_buckwalter(text)
+    if args.json:
+        payload = {
+            "direction": direction,
+            "input": text,
+            "output": output,
+        }
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+    if direction == "decode":
+        print(f"Buckwalter input : {text}")
+        print(f"Arabic output    : {output}")
+    else:
+        print(f"Arabic input     : {text}")
+        print(f"Buckwalter output: {output}")
+    return 0
+
+
 def _cmd_snapshot(args: argparse.Namespace) -> int:
     """Handle the ``snapshot`` sub-command — save or restore config snapshots."""
     from aranorm import ArabicNormalizationPipeline, PipelineConfig
@@ -2775,6 +2826,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "anaphora": _cmd_anaphora,
         "wordplay": _cmd_wordplay,
         "explain": _cmd_explain,
+        "buckwalter": _cmd_buckwalter,
         "lemmatize": _cmd_lemmatize,
         "stem": _cmd_stem,
     }

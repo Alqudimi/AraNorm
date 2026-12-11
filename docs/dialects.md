@@ -1,6 +1,6 @@
 # Dialects & Codafication Guide — اللهجات والتقنين
 
-Real-world Arabic is not one language: a tweet from Cairo, a WhatsApp message from Riyadh, and a news article share a script but not a vocabulary. AraNorm v1.23.0 treats dialects as a first-class concern with three coordinated, dependency-free capabilities — **dialect identification** (which variety is this?), **codafication / taqnin التقنين** (mapping dialectal wording toward MSA or a consistent CODA-style orthography), and **dialect-aware stop words** — plus optional model upgrades via CAMeL Tools and Transformers.
+Real-world Arabic is not one language: a tweet from Cairo, a WhatsApp message from Riyadh, and a news article share a script but not a vocabulary. AraNorm v1.24.0 treats dialects as a first-class concern with three coordinated, dependency-free capabilities — **dialect identification** (which variety is this?), **codafication / taqnin التقنين** (mapping dialectal wording toward MSA or a consistent CODA-style orthography), and **dialect-aware stop words** — plus optional model upgrades via CAMeL Tools and Transformers.
 
 ```python
 from aranorm import ArabicNormalizationPipeline, PipelineConfig

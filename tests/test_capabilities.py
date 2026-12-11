@@ -48,6 +48,7 @@ def test_manifest_top_level_keys() -> None:
         "presets",
         "lemmatization",
         "stemming",
+        "transliteration",
         "exceptions",
         "ai",
     }
@@ -74,7 +75,7 @@ def test_counts_match_the_installed_package() -> None:
     assert counts["exception_types"] == len(aranorm_exceptions.__all__)
     assert counts["presets"] == 4
     assert counts["pipeline_stages"] == 6
-    assert counts["cli_commands"] == 52
+    assert counts["cli_commands"] == 53
 
 
 def test_cli_drift_prevention_manifest_covers_every_command() -> None:
@@ -174,7 +175,7 @@ def test_cli_capabilities_human_output(capsys) -> None:
     out = capsys.readouterr().out
     assert f"AraNorm {aranorm.__version__}" in out
     assert "capability manifest" in out
-    assert "CLI commands (52)" in out
+    assert "CLI commands (53)" in out
     assert "One-shot analysis (33)" in out
     assert "capabilities" in out  # the command lists itself
 
@@ -183,8 +184,8 @@ def test_cli_capabilities_json_output(capsys) -> None:
     assert main(["capabilities", "--json"]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["manifest_schema_version"] == MANIFEST_SCHEMA_VERSION
-    assert payload["counts"]["cli_commands"] == 52
-    assert len(payload["cli"]) == 52
+    assert payload["counts"]["cli_commands"] == 53
+    assert len(payload["cli"]) == 53
     assert payload == capabilities().to_dict()
 
 

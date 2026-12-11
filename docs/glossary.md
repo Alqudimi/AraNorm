@@ -36,6 +36,7 @@ The first battle in Arabic text processing is orthographic: the same word can be
 | Tanween | تنوين | Double-diacritic endings marking indefinite nouns: ً ٌ ٍ (fath, damm, kasr). Removed with the other diacritics. | `DiacriticsProcessor` |
 | Shadda | شدّة | The gemination diacritic (ّ) marking a doubled consonant. A diacritic, so it disappears under `remove_diacritics`. | `DiacriticsProcessor` |
 | Tatweel / kashida | تطويل / كشيدة | The decorative stretching character (ـ) used for justification and emphasis: ممـــتاز. | `TatweelProcessor`, `normalize_tatweel` |
+| Buckwalter transliteration | التحويل الصوتي البكوالتري | The standard one-to-one Arabic↔ASCII mapping (ا→`A`، ب→`b`، ش→`$`، ٱ→`]`، ّ→`N`…) used by the Quranic Arabic Corpus and LDC corpora for ASCII-only pipelines. | `to_buckwalter`, `from_buckwalter`, `buckwalter` CLI (since 1.24.0) |
 | Hamza | همزة | The glottal stop (ء) and its seated forms. Seat choice (أ/ؤ/ئ) is a major source of spelling variance. | `HamzaProcessor`, `normalize_hamza` |
 | Alef | ألف | The bare letter ا — the unification target for all alef variants. | `ALEFProcessor` output form |
 | Alef variants | ألفات | The hamza-carrying and other alef forms: أ إ آ ٱ — all map to bare ا so أحمد/إحمد/آحمد collapse to احمد. | `ALEFProcessor`, `normalize_alef` |

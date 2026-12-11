@@ -190,12 +190,15 @@ def test_top_level_surface_unchanged() -> None:
     # CapabilitiesManifest and MANIFEST_SCHEMA_VERSION (112 -> 115).
     # 1.23.0 adds the explain trio: explain_normalization, ExplainResult
     # and ExplainStep (115 -> 118).
-    assert len(named) == 118
+    # 1.24.0 adds the transliteration pair: to_buckwalter and
+    # from_buckwalter (118 -> 120).
+    assert len(named) == 120
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
-    # the 1.23.0 explain trio pushes it from 123 to 126.
-    assert len(named | submodules) == 126
+    # the 1.23.0 explain trio pushes it from 123 to 126; the 1.24.0
+    # transliteration pair pushes it from 126 to 128.
+    assert len(named | submodules) == 128
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

@@ -3,9 +3,9 @@
 **AraNorm** — Production-grade Arabic text normalization for MSA, dialects, Arabizi, and social media.
 **أرَنورم** — مكتبة احترافية لتطبيع النصوص العربية: الفصحى، اللهجات، العربيزي، ووسائل التواصل.
 
-Version 1.23.0 · Python 3.9 – 3.13 · MIT License · 35 deep guides + 6 starter guides, mirrored 1:1 in Arabic
+Version 1.24.0 · Python 3.9 – 3.13 · MIT License · 36 deep guides + 6 starter guides, mirrored 1:1 in Arabic
 
-> **بالعربية؟** التوثيق الكامل بالعربية (41 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
+> **بالعربية؟** التوثيق الكامل بالعربية (42 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
 
 ---
 
@@ -64,6 +64,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 - **[One-shot Functions](one-shots.md)** — المرجع السريع الكامل لكل `analyze_*` بمخرجات متحقَّق منها / complete cheat sheet for all 33 `analyze_*` with verified outputs
 - **[Dates](dates.md)** — التواريخ الهجرية والميلادية مع تحويل ISO وثنائي الاتجاه / Hijri+Gregorian calendar dates with two-way ISO conversion
 - **[Explain](explain.md)** — تتبّع ماذا فعل التطبيع معالجاً بمعالج (قبل/بعد) بمخرج مطابق للخط / Per-processor before/after trace whose output is byte-identical to the pipeline
+- **[Buckwalter](transliteration.md)** — التحويل الصوتي القياسي عربي↔ASCII بجدول تقابلي من 47 محرفاً / The standard Arabic↔ASCII transliteration with a bijective 47-character table
 
 ### الواجهات والأدوات | Interfaces & tools
 
@@ -133,10 +134,11 @@ From messy Arabic text           to clean unified text + rich signals
 - **41 معالجاً** | 41 processors — تنظيف وتطبيع لكل جانب من النص / cleaning & normalization for every text aspect
 - **45+ محللاً** | 45+ analyzers — من المشاعر إلى البلاغة العربية / from sentiment to Arabic rhetoric
 - **8 لهجات** | 8 dialects — كلمات وقفية محلية لكل لهجة / per-dialect stop-word lists
-- **52 أمر CLI** | 52 CLI commands — منها `explain` لتتبّع التطبيع معالجاً بمعالج / including `explain` for a per-processor trace
+- **53 أمر CLI** | 53 CLI commands — منها `explain` لتتبّع التطبيع معالجاً بمعالج و`buckwalter` للتحويل الصوتي / including `explain` for a per-processor trace and `buckwalter` for ASCII transliteration
 - **بيان القدرات** | Capability manifest — `aranorm.capabilities()` يصف كل شيء بنداء واحد / self-describes the whole toolkit in one call
 - **شرح التطبيع** | Explain — `explain_normalization()` يسرد ما فعله كل معالج بجدول قبل/بعد / narrates what every processor did with before/after strings
-- **اختبارات** | Tests — 2,630 اختباراً ناجحاً / 2,630 passing tests
+- **تحويل Buckwalter** | Buckwalter — `to_buckwalter()`/`from_buckwalter()` بجدول تقابلي من 47 محرفاً / bijective 47-character Arabic↔ASCII codec
+- **اختبارات** | Tests — 2,665 اختباراً ناجحاً / 2,665 passing tests
 
 ## الروابط | Links
 

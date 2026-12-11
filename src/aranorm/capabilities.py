@@ -31,6 +31,8 @@ import dataclasses
 import inspect
 from typing import Any, Dict, Tuple
 
+from aranorm.transliteration import ARABIC_TO_BUCKWALTER
+
 MANIFEST_SCHEMA_VERSION = "1.0"
 
 _PYPI_URL = "https://pypi.org/project/aranorm/"
@@ -43,7 +45,7 @@ _FAQ_URL = _GITHUB_URL + "/blob/main/docs/FAQ.md"
 
 _LIBRARY_SUMMARY = (
     "AraNorm: a composable Arabic text normalization, analysis and morphology stack "
-    "(normalize, analyze, explain, lemmatize, stem; 52 CLI commands; Python >= 3.9, MIT)."
+    "(normalize, analyze, explain, lemmatize, stem, transliterate; 53 CLI commands; Python >= 3.9, MIT)."
 )
 
 _QUICK_START_CODE = (
@@ -61,6 +63,7 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "analyze": "Text statistics and readability",
     "anaphora": "Arabic anaphora and cross-sentence cohesion analysis",
     "batch": "Bulk normalize with export (CSV/JSON/JSONL)",
+    "buckwalter": "Arabic to Buckwalter transliteration and back (standard ASCII scheme)",
     "capabilities": "Machine-readable capability manifest for AI agents and integrations",
     "coherence": "Deterministic Arabic text coherence score",
     "compare": "Compare two Arabic texts for similarity",
@@ -169,6 +172,7 @@ class CapabilitiesManifest:
     presets: Tuple[_Entry, ...]
     lemmatization: Dict[str, Any]
     stemming: Dict[str, Any]
+    transliteration: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -185,6 +189,7 @@ class CapabilitiesManifest:
             "presets": [entry.to_dict() for entry in self.presets],
             "lemmatization": dict(self.lemmatization),
             "stemming": dict(self.stemming),
+            "transliteration": dict(self.transliteration),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -274,6 +279,11 @@ def capabilities() -> CapabilitiesManifest:
         stemming={
             "default_backend": "builtin",
             "available_backends": available_stemmers(),
+        },
+        transliteration={
+            "scheme": "buckwalter",
+            "characters_mapped": len(ARABIC_TO_BUCKWALTER),
+            "functions": ["to_buckwalter", "from_buckwalter"],
         },
         exceptions=exception_names,
         ai={

@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [CLI Reference](../cli.md)
 
-**الإصدار 1.23.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
+**الإصدار 1.24.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
 
 تكشف واجهة سطر الأوامر (CLI) الخاصة بالأمر `aranorm` خط المعالجة (pipeline)
 الكامل لأرَنورم (AraNorm) — التطبيع، ومعالجة كلمات الوقف (stop words)، وأكثر
@@ -39,6 +39,7 @@ $ python -m aranorm.cli normalize "شلونك حبيبي؟"
 2. [اصطلاحات الدخل والخرج](#input--output-conventions)
 3. [التطبيع](#normalization)
    - [`normalize`](#normalize)
+   - [`buckwalter`](#buckwalter)
 4. [أوامر التحليل](#analysis-commands)
    - [إحصاءات النص وبنيته](#text-statistics--structure) — `analyze`, `readability`, `detect`, `tokenize`
    - [تحديد اللغة والتشابه](#language-identification--similarity) — `dialect`, `compare`, `similar`, `diff`
@@ -227,6 +228,39 @@ $ aranorm normalize --json "السلام عليكم ورحمة الله"
     "dialect_confidence": 0.4
   }
 ]
+```
+
+### `buckwalter`
+
+تحويل النص العربي إلى مخطط Buckwalter القياسي ASCII — والعكس (منذ 1.24.0).
+كل محرف عربي يقابله محرف ASCII واحد بالضبط (47 تحويلاً: الحروف، الهمزات،
+الألف الوصلية، الألف الخنجرية، التطويل، الحركات الثماني)؛ والمحارف التي لا
+تحويل لها تمر دون تغيير. الدليل الكامل:
+[transliteration.md](transliteration.md).
+
+```text
+aranorm buckwalter [TEXT] [--file/-f FILE] [--decode] [--json]
+```
+
+**الخيارات.** `--decode` يعكس الاتجاه (Buckwalter → عربي)؛ و`--json`
+يطبع `{"direction", "input", "output"}`.
+
+**رموز الخروج.** `0` نجاح · `1` ملف غير قابل للقراءة · `2` لم يُقدّم نص
+إدخال.
+
+```console
+$ aranorm buckwalter "السلام عليكم ورحمة الله وبركاته"
+Arabic input     : السلام عليكم ورحمة الله وبركاته
+Buckwalter output: AlslAm Elykm wrHmp Allh wbrkAth
+$ aranorm buckwalter "AlslAm Elykm" --decode
+Buckwalter input : AlslAm Elykm
+Arabic output    : السلام عليكم
+$ aranorm buckwalter "كتاب" --json
+{
+  "direction": "encode",
+  "input": "كتاب",
+  "output": "ktAb"
+}
 ```
 
 ---
@@ -1344,7 +1378,7 @@ Config fingerprint: eaadcfcf680c1e0f…
 ### `explain`
 
 عرض تتبّع ماذا فعل التطبيع معالجاً بمعالج على مُدخل حقيقي (قبل/بعد) (منذ
-1.23.0). تعيد إعادة التشغيل تنفيذ المعالجات نفسها بالترتيب نفسه الذي ينفّذه
+1.24.0). تعيد إعادة التشغيل تنفيذ المعالجات نفسها بالترتيب نفسه الذي ينفّذه
 الخط، ونصها النهائي مطابق بايتياً ببايت لمخرج `aranorm normalize` لنفس
 الـ preset — وهي مساواة يؤكدها مجموعة الاختبارات.
 
@@ -1515,7 +1549,7 @@ aranorm snapshot save -o OUTPUT [--preset PRESET] [--json]
 ```console
 $ aranorm snapshot save -o snap.json --preset deep
 Saved pipeline snapshot to snap.json
-AraNorm version: 1.23.0
+AraNorm version: 1.24.0
 Preset: deep
 ```
 
@@ -1536,7 +1570,7 @@ aranorm snapshot restore -i INPUT [--json]
 ```console
 $ aranorm snapshot restore -i snap.json
 Snapshot     : snap.json
-AraNorm      : 1.23.0
+AraNorm      : 1.24.0
 Preset       : deep
 Schema       : 1
 ```
@@ -1820,7 +1854,7 @@ aranorm info [--json]
 
 ```console
 $ aranorm info
-AraNorm v1.23.0
+AraNorm v1.24.0
 
 Stop-words registry:
   arabizi             :    22
@@ -1837,12 +1871,12 @@ Stop-words registry:
 aranorm version [--json]
 ```
 
-**المخرجات.** يطبع الوضع البشري `aranorm 1.23.0`. ويطبع وضع JSON كائناً
+**المخرجات.** يطبع الوضع البشري `aranorm 1.24.0`. ويطبع وضع JSON كائناً
 مضغوطاً بمفاتيح مرتبة:
 
 ```console
 $ aranorm version --json
-{"package": "aranorm", "schema_version": "1", "version": "1.23.0"}
+{"package": "aranorm", "schema_version": "1", "version": "1.24.0"}
 ```
 
 ### `capabilities`
@@ -1857,21 +1891,22 @@ aranorm capabilities [--json]
 **المخرجات.** يطبع الوضع البشري كتلة ملخصة (الإصدار، الرخصة، رابط PyPI،
 الأعداد) تليها كل أوامر CLI وكل دالة تحليل فورية مع وصف من سطر واحد. ويطبع
 وضع JSON البيان الكامل: `library` (الإصدار، الرخصة، الروابط)، `counts`،
-`cli` (52 ملخصاً منقّياً للأوامر)، `one_shot_analysis` (33 مدخلاً)،
-`pipeline_stages` (6)، `presets` (4)، `lemmatization` / `stemming`
-(توافر الـ backends)، `exceptions`، و`ai` (مؤشرات إلى `llms.txt`
-و`llms-full.txt` ودليل الذكاء الاصطناعي).
+`cli` (53 ملخصاً منقّياً للأوامر)، `one_shot_analysis` (33 مدخلاً)،
+`pipeline_stages` (6)، `presets` (4)، `lemmatization` / `stemming` /
+`transliteration` (توافر الـ backends وحجم مخطط Buckwalter)، `exceptions`،
+و`ai` (مؤشرات إلى `llms.txt` و`llms-full.txt` ودليل الذكاء الاصطناعي).
 
 ```console
 $ aranorm capabilities
-AraNorm 1.23.0 — capability manifest (schema 1.0)
+AraNorm 1.24.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
-Counts : 119 public exports, 52 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+Counts : 121 public exports, 53 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 
-CLI commands (52):
+CLI commands (53):
   analyze        — Text statistics and readability
   anaphora       — Arabic anaphora and cross-sentence cohesion analysis
   batch          — Bulk normalize with export (CSV/JSON/JSONL)
+  buckwalter     — Arabic to Buckwalter transliteration and back (standard ASCII scheme)
   ...
 ```
 
