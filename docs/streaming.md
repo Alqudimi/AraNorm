@@ -1,6 +1,6 @@
 # Resumable Streaming Sessions
 
-**AraNorm v1.25.0** · Crash-safe, checkpointed file-to-file normalization
+**AraNorm v1.26.0** · Crash-safe, checkpointed file-to-file normalization
 
 Batch normalization of large corpora has an unforgiving failure mode: a job
 that dies at line 900,000 of 1,000,000 either restarts from zero or — worse —

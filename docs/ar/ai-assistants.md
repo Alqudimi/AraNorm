@@ -235,7 +235,7 @@ spelling = aranorm.analyze_spelling("الاعلان عن الحدث الاهمي
 import aranorm, json
 
 manifest = aranorm.capabilities()
-manifest.library["version"]            # '1.25.0'
+manifest.library["version"]            # '1.26.0'
 manifest.counts["cli_commands"]        # 52
 manifest.counts["one_shot_analysis_functions"]   # 33
 [e.name for e in manifest.one_shot_analysis[:3]]
@@ -398,7 +398,7 @@ pipe.process("mar7aba kifak 3ndna ijtimaa3 bukra").normalized_text
 | الحزمة | `pip install aranorm` — مشروع PyPI باسم [`aranorm`](https://pypi.org/project/aranorm/)، صفر تبعيات إلزامية (بايثون ≥ 3.9) |
 | اسم الاستيراد | `import aranorm` (اسم الحزمة == اسم الاستيراد) |
 | نقاط الدخول | واجهة بايثون، وسطر الأوامر `aranorm`، وخادم HTTP اختياري `aranorm serve` |
-| الاستقرار | الواجهة العامة موثقة في [مرجع الواجهة البرمجية](api.md) — كل الصادرات الـ123 (بما فيها دوال `analyze_*` الفورية الـ33 على المستوى الأعلى وبيان القدرات وسطح الشرح والمُشفّر البكوالتري وسطح النداء الواحد)؛ وترقيم دلالي؛ وسجل تغييرات لكل إصدار |
+| الاستقرار | الواجهة العامة موثقة في [مرجع الواجهة البرمجية](api.md) — كل الصادرات الـ130 (بما فيها دوال `analyze_*` الفورية الـ33 على المستوى الأعلى وبيان القدرات وسطح الشرح والمُشفّر البكوالتري وسطح النداء الواحد وسطح المقارنة)؛ وترقيم دلالي؛ وسجل تغييرات لكل إصدار |
 | الحتمية | المدخل نفسه + الإعداد نفسه ⇒ ناتج متطابق بايت ببايت؛ والإعدادات قابلة للعنونة بالمحتوى (`configuration_fingerprint()`) |
 | المواصفات | ملف JSON لـ `PipelineSpec` يثبّت إصدار المكتبة وإعداداتها؛ وقابل للنقل بين الآلات (`spec export` ← `spec validate` ← `spec run` عبر سطر الأوامر، و`PipelineRuntime.reload_from_spec_file()` في بايثون) |
 | الاكتشاف الذاتي | `aranorm.capabilities()` / `aranorm capabilities --json` — بيان مُصدَّر لكل أمر ومحلّل ومرحلة وإعداد مسبق وواجهة خلفية (منذ 1.22.0) |

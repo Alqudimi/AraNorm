@@ -52,7 +52,7 @@ result.stop_words_by_category  # {'other': ['انا', 'الي', 'السوق', '�
                               #  'conjunctions': ['لكي']}
 ```
 
-Everything about stop words is reported: what was matched, what categories it belonged to, and the ratio. Two contract points worth committing to memory (captured from real execution, 1.25.0):
+Everything about stop words is reported: what was matched, what categories it belonged to, and the ratio. Two contract points worth committing to memory (captured from real execution, 1.26.0):
 
 - `normalized_text` is the letter/digit/punctuation normalization output — the stop-words stage does **not** rewrite it. The stripped text lives in `stop_words_removed`.
 - `stop_words_found` and `stop_words_by_category` report the **normalized** (unvoweled, hamza-unified) forms, so `إلى` appears as `الي`.

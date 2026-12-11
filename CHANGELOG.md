@@ -9,6 +9,70 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.26.0] — 2026-12-12
+
+The second most common operation gets its most obvious API. **One new
+public surface — `similarity(a, b)`, `compare_texts(a, b)`,
+`most_similar(query, candidates)` and `deduplicate(texts)` in the new
+`aranorm.similarity` module — reduces "how similar are these two Arabic
+texts?" (and "clean the duplicates out of this corpus") to single calls
+any developer (and any AI assistant) would guess first, delegating to the
+exact same engine the `compare` / `similar` CLI commands use.**
+
+### Added
+- **`similarity(text_a, text_b)`** (new `aranorm.similarity` module):
+  returns the composite `overall_similarity` score (0-1) —
+  `content_cosine × 0.5 + content_jaccard × 0.3 + jaccard_similarity × 0.2`.
+  Raises `InvalidTextError` for non-`str` input; empty strings are valid.
+  Pure delegation: the parity contract
+  `similarity(a, b) == TextComparator().compare(a, b).overall_similarity`
+  holds unconditionally (locked by 30 random-pair tests with a fixed seed).
+- **`compare_texts(text_a, text_b)`**: same contract, returns the complete
+  `SimilarityResult` — Jaccard/cosine metrics, content-word metrics,
+  stop-word overlap, shared and unique tokens, composite score and verdict
+  band (`identical` / `very_similar` / `similar` / `somewhat_similar` /
+  `different`).
+- **`most_similar(query, candidates, *, top_n=None)`**: ranks candidates
+  by similarity to the query, best first, as lightweight frozen
+  `SimilarityMatch(text, similarity, verdict, result)` objects; ties keep
+  candidate order. `top_n=0` returns `[]`; negative or non-integer
+  `top_n` raises `ValueError`; a single string instead of an iterable
+  raises `TypeError`.
+- **`deduplicate(texts, *, threshold=0.85)`**: first-occurrence-wins
+  corpus cleaning. Returns a frozen `DeduplicationResult(kept,
+  kept_indices, duplicates, duplicate_count, threshold, input_count)`
+  with one `DuplicateRecord(index, duplicate_of, similarity, verdict,
+  text)` per dropped text. Exact string equality always counts as a
+  duplicate (a repeated line is a repeated line, even stop-word-only
+  lines the engine scores 0.5); near-duplicates are caught at
+  `overall_similarity >= threshold`. `to_dict()` / `to_json()` included.
+  Documented engine semantics, stated openly: two empty strings score
+  0.5, not 1.0, because the content-cosine component is 0.0 when no
+  content words exist — `similarity(text, text) == 1.0` for any
+  content-bearing sentence.
+- **7 new top-level exports** (130 named public exports, 137 with
+  sub-modules): `similarity`, `compare_texts`, `most_similar`,
+  `deduplicate`, `SimilarityMatch`, `DuplicateRecord`,
+  `DeduplicationResult`.
+- **52 new tests** (`tests/test_similarity_surface.py`): real executed
+  outputs locked in, parity contracts, ranking/dedup semantics, full
+  validation matrix. Suite now 2,765 tests, all passing.
+- **Shared comparator (measured ≈ 72× faster one-calls).** The four
+  functions share one lazily built module-level `TextComparator` —
+  `compare` only reads engine state, so one instance serves every caller
+  thread-safely. Measured on this machine: `similarity()` fell from
+  ≈ 8.2 ms/pair (fresh comparator per call) to ≈ 0.11 ms/pair after the
+  first call; `most_similar` over 50 candidates ≈ 5.5 ms;
+  `deduplicate` is O(n²) in unique texts by design (≈ 1.9 s for 600
+  texts / 300 unique), with an exact-equality fast path so
+  duplicate-heavy corpora skip engine work.
+
+### Documentation
+- New bilingual guide `docs/similarity.md` + `docs/ar/similarity.md` —
+  every example executed against the package before being written.
+- `llms-full.txt` regenerated; `llms.txt` index extended; README,
+  docs indexes and the AI-assistants guide updated with the new surface.
+
 ## [1.25.0] — 2026-12-11
 
 The most common operation gets its most obvious API. **One new public

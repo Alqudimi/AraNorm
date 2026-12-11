@@ -1,11 +1,21 @@
 """AraNorm: a composable Arabic text normalization stack.
 
-One-call quick start (since 1.25.0)::
+One-call normalization quick start (since 1.25.0)::
 
     from aranorm import normalize, normalize_detailed
 
     normalize("أهـــلاً شلونك حبيبي؟")   # → "اهلا شلونك حبيبي?"
     normalize_detailed("أهـــلاً")     # full NormalizationResult object
+
+One-call comparison quick start (since 1.26.0)::
+
+    from aranorm import similarity, compare_texts, most_similar, deduplicate
+
+    similarity("أنا سعيد اليوم", "أنا فرحان اليوم")          # → 0.1
+    result = compare_texts("أنا سعيد اليوم", "أنا فرحان اليوم")
+    print(result.verdict)                                    # → different
+    matches = most_similar("الطقس جميل اليوم", candidates)
+    clean = deduplicate(corpus_lines, threshold=0.85)
 
 Pipeline quick start::
 
@@ -215,6 +225,15 @@ from aranorm.normalize import (
     normalize,
     normalize_detailed,
 )
+from aranorm.similarity import (
+    DeduplicationResult,
+    DuplicateRecord,
+    SimilarityMatch,
+    compare_texts,
+    deduplicate,
+    most_similar,
+    similarity,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -233,7 +252,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.25.0"
+__version__ = "1.26.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -372,6 +391,14 @@ __all__ = [
     # One-call normalization (since 1.25.0)
     "normalize",
     "normalize_detailed",
+    # One-call comparison (since 1.26.0)
+    "similarity",
+    "compare_texts",
+    "most_similar",
+    "deduplicate",
+    "SimilarityMatch",
+    "DuplicateRecord",
+    "DeduplicationResult",
     # Version
     "__version__",
 ]

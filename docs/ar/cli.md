@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [CLI Reference](../cli.md)
 
-**الإصدار 1.25.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
+**الإصدار 1.26.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
 
 تكشف واجهة سطر الأوامر (CLI) الخاصة بالأمر `aranorm` خط المعالجة (pipeline)
 الكامل لأرَنورم (AraNorm) — التطبيع، ومعالجة كلمات الوقف (stop words)، وأكثر
@@ -439,6 +439,12 @@ Jaccard   : 40%
 Content   : 25%
 Shared KW : العربية
 ```
+
+**التوأم البايثوني (منذ 1.26.0).** المحرك نفسه على بعد نداء واحد:
+`compare_texts(text_a, text_b)` تُعيد كائن النتيجة الكامل و
+`similarity(text_a, text_b)` تُعيد الدرجة المركّبة فقط — إضافة إلى
+`most_similar()` لترتيب المرشحين و`deduplicate()` لتنظيف المدوّنات.
+راجع [دليل المقارنة من نداء واحد](similarity.md).
 
 #### `similar`
 
@@ -1549,7 +1555,7 @@ aranorm snapshot save -o OUTPUT [--preset PRESET] [--json]
 ```console
 $ aranorm snapshot save -o snap.json --preset deep
 Saved pipeline snapshot to snap.json
-AraNorm version: 1.25.0
+AraNorm version: 1.26.0
 Preset: deep
 ```
 
@@ -1570,7 +1576,7 @@ aranorm snapshot restore -i INPUT [--json]
 ```console
 $ aranorm snapshot restore -i snap.json
 Snapshot     : snap.json
-AraNorm      : 1.25.0
+AraNorm      : 1.26.0
 Preset       : deep
 Schema       : 1
 ```
@@ -1854,7 +1860,7 @@ aranorm info [--json]
 
 ```console
 $ aranorm info
-AraNorm v1.25.0
+AraNorm v1.26.0
 
 Stop-words registry:
   arabizi             :    22
@@ -1871,12 +1877,12 @@ Stop-words registry:
 aranorm version [--json]
 ```
 
-**المخرجات.** يطبع الوضع البشري `aranorm 1.25.0`. ويطبع وضع JSON كائناً
+**المخرجات.** يطبع الوضع البشري `aranorm 1.26.0`. ويطبع وضع JSON كائناً
 مضغوطاً بمفاتيح مرتبة:
 
 ```console
 $ aranorm version --json
-{"package": "aranorm", "schema_version": "1", "version": "1.25.0"}
+{"package": "aranorm", "schema_version": "1", "version": "1.26.0"}
 ```
 
 ### `capabilities`
@@ -1898,9 +1904,9 @@ aranorm capabilities [--json]
 
 ```console
 $ aranorm capabilities
-AraNorm 1.25.0 — capability manifest (schema 1.0)
+AraNorm 1.26.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
-Counts : 123 public exports, 53 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+Counts : 130 public exports, 53 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 
 CLI commands (53):
   analyze        — Text statistics and readability

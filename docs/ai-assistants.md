@@ -235,7 +235,7 @@ An agent that has never seen AraNorm can learn the whole toolkit in one call: `a
 import aranorm, json
 
 manifest = aranorm.capabilities()
-manifest.library["version"]            # '1.25.0'
+manifest.library["version"]            # '1.26.0'
 manifest.counts["cli_commands"]        # 52
 manifest.counts["one_shot_analysis_functions"]   # 33
 [e.name for e in manifest.one_shot_analysis[:3]]
@@ -394,7 +394,7 @@ Everything an AI tool needs to trust and use AraNorm:
 | Package | `pip install aranorm` — PyPI project [`aranorm`](https://pypi.org/project/aranorm/), zero required dependencies (Python ≥ 3.9) |
 | Import name | `import aranorm` (package name == import name) |
 | Entry points | Python API, CLI `aranorm`, optional HTTP server `aranorm serve` |
-| Stability | Public API documented in the [API reference](api.md) — all 123 public exports (including the 33 top-level one-shot `analyze_*` functions, the capability manifest, the explain surface, the Buckwalter codec and the one-call normalization surface); SemVer; changelog for every release |
+| Stability | Public API documented in the [API reference](api.md) — all 130 public exports (including the 33 top-level one-shot `analyze_*` functions, the capability manifest, the explain surface, the Buckwalter codec, the one-call normalization surface and the one-call comparison surface); SemVer; changelog for every release |
 | Determinism | Same input + same config ⇒ byte-identical output; configs are content-addressable (`configuration_fingerprint()`) |
 | Specs | `PipelineSpec` JSON pins a pipeline version + config; portable across machines (`spec export` → `spec validate` → `spec run` via the CLI, `PipelineRuntime.reload_from_spec_file()` in Python) |
 | Self-discovery | `aranorm.capabilities()` / `aranorm capabilities --json` — versioned manifest of every command, analyzer, stage, preset and backend (since 1.22.0) |

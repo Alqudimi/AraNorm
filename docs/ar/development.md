@@ -48,7 +48,7 @@ pre-commit install
 
 توجد أيضاً حزمة إضافية أصغر هي `quality` (pytest وpytest-cov وhypothesis وblack وflake8 وmypy) — وهي بالضبط ما يثبّته GitHub Actions، فاستخدمها حين تريد مطابقة التكامل المستمر بعدد حزم أقل: `pip install -e ".[quality]"`.
 
-> **تلميح:** `make dev-install` اختصار لـ `pip install -e ".[dev]"`، بينما يثبّت `make install` الحزمة وحدها (قابلة للتعديل، دون حزم إضافية). قبل أي شيء آخر، تحقَّق من البيئة: ينبغي أن يطبع `aranorm version` السطر `aranorm 1.25.0`، وينبغي أن ينجح `make verify` من البداية إلى النهاية.
+> **تلميح:** `make dev-install` اختصار لـ `pip install -e ".[dev]"`، بينما يثبّت `make install` الحزمة وحدها (قابلة للتعديل، دون حزم إضافية). قبل أي شيء آخر، تحقَّق من البيئة: ينبغي أن يطبع `aranorm version` السطر `aranorm 1.26.0`، وينبغي أن ينجح `make verify` من البداية إلى النهاية.
 
 ---
 
@@ -77,7 +77,7 @@ aranorm-release/
 │   ├── ISSUE_TEMPLATE/          # bug_report.md, feature_request.md
 │   └── PULL_REQUEST_TEMPLATE.md
 └── src/aranorm/
-    ├── __init__.py         # Public API re-exports + __version__ = "1.25.0"
+    ├── __init__.py         # Public API re-exports + __version__ = "1.26.0"
     ├── py.typed            # PEP 561 marker: the package ships type hints
     ├── cli.py              # argparse CLI: _build_parser() + main() with handler map
     ├── server.py           # Opt-in stdlib HTTP service (never started on import)
@@ -478,12 +478,12 @@ def test_is_stop_dialect_sdn(registry: StopWordsRegistry) -> None:
 
 ### أين يوجد رقم الإصدار
 
-يظهر نص الإصدارة `1.25.0` في **موضعين يجب أن يظلا متزامنين**:
+يظهر نص الإصدارة `1.26.0` في **موضعين يجب أن يظلا متزامنين**:
 
 | الملف | ما يحمل الإصدار |
 |---|---|
-| `pyproject.toml` | `version = "1.25.0"` تحت `[project]` — مصدر الحقيقة للتحزيم |
-| `src/aranorm/__init__.py` | `__version__ = "1.25.0"` — ما يطبعه `aranorm version` |
+| `pyproject.toml` | `version = "1.26.0"` تحت `[project]` — مصدر الحقيقة للتحزيم |
+| `src/aranorm/__init__.py` | `__version__ = "1.26.0"` — ما يطبعه `aranorm version` |
 
 اختبار المُنتَج المثبَّت لا يُصلب رقم الإصدار حرفياً: بل يؤكد أن مخرج الفحص سلسلة `X.Y.Z` صالحة وأن عقد الـ pipeline يتحقق داخل الـ wheel والـ sdist المبنيين حديثاً؛ فيستمر الاختبار نفسه بالعمل عند كل ترقية بينما يظل يفشل مع أي إصدار مشوّه.
 
@@ -501,7 +501,7 @@ make installed-smoke # build in a temp dir; install wheel AND sdist; probe both
 
 ### خط الأنابيب الآلي (`.github/workflows/release.yml`)
 
-المشغِّل: ادفع وسم إصدار (tag) بأمر (`git tag v1.25.0 && git push origin v1.25.0`) أو تشغيل يدوي عبر `workflow_dispatch` (يبني ويتحقق لكنه لا ينشر أبداً).
+المشغِّل: ادفع وسم إصدار (tag) بأمر (`git tag v1.26.0 && git push origin v1.26.0`) أو تشغيل يدوي عبر `workflow_dispatch` (يبني ويتحقق لكنه لا ينشر أبداً).
 
 ```
 tag push v*.*.*  (or workflow_dispatch — builds but never publishes)

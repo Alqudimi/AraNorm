@@ -1,6 +1,6 @@
 # Explain — per-processor before/after trace of normalization
 
-**AraNorm v1.25.0** · `explain_normalization()` · `ExplainResult` · `ExplainStep` · CLI `aranorm explain`
+**AraNorm v1.26.0** · `explain_normalization()` · `ExplainResult` · `ExplainStep` · CLI `aranorm explain`
 
 Ever asked *"why did my text become this?"* — `explain` answers it. It replays
 the real pipeline on your real input **one processor at a time** and records

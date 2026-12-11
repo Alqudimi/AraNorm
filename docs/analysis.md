@@ -1,6 +1,6 @@
 # Analysis Toolkit — The Complete Guide
 
-**AraNorm v1.25.0** · 45+ analyzers · 100% dependency-free · MSA + dialects
+**AraNorm v1.26.0** · 45+ analyzers · 100% dependency-free · MSA + dialects
 
 The `aranorm.analysis` package is AraNorm's measurement layer. While the
 [processors](processors.md) and the [stop-words system](stopwords.md) *change*

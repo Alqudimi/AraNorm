@@ -1,6 +1,6 @@
 # الشرح — تتبّع ماذا فعل التطبيع معالجاً بمعالج (قبل/بعد)
 
-**أرَنورم v1.25.0** · `explain_normalization()` · `ExplainResult` · `ExplainStep` · سطر الأوامر `aranorm explain`
+**أرَنورم v1.26.0** · `explain_normalization()` · `ExplainResult` · `ExplainStep` · سطر الأوامر `aranorm explain`
 
 سؤال «لماذا أصبح نصي هكذا؟» يجيب عنه أمر `explain` الآن. يعيد `explain` تشغيل
 الخط الحقيقي على مُدخلك الحقيقي **معالجاً بمعالج** ويسجّل ما فعله كل معالج:

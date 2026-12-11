@@ -1,6 +1,6 @@
 # Integrations & Optional ML Models — The Complete Guide
 
-**AraNorm v1.25.0** · zero-mandatory-dependency core · every integration is opt-in
+**AraNorm v1.26.0** · zero-mandatory-dependency core · every integration is opt-in
 
 AraNorm's core — the pipeline, 40+ processors, the stop-words engine, 45+ analyzers, the CLI, and the HTTP server — runs on the **Python standard library alone** (`dependencies = []` in `pyproject.toml`). Third-party libraries are never imported at package load time. Every integration lives behind a thin, lazy adapter that only touches the third-party import **at the moment you actually use it**. Three practical consequences:
 

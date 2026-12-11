@@ -92,6 +92,13 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `from_buckwalter` | دالة | [تحويل Buckwalter](#تحويل-buckwalter-buckwalter-transliteration) |
 | `normalize` | دالة | [التطبيع من نداء واحد](#التطبيع-من-نداء-واحد) |
 | `normalize_detailed` | دالة | [التطبيع من نداء واحد](#التطبيع-من-نداء-واحد) |
+| `similarity` | دالة | [المقارنة من نداء واحد](#المقارنة-من-نداء-واحد) |
+| `compare_texts` | دالة | [المقارنة من نداء واحد](#المقارنة-من-نداء-واحد) |
+| `most_similar` | دالة | [المقارنة من نداء واحد](#المقارنة-من-نداء-واحد) |
+| `deduplicate` | دالة | [المقارنة من نداء واحد](#المقارنة-من-نداء-واحد) |
+| `SimilarityMatch` | فئة بيانات | [المقارنة من نداء واحد](#المقارنة-من-نداء-واحد) |
+| `DuplicateRecord` | فئة بيانات | [المقارنة من نداء واحد](#المقارنة-من-نداء-واحد) |
+| `DeduplicationResult` | فئة بيانات | [المقارنة من نداء واحد](#المقارنة-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -155,22 +162,23 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 
 1. [خط المعالجة (Pipeline)](#خط-المعالجة-pipeline)
 2. [التطبيع من نداء واحد](#التطبيع-من-نداء-واحد)
-3. [PipelineConfig](#pipelineconfig)
-4. [StopWordsConfig](#stopwordsconfig)
-5. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-6. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-7. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-8. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-9. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-10. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-11. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-12. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-13. [الثوابت العامة](#الثوابت-العامة)
-14. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-15. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-16. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-17. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-18. [النماذج (Models)](#النماذج-models)
+3. [المقارنة من نداء واحد](#المقارنة-من-نداء-واحد)
+4. [PipelineConfig](#pipelineconfig)
+5. [StopWordsConfig](#stopwordsconfig)
+6. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+7. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+8. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+9. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+10. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+11. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+12. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+13. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+14. [الثوابت العامة](#الثوابت-العامة)
+15. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+16. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+17. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+18. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+19. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -284,6 +292,47 @@ GLF 0.66 19
 عقد التكافؤ (مقفل بالاختبارات): ‏`normalize(text, preset=p, **kw) ==
 ArabicNormalizationPipeline.from_preset(p, **kw).process(text).normalized_text`.
 بناء الـ pipeline لكل نداء يكلف ≈ 10% فوق pipeline مُعاد استخدامه على النصوص القصيرة؛ للحلقات الضيقة ابنِ الـ pipeline مرة واحدة. الدليل الكامل: [normalize.md](normalize.md).
+
+---
+
+## المقارنة من نداء واحد
+
+منذ 1.26.0 — محرك المقارنة على بعد نداء واحد: رقم تشابه واحد، كائن `SimilarityResult` الكامل، ترتيب أفضل المطابقات، وإزالة تكرارات بالأولوية للأول — كلها تفوّض لمحرك `TextComparator` نفسه خلف أمرَي `compare` / `similar` في سطر الأوامر.
+
+```python
+from aranorm import similarity, compare_texts, most_similar, deduplicate
+
+print(similarity("أنا سعيد اليوم", "أنا فرحان اليوم"))
+print(compare_texts("أنا سعيد اليوم", "أنا فرحان اليوم").verdict)
+
+matches = most_similar("الطقس جميل اليوم", ["الجو جميل اليوم", "الطقس سيء جداً"])
+print([(m.text, m.similarity) for m in matches])
+
+clean = deduplicate(["أهلاً وسهلاً بكم في الموقع", "أهلاً وسهلاً بكم في الموقع!", "الطقس جميل اليوم"])
+print(clean.kept_indices, clean.duplicate_count)
+```
+
+المخرج المنفَّذ:
+
+```text
+0.1
+different
+[('الجو جميل اليوم', 0.45), ('الطقس سيء جداً', 0.39)]
+[0, 2] 1
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `similarity(text_a, text_b)` | دالة | تُعيد الدرجة المركّبة `overall_similarity` (0-1). ترفع `InvalidTextError` لدخل ليس `str`. التكافؤ مع `TextComparator().compare(a, b).overall_similarity` مثبت بلا شروط. دلالات المحرك الموثَّقة: النصان الفارغان يحقّقان 0.5 (لا كلمات محتوى)؛ وكل جملة تحمل محتوى انعكاسية (1.0) |
+| `compare_texts(text_a, text_b)` | دالة | العقد نفسه وتُعيد `SimilarityResult` الكامل (خمسة مقاييس، رموز مشتركة وفريدة، نطاق حكم) |
+| `most_similar(query, candidates, *, top_n=None)` | دالة | تُعيد `List[SimilarityMatch]` مرتّبة تنازلياً حسب الدرجة المركّبة؛ والتعادلات تحفظ ترتيب المرشحين. ‏`top_n=0` → `[]`؛ و`top_n` سالبة أو غير صحيحية → `ValueError`؛ وسلسلة واحدة مكان متكرّر → `TypeError` |
+| `deduplicate(texts, *, threshold=0.85)` | دالة | إزالة تكرار بالأولوية للأول؛ تُعيد `DeduplicationResult(kept, kept_indices, duplicates, duplicate_count, threshold, input_count)` مع `DuplicateRecord(index, duplicate_of, similarity, verdict, text)` لكل نص مسقوط. التساوي النصي التام يُعدّ تكراراً دائماً؛ والتكرارات القريبة تُلتقط عند `overall_similarity >= threshold`؛ وعتبة خارج 0-1 → `ValueError` |
+| `SimilarityMatch` | فئة بيانات | مجمّدة: `text` و`similarity` و`verdict` و`result`؛ مع `to_dict()` |
+| `DuplicateRecord` | فئة بيانات | مجمّدة: `index` و`duplicate_of` و`similarity` و`verdict` و`text`؛ مع `to_dict()` |
+| `DeduplicationResult` | فئة بيانات | مجمّدة؛ مع `to_dict()` / `to_json()` |
+| `aranorm.similarity.*` | وحدة | الوحدة الحاملة `aranorm.similarity` تتقاسم مقارنة واحدة تُبنى بكسول بين الدوال الأربع (≈ 0.11 ms لكل نداء بعد الأول، مقابل ≈ 8 ms لبناء مقارنة جديدة) |
+
+الدليل الكامل: [similarity.md](similarity.md).
 
 ---
 

@@ -1,16 +1,16 @@
 # One-call normalization — `normalize()` and `normalize_detailed()`
 
-**AraNorm v1.25.0** · `normalize()` · `normalize_detailed()` · CLI `aranorm normalize`
+**AraNorm v1.26.0** · `normalize()` · `normalize_detailed()` · CLI `aranorm normalize`
 
 The most common operation in Arabic text processing is also the simplest
-question: *"make this text clean, in one call"*. Until 1.25.0 the answer
+question: *"make this text clean, in one call"*. Until 1.26.0 the answer
 required three steps — build a `PipelineConfig`, build an
 `ArabicNormalizationPipeline`, call `.process()` and pick
 `normalized_text`. The one-call surface collapses that to a single
 function call while delegating to the exact same engine, so every
 guarantee of the pipeline API still holds.
 
-> **122 named public exports** · same engine, fewer steps · any
+> **130 named public exports** · same engine, fewer steps · any
 > `PipelineConfig` field as an override · preset + overrides ·
 > full result object on demand
 
@@ -36,7 +36,7 @@ guarantee of the pipeline API still holds.
 
 - **The obvious guess must work.** Any developer (and any AI assistant)
   asked to "normalize this Arabic text in Python" writes
-  `aranorm.normalize(text)`. From 1.25.0 that is the real API.
+  `aranorm.normalize(text)`. From 1.26.0 that is the real API.
 - **One import, no construction.** `from aranorm import normalize` is the
   entire ceremony — no config object, no pipeline object, no result
   unwrapping.
@@ -64,7 +64,7 @@ normalize("السعر ١٥ ريالاً")
 # 'السعر 15 ريالا'
 ```
 
-Executed against the released package (1.25.0):
+Executed against the released package (1.26.0):
 
 ```python
 from aranorm import normalize
@@ -220,7 +220,7 @@ All locked by `tests/test_normalize_convenience.py`:
 ## 7. Performance: one call vs a reused pipeline
 
 `normalize()` constructs its pipeline per call. Measured on 2,000
-short texts (this machine, 1.25.0):
+short texts (this machine, 1.26.0):
 
 | Pattern | Throughput |
 | --- | --- |
@@ -281,7 +281,7 @@ Decision table:
 | Need stop-word statistics | `normalize_detailed(text, stop_words_config=StopWordsConfig(...))` |
 | Millions of texts, same config | reuse `ArabicNormalizationPipeline` (section 7) |
 
-Introspection is machine-readable (executed against 1.25.0):
+Introspection is machine-readable (executed against 1.26.0):
 
 ```python
 import aranorm, json
@@ -291,7 +291,7 @@ import aranorm, json
 "normalize_detailed" in aranorm.__all__
 # True
 aranorm.capabilities().to_dict()["counts"]
-# {'public_exports': 123, 'cli_commands': 53, 'one_shot_analysis_functions': 33,
+# {'public_exports': 130, 'cli_commands': 53, 'one_shot_analysis_functions': 33,
 #  'analysis_toolkit_names': 129, 'pipeline_stages': 6, 'presets': 4, ...}
 ```
 

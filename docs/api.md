@@ -90,6 +90,13 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `from_buckwalter` | function | [Buckwalter transliteration](#buckwalter-transliteration) |
 | `normalize` | function | [One-call normalization](#one-call-normalization) |
 | `normalize_detailed` | function | [One-call normalization](#one-call-normalization) |
+| `similarity` | function | [One-call comparison](#one-call-comparison) |
+| `compare_texts` | function | [One-call comparison](#one-call-comparison) |
+| `most_similar` | function | [One-call comparison](#one-call-comparison) |
+| `deduplicate` | function | [One-call comparison](#one-call-comparison) |
+| `SimilarityMatch` | dataclass | [One-call comparison](#one-call-comparison) |
+| `DuplicateRecord` | dataclass | [One-call comparison](#one-call-comparison) |
+| `DeduplicationResult` | dataclass | [One-call comparison](#one-call-comparison) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -153,22 +160,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 
 1. [Pipeline](#pipeline)
 2. [One-call normalization](#one-call-normalization)
-3. [PipelineConfig](#pipelineconfig)
-4. [StopWordsConfig](#stopwordsconfig)
-5. [Batch contracts](#batch-contracts)
-6. [Analysis entry points](#analysis-entry-points)
-7. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-8. [Runtime & specs](#runtime--specs)
-9. [Capability manifest](#capability-manifest)
-10. [Explain surface](#explain-surface)
-11. [Buckwalter transliteration](#buckwalter-transliteration)
-12. [Metrics & registry](#metrics--registry)
-13. [Public constants](#public-constants)
-14. [Streaming](#streaming)
-15. [Utils](#utils)
-16. [Lemmatization & stemming](#lemmatization--stemming)
-17. [Exceptions](#exceptions-1)
-18. [Models](#models-1)
+3. [One-call comparison](#one-call-comparison)
+4. [PipelineConfig](#pipelineconfig)
+5. [StopWordsConfig](#stopwordsconfig)
+6. [Batch contracts](#batch-contracts)
+7. [Analysis entry points](#analysis-entry-points)
+8. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+9. [Runtime & specs](#runtime--specs)
+10. [Capability manifest](#capability-manifest)
+11. [Explain surface](#explain-surface)
+12. [Buckwalter transliteration](#buckwalter-transliteration)
+13. [Metrics & registry](#metrics--registry)
+14. [Public constants](#public-constants)
+15. [Streaming](#streaming)
+16. [Utils](#utils)
+17. [Lemmatization & stemming](#lemmatization--stemming)
+18. [Exceptions](#exceptions-1)
+19. [Models](#models-1)
 
 ---
 
@@ -287,6 +295,50 @@ ArabicNormalizationPipeline.from_preset(p, **kw).process(text).normalized_text`.
 Per-call pipeline construction costs ≈ 10% over a reused pipeline on
 short texts; for tight loops build the pipeline once. Full guide:
 [normalize.md](normalize.md).
+
+---
+
+## One-call comparison
+
+Since 1.26.0 the comparison engine is one call away: a single similarity
+number, the full `SimilarityResult`, best-match ranking, and
+first-occurrence deduplication — all delegating to the same
+`TextComparator` engine behind the `compare` / `similar` CLI commands.
+
+```python
+from aranorm import similarity, compare_texts, most_similar, deduplicate
+
+print(similarity("أنا سعيد اليوم", "أنا فرحان اليوم"))
+print(compare_texts("أنا سعيد اليوم", "أنا فرحان اليوم").verdict)
+
+matches = most_similar("الطقس جميل اليوم", ["الجو جميل اليوم", "الطقس سيء جداً"])
+print([(m.text, m.similarity) for m in matches])
+
+clean = deduplicate(["أهلاً وسهلاً بكم في الموقع", "أهلاً وسهلاً بكم في الموقع!", "الطقس جميل اليوم"])
+print(clean.kept_indices, clean.duplicate_count)
+```
+
+Executed output:
+
+```text
+0.1
+different
+[('الجو جميل اليوم', 0.45), ('الطقس سيء جداً', 0.39)]
+[0, 2] 1
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `similarity(text_a, text_b)` | function | Returns the composite `overall_similarity` (0-1). Raises `InvalidTextError` on non-`str` input. Parity with `TextComparator().compare(a, b).overall_similarity` locked unconditionally. Documented engine semantics: two empty strings score 0.5 (no content words); any content-bearing sentence is reflexive (1.0) |
+| `compare_texts(text_a, text_b)` | function | Same contract, returns the full `SimilarityResult` (five metrics, shared/unique tokens, verdict band) |
+| `most_similar(query, candidates, *, top_n=None)` | function | Returns `List[SimilarityMatch]` sorted by descending composite score; ties keep candidate order. `top_n=0` → `[]`; negative/non-integer `top_n` → `ValueError`; single string candidates → `TypeError` |
+| `deduplicate(texts, *, threshold=0.85)` | function | First-occurrence-wins dedup; returns `DeduplicationResult(kept, kept_indices, duplicates, duplicate_count, threshold, input_count)` with one `DuplicateRecord(index, duplicate_of, similarity, verdict, text)` per dropped text. Exact string equality always duplicates; near-duplicates caught at `overall_similarity >= threshold`; `threshold` outside 0-1 → `ValueError` |
+| `SimilarityMatch` | dataclass | Frozen: `text`, `similarity`, `verdict`, `result`; `to_dict()` |
+| `DuplicateRecord` | dataclass | Frozen: `index`, `duplicate_of`, `similarity`, `verdict`, `text`; `to_dict()` |
+| `DeduplicationResult` | dataclass | Frozen; `to_dict()` / `to_json()` |
+| `aranorm.similarity.*` | module | The backing module `aranorm.similarity` shares one lazily built comparator across all four functions (≈ 0.11 ms per call after the first, vs ≈ 8 ms to construct a fresh comparator) |
+
+Full guide: [similarity.md](similarity.md).
 
 ---
 

@@ -1,10 +1,10 @@
 # التطبيع من نداء واحد — ‏`normalize()` و`normalize_detailed()`
 
-**AraNorm الإصدار 1.25.0** · `normalize()` · `normalize_detailed()` · سطر الأوامر `aranorm normalize`
+**AraNorm الإصدار 1.26.0** · `normalize()` · `normalize_detailed()` · سطر الأوامر `aranorm normalize`
 
-أكثر عمليات معالجة النص العربي شيوعاً هي أبسط سؤال: *"نظّف هذا النص بنداء واحد"*. حتى الإصدار 1.25.0 كانت الإجابة تتطلب ثلاث خطوات — بناء `PipelineConfig`، ثم بناء `ArabicNormalizationPipeline`، ثم نداء `.process()` وانتزاع `normalized_text`. واجهة النداء الواحد تختصر ذلك إلى نداء دالة واحد مع تفويض كامل لنفس المحرك، فتظل كل ضمانات واجهة الـ pipeline قائمة.
+أكثر عمليات معالجة النص العربي شيوعاً هي أبسط سؤال: *"نظّف هذا النص بنداء واحد"*. حتى الإصدار 1.26.0 كانت الإجابة تتطلب ثلاث خطوات — بناء `PipelineConfig`، ثم بناء `ArabicNormalizationPipeline`، ثم نداء `.process()` وانتزاع `normalized_text`. واجهة النداء الواحد تختصر ذلك إلى نداء دالة واحد مع تفويض كامل لنفس المحرك، فتظل كل ضمانات واجهة الـ pipeline قائمة.
 
-> **122 تصديراً عاماً مسمى** · نفس المحرك بخطوات أقل · أي حقل من `PipelineConfig` كتجاوز · preset + تجاوزات · كائن النتيجة الكامل عند الطلب
+> **130 تصديراً عاماً مسمى** · نفس المحرك بخطوات أقل · أي حقل من `PipelineConfig` كتجاوز · preset + تجاوزات · كائن النتيجة الكامل عند الطلب
 
 ---
 
@@ -46,7 +46,7 @@ normalize("السعر ١٥ ريالاً")
 # 'السعر 15 ريالا'
 ```
 
-منفَّذ على الحزمة الصادرة (1.25.0):
+منفَّذ على الحزمة الصادرة (1.26.0):
 
 ```python
 from aranorm import normalize
@@ -183,7 +183,7 @@ result.msa_text
 
 ## 7. الأداء: نداء واحد مقابل pipeline مُعاد استخدامه
 
-يبني `normalize()` الـ pipeline الخاص به عند كل نداء. القياس على 2,000 نص قصير (هذه الآلة، 1.25.0):
+يبني `normalize()` الـ pipeline الخاص به عند كل نداء. القياس على 2,000 نص قصير (هذه الآلة، 1.26.0):
 
 | النمط | الإنتاجية |
 | --- | --- |
@@ -239,7 +239,7 @@ normalize(text)
 | إحصاءات كلمات الوقف | `normalize_detailed(text, stop_words_config=StopWordsConfig(...))` |
 | ملايين النصوص بنفس الإعدادات | أعد استخدام `ArabicNormalizationPipeline` (القسم 7) |
 
-الفحص الذاتي قابل للقراءة آلياً (منفَّذ على 1.25.0):
+الفحص الذاتي قابل للقراءة آلياً (منفَّذ على 1.26.0):
 
 ```python
 import aranorm, json
@@ -249,7 +249,7 @@ import aranorm, json
 "normalize_detailed" in aranorm.__all__
 # True
 aranorm.capabilities().to_dict()["counts"]
-# {'public_exports': 123, 'cli_commands': 53, 'one_shot_analysis_functions': 33,
+# {'public_exports': 130, 'cli_commands': 53, 'one_shot_analysis_functions': 33,
 #  'analysis_toolkit_names': 129, 'pipeline_stages': 6, 'presets': 4, ...}
 ```
 
