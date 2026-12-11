@@ -9,6 +9,72 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.25.0] — 2026-12-11
+
+The most common operation gets its most obvious API. **One new public
+surface — `normalize(text, preset="standard", **overrides)` and
+`normalize_detailed(text, preset="standard", **overrides)` — collapses
+"normalize this Arabic text" to a single call that any developer (and any
+AI assistant) would guess first, while delegating to the exact same
+engine.**
+
+### Added
+- **`normalize()`** (new `aranorm.normalize` module): builds
+  `ArabicNormalizationPipeline.from_preset(preset, **overrides)`, runs
+  `process(text)` and returns `normalized_text`. `preset` ∈
+  `light`/`standard`/`deep`/`social_media`; every `PipelineConfig` field
+  is accepted as a keyword override and explicit arguments always win
+  over preset defaults. Raises the pipeline's own exceptions —
+  `InvalidTextError` (non-`str` input), `ValueError` (unknown preset),
+  `TypeError` (unknown override) — and adds none of its own. Empty
+  strings are valid and return `""`. Stateless and thread-safe by
+  construction (each call builds its own pipeline; ≈ 1.1× the cost of a
+  reused pipeline measured on 2,000 short texts).
+- **`normalize_detailed()`**: same contract, returns the complete
+  `NormalizationResult` — dialect label + confidence, applied steps,
+  stop-words analysis, CODA/MSA targets. Parity and agreement contracts
+  locked by tests: `normalize(text, preset=p, **kw) ==
+  ArabicNormalizationPipeline.from_preset(p, **kw).process(text).normalized_text`
+  and `normalize(text) == normalize_detailed(text).normalized_text`.
+  New top-level exports: `normalize`, `normalize_detailed` (123 named
+  public exports, 130 with sub-modules).
+- **33 new tests** in `tests/test_normalize_convenience.py` covering
+  presets, overrides, parity, detailed fields, error contracts and the
+  doctest suite embedded in the function docstrings.
+
+### Documentation
+- New deep guide `docs/normalize.md` + full Arabic mirror
+  `docs/ar/normalize.md` (11 sections: why, quick start, preset
+  comparison with executed outputs, overrides, the detailed result,
+  guarantees, performance, errors, the agent decision table, use cases,
+  FAQ) — every example executed against the package, all outputs real.
+- `docs/getting-started.md` + Arabic mirror: new "one-call shortcut"
+  section before the pipeline walkthrough.
+- `docs/api.md` + Arabic mirror: new "One-call normalization" section
+  with executed output, symbol contracts and the parity statement
+  (the Buckwalter section was also missing from the TOC — fixed).
+- `docs/ai-assistants.md` + Arabic mirror: Pattern 1 rewritten around
+  the one-call surface, new Pattern 10 (agent decision guidance),
+  minimal viable integration reduced to two lines.
+- `docs/cookbook.md` + Arabic mirror: recipe 1.2 is now the one-call
+  hello world, dialect detection shown via `normalize_detailed`.
+- `docs/faq.md` + Arabic mirror: new "How do I normalize text in one
+  call without building a pipeline?" question.
+- `docs/index.md` + Arabic mirror and README (+ README_AR): one-call
+  guide added to the start-here table, guide list and stats blocks.
+- **Truthfulness fixes captured during development**: `docs/stopwords.md`
+  + Arabic mirror carried stale example comments — the real contract is
+  `normalized_text` is NOT rewritten by the stop-words stage (the
+  stripped text lives in `stop_words_removed`) and `stop_words_found`
+  reports normalized word forms (`إلى` → `الي`); both now show real
+  executed values with the contract spelled out.
+
+### Notes
+- `aranorm.cli` unchanged — the CLI already had `aranorm normalize`;
+  the Python surface now matches it.
+- Python 3.9 compatibility preserved (no 3.10+ APIs; pure delegation to
+  existing pipeline machinery).
+
 ## [1.24.0] — 2026-12-11
 
 AraNorm now speaks the ASCII dialect of Arabic NLP. **One new public surface —

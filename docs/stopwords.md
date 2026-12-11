@@ -43,15 +43,19 @@ pipeline = ArabicNormalizationPipeline(PipelineConfig(
 
 result = pipeline.process("أنا ذهبت إلى السوق لكي أشتري بعض الفواكه الطازجة")
 
-result.normalized_text      # ذهبت السوق أشتري الفواكه الطازجة
-result.stop_words_removed   # ذهبت السوق أشتري الفواكه الطازجة
-result.stop_words_found     # {'أنا', 'إلى', 'لكي', 'بعض'}
-result.stop_words_stats     # {'removed_count': 4, 'total_tokens': 9,
-                           #  'percentage': 0.44, 'by_category': {...}}
-result.stop_words_by_category  # {'pronouns': ['أنا'], 'prepositions': ['إلى', 'بعض'], ...}
+result.normalized_text      # 'انا ذهبت الي السوق لكي اشتري بعض الفواكه الطازجة'
+result.stop_words_removed   # 'ذهبت اشتري الفواكه الطازجة'
+result.stop_words_found     # {'السوق', 'الي', 'انا', 'بعض', 'لكي'}
+result.stop_words_stats     # {'count': 5, 'total_tokens': 9, 'percentage': 55.56,
+                           #  'by_category': {'other': 4, 'conjunctions': 1}}
+result.stop_words_by_category  # {'other': ['انا', 'الي', 'السوق', 'بعض'],
+                              #  'conjunctions': ['لكي']}
 ```
 
-Everything about stop words is reported: what was removed, what categories it belonged to, and the ratio.
+Everything about stop words is reported: what was matched, what categories it belonged to, and the ratio. Two contract points worth committing to memory (captured from real execution, 1.25.0):
+
+- `normalized_text` is the letter/digit/punctuation normalization output — the stop-words stage does **not** rewrite it. The stripped text lives in `stop_words_removed`.
+- `stop_words_found` and `stop_words_by_category` report the **normalized** (unvoweled, hamza-unified) forms, so `إلى` appears as `الي`.
 
 ## Modes: remove, extract, highlight, count
 

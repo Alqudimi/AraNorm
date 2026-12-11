@@ -1,13 +1,21 @@
 # AraNorm
 
-> Production-grade, dependency-free Arabic text normalization for Python: orthographic unification, dialect handling, Arabizi conversion, stop words, a 163-name analysis toolkit (27 analyzer engines + 33 one-shot `analyze_*` functions callable directly on the top-level package since 1.21.0), built-in lemmatization and stemming with optional dictionary backends (Alma/SinaTools Qabas, CAMeL Tools, Farasa, Tashaphyne, ARLSTem), CLI, and an optional HTTP server — one import, `process()`, `aranorm.analyze_sentiment(...)`, done.
+> Production-grade, dependency-free Arabic text normalization for Python: orthographic unification, dialect handling, Arabizi conversion, stop words, a 163-name analysis toolkit (27 analyzer engines + 33 one-shot `analyze_*` functions callable directly on the top-level package since 1.21.0), built-in lemmatization and stemming with optional dictionary backends (Alma/SinaTools Qabas, CAMeL Tools, Farasa, Tashaphyne, ARLSTem), one-call `normalize(text, preset=..., **overrides)` normalization (since 1.25.0), CLI, and an optional HTTP server — one import, `normalize(...)` or `process()`, `aranorm.analyze_sentiment(...)`, done.
 
-AraNorm (`pip install aranorm`, `import aranorm`) replaces the usual pile of incompatible Arabic tools with a single typed, tested library. It normalizes MSA and dialectal Arabic, converts Arabizi (Franco-Arabic) to Arabic script, identifies dialects (EGY/GLF/LEV/IRQ/NOR/TUN/YEM/MSA), converts them to CODA or MSA, removes or extracts stop words with per-dialect attribution, and ships a 163-name `aranorm.analysis` toolkit — 27 analyzer engines + 33 one-shot `analyze_*` functions (all top-level since 1.21.0, e.g. `aranorm.analyze_sentiment("...")`, covering sentiment, emotion, readability, quality, keywords, similarity, corpus profiling and classical rhetoric (jinās, sajʿ, ṭibāq, anaphora)) — plus built-in **lemmatization** (`lemmatize("يكتبون") → "كتب"`) and **stemming** (`stem_word("المدارس") → "مدارس"`) with optional dictionary backends (Alma via SinaTools/Qabas, CAMeL Tools MLE, Farasa, Tashaphyne, ARLSTem/ARLSTem2), the standard **Buckwalter Arabic↔ASCII transliteration** (`to_buckwalter()` / `from_buckwalter()` / `aranorm buckwalter` — bijective 47-character scheme, since 1.24.0), 53 CLI subcommands, a machine-readable capability manifest (`aranorm.capabilities()`), a per-processor explanation surface (`explain_normalization()` / `aranorm explain` — exact before/after strings, output identical to the pipeline), and a streaming/checkpointed batch engine. Zero required dependencies (Python >= 3.9), MIT license, deterministic output, 2,665 passing tests.
+AraNorm (`pip install aranorm`, `import aranorm`) replaces the usual pile of incompatible Arabic tools with a single typed, tested library. It normalizes MSA and dialectal Arabic in one call — `normalize("أهـــلاً")` → `"اهلا"`, `normalize(text, preset="social_media", clean_hashtags=True)` — or via the full pipeline; converts Arabizi (Franco-Arabic) to Arabic script, identifies dialects (EGY/GLF/LEV/IRQ/NOR/TUN/YEM/MSA), converts them to CODA or MSA, removes or extracts stop words with per-dialect attribution, and ships a 163-name `aranorm.analysis` toolkit — 27 analyzer engines + 33 one-shot `analyze_*` functions (all top-level since 1.21.0, e.g. `aranorm.analyze_sentiment("...")`, covering sentiment, emotion, readability, quality, keywords, similarity, corpus profiling and classical rhetoric (jinās, sajʿ, ṭibāq, anaphora)) — plus built-in **lemmatization** (`lemmatize("يكتبون") → "كتب"`) and **stemming** (`stem_word("المدارس") → "مدارس"`) with optional dictionary backends (Alma via SinaTools/Qabas, CAMeL Tools MLE, Farasa, Tashaphyne, ARLSTem/ARLSTem2), the standard **Buckwalter Arabic↔ASCII transliteration** (`to_buckwalter()` / `from_buckwalter()` / `aranorm buckwalter` — bijective 47-character scheme, since 1.24.0), 53 CLI subcommands, a machine-readable capability manifest (`aranorm.capabilities()`), a per-processor explanation surface (`explain_normalization()` / `aranorm explain` — exact before/after strings, output identical to the pipeline), and a streaming/checkpointed batch engine. Zero required dependencies (Python >= 3.9), MIT license, deterministic output, 2,698 passing tests.
 
 Quick start (verified):
 
 ```python
 # pip install aranorm
+from aranorm import normalize, normalize_detailed
+
+# One-call normalization (since 1.25.0, verified)
+normalize("أهـــلاً شلونك حبيبي؟")                       # 'اهلا شلونك حبيبي?'
+normalize("مَرْحَبًا", remove_diacritics=False)          # 'مَرْحَبًا'
+normalize_detailed("شلونك؟").dialect                     # 'GLF'
+
+# Full pipeline (metrics, hooks, batching, streaming)
 import aranorm
 
 pipeline = aranorm.ArabicNormalizationPipeline.from_preset("standard")
@@ -41,10 +49,11 @@ Docs are bilingual: English in `docs/`, full Arabic mirror in `docs/ar/`. A flat
 
 ## Core references
 
-- [API reference](docs/api.md): all 121 top-level public exports (including the 33 one-shot `analyze_*` functions, top-level since 1.21.0, the capability manifest `capabilities()` since 1.22.0, the explain surface since 1.23.0, and the Buckwalter codec since 1.24.0) plus the complete 163-name `aranorm.analysis` namespace, verified signatures and outputs
+- [API reference](docs/api.md): all 123 top-level public exports (including the 33 one-shot `analyze_*` functions, top-level since 1.21.0, the capability manifest `capabilities()` since 1.22.0, the explain surface since 1.23.0, the Buckwalter codec since 1.24.0, and the one-call `normalize()` / `normalize_detailed()` surface since 1.25.0) plus the complete 163-name `aranorm.analysis` namespace, verified signatures and outputs
 - [Explain surface](docs/explain.md): `explain_normalization()` / `aranorm explain` — per-processor before/after audit of any normalization run; `final_text` is byte-identical to `pipeline.process(...).normalized_text` for the same preset (since 1.23.0); Arabic twin at [docs/ar/explain.md](docs/ar/explain.md)
 - [Buckwalter transliteration](docs/transliteration.md): `to_buckwalter()` / `from_buckwalter()` / `aranorm buckwalter [--decode] [--json]` — the standard bijective 47-character Arabic↔ASCII scheme (Quranic Arabic Corpus / LDC convention) with exact round trips, pass-through of unmapped characters and documented limits (since 1.24.0); Arabic twin at [docs/ar/transliteration.md](docs/ar/transliteration.md)
 - [Capability manifest](docs/api.md#capability-manifest): `aranorm.capabilities()` / `aranorm capabilities --json` — one deterministic JSON payload listing every CLI command, analyzer, stage, preset and backend; built for AI-agent self-discovery (since 1.22.0)
+- [One-call normalization](docs/normalize.md): `normalize(text, preset="standard", **overrides)` and `normalize_detailed(text, preset="standard", **overrides)` — the shortest correct path into the engine: any `PipelineConfig` field as a keyword override, preset + overrides semantics, parity with the pipeline locked by tests (since 1.25.0); Arabic twin at [docs/ar/normalize.md](docs/ar/normalize.md)
 - [Processors reference](docs/processors-reference.md): every processor class — options, verified examples, edge cases, ordering rules
 - [Processors & presets](docs/processors.md): the processor catalogue grouped by stage
 - [Analysis toolkit](docs/analysis.md): 27 analyzer engines — sentiment, quality, readability, keywords, comparison, corpus, rhetoric; every analyzer class + result dataclass + one-shot `analyze_*` function importable from `aranorm.analysis` directly; every result has `to_dict()` + `to_json()`
@@ -82,5 +91,5 @@ Docs are bilingual: English in `docs/`, full Arabic mirror in `docs/ar/`. A flat
 
 ## Arabic documentation
 
-- [الفهرس العربي](docs/ar/index.md): الدليل الكامل بالعربية — 41 دليلاً + الفهرس، مرآة 1:1 للأدلة الإنجليزية بنيةً وأمثلة
+- [الفهرس العربي](docs/ar/index.md): الدليل الكامل بالعربية — 43 دليلاً + الفهرس، مرآة 1:1 للأدلة الإنجليزية بنيةً وأمثلة
 - أدلة البدء السريع بالعربية: [الدليل الكامل](docs/ar/GUIDE.md) · [خلاصة الواجهات](docs/ar/API.md) · [الأسئلة الشائعة](docs/ar/FAQ.md) · [التهيئة](docs/ar/SETUP.md) · [حل المشاكل](docs/ar/TROUBLESHOOTING.md) · [المعمارية](docs/ar/ARCHITECTURE.md)

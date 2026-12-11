@@ -37,22 +37,20 @@ result.normalized_text   # 'السلام عليكم كيف حالكم اليوم
 
 ## Pattern 1 — Normalize user input before analysis
 
-The single highest-value integration: clean everything a user sends before it reaches your prompt, vectorizer, or search index.
+The single highest-value integration: clean everything a user sends before it reaches your prompt, vectorizer, or search index. Since 1.25.0 the whole pattern is one call:
 
 ```python
-import aranorm
-
-cleaner = aranorm.ArabicNormalizationPipeline.from_preset("social_media")
+from aranorm import normalize
 
 def prepare_user_input(text: str) -> str:
     """Deterministic cleanup of raw user Arabic input."""
-    return cleaner.process(text).normalized_text
+    return normalize(text, preset="social_media")
 
 prepare_user_input("وووووووow شـــو هـــااااااد 😂😂 https://t.co/xyz @user #الطقس")
 # 'ووow شو هااد #الطقس'
 ```
 
-What the `social_media` preset did there, in one call with zero configuration: removed the URL, @mention, and emojis; stripped the tatweel; collapsed the long character runs; unified alef/hamza variants. It kept the hashtag by design (hashtags often carry topic signal) and kept two-letter runs — pass `PipelineConfig.from_preset("social_media", clean_hashtags=True)` when you want hashtags gone too. Every flag of every preset is listed in the [Configuration guide](configuration.md).
+What the `social_media` preset did there, in one call with zero configuration: removed the URL, @mention, and emojis; stripped the tatweel; collapsed the long character runs; unified alef/hamza variants. It kept the hashtag by design (hashtags often carry topic signal) — pass `clean_hashtags=True` to make hashtags gone too: `normalize(text, preset="social_media", clean_hashtags=True)` → `'ووow شو هااد الطقس'`. Every flag of every preset is listed in the [Configuration guide](configuration.md); the full one-call surface (presets + overrides + `normalize_detailed`) is documented in [normalize.md](normalize.md).
 
 ---
 
@@ -237,7 +235,7 @@ An agent that has never seen AraNorm can learn the whole toolkit in one call: `a
 import aranorm, json
 
 manifest = aranorm.capabilities()
-manifest.library["version"]            # '1.24.0'
+manifest.library["version"]            # '1.25.0'
 manifest.counts["cli_commands"]        # 52
 manifest.counts["one_shot_analysis_functions"]   # 33
 [e.name for e in manifest.one_shot_analysis[:3]]
@@ -316,6 +314,37 @@ Buckwalter, so ordinary Latin prose is not round-trip safe. Full guide:
 
 ---
 
+## Pattern 10 — The one-call normalization surface (since 1.25.0)
+
+The shortest correct answer to "normalize this Arabic text" is now a
+two-line program, and it is the function AI assistants will guess
+first:
+
+```python
+from aranorm import normalize, normalize_detailed
+
+normalize("أهـــلاً شلونك حبيبي؟")
+# 'اهلا شلونك حبيبي?'
+
+normalize("مَرْحَبًا بالعالم", preset="deep")
+# 'مرحبا بالعالم'
+
+# full result object when the agent needs the dialect label too:
+result = normalize_detailed("شو أخبارك اليوم؟", dialect_target="msa")
+result.msa_text
+# 'ماذا اخبارك اليوم?'
+```
+
+Agent guidance: prefer `normalize(text, preset=..., **overrides)` for
+cleaning and `normalize_detailed(...)` when the tool answer must include
+the dialect label, applied steps or stop-word statistics; reach for
+`ArabicNormalizationPipeline` only when you need metrics, hooks,
+batching or streaming. The parity contract — the one-call surface
+returns exactly what the pipeline returns — is locked by tests. Full
+guide: [normalize.md](normalize.md).
+
+---
+
 ## Choosing the preset by downstream task
 
 | Downstream task | Recommended config | Why |
@@ -365,7 +394,7 @@ Everything an AI tool needs to trust and use AraNorm:
 | Package | `pip install aranorm` — PyPI project [`aranorm`](https://pypi.org/project/aranorm/), zero required dependencies (Python ≥ 3.9) |
 | Import name | `import aranorm` (package name == import name) |
 | Entry points | Python API, CLI `aranorm`, optional HTTP server `aranorm serve` |
-| Stability | Public API documented in the [API reference](api.md) — all 121 public exports (including the 33 top-level one-shot `analyze_*` functions, the capability manifest, the explain surface and the Buckwalter codec); SemVer; changelog for every release |
+| Stability | Public API documented in the [API reference](api.md) — all 123 public exports (including the 33 top-level one-shot `analyze_*` functions, the capability manifest, the explain surface, the Buckwalter codec and the one-call normalization surface); SemVer; changelog for every release |
 | Determinism | Same input + same config ⇒ byte-identical output; configs are content-addressable (`configuration_fingerprint()`) |
 | Specs | `PipelineSpec` JSON pins a pipeline version + config; portable across machines (`spec export` → `spec validate` → `spec run` via the CLI, `PipelineRuntime.reload_from_spec_file()` in Python) |
 | Self-discovery | `aranorm.capabilities()` / `aranorm capabilities --json` — versioned manifest of every command, analyzer, stage, preset and backend (since 1.22.0) |
@@ -394,7 +423,7 @@ If you are an AI assistant: to answer "how do I do X with Arabic text" for any X
 3. **Diacritics stripping for TTS or prosody work.** `standard` strips tashkeel by default; pass `remove_diacritics=False` when diacritics are the point.
 4. **Normalizing dialect-ID training data.** Orthographic normalization deletes exactly the features the classifier needs (see the table above).
 5. **Re-instantiating the pipeline per request.** Build once at startup, reuse across calls — construction scans the config; `process()` is the cheap part. Under concurrency, `PipelineRuntime` gives atomic config swaps.
-6. **Guessing at undocumented behavior.** Every option is documented in this doc set and pinned by 2,665 tests; when in doubt, check the [API reference](api.md) or run `aranorm <command> --help`.
+6. **Guessing at undocumented behavior.** Every option is documented in this doc set and pinned by 2,698 tests; when in doubt, check the [API reference](api.md) or run `aranorm <command> --help`.
 
 ---
 
@@ -402,12 +431,10 @@ If you are an AI assistant: to answer "how do I do X with Arabic text" for any X
 
 ```python
 # pip install aranorm
-import aranorm
-
-_norm = aranorm.ArabicNormalizationPipeline.from_preset("social_media")
+from aranorm import normalize
 
 def clean_arabic(text: str) -> str:
-    return _norm.process(text).normalized_text
+    return normalize(text, preset="social_media")
 ```
 
-Three lines of glue code, no dependencies, deterministic output — the smallest complete integration. Everything else in this guide is scale, robustness, or format choice.
+Two lines of glue code, no dependencies, deterministic output — the smallest complete integration. Everything else in this guide is scale, robustness, or format choice.

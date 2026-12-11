@@ -65,6 +65,24 @@ You called a feature that needs an optional extra. The error message names the e
 
 ## Usage
 
+### How do I normalize text in one call without building a pipeline?
+
+Since 1.25.0 — one import, one call, any `PipelineConfig` field as a
+keyword override:
+
+```python
+from aranorm import normalize
+
+normalize("أهـــلاً شلونك حبيبي؟")
+# 'اهلا شلونك حبيبي?'
+normalize("مَرْحَبًا", remove_diacritics=False)
+# 'مَرْحَبًا'
+```
+
+Need the dialect label or stop-word statistics too? Use
+`normalize_detailed(text, ...)` — it returns the full
+`NormalizationResult`. Details: [normalize.md](normalize.md).
+
 ### What is the difference between the presets?
 
 - `light` — orthography only (alef/hamza/diacritics/tatweel/digits); nothing is ever deleted.

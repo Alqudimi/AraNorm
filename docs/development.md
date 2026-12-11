@@ -46,7 +46,7 @@ The `dev` extra is defined in `pyproject.toml` and pulls in the complete toolcha
 
 There is also a smaller `quality` extra (pytest, pytest-cov, hypothesis, black, flake8, mypy) — exactly what GitHub Actions installs, so use it when you want CI parity with fewer packages: `pip install -e ".[quality]"`.
 
-> **Tip:** `make dev-install` is a shortcut for `pip install -e ".[dev]"`, and `make install` installs the package alone (editable, no extras). Before doing anything else, verify the environment: `aranorm version` should print `aranorm 1.24.0`, and `make verify` should pass end to end.
+> **Tip:** `make dev-install` is a shortcut for `pip install -e ".[dev]"`, and `make install` installs the package alone (editable, no extras). Before doing anything else, verify the environment: `aranorm version` should print `aranorm 1.25.0`, and `make verify` should pass end to end.
 
 ---
 
@@ -75,7 +75,7 @@ aranorm-release/
 │   ├── ISSUE_TEMPLATE/          # bug_report.md, feature_request.md
 │   └── PULL_REQUEST_TEMPLATE.md
 └── src/aranorm/
-    ├── __init__.py         # Public API re-exports + __version__ = "1.24.0"
+    ├── __init__.py         # Public API re-exports + __version__ = "1.25.0"
     ├── py.typed            # PEP 561 marker: the package ships type hints
     ├── cli.py              # argparse CLI: _build_parser() + main() with handler map
     ├── server.py           # Opt-in stdlib HTTP service (never started on import)
@@ -476,12 +476,12 @@ Releases are fully automated via GitHub Actions: pushing a version tag builds th
 
 ### Where the version lives
 
-The version string `1.24.0` appears in **two places that must stay in sync**:
+The version string `1.25.0` appears in **two places that must stay in sync**:
 
 | File | What holds the version |
 |---|---|
-| `pyproject.toml` | `version = "1.24.0"` under `[project]` — the packaging source of truth |
-| `src/aranorm/__init__.py` | `__version__ = "1.24.0"` — what `aranorm version` prints |
+| `pyproject.toml` | `version = "1.25.0"` under `[project]` — the packaging source of truth |
+| `src/aranorm/__init__.py` | `__version__ = "1.25.0"` — what `aranorm version` prints |
 
 The installed-artifact smoke test does not hard-code the version: it asserts the probe output is a valid `X.Y.Z` string and that the pipeline contract holds inside the freshly built wheel and sdist, so the same test keeps working at every bump while still failing on any malformed version.
 
@@ -499,7 +499,7 @@ make installed-smoke # build in a temp dir; install wheel AND sdist; probe both
 
 ### The automated pipeline (`.github/workflows/release.yml`)
 
-Trigger: push a version tag (`git tag v1.24.0 && git push origin v1.24.0`) or a manual `workflow_dispatch` run (which builds and verifies but never publishes).
+Trigger: push a version tag (`git tag v1.25.0 && git push origin v1.25.0`) or a manual `workflow_dispatch` run (which builds and verifies but never publishes).
 
 ```
 tag push v*.*.*  (or workflow_dispatch — builds but never publishes)

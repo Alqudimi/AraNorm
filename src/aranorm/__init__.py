@@ -1,6 +1,13 @@
 """AraNorm: a composable Arabic text normalization stack.
 
-Quick start::
+One-call quick start (since 1.25.0)::
+
+    from aranorm import normalize, normalize_detailed
+
+    normalize("أهـــلاً شلونك حبيبي؟")   # → "اهلا شلونك حبيبي?"
+    normalize_detailed("أهـــلاً")     # full NormalizationResult object
+
+Pipeline quick start::
 
     from aranorm import ArabicNormalizationPipeline, PipelineConfig
 
@@ -204,6 +211,10 @@ from aranorm.transliteration import (
     from_buckwalter,
     to_buckwalter,
 )
+from aranorm.normalize import (
+    normalize,
+    normalize_detailed,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -222,7 +233,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.24.0"
+__version__ = "1.25.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -358,6 +369,9 @@ __all__ = [
     # Buckwalter transliteration (since 1.24.0)
     "to_buckwalter",
     "from_buckwalter",
+    # One-call normalization (since 1.25.0)
+    "normalize",
+    "normalize_detailed",
     # Version
     "__version__",
 ]

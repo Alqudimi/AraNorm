@@ -88,6 +88,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `ExplainStep` | dataclass | [Explain surface](#explain-surface) |
 | `to_buckwalter` | function | [Buckwalter transliteration](#buckwalter-transliteration) |
 | `from_buckwalter` | function | [Buckwalter transliteration](#buckwalter-transliteration) |
+| `normalize` | function | [One-call normalization](#one-call-normalization) |
+| `normalize_detailed` | function | [One-call normalization](#one-call-normalization) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -150,21 +152,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 ## Table of contents
 
 1. [Pipeline](#pipeline)
-2. [PipelineConfig](#pipelineconfig)
-3. [StopWordsConfig](#stopwordsconfig)
-4. [Batch contracts](#batch-contracts)
-5. [Analysis entry points](#analysis-entry-points)
-6. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-7. [Runtime & specs](#runtime--specs)
-8. [Capability manifest](#capability-manifest)
-9. [Explain surface](#explain-surface)
-10. [Metrics & registry](#metrics--registry)
-11. [Public constants](#public-constants)
-12. [Streaming](#streaming)
-13. [Utils](#utils)
-14. [Lemmatization & stemming](#lemmatization--stemming)
-15. [Exceptions](#exceptions-1)
-16. [Models](#models-1)
+2. [One-call normalization](#one-call-normalization)
+3. [PipelineConfig](#pipelineconfig)
+4. [StopWordsConfig](#stopwordsconfig)
+5. [Batch contracts](#batch-contracts)
+6. [Analysis entry points](#analysis-entry-points)
+7. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+8. [Runtime & specs](#runtime--specs)
+9. [Capability manifest](#capability-manifest)
+10. [Explain surface](#explain-surface)
+11. [Buckwalter transliteration](#buckwalter-transliteration)
+12. [Metrics & registry](#metrics--registry)
+13. [Public constants](#public-constants)
+14. [Streaming](#streaming)
+15. [Utils](#utils)
+16. [Lemmatization & stemming](#lemmatization--stemming)
+17. [Exceptions](#exceptions-1)
+18. [Models](#models-1)
 
 ---
 
@@ -244,6 +248,45 @@ pipeline = (
     .build()
 )
 ```
+
+---
+
+## One-call normalization
+
+Since 1.25.0 the shortest path into the engine — one function, one
+string out, every `PipelineConfig` field available as a keyword
+override. Delegates to `ArabicNormalizationPipeline.from_preset(preset,
+**overrides).process(text)`; identical guarantees, identical exceptions.
+
+```python
+from aranorm import normalize, normalize_detailed
+
+print(normalize("أهـــلاً شلونك حبيبي؟"))
+print(normalize("مَرْحَبًا بالعالم", preset="deep"))
+
+result = normalize_detailed("أهـــلاً شلونك حبيبي؟", preset="social_media")
+print(result.dialect, round(result.dialect_confidence, 2), len(result.applied_steps))
+```
+
+Executed output:
+
+```text
+اهلا شلونك حبيبي?
+مرحبا بالعالم
+GLF 0.66 19
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `normalize(text, preset="standard", **overrides)` | function | Returns `NormalizationResult.normalized_text` for the equivalent pipeline run. `preset` ∈ `light`/`standard`/`deep`/`social_media`; `**overrides` are `PipelineConfig` fields and always win over preset defaults. Raises `InvalidTextError` on non-`str` input, `ValueError` on an unknown preset, `TypeError` on an unknown override. Empty string → `""` |
+| `normalize_detailed(text, preset="standard", **overrides)` | function | Same contract, returns the full `NormalizationResult` (dialect label + confidence, applied steps, stop-words analysis, CODA/MSA targets) |
+| `aranorm.normalize.normalize` / `aranorm.normalize.normalize_detailed` | module | The backing module `aranorm.normalize` |
+
+Parity contract (locked by tests): `normalize(text, preset=p, **kw) ==
+ArabicNormalizationPipeline.from_preset(p, **kw).process(text).normalized_text`.
+Per-call pipeline construction costs ≈ 10% over a reused pipeline on
+short texts; for tight loops build the pipeline once. Full guide:
+[normalize.md](normalize.md).
 
 ---
 

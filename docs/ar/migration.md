@@ -32,6 +32,49 @@
 - نما `AnalysisProfiler` من 8 إلى **22 محوراً** — تحقق من أي اختيارات `axes=` تمررها إلى `textprofile`.
 - اكتسب `TextQualityScore` مكونات (أصبحت 8 الآن) — أُعيدت موازنة أوزان المكونات في 1.15.0؛ إن كنت تضع عتبة على `quality.score` فأعد التحقق من قيمك الحدية.
 
+## البقاء محدّثاً (1.16 → 1.25)
+
+كلها إضافية — لا شيء ينكسر؛ تبنَّ بالسرعة التي تناسبك.
+
+### الصرف والتطبيع من نداء واحد (1.16.0 → 1.25.0)
+
+- **1.16.0** — الطبقة الصرفية: وحدتا `aranorm.lemmatization` و`aranorm.stemming`
+  مع ست خلفيات معجمية اختيارية (`get_lemmatizer` / `get_stemmer`،
+  `available_lemmatizers()` / `available_stemmers()`)، وعلى المستوى الأعلى
+  `lemmatize()` و`stem_text()` و`stem_word()` وأخواتهما. لا تغيير على
+  الواجهات القائمة.
+- **1.17.0** — ‏`analyze_wordplay()` وأمر `aranorm wordplay` السطري
+  (الجناس، الطمّ، السجع، كلمات التورية، الكثافة).
+- **1.18.0** — ‏`analyze_dates()` وأمر `aranorm dates` السطري
+  (استخراج تواريخ هجرية وميلادية بتحويل ISO ثنائي الاتجاه).
+- **1.20.0 / 1.21.0** — نما سطح التحليل إلى 33 دالة فورية `analyze_*`
+  **كلها رُقّيت إلى مساحة الأسماء العليا**: ‏
+  `import aranorm; aranorm.analyze_sentiment(...)` يعمل مباشرة.
+  استيرادات `aranorm.analysis.analyze_*` القائمة تستمر بالعمل (نفس
+  الكائنات).
+- **1.22.0** — بيان القدرات المقروء آلياً: ‏`aranorm.capabilities()` /
+  `CapabilitiesManifest` / `MANIFEST_SCHEMA_VERSION`، وأمر `spec run`
+  السطري الذي يكمل دورة حياة الـ pipeline المحمول.
+- **1.23.0** — ‏`explain_normalization()` / `ExplainResult` /
+  `ExplainStep`: إعادة تشغيل قبل/بعد لكل معالج نصها النهائي مطابق
+  بايتياً لمخرج `pipeline.process(...).normalized_text`.
+- **1.24.0** — مُشفّر التحويل الصوتي Buckwalter: ‏`to_buckwalter()` /
+  `from_buckwalter()` فوق الجدول التقابلي من 47 محرفاً وأمر
+  `aranorm buckwalter` السطري.
+- **1.25.0** — سطح التطبيع من نداء واحد: ‏`normalize(text,
+  preset="standard", **overrides)` و`normalize_detailed(text,
+  preset="standard", **overrides)` في الوحدة الجديدة `aranorm.normalize`
+  بالتفويض إلى `ArabicNormalizationPipeline.from_preset(...)`.
+
+### ماذا تتبنى أولاً؟
+
+- إن كنت تبني `PipelineConfig(...)` + pipeline لتنظيف سلسلة واحدة فقط،
+  استبدلها بـ`normalize(text, preset=...)` (1.25.0).
+- إن كنت تستدعي المحللات ببناء الأصناف يدوياً، انتقل إلى الدوال الفورية
+  على المستوى الأعلى (1.21.0).
+- إن كنت تصف أدوات وكيل ذكاء اصطناعي، وجّهها إلى
+  `aranorm.capabilities()` (1.22.0) فلا تتقادم بيانات الأدوات أبداً.
+
 ---
 
 ## الانتقال من 1.1.x إلى 1.2.x

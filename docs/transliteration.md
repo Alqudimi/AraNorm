@@ -1,6 +1,6 @@
 # Buckwalter transliteration — Arabic ↔ ASCII
 
-**AraNorm v1.24.0** · `to_buckwalter()` · `from_buckwalter()` · CLI `aranorm buckwalter`
+**AraNorm v1.25.0** · `to_buckwalter()` · `from_buckwalter()` · CLI `aranorm buckwalter`
 
 Buckwalter transliteration is the de-facto standard one-to-one mapping between
 Arabic-script characters and printable ASCII letters (Tim Buckwalter's scheme,

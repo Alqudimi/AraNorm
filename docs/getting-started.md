@@ -11,16 +11,17 @@ This guide takes you from zero to a working normalization pipeline, then tours t
 
 1. [What is normalization?](#what-is-normalization)
 2. [Installation](#installation)
-3. [Your first pipeline](#your-first-pipeline)
-4. [Presets: choosing a starting point](#presets-choosing-a-starting-point)
-5. [Reading the result](#reading-the-result)
-6. [Cleaning social media text](#cleaning-social-media-text)
-7. [Removing stop words](#removing-stop-words)
-8. [Identifying dialects](#identifying-dialects)
-9. [Processing many texts](#processing-many-texts)
-10. [Analyzing text quality](#analyzing-text-quality)
-11. [Using the command line](#using-the-command-line)
-12. [Where to go next](#where-to-go-next)
+3. [The one-call shortcut (since 1.25.0)](#the-one-call-shortcut-since-1250)
+4. [Your first pipeline](#your-first-pipeline)
+5. [Presets: choosing a starting point](#presets-choosing-a-starting-point)
+6. [Reading the result](#reading-the-result)
+7. [Cleaning social media text](#cleaning-social-media-text)
+8. [Removing stop words](#removing-stop-words)
+9. [Identifying dialects](#identifying-dialects)
+10. [Processing many texts](#processing-many-texts)
+11. [Analyzing text quality](#analyzing-text-quality)
+12. [Using the command line](#using-the-command-line)
+13. [Where to go next](#where-to-go-next)
 
 ---
 
@@ -63,10 +64,25 @@ Verify the installation:
 
 ```bash
 $ aranorm version
-aranorm 1.24.0
+aranorm 1.25.0
 ```
 
 ## Your first pipeline
+
+If you just want clean text, the shortest path is the one-call surface
+(since 1.25.0):
+
+```python
+from aranorm import normalize
+
+normalize("أَهـــلاً وَسَهْلاً بِكُم فِي مَرَّاكُش")
+# 'اهلا وسهلا بكم في مراكش'
+```
+
+It accepts the same presets and every `PipelineConfig` field as keyword
+overrides — see the [One-call Normalization guide](normalize.md). When
+you need the full picture (dialect label, applied steps, stop-words
+stats), build the pipeline as below.
 
 ```python
 from aranorm import ArabicNormalizationPipeline, PipelineConfig

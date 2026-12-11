@@ -30,6 +30,50 @@ Nothing breaks across these releases — they are additive. Highlights worth ado
 - `AnalysisProfiler` grew from 8 → **22 axes** — check any `axes=` selections you pass to `textprofile`.
 - `TextQualityScore` gained components (now 8) — component weights were rebalanced in 1.15.0; if you threshold on `quality.score`, re-validate your cutoffs.
 
+## Staying current (1.16 → 1.25)
+
+All additive — nothing breaks; adopt at your own pace.
+
+### Morphology & one-call normalization (1.16.0 → 1.25.0)
+
+- **1.16.0** — the morphological layer: `aranorm.lemmatization` and
+  `aranorm.stemming` with six optional dictionary backends
+  (`get_lemmatizer` / `get_stemmer`, `available_lemmatizers()` /
+  `available_stemmers()`), plus top-level `lemmatize()`, `stem_text()`,
+  `stem_word()` and friends. No changes to existing APIs.
+- **1.17.0** — `analyze_wordplay()` and the `aranorm wordplay` CLI
+  command (paronomasia, tamm, saj, pun words, density).
+- **1.18.0** — `analyze_dates()` and the `aranorm dates` CLI command
+  (Hijri + Gregorian extraction with two-way ISO conversion).
+- **1.20.0 / 1.21.0** — the analysis surface grew to 33 one-shot
+  `analyze_*` functions, **all promoted to the top-level namespace**:
+  `import aranorm; aranorm.analyze_sentiment(...)` now works directly.
+  Existing `aranorm.analysis.analyze_*` imports keep working (same
+  objects).
+- **1.22.0** — the machine-readable capability manifest:
+  `aranorm.capabilities()` / `CapabilitiesManifest` /
+  `MANIFEST_SCHEMA_VERSION`, plus the `spec run` CLI command completing
+  the portable pipeline lifecycle.
+- **1.23.0** — `explain_normalization()` / `ExplainResult` /
+  `ExplainStep`: a per-processor before/after replay whose `final_text`
+  is byte-identical to `pipeline.process(...).normalized_text`.
+- **1.24.0** — the Buckwalter transliteration codec:
+  `to_buckwalter()` / `from_buckwalter()` over the bijective
+  47-character table and the `aranorm buckwalter` CLI command.
+- **1.25.0** — the one-call normalization surface: `normalize(text,
+  preset="standard", **overrides)` and `normalize_detailed(text,
+  preset="standard", **overrides)` in the new `aranorm.normalize`
+  module, delegating to `ArabicNormalizationPipeline.from_preset(...)`.
+
+### What to adopt first
+
+- If you construct `PipelineConfig(...)` + pipeline just to clean one
+  string, replace it with `normalize(text, preset=...)` (1.25.0).
+- If you call analyzers by hand-instantiating classes, switch to the
+  top-level one-shot functions (1.21.0).
+- If you maintain agent tool descriptions, point them at
+  `aranorm.capabilities()` (1.22.0) so tool metadata never goes stale.
+
 ---
 
 ## Migrating from 1.1.x to 1.2.x

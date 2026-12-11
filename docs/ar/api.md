@@ -90,6 +90,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `ExplainStep` | فئة بيانات | [سطح الشرح](#سطح-الشرح-explain-surface) |
 | `to_buckwalter` | دالة | [تحويل Buckwalter](#تحويل-buckwalter-buckwalter-transliteration) |
 | `from_buckwalter` | دالة | [تحويل Buckwalter](#تحويل-buckwalter-buckwalter-transliteration) |
+| `normalize` | دالة | [التطبيع من نداء واحد](#التطبيع-من-نداء-واحد) |
+| `normalize_detailed` | دالة | [التطبيع من نداء واحد](#التطبيع-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -152,22 +154,23 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 ## جدول المحتويات
 
 1. [خط المعالجة (Pipeline)](#خط-المعالجة-pipeline)
-2. [PipelineConfig](#pipelineconfig)
-3. [StopWordsConfig](#stopwordsconfig)
-4. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-5. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-6. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-7. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-8. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-9. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-10. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-11. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-12. [الثوابت العامة](#الثوابت-العامة)
-13. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-14. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-15. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-16. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-17. [النماذج (Models)](#النماذج-models)
+2. [التطبيع من نداء واحد](#التطبيع-من-نداء-واحد)
+3. [PipelineConfig](#pipelineconfig)
+4. [StopWordsConfig](#stopwordsconfig)
+5. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+6. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+7. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+8. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+9. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+10. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+11. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+12. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+13. [الثوابت العامة](#الثوابت-العامة)
+14. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+15. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+16. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+17. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+18. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -247,6 +250,40 @@ pipeline = (
     .build()
 )
 ```
+
+---
+
+## التطبيع من نداء واحد
+
+منذ 1.25.0 — الطريق الأقصر إلى المحرك: دالة واحدة، نص واحد خارجاً، وكل حقل من حقول `PipelineConfig` متاح كتجاوز بالكلمة المفتاحية. تفويض كامل إلى `ArabicNormalizationPipeline.from_preset(preset, **overrides).process(text)`؛ الضمانات نفسها والاستثناءات نفسها.
+
+```python
+from aranorm import normalize, normalize_detailed
+
+print(normalize("أهـــلاً شلونك حبيبي؟"))
+print(normalize("مَرْحَبًا بالعالم", preset="deep"))
+
+result = normalize_detailed("أهـــلاً شلونك حبيبي؟", preset="social_media")
+print(result.dialect, round(result.dialect_confidence, 2), len(result.applied_steps))
+```
+
+المخرج المنفَّذ:
+
+```text
+اهلا شلونك حبيبي?
+مرحبا بالعالم
+GLF 0.66 19
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `normalize(text, preset="standard", **overrides)` | دالة | تُعيد `NormalizationResult.normalized_text` للتشغيلة المكافئة. ‏`preset` ∈ `light`/`standard`/`deep`/`social_media`؛ و`**overrides` حقول `PipelineConfig` تنتصر دائماً على افتراضات الـ preset. يرفع `InvalidTextError` على إدخال غير `str`، و`ValueError` على preset مجهول، و`TypeError` على تجاوز مجهول. النص الفارغ → `""` |
+| `normalize_detailed(text, preset="standard", **overrides)` | دالة | العقد نفسه وتُعيد `NormalizationResult` الكاملة (تسمية اللهجة والثقة، الخطوات المطبَّقة، تحليل كلمات الوقف، أهداف CODA/MSA) |
+| `aranorm.normalize.normalize` / `aranorm.normalize.normalize_detailed` | وحدة | الوحدة الحاملة `aranorm.normalize` |
+
+عقد التكافؤ (مقفل بالاختبارات): ‏`normalize(text, preset=p, **kw) ==
+ArabicNormalizationPipeline.from_preset(p, **kw).process(text).normalized_text`.
+بناء الـ pipeline لكل نداء يكلف ≈ 10% فوق pipeline مُعاد استخدامه على النصوص القصيرة؛ للحلقات الضيقة ابنِ الـ pipeline مرة واحدة. الدليل الكامل: [normalize.md](normalize.md).
 
 ---
 

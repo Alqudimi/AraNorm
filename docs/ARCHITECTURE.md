@@ -10,7 +10,7 @@ AraNorm is a **composable normalization pipeline** with an analysis layer on top
 2. **Processors** — 41 processor classes (+2 reusable base classes you can subclass: `TextProcessor` and `RegexProcessor`), each independently testable and documented.
 3. **Analysis layer** — 27 analyzer engines + 33 one-shot `analyze_*` functions over the normalized text (sentiment, dialects, readability, quality, keywords, entities, rhetoric…).
 4. **Lemmatization & stemming** — backend registry: built-in (dependency-free) plus optional Alma/SinaTools, CAMeL Tools, Farasa, Tashaphyne, ARLSTem/ARLSTem2.
-5. **Three service surfaces over the same engine** — Python API (`import aranorm`), 52-command CLI (`aranorm …`), and the HTTP server (`aranorm serve`).
+5. **Three service surfaces over the same engine** — Python API (`import aranorm`), 53-command CLI (`aranorm …`), and the HTTP server (`aranorm serve`).
 
 ## Category & Role
 
@@ -28,7 +28,7 @@ AraNorm is a **composable normalization pipeline** with an analysis layer on top
 | `src/aranorm/lemmatization.py` / `stemming.py` | Backend registries + built-in lemmatizer/stemmers |
 | `src/aranorm/server.py` | Zero-dependency HTTP service |
 | `src/aranorm/data/` | Dictionaries: stop-words (universal + dialect), Arabizi tables |
-| `tests/` | 2,630 tests |
+| `tests/` | 2,698 tests |
 | `docs/` | Deep bilingual guide set (40 EN + 40 AR, mirrored 1:1) + starter set (GUIDE/API/FAQ/…) |
 | `llms.txt` / `llms-full.txt` | Curated index + flattened corpus for AI agents |
 

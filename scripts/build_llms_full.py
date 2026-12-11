@@ -29,11 +29,14 @@ ROOT = Path(__file__).resolve().parent.parent
 SECTIONS: list[tuple[str, str]] = [
     ("getting-started", "Getting started"),
     ("configuration", "Configuration"),
+    ("normalize", "One-call normalization (normalize() / normalize_detailed(), since 1.25.0)"),
     ("processors", "Processors & presets"),
     ("processors-reference", "Processors reference (every class)"),
     ("analysis", "Analysis toolkit (27 analyzer engines + 33 one-shot analyze_* helpers)"),
+    ("one-shots", "One-shot functions (all 33 analyze_* cheat sheet)"),
     ("dates", "Calendar dates (Hijri + Gregorian, two-way ISO conversion)"),
     ("explain", "Explain surface (per-processor before/after trace)"),
+    ("transliteration", "Buckwalter transliteration (Arabic ↔ ASCII, since 1.24.0)"),
     ("lemmatization-stemming", "Lemmatization & stemming (builtin + Alma/SinaTools, CAMeL Tools, Farasa, Tashaphyne, ARLSTem backends)"),
     ("utils", "Utilities toolbox (tokenize, stem, chunk, fuzzy, cache, exporters)"),
     ("error-handling", "Error handling (every exception, verified messages, recovery patterns)"),
@@ -110,7 +113,7 @@ Identity card:
 
 - Package: `pip install aranorm` — https://pypi.org/project/aranorm/
 - Import: `import aranorm` (package name == import name)
-- Zero required dependencies, Python >= 3.9, MIT license, 2,630+ passing tests
+- Zero required dependencies, Python >= 3.9, MIT license, 2,698 passing tests
 - Entrypoints: Python API ({exports} top-level exports) · CLI `aranorm` ({cli_commands} subcommands) · optional HTTP server `aranorm serve`
 - Bilingual docs: English at docs/, full Arabic mirror at docs/ar/
 - Curated index for LLMs: llms.txt (this repo root)
@@ -118,6 +121,13 @@ Identity card:
 Verified quick start:
 
 ```python
+from aranorm import normalize, normalize_detailed
+
+# One-call normalization (since 1.25.0)
+normalize("أهـــلاً شلونك حبيبي؟")             # 'اهلا شلونك حبيبي?'
+normalize("مَرْحَبًا", remove_diacritics=False)  # 'مَرْحَبًا'
+normalize_detailed("شلونك؟").dialect            # 'GLF'
+
 import aranorm
 
 pipeline = aranorm.ArabicNormalizationPipeline.from_preset("standard")

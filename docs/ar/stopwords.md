@@ -45,15 +45,19 @@ pipeline = ArabicNormalizationPipeline(PipelineConfig(
 
 result = pipeline.process("أنا ذهبت إلى السوق لكي أشتري بعض الفواكه الطازجة")
 
-result.normalized_text      # ذهبت السوق أشتري الفواكه الطازجة
-result.stop_words_removed   # ذهبت السوق أشتري الفواكه الطازجة
-result.stop_words_found     # {'أنا', 'إلى', 'لكي', 'بعض'}
-result.stop_words_stats     # {'removed_count': 4, 'total_tokens': 9,
-                           #  'percentage': 0.44, 'by_category': {...}}
-result.stop_words_by_category  # {'pronouns': ['أنا'], 'prepositions': ['إلى', 'بعض'], ...}
+result.normalized_text      # 'انا ذهبت الي السوق لكي اشتري بعض الفواكه الطازجة'
+result.stop_words_removed   # 'ذهبت اشتري الفواكه الطازجة'
+result.stop_words_found     # {'السوق', 'الي', 'انا', 'بعض', 'لكي'}
+result.stop_words_stats     # {'count': 5, 'total_tokens': 9, 'percentage': 55.56,
+                           #  'by_category': {'other': 4, 'conjunctions': 1}}
+result.stop_words_by_category  # {'other': ['انا', 'الي', 'السوق', 'بعض'],
+                              #  'conjunctions': ['لكي']}
 ```
 
-يُبلَّغ عن كل ما يخص كلمات الوقف: ما الذي أُزيل، وإلى أي الفئات كان ينتمي، وما النسبة.
+يُبلَّغ عن كل ما يخص كلمات الوقف: ما الذي طابَق، وإلى أي الفئات كان ينتمي، وما النسبة. نقطتا عقد تستحقان الحفظ (مُلتقَطتان من تنفيذ حقيقي، 1.25.0):
+
+- ‏`normalized_text` هو خرج تطبيع الحروف/الأرقام/الترقيم — مرحلة كلمات الوقف **لا** تعيد كتابته؛ النص بعد الإزالة يعيش في `stop_words_removed`.
+- ‏`stop_words_found` و`stop_words_by_category` يبلّغان عن **الأشكال المطبَّعة** (بلا تشكيل وبعد توحيد الهمزات)، لذا يظهر `إلى` كـ`الي`.
 
 ## الأوضاع: الإزالة والاستخراج والإبراز والإحصاء
 

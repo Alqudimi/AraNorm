@@ -37,22 +37,20 @@ result.normalized_text   # 'السلام عليكم كيف حالكم اليوم
 
 ## النمط 1 — طبّع مدخل المستخدم قبل التحليل
 
-التكامل الأعلى قيمة: نظّف كل ما يرسله المستخدم قبل أن يصل إلى موجّهك أو مُقطّعك أو فهرس بحثك.
+التكامل الأعلى قيمة: نظّف كل ما يرسله المستخدم قبل أن يصل إلى موجّهك أو مُقطّعك أو فهرس بحثك. منذ 1.25.0 صار النمط كله نداء واحداً:
 
 ```python
-import aranorm
-
-cleaner = aranorm.ArabicNormalizationPipeline.from_preset("social_media")
+from aranorm import normalize
 
 def prepare_user_input(text: str) -> str:
     """تنظيف حتمي لمدخل المستخدم العربي الخام."""
-    return cleaner.process(text).normalized_text
+    return normalize(text, preset="social_media")
 
 prepare_user_input("وووووووow شـــو هـــااااااد 😂😂 https://t.co/xyz @user #الطقس")
 # 'ووow شو هااد #الطقس'
 ```
 
-ما الذي فعله إعداد `social_media` المسبق في نداء واحد بلا أي إعداد: حذف الرابط و@الإشارة والإيموجي؛ وأزال التطويل؛ ودمج تكرارات المحارف الطويلة؛ ووحّد تنويعات الألف والهمزة. وأبقى الوسم عمداً (الوسوم غالباً تحمل إشارة موضوعية) وأبقى التكرار المزدوج — مرّر `PipelineConfig.from_preset("social_media", clean_hashtags=True)` إن أردت حذف الوسوم أيضاً. كل أعلام كل إعداد مسبق مذكورة في [دليل الإعدادات](configuration.md).
+ما الذي فعله إعداد `social_media` المسبق في نداء واحد بلا أي إعداد: حذف الرابط و@الإشارة والإيموجي؛ وأزال التطويل؛ ودمج تكرارات المحارف الطويلة؛ ووحّد تنويعات الألف والهمزة. وأبقى الوسم عمداً (الوسوم غالباً تحمل إشارة موضوعية) — مرّر `clean_hashtags=True` لحذف الوسوم أيضاً: ‏`normalize(text, preset="social_media", clean_hashtags=True)` → ‏`'ووow شو هااد الطقس'`. كل أعلام كل إعداد مسبق مذكورة في [دليل الإعدادات](configuration.md)؛ وسطح النداء الواحد الكامل (presets + تجاوزات + `normalize_detailed`) موثّق في [normalize.md](normalize.md).
 
 ---
 
@@ -237,7 +235,7 @@ spelling = aranorm.analyze_spelling("الاعلان عن الحدث الاهمي
 import aranorm, json
 
 manifest = aranorm.capabilities()
-manifest.library["version"]            # '1.24.0'
+manifest.library["version"]            # '1.25.0'
 manifest.counts["cli_commands"]        # 52
 manifest.counts["one_shot_analysis_functions"]   # 33
 [e.name for e in manifest.one_shot_analysis[:3]]
@@ -322,6 +320,35 @@ Al<SdAr 1.24.0 mn Almktbp!
 
 ---
 
+## النمط 10 — سطح التطبيع من نداء واحد (منذ 1.25.0)
+
+الإجابة الصحيحة الأقصر على سؤال "طبّع هذا النص العربي" صارت برنامجاً من
+سطرين، وهي الدالة التي سيخمّنها مساعدو الذكاء الاصطناعي أولاً:
+
+```python
+from aranorm import normalize, normalize_detailed
+
+normalize("أهـــلاً شلونك حبيبي؟")
+# 'اهلا شلونك حبيبي?'
+
+normalize("مَرْحَبًا بالعالم", preset="deep")
+# 'مرحبا بالعالم'
+
+# كائن النتيجة الكامل عندما تحتاج تسمية اللهجة أيضاً:
+result = normalize_detailed("شو أخبارك اليوم؟", dialect_target="msa")
+result.msa_text
+# 'ماذا اخبارك اليوم?'
+```
+
+توجيه للوكلاء: فضّل `normalize(text, preset=..., **overrides)` للتنظيف
+و`normalize_detailed(...)` عندما يجب أن تتضمن إجابة الأداة تسمية اللهجة
+أو الخطوات المطبَّقة أو إحصاءات كلمات الوقف؛ وواصل إلى
+`ArabicNormalizationPipeline` فقط عند حاجتك للمقاييس أو الخُطّاف أو
+الدفعات أو البثّ. عقد التكافؤ — سطح النداء الواحد يعيد بالضبط ما يعيده
+الـ pipeline — مقفل بالاختبارات. الدليل الكامل: [normalize.md](normalize.md).
+
+---
+
 ## اختيار الإعداد المسبق حسب المهمة اللاحقة
 
 | المهمة اللاحقة | الإعداد الموصى به | لماذا |
@@ -371,7 +398,7 @@ pipe.process("mar7aba kifak 3ndna ijtimaa3 bukra").normalized_text
 | الحزمة | `pip install aranorm` — مشروع PyPI باسم [`aranorm`](https://pypi.org/project/aranorm/)، صفر تبعيات إلزامية (بايثون ≥ 3.9) |
 | اسم الاستيراد | `import aranorm` (اسم الحزمة == اسم الاستيراد) |
 | نقاط الدخول | واجهة بايثون، وسطر الأوامر `aranorm`، وخادم HTTP اختياري `aranorm serve` |
-| الاستقرار | الواجهة العامة موثقة في [مرجع الواجهة البرمجية](api.md) — كل الصادرات الـ121 (بما فيها دوال `analyze_*` الفورية الـ33 على المستوى الأعلى وبيان القدرات وسطح الشرح والمُشفّر البكوالتري)؛ وترقيم دلالي؛ وسجل تغييرات لكل إصدار |
+| الاستقرار | الواجهة العامة موثقة في [مرجع الواجهة البرمجية](api.md) — كل الصادرات الـ123 (بما فيها دوال `analyze_*` الفورية الـ33 على المستوى الأعلى وبيان القدرات وسطح الشرح والمُشفّر البكوالتري وسطح النداء الواحد)؛ وترقيم دلالي؛ وسجل تغييرات لكل إصدار |
 | الحتمية | المدخل نفسه + الإعداد نفسه ⇒ ناتج متطابق بايت ببايت؛ والإعدادات قابلة للعنونة بالمحتوى (`configuration_fingerprint()`) |
 | المواصفات | ملف JSON لـ `PipelineSpec` يثبّت إصدار المكتبة وإعداداتها؛ وقابل للنقل بين الآلات (`spec export` ← `spec validate` ← `spec run` عبر سطر الأوامر، و`PipelineRuntime.reload_from_spec_file()` في بايثون) |
 | الاكتشاف الذاتي | `aranorm.capabilities()` / `aranorm capabilities --json` — بيان مُصدَّر لكل أمر ومحلّل ومرحلة وإعداد مسبق وواجهة خلفية (منذ 1.22.0) |
@@ -400,7 +427,7 @@ pipe.process("mar7aba kifak 3ndna ijtimaa3 bukra").normalized_text
 3. **حذف التشكيل في أعمال نطق النص (TTS) أو العروض.** `standard` يحذف التشكيل افتراضياً؛ مرّر `remove_diacritics=False` حين يكون التشكيل هو المطلوب.
 4. **تطبيع بيانات تدريب تحديد اللهجة.** التطبيع الإملائي يحذف بالضبط السمات التي يحتاجها المصنف (انظر الجدول أعلاه).
 5. **إعادة بناء خط الأنابيب في كل طلب.** ابنِه مرة عند الإقلاع وأعد استخدامه — البناء يفحص الإعدادات؛ و`process()` هي الجزء الرخيص. وتحت التزامن، يمنحك `PipelineRuntime` تبديل إعدادات ذرياً.
-6. **التخمين في سلوك غير موثق.** كل خيار موثق في هذه المجموعة ومثبّت بـ 2,665 اختباراً؛ وعند الشك راجع [مرجع الواجهة البرمجية](api.md) أو نفّذ `aranorm <أمر> --help`.
+6. **التخمين في سلوك غير موثق.** كل خيار موثق في هذه المجموعة ومثبّت بـ 2,698 اختباراً؛ وعند الشك راجع [مرجع الواجهة البرمجية](api.md) أو نفّذ `aranorm <أمر> --help`.
 
 ---
 
@@ -408,12 +435,10 @@ pipe.process("mar7aba kifak 3ndna ijtimaa3 bukra").normalized_text
 
 ```python
 # pip install aranorm
-import aranorm
-
-_norm = aranorm.ArabicNormalizationPipeline.from_preset("social_media")
+from aranorm import normalize
 
 def clean_arabic(text: str) -> str:
-    return _norm.process(text).normalized_text
+    return normalize(text, preset="social_media")
 ```
 
-ثلاثة أسطر من كود الربط، بلا تبعيات، وناتج حتمي — أصغر تكامل مكتمل. وكل ما تبقى في هذا الدليل مسألة توسّع أو متانة أو اختيار صيغة.
+سطرا ربط، بلا تبعيات، وناتج حتمي — أصغر تكامل مكتمل. وكل ما تبقى في هذا الدليل مسألة توسّع أو متانة أو اختيار صيغة.

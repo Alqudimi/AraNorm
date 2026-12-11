@@ -67,6 +67,21 @@ pip install "aranorm[ml]"
 
 ## الاستخدام
 
+### كيف أطبّع النص بنداء واحد دون بناء pipeline؟
+
+منذ 1.25.0 — استيراد واحد ونداء واحد وكل حقل من `PipelineConfig` كتجاوز بالكلمة المفتاحية:
+
+```python
+from aranorm import normalize
+
+normalize("أهـــلاً شلونك حبيبي؟")
+# 'اهلا شلونك حبيبي?'
+normalize("مَرْحَبًا", remove_diacritics=False)
+# 'مَرْحَبًا'
+```
+
+تحتاج تسمية اللهجة أو إحصاءات كلمات الوقف أيضاً؟ استخدم `normalize_detailed(text, ...)` — تُعيد `NormalizationResult` الكاملة. التفاصيل: [normalize.md](normalize.md).
+
 ### ما الفرق بين الإعدادات المسبقة (presets)؟
 
 - `light` — الإملاء فقط (الألف/الهمزة/التشكيل/التطويل/الأرقام)؛ لا يُحذف أي شيء أبداً.

@@ -1,6 +1,6 @@
 # Cookbook: Recipes for Every Scenario
 
-**AraNorm v1.24.0** — the copy-paste recipe book. Every recipe is verified against the library source: a one-line "when to use", a runnable block, and a `# →` comment showing representative output. Deeper theory lives in the linked guides.
+**AraNorm v1.25.0** — the copy-paste recipe book. Every recipe is verified against the library source: a one-line "when to use", a runnable block, and a `# →` comment showing representative output. Deeper theory lives in the linked guides.
 
 **Contents:** [1 Quick](#1-quick-recipes) · [2 Presets](#2-presets) · [3 Stop words](#3-stop-words) · [4 Dialects & Arabizi](#4-dialects--arabizi) · [5 Analysis](#5-text-analysis) · [6 Streaming](#6-streaming) · [7 Batch & scale](#7-batch--scale) · [8 Export](#8-exporting--reporting) · [9 Performance](#9-performance) · [10 Customization](#10-customization) · [11 Errors](#11-error-handling) · [12 Edge cases](#12-edge-cases) · [13 Integrations](#13-integrations) · [14 CLI](#14-cli-one-liners)
 ## 1. Quick recipes
@@ -8,16 +8,22 @@
 The entire core library works with zero third-party dependencies.
 ```bash
 pip install aranorm
-# → successfully installed aranorm-1.24.0
+# → successfully installed aranorm-1.25.0
 ```
-### 1.2 Normalize one text
-The three-line hello world: diacritics, tatweel, and noise disappear.
+### 1.2 Normalize one text — the one-call way (since 1.25.0)
+The shortest hello world: one import, one call, clean text out.
+```python
+from aranorm import normalize
+print(normalize("أَهـــلاً وَسَهْلاً بِكُم فِي مَرَّاكُش"))  # → اهلا وسهلا بكم في مراكش
+```
+### 1.3 Normalize one text — the pipeline way
+When you will process thousands of texts with the same config, build the pipeline once.
 ```python
 from aranorm import ArabicNormalizationPipeline
 pipeline = ArabicNormalizationPipeline()  # standard preset
 print(pipeline.process("أَهـــلاً وَسَهْلاً بِكُم فِي مَرَّاكُش").normalized_text)  # → اهلا وسهلا بكم في مراكش
 ```
-### 1.3 Normalize a batch
+### 1.4 Normalize a batch
 Reuse one pipeline for thousands of texts; order is preserved.
 ```python
 from aranorm import ArabicNormalizationPipeline
@@ -25,14 +31,14 @@ results = ArabicNormalizationPipeline().process_batch(
     ["شلونك اليوم؟", "إزيك عامل إيه؟", "كيف حالك؟"])
 print([r.normalized_text for r in results])  # → ['شلونك اليوم?', 'ازيك عامل ايه?', 'كيف حالك?']
 ```
-### 1.4 Detect the dialect
-Every `process()` call also classifies into one of ten labels (EGY, GLF, LEV, IRQ, NOR, TUN, YEM, SDN, MTN, MSA).
+### 1.5 Detect the dialect
+Every normalization call also classifies into one of ten labels (EGY, GLF, LEV, IRQ, NOR, TUN, YEM, SDN, MTN, MSA) — reachable from the one-call surface via `normalize_detailed`.
 ```python
-from aranorm import ArabicNormalizationPipeline
-result = ArabicNormalizationPipeline().process("شلونك وايد زين اليوم")
+from aranorm import normalize_detailed
+result = normalize_detailed("شلونك وايد زين اليوم")
 print(result.dialect, result.dialect_confidence)  # → GLF 0.95
 ```
-### 1.5 Extract keywords
+### 1.6 Extract keywords
 Stop-word-aware term-frequency keywords — no model downloads.
 ```python
 from aranorm.analysis import KeywordExtractor
@@ -617,7 +623,7 @@ from aranorm.core.snapshot import PipelineSnapshot
 snapshot = PipelineSnapshot(config=PipelineConfig(preset="deep").to_dict(),
                             metadata={"purpose": "nightly-index"})
 snapshot.save("pipeline-snapshot.json")
-print(PipelineSnapshot.load("pipeline-snapshot.json").aranorm_version)  # → 1.24.0
+print(PipelineSnapshot.load("pipeline-snapshot.json").aranorm_version)  # → 1.25.0
 ```
 ### 8.5 Operational metrics
 Every pipeline records throughput counters; take an immutable snapshot for monitoring dashboards.
@@ -957,7 +963,7 @@ HuggingFace is supported too: `from aranorm.integrations import HuggingFaceNorma
 ## 14. CLI one-liners
 The `aranorm` command mirrors the Python API with 50 subcommands (full reference in [CLI](cli.md)). The most useful:
 ```bash
-aranorm version                                              # → aranorm 1.24.0
+aranorm version                                              # → aranorm 1.25.0
 aranorm normalize "أَهـــلاً شلونك؟" --preset social_media   # → اهلا شلونك?
 aranorm normalize --file posts.txt --output clean.txt --preset deep
 aranorm normalize --file corpus.txt -o out.jsonl --workers 8 --batch-size 64

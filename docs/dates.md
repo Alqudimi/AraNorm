@@ -1,6 +1,6 @@
 # Dates — Arabic calendar-date analysis & Hijri↔Gregorian conversion
 
-**AraNorm v1.24.0** · `DateAnalyzer` · `analyze_dates()` · CLI `aranorm dates`
+**AraNorm v1.25.0** · `DateAnalyzer` · `analyze_dates()` · CLI `aranorm dates`
 
 Every calendar date written in Arabic text, extracted, structured, and
 converted to the other calendar's ISO form — deterministic, dependency-free,

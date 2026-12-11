@@ -5,7 +5,7 @@
 ## General
 
 **Q: What is AraNorm in one line?**
-A: Production-grade Arabic text normalization and analysis: MSA, 7 dialect groups, Arabizi, 41 processors, 60 analysis entry points (27 engines + 33 one-shot helpers), lemmatization & stemming, a 52-command CLI and an HTTP server — with zero mandatory dependencies / تطبيع وتحليل نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و41 معالجاً و60 أداة تحليل وإشتقاق وتجذيع وواجهة سطر من 52 أمراً وخادم HTTP — بصفر تبعيات إلزامية.
+A: Production-grade Arabic text normalization and analysis: MSA, 7 dialect groups, Arabizi, 41 processors, 60 analysis entry points (27 engines + 33 one-shot helpers), lemmatization & stemming, a 53-command CLI and an HTTP server — with zero mandatory dependencies / تطبيع وتحليل نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و41 معالجاً و60 أداة تحليل وإشتقاق وتجذيع وواجهة سطر من 52 أمراً وخادم HTTP — بصفر تبعيات إلزامية.
 
 **Q: Is it free? Under what license?**
 A: Yes — MIT License. See [LICENSE](../LICENSE).
@@ -17,7 +17,7 @@ A: [Abdulaziz Mohammed Alqudimi](https://github.com/Alqudimi) (Alqudimi Technolo
 A: Yes — the MIT license permits commercial use, modification, and distribution; keep the license notice.
 
 **Q: Where do I get it?**
-A: [PyPI](https://pypi.org/project/aranorm/) — `pip install aranorm` (current release: 1.24.0).
+A: [PyPI](https://pypi.org/project/aranorm/) — `pip install aranorm` (current release: 1.25.0).
 
 ## Installation & Setup
 
@@ -39,7 +39,7 @@ A: All work — the package is pure Python with no compiled parts. The CI matrix
 A: [GUIDE.md](GUIDE.md) for a walkthrough, [cli.md](cli.md) for all 52 commands, and [api.md](api.md) for the Python API. AI agents: read [llms.txt](../llms.txt) and [llms-full.txt](../llms-full.txt) at the repo root.
 
 **Q: How do I check the installed version?**
-A: `aranorm version` (a **subcommand**, not `--version`) — prints `aranorm 1.24.0` for the current release.
+A: `aranorm version` (a **subcommand**, not `--version`) — prints `aranorm 1.25.0` for the current release.
 
 **Q: Arabic output looks wrong / reversed in my terminal.**
 A: Your terminal, not the library — AraNorm emits correct UTF-8. Use a bidi-aware terminal or view the `--json` output, which escapes nothing and keeps logical order.
@@ -50,7 +50,7 @@ A: That is a documentation bug — please [open an issue](../../issues/new/choos
 ## Development
 
 **Q: How do I run the test suite?**
-A: `pip install -e ".[dev]"` then `pytest -q` — 2,630 tests run in under a minute on a laptop. Quality gates: `flake8 src tests && mypy src && black --check src tests --line-length=120`.
+A: `pip install -e ".[dev]"` then `pytest -q` — 2,698 tests run in under a minute on a laptop. Quality gates: `flake8 src tests && mypy src && black --check src tests --line-length=120`.
 
 **Q: How is this different from other Arabic NLP tools?**
 A: One typed package instead of a pile of incompatible tools — normalization, Arabizi, dialect handling, stop words, lemmatization, stemming, 45+ analyzers and serving in one dependency-free install, with deterministic output and an llms.txt surface for AI agents. Comparison table: [README.md](../README.md).

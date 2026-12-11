@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [Cookbook: Recipes for Every Scenario](../cookbook.md)
 
-**أرَنورم (AraNorm) v1.24.0** — كتاب الوصفات (cookbook) الجاهز للنسخ واللصق. كل وصفة (recipe) فيه موثَّقة مقابل الكود المصدري للمكتبة: سطر واحد يحدد «متى تستخدمها»، ومقطع كود قابل للتشغيل، وتعليق `# →` يعرض مخرجات تمثيلية. أما النظرية الأعمق فتجدها في الأدلة المرتبطة.
+**أرَنورم (AraNorm) v1.25.0** — كتاب الوصفات (cookbook) الجاهز للنسخ واللصق. كل وصفة (recipe) فيه موثَّقة مقابل الكود المصدري للمكتبة: سطر واحد يحدد «متى تستخدمها»، ومقطع كود قابل للتشغيل، وتعليق `# →` يعرض مخرجات تمثيلية. أما النظرية الأعمق فتجدها في الأدلة المرتبطة.
 
 **المحتويات:** [1 وصفات سريعة](#1-quick-recipes) · [2 الإعدادات المسبقة](#2-presets) · [3 كلمات الوقف](#3-stop-words) · [4 اللهجات والعربيزي](#4-dialects--arabizi) · [5 التحليل النصي](#5-text-analysis) · [6 المعالجة المتدفقة](#6-streaming) · [7 الدفعات والتوسع](#7-batch--scale) · [8 التصدير والتقارير](#8-exporting--reporting) · [9 الأداء](#9-performance) · [10 التخصيص](#10-customization) · [11 الأخطاء](#11-error-handling) · [12 الحالات الحدية](#12-edge-cases) · [13 التكاملات](#13-integrations) · [14 أوامر CLI من سطر واحد](#14-cli-one-liners)
 ## 1. وصفات سريعة
@@ -10,16 +10,22 @@
 تعمل المكتبة الأساسية بأكملها بصفر اعتماديات خارجية.
 ```bash
 pip install aranorm
-# → successfully installed aranorm-1.24.0
+# → successfully installed aranorm-1.25.0
 ```
-### 1.2 تطبيع نص واحد
-«مرحباً بالعالم» في ثلاثة أسطر: يختفي التشكيل (diacritics) والتطويل (tatweel) والضجيج.
+### 1.2 تطبيع نص واحد — طريقة النداء الواحد (منذ 1.25.0)
+أقصر «مرحباً بالعالم»: استيراد واحد ونداء واحد ونص نظيف خارجاً.
+```python
+from aranorm import normalize
+print(normalize("أَهـــلاً وَسَهْلاً بِكُم فِي مَرَّاكُش"))  # → اهلا وسهلا بكم في مراكش
+```
+### 1.3 تطبيع نص واحد — طريقة خط المعالجة
+عندما ستعالج آلاف النصوص بالإعدادات نفسها، ابنِ خط المعالجة مرة واحدة.
 ```python
 from aranorm import ArabicNormalizationPipeline
 pipeline = ArabicNormalizationPipeline()  # standard preset
 print(pipeline.process("أَهـــلاً وَسَهْلاً بِكُم فِي مَرَّاكُش").normalized_text)  # → اهلا وسهلا بكم في مراكش
 ```
-### 1.3 تطبيع دفعة (batch)
+### 1.4 تطبيع دفعة (batch)
 أعِد استخدام خط معالجة (pipeline) واحد لآلاف النصوص؛ يُحفظ الترتيب كما هو.
 ```python
 from aranorm import ArabicNormalizationPipeline
@@ -27,14 +33,14 @@ results = ArabicNormalizationPipeline().process_batch(
     ["شلونك اليوم؟", "إزيك عامل إيه؟", "كيف حالك؟"])
 print([r.normalized_text for r in results])  # → ['شلونك اليوم?', 'ازيك عامل ايه?', 'كيف حالك?']
 ```
-### 1.4 كشف اللهجة
-كل استدعاء لـ `process()` يصنِّف أيضاً اللهجة (dialect) ضمن واحد من عشرة تصنيفات (EGY، GLF، LEV، IRQ، NOR، TUN، YEM، SDN، MTN، MSA).
+### 1.5 كشف اللهجة
+كل نداء تطبيع يصنّف أيضاً اللهجة (dialect) ضمن واحد من عشرة تصنيفات (EGY، GLF، LEV، IRQ، NOR، TUN، YEM، SDN، MTN، MSA) — وتصله من سطح النداء الواحد عبر `normalize_detailed`.
 ```python
-from aranorm import ArabicNormalizationPipeline
-result = ArabicNormalizationPipeline().process("شلونك وايد زين اليوم")
+from aranorm import normalize_detailed
+result = normalize_detailed("شلونك وايد زين اليوم")
 print(result.dialect, result.dialect_confidence)  # → GLF 0.95
 ```
-### 1.5 استخلاص الكلمات المفتاحية
+### 1.6 استخلاص الكلمات المفتاحية
 كلمات مفتاحية (keywords) مبنية على تردد المصطلحات مع وعي بكلمات الوقف (stop words) — دون تنزيل أي نماذج.
 ```python
 from aranorm.analysis import KeywordExtractor
@@ -619,7 +625,7 @@ from aranorm.core.snapshot import PipelineSnapshot
 snapshot = PipelineSnapshot(config=PipelineConfig(preset="deep").to_dict(),
                             metadata={"purpose": "nightly-index"})
 snapshot.save("pipeline-snapshot.json")
-print(PipelineSnapshot.load("pipeline-snapshot.json").aranorm_version)  # → 1.24.0
+print(PipelineSnapshot.load("pipeline-snapshot.json").aranorm_version)  # → 1.25.0
 ```
 ### 8.5 المقاييس التشغيلية (metrics)
 يسجّل كل خط معالجة عدادات الإنتاجية؛ خذ لقطة غير قابلة للتغيير للوحات المراقبة (dashboards).
@@ -959,7 +965,7 @@ HuggingFace مدعوم أيضاً: `from aranorm.integrations import HuggingFace
 ## 14. أوامر CLI من سطر واحد
 يعكس أمر `aranorm` واجهة Python البرمجية بـ 52 أمراً فرعياً (المرجع الكامل في [واجهة سطر الأوامر (CLI)](cli.md)). الأكثر فائدة:
 ```bash
-aranorm version                                              # → aranorm 1.24.0
+aranorm version                                              # → aranorm 1.25.0
 aranorm normalize "أَهـــلاً شلونك؟" --preset social_media   # → اهلا شلونك?
 aranorm normalize --file posts.txt --output clean.txt --preset deep
 aranorm normalize --file corpus.txt -o out.jsonl --workers 8 --batch-size 64
