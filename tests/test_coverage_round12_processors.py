@@ -254,10 +254,20 @@ def test_stop_words_dialect_attribution_step() -> None:
     if not words:
         # dialect corpus ships with tokens like "إزاي"/"إيه"; skip when empty
         return
-    sample = list(words)[:1]
     cfg = StopWordsConfig(scope="dialect_aware", dialects=frozenset({"EGY"}))
     proc = StopWordsProcessor(config=cfg)
-    detailed = proc.process_detailed(sample[0])
+    # Deterministic pick: set iteration order varies with PYTHONHASHSEED and
+    # a handful of negation words (لا، لم، مش، ...) are handled by the
+    # separate negation path and carry no dialect attribution, so sampling
+    # one unordered word flaked ~1% of CI runs. Walk the sorted corpus and
+    # assert on the first word the dialect_aware path actually attributes.
+    detailed = None
+    for word in sorted(words):
+        candidate = proc.process_detailed(word)
+        if candidate.stop_words_by_dialect.get("EGY"):
+            detailed = candidate
+            break
+    assert detailed is not None, "no dialect-attributed stop word found in the EGY corpus"
     # matched dialect stop words are attributed under the EGY dialect key, and
     # the applied processing steps carry the configured scope
     assert bool(detailed.stop_words_by_dialect.get("EGY"))
