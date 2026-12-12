@@ -197,15 +197,18 @@ def test_top_level_surface_unchanged() -> None:
     # 1.26.0 adds the one-call comparison seven: similarity,
     # compare_texts, most_similar, deduplicate, SimilarityMatch,
     # DuplicateRecord and DeduplicationResult (122 -> 129).
-    assert len(named) == 129
+    # 1.27.0 adds the one-call diagnosis trio: diagnose,
+    # DiagnoseResult and Finding (129 -> 132).
+    assert len(named) == 132
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
     # the 1.23.0 explain trio pushes it from 123 to 126; the 1.24.0
     # transliteration pair pushes it from 126 to 128; the 1.25.0
     # one-call normalization pair pushes it from 128 to 130; the 1.26.0
-    # one-call comparison seven pushes it from 130 to 137.
-    assert len(named | submodules) == 137
+    # one-call comparison seven pushes it from 130 to 137; the 1.27.0
+    # one-call diagnosis trio pushes it from 137 to 140.
+    assert len(named | submodules) == 140
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

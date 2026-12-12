@@ -1628,6 +1628,15 @@ def _build_parser() -> argparse.ArgumentParser:
     p_wpl.add_argument("--file", "-f", help="Input file (reads full content)")
     p_wpl.add_argument("--json", action="store_true", default=False)
 
+    # ── diagnose / pre-flight text check ─────────────────────────────
+    p_diag = sub.add_parser(
+        "diagnose",
+        help="Diagnose Arabic text: flag issues and recommend a normalization call",
+    )
+    p_diag.add_argument("text", nargs="?", help="Arabic text to diagnose (or use --file / stdin)")
+    p_diag.add_argument("--file", "-f", help="Input file (reads full content)")
+    p_diag.add_argument("--json", action="store_true", default=False)
+
     # ── explain / per-processor normalization trace ──────────────────────
     p_expl = sub.add_parser(
         "explain",
@@ -2548,6 +2557,42 @@ def _cmd_wordplay(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_diagnose(args: argparse.Namespace) -> int:
+    """Handle the ``diagnose`` sub-command — pre-flight text check + recommendation."""
+    from aranorm.diagnose import diagnose
+
+    text = args.text
+    if args.file:
+        try:
+            with open(args.file, encoding="utf-8") as fh:
+                text = fh.read().rstrip("\n")
+        except FileNotFoundError:
+            print(f"Error: file not found: {args.file}", file=sys.stderr)
+            return 1
+    if not text:
+        text = sys.stdin.read()
+    result = diagnose(text)
+    if args.json:
+        print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
+        return 0
+    fixable = result.fixable_findings
+    informational = result.informational_findings
+    print(f"Findings       : {len(result.findings)} total ({len(fixable)} fixable, {len(informational)} informational)")
+    print(f"Clean          : {'yes' if result.is_clean else 'no'}")
+    print(f"Arabic content : {'yes' if result.has_arabic else 'no'}")
+    print(f"Recommendation : {result.recommendation}")
+    if not result.recommendation_verified:
+        print("                 (best-effort: Arabizi letters outside the transliteration map survive)")
+    for finding in result.findings:
+        tag = "fixable" if finding.fixable else "info"
+        print(f"  - [{tag}] {finding.kind} x{finding.count}: {finding.detail}")
+        if finding.example:
+            print(f"      example: {finding.example!r}")
+        if finding.remedy:
+            print(f"      remedy : {finding.remedy}")
+    return 0
+
+
 def _cmd_explain(args: argparse.Namespace) -> int:
     """Handle the ``explain`` sub-command — per-processor normalization trace."""
     from aranorm.explain import explain_normalization
@@ -2825,6 +2870,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "rquestions": _cmd_rquestions,
         "anaphora": _cmd_anaphora,
         "wordplay": _cmd_wordplay,
+        "diagnose": _cmd_diagnose,
         "explain": _cmd_explain,
         "buckwalter": _cmd_buckwalter,
         "lemmatize": _cmd_lemmatize,

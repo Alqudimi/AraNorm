@@ -1,6 +1,6 @@
 # AraNorm CLI Reference
 
-**Version 1.26.0** · Arabic text normalization & analysis toolkit
+**Version 1.27.0** · Arabic text normalization & analysis toolkit
 
 The `aranorm` command-line interface exposes the complete AraNorm pipeline —
 normalization, stop-word handling, and more than 40 Arabic text analyzers — to
@@ -1553,7 +1553,7 @@ saving.
 ```console
 $ aranorm snapshot save -o snap.json --preset deep
 Saved pipeline snapshot to snap.json
-AraNorm version: 1.26.0
+AraNorm version: 1.27.0
 Preset: deep
 ```
 
@@ -1575,7 +1575,7 @@ aranorm snapshot restore -i INPUT [--json]
 ```console
 $ aranorm snapshot restore -i snap.json
 Snapshot     : snap.json
-AraNorm      : 1.26.0
+AraNorm      : 1.27.0
 Preset       : deep
 Schema       : 1
 ```
@@ -1869,7 +1869,7 @@ stop-word list. JSON mode returns `{"version": …, "stop_words": {…}}`.
 
 ```console
 $ aranorm info
-AraNorm v1.26.0
+AraNorm v1.27.0
 
 Stop-words registry:
   arabizi             :    22
@@ -1886,12 +1886,12 @@ Print the package version.
 aranorm version [--json]
 ```
 
-**Output.** Human mode prints `aranorm 1.26.0`. JSON mode prints a compact,
+**Output.** Human mode prints `aranorm 1.27.0`. JSON mode prints a compact,
 sorted object:
 
 ```console
 $ aranorm version --json
-{"package": "aranorm", "schema_version": "1", "version": "1.26.0"}
+{"package": "aranorm", "schema_version": "1", "version": "1.27.0"}
 ```
 
 ### `capabilities`
@@ -1915,7 +1915,7 @@ the Buckwalter scheme size), `exceptions`, and `ai`
 
 ```console
 $ aranorm capabilities
-AraNorm 1.26.0 — capability manifest (schema 1.0)
+AraNorm 1.27.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
 Counts : 130 public exports, 53 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 

@@ -71,6 +71,7 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "contrast": "Detect Arabic antonym pairs (تضاد / طباق)",
     "corpus": "Corpus-level stop-word & keyword analysis",
     "dates": "Extract Arabic calendar dates (Hijri + Gregorian) and convert to ISO",
+    "diagnose": "Diagnose Arabic text: flag issues and recommend a normalization call",
     "describe": "Show versioned pipeline metadata",
     "detect": "Detect script / language of text",
     "dialect": "Identify dialect of Arabic text",

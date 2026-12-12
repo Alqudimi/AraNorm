@@ -82,7 +82,7 @@ Real output:
 
 ```console
 $ aranorm version
-aranorm 1.26.0
+aranorm 1.27.0
 ```
 
 A successful first run means: the package resolved, the console script is on PATH, and the pipeline imports cleanly. If the `aranorm` command is not found, use the module entry point instead — `python -m aranorm.cli version` — and re-check that the install location is on your PATH. If you hit a failure here, jump straight to [Troubleshooting](#9-troubleshooting).

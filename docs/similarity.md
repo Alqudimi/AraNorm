@@ -1,6 +1,6 @@
 # One-call comparison — `similarity()`, `compare_texts()`, `most_similar()`, `deduplicate()`
 
-**AraNorm v1.26.0** · `similarity()` · `compare_texts()` · `most_similar()` · `deduplicate()` · CLI `aranorm compare` / `aranorm similar`
+**AraNorm v1.27.0** · `similarity()` · `compare_texts()` · `most_similar()` · `deduplicate()` · CLI `aranorm compare` / `aranorm similar`
 
 The second most common operation in Arabic text processing is another
 simple question: *"how similar are these two texts?"* — followed closely

@@ -9,6 +9,85 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.27.0] — 2026-12-12
+
+The first question every user — and every AI assistant — asks before
+processing Arabic text finally gets a one-call answer. **One new public
+surface — `diagnose(text)` in the new `aranorm.diagnose` module —
+inspects raw text, flags 20 kinds of issues as `Finding` records, and
+returns a ready-to-paste `normalize(text, preset=..., **overrides)`
+call that is *verified against the real engine on every call***,
+completing the one-call lifecycle: diagnose (what should I do?) →
+normalize (do it) → explain (what happened?) → compare (did meaning
+shift?).
+
+### Added
+- **`diagnose(text)`** (new `aranorm.diagnose` module): returns a
+  frozen `DiagnoseResult` — `findings`, `has_arabic`, `is_clean`,
+  `recommended_preset`, `recommended_overrides`, `recommendation`
+  (a paste-ready `normalize(...)` string), `recommendation_verified`,
+  plus `to_dict()` / `to_json()`. Raises `InvalidTextError` for
+  non-`str` input; empty strings are valid and diagnose to a single
+  informational `empty` finding. Detection is pure (pattern/charset
+  scans imported from the same `aranorm.utils.patterns` and
+  `aranorm.utils.constants` the processors use — the diagnosis can
+  never drift from what the engine fixes); the recommendation is then
+  executed once against the real engine and escalated to
+  `preset="deep"` when standard-level fixes alone would leave new
+  artifacts (adjacent alef variants folding into letter runs), so
+  `diagnose(normalize(text, **rec)).is_clean == recommendation_verified`
+  holds for every text in the locked test battery.
+- **20 finding kinds.** Fixable (17): `diacritics`, `tatweel`,
+  `alef_variants`, `hamza_carriers`, `alef_maqsura`,
+  `non_ascii_digits`, `presentation_forms`, `repeated_chars`,
+  `repeated_punctuation`, `urls`, `emails`, `html`, `mentions`,
+  `hashtags`, `emojis`, `arabizi`, `extra_whitespace`.
+  Informational (3): `taa_marbuta` (kept by the standard preset — the
+  finding names `normalize_taa_marbuta=True` for search-style
+  folding), `latin_only`, `empty`. Each `Finding` is a frozen dataclass
+  with `kind`, `fixable`, `count`, `example` (first occurrence with ±10
+  chars of context, deterministic), `detail` (human sentence with any
+  caveat) and `remedy` (the exact flag or preset).
+- **Honest interaction rules.** Tatweel runs do not trigger
+  `repeated_chars` (TatweelProcessor removes the whole run first);
+  Latin tokens inside URLs/emails/mentions/hashtags/HTML are owned by
+  those findings, not `arabizi`.
+- **The documented Arabizi exception.** The transliteration map covers
+  a→ا … 7→ح but not `o u g p c v q x z`; tokens with those letters keep
+  them after `handle_arabizi=True`, so for such texts
+  `recommendation_verified` is honestly `False` and the `arabizi`
+  finding's `detail` warns *before* the call is made — and Latin digits
+  2-9 map to Arabic letters, so digit-bearing text must be reviewed
+  first.
+- **`aranorm diagnose` CLI command** (54 total): positional text +
+  `--file/-f` + `--json`, following the house conventions (file not
+  found → stderr + exit 1; stdin fallback). Human output lists every
+  finding with example/remedy and the recommendation line; JSON output
+  is the full `DiagnoseResult.to_dict()`.
+- **3 new top-level exports** (133 named public exports, 140 with
+  sub-modules): `diagnose`, `DiagnoseResult`, `Finding`. The capability
+  manifest picks the surface up automatically (public_exports 133,
+  cli_commands 54).
+- **62 new tests** (`tests/test_diagnose_surface.py`): real executed
+  outputs locked in, the per-call verified-contract battery (16 texts
+  spanning every fixable kind, empty/whitespace, Latin-only, the
+  kitchen-sink social post), the deep-escalation case, the Arabizi
+  partial-transliteration honesty case, serialization determinism and
+  the full CLI matrix. Suite now 2,812 tests, all passing.
+- **Bilingual guide**: `docs/diagnose.md` (English) and
+  `docs/ar/diagnose.md` (Arabic, full mirror) — the contract, the 20
+  kinds with remedy tables, the Arabizi exception, CLI walkthrough,
+  agent router recipe and FAQ. llms.txt updated; llms-full.txt
+  regenerated.
+
+### Notes
+- Python 3.9 compatibility preserved (no new stdlib APIs; the module
+  uses `re`, `json`, `unicodedata` and `dataclasses` only).
+- Performance: detection ≈ sub-millisecond; one verification pipeline
+  run ≈ 0.5 ms (measured mean 0.539 ms per diagnose call, 50 runs).
+- Historical provenance phrases in docs ("since 1.26.0", "executed
+  against (1.26.0)") intentionally unchanged.
+
 ## [1.26.0] — 2026-12-12
 
 The second most common operation gets its most obvious API. **One new

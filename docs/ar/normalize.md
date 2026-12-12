@@ -1,6 +1,6 @@
 # التطبيع من نداء واحد — ‏`normalize()` و`normalize_detailed()`
 
-**AraNorm الإصدار 1.26.0** · `normalize()` · `normalize_detailed()` · سطر الأوامر `aranorm normalize`
+**AraNorm الإصدار 1.27.0** · `normalize()` · `normalize_detailed()` · سطر الأوامر `aranorm normalize`
 
 أكثر عمليات معالجة النص العربي شيوعاً هي أبسط سؤال: *"نظّف هذا النص بنداء واحد"*. حتى الإصدار 1.26.0 كانت الإجابة تتطلب ثلاث خطوات — بناء `PipelineConfig`، ثم بناء `ArabicNormalizationPipeline`، ثم نداء `.process()` وانتزاع `normalized_text`. واجهة النداء الواحد تختصر ذلك إلى نداء دالة واحد مع تفويض كامل لنفس المحرك، فتظل كل ضمانات واجهة الـ pipeline قائمة.
 

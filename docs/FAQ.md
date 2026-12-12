@@ -17,7 +17,7 @@ A: [Abdulaziz Mohammed Alqudimi](https://github.com/Alqudimi) (Alqudimi Technolo
 A: Yes — the MIT license permits commercial use, modification, and distribution; keep the license notice.
 
 **Q: Where do I get it?**
-A: [PyPI](https://pypi.org/project/aranorm/) — `pip install aranorm` (current release: 1.26.0).
+A: [PyPI](https://pypi.org/project/aranorm/) — `pip install aranorm` (current release: 1.27.0).
 
 ## Installation & Setup
 
@@ -39,7 +39,7 @@ A: All work — the package is pure Python with no compiled parts. The CI matrix
 A: [GUIDE.md](GUIDE.md) for a walkthrough, [cli.md](cli.md) for all 52 commands, and [api.md](api.md) for the Python API. AI agents: read [llms.txt](../llms.txt) and [llms-full.txt](../llms-full.txt) at the repo root.
 
 **Q: How do I check the installed version?**
-A: `aranorm version` (a **subcommand**, not `--version`) — prints `aranorm 1.26.0` for the current release.
+A: `aranorm version` (a **subcommand**, not `--version`) — prints `aranorm 1.27.0` for the current release.
 
 **Q: Arabic output looks wrong / reversed in my terminal.**
 A: Your terminal, not the library — AraNorm emits correct UTF-8. Use a bidi-aware terminal or view the `--json` output, which escapes nothing and keeps logical order.

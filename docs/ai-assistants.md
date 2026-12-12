@@ -235,7 +235,7 @@ An agent that has never seen AraNorm can learn the whole toolkit in one call: `a
 import aranorm, json
 
 manifest = aranorm.capabilities()
-manifest.library["version"]            # '1.26.0'
+manifest.library["version"]            # '1.27.0'
 manifest.counts["cli_commands"]        # 52
 manifest.counts["one_shot_analysis_functions"]   # 33
 [e.name for e in manifest.one_shot_analysis[:3]]

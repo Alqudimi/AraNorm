@@ -234,6 +234,11 @@ from aranorm.similarity import (
     most_similar,
     similarity,
 )
+from aranorm.diagnose import (
+    DiagnoseResult,
+    Finding,
+    diagnose,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -252,7 +257,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.26.0"
+__version__ = "1.27.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -399,6 +404,10 @@ __all__ = [
     "SimilarityMatch",
     "DuplicateRecord",
     "DeduplicationResult",
+    # One-call diagnosis (since 1.27.0)
+    "diagnose",
+    "DiagnoseResult",
+    "Finding",
     # Version
     "__version__",
 ]

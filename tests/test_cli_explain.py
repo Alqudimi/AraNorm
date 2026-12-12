@@ -21,7 +21,7 @@ def test_explain_is_registered_as_a_top_level_command() -> None:
     parser = _build_parser()
     choices = parser._subparsers._group_actions[0].choices  # noqa: SLF001
     assert "explain" in choices
-    assert len(choices) == 53
+    assert len(choices) == 54
 
 
 def test_human_output_shows_the_trace(capsys) -> None:

@@ -1,6 +1,6 @@
 # التحويل الصوتي Buckwalter — عربي ↔ ASCII
 
-**أرَنورم v1.26.0** · `to_buckwalter()` · `from_buckwalter()` · سطر الأوامر `aranorm buckwalter`
+**أرَنورم v1.27.0** · `to_buckwalter()` · `from_buckwalter()` · سطر الأوامر `aranorm buckwalter`
 
 تحويل Buckwalter الصوتي هو المعيار العالمي الفعلي للقياس واحداً لواحد بين محارف
 الكتابة العربية وحروف ASCII القابلة للطباعة (مخطط Tim Buckwalter، المستخدم في

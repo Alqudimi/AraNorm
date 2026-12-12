@@ -1,6 +1,6 @@
 # One-call normalization — `normalize()` and `normalize_detailed()`
 
-**AraNorm v1.26.0** · `normalize()` · `normalize_detailed()` · CLI `aranorm normalize`
+**AraNorm v1.27.0** · `normalize()` · `normalize_detailed()` · CLI `aranorm normalize`
 
 The most common operation in Arabic text processing is also the simplest
 question: *"make this text clean, in one call"*. Until 1.26.0 the answer

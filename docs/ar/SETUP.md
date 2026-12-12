@@ -15,7 +15,7 @@
 
 ```bash
 pip install aranorm
-aranorm version          # ← aranorm 1.26.0
+aranorm version          # ← aranorm 1.27.0
 ```
 
 ## تهيئة التطوير (المساهمون)
@@ -70,7 +70,7 @@ export HTTPS_PROXY=http://proxy:port
 ## التحقق
 
 ```bash
-aranorm version       # ← aranorm 1.26.0
+aranorm version       # ← aranorm 1.27.0
 echo "أَهلاً بكم" | aranorm normalize --preset standard    # ← اهلا بكم
 ```
 
