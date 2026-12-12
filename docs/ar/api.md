@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [API Reference](../api.md)
 
-الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.24.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
+الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.28.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
 
 جذور الاستيراد:
 
@@ -99,6 +99,13 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `SimilarityMatch` | فئة بيانات | [المقارنة من نداء واحد](#المقارنة-من-نداء-واحد) |
 | `DuplicateRecord` | فئة بيانات | [المقارنة من نداء واحد](#المقارنة-من-نداء-واحد) |
 | `DeduplicationResult` | فئة بيانات | [المقارنة من نداء واحد](#المقارنة-من-نداء-واحد) |
+| `diagnose` | دالة | [التشخيص من نداء واحد](#التشخيص-من-نداء-واحد) |
+| `DiagnoseResult` | فئة بيانات مجمّدة | [التشخيص من نداء واحد](#التشخيص-من-نداء-واحد) |
+| `Finding` | فئة بيانات مجمّدة | [التشخيص من نداء واحد](#التشخيص-من-نداء-واحد) |
+| `extract` | دالة | [الاستخراج من نداء واحد](#الاستخراج-من-نداء-واحد) |
+| `ExtractResult` | فئة بيانات مجمّدة | [الاستخراج من نداء واحد](#الاستخراج-من-نداء-واحد) |
+| `ExtractedEntity` | فئة بيانات مجمّدة | [الاستخراج من نداء واحد](#الاستخراج-من-نداء-واحد) |
+| `EXTRACT_KINDS` | ثابت | [الاستخراج من نداء واحد](#الاستخراج-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -163,22 +170,24 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 1. [خط المعالجة (Pipeline)](#خط-المعالجة-pipeline)
 2. [التطبيع من نداء واحد](#التطبيع-من-نداء-واحد)
 3. [المقارنة من نداء واحد](#المقارنة-من-نداء-واحد)
-4. [PipelineConfig](#pipelineconfig)
-5. [StopWordsConfig](#stopwordsconfig)
-6. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-7. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-8. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-9. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-10. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-11. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-12. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-13. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-14. [الثوابت العامة](#الثوابت-العامة)
-15. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-16. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-17. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-18. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-19. [النماذج (Models)](#النماذج-models)
+4. [التشخيص من نداء واحد](#التشخيص-من-نداء-واحد)
+5. [الاستخراج من نداء واحد](#الاستخراج-من-نداء-واحد)
+6. [PipelineConfig](#pipelineconfig)
+7. [StopWordsConfig](#stopwordsconfig)
+8. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+9. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+10. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+11. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+12. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+13. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+14. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+15. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+16. [الثوابت العامة](#الثوابت-العامة)
+17. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+18. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+19. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+20. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+21. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -333,6 +342,79 @@ different
 | `aranorm.similarity.*` | وحدة | الوحدة الحاملة `aranorm.similarity` تتقاسم مقارنة واحدة تُبنى بكسول بين الدوال الأربع (≈ 0.11 ms لكل نداء بعد الأول، مقابل ≈ 8 ms لبناء مقارنة جديدة) |
 
 الدليل الكامل: [similarity.md](similarity.md).
+
+---
+
+## التشخيص من نداء واحد
+
+منذ 1.27.0 السؤال الأول — "ما الخلل في هذا النص وماذا يجب أن أشغّل عليه؟" — نداء واحد. ‏`diagnose(text)` تعلّم 20 نوعاً من المشاكل كسجلات `Finding` وتعيد نداء `normalize(...)` جاهزاً للّصق يُنفَّذ على المحرك الحقيقي في كل استدعاء ويُبلَّغ عنه كمُتحقَّق منه (`recommendation_verified`).
+
+```python
+from aranorm import diagnose
+
+result = diagnose("أهـــلاً شلونك حبيبي؟ 😊")
+print(result.is_clean)
+print(result.recommendation)
+print(result.recommendation_verified)
+print([f.kind for f in result.findings])
+```
+
+المخرج المنفَّذ:
+
+```text
+False
+normalize(text, preset="standard", clean_emojis=True)
+True
+['diacritics', 'tatweel', 'alef_variants', 'emojis']
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `diagnose(text)` | دالة | تعيد `DiagnoseResult` مجمّداً: `findings` (20 نوعاً — 17 قابلة للإصلاح + 3 استشارية)، `has_arabic`، `is_clean`، `recommended_preset`، `recommended_overrides`، `recommendation`، `recommendation_verified`؛ مع `to_dict()` / `to_json()`. ترفع `InvalidTextError` لدخل غير `str`؛ والنص الفارغ يُشخَّص باكتشاف `empty` استشاري واحد. عقد `diagnose(normalize(text, **rec)).is_clean == recommendation_verified` صادق لكل نص ما عدا استثناء العربيزي الموثّق (الرموز خارج جدول الترحيل تحفظ تلك الحروف) |
+| `Finding` | فئة بيانات مجمّدة | ‏`kind`، `fixable`، `count`، `example` (أول وقوع مع ±10 محارف من السياق، حتمي)، `detail`، `remedy` (العَلَم أو الـ preset بالضبط) |
+| `DiagnoseResult` | فئة بيانات مجمّدة | تجمّع الاكتشافات مع التوصية المُتحقَّقة؛ مع `to_dict()` / `to_json()` |
+| `aranorm.diagnose.*` | وحدة | الوحدة الحاملة — الكشف يستورد كائنات `aranorm.utils.patterns` / `aranorm.utils.constants` نفسها التي تستخدمها المعالجات، فلا يمكن للتشخيص أن ينحرف عمّا يصلحه المحرك |
+
+الدليل الكامل: [diagnose.md](diagnose.md).
+
+---
+
+## الاستخراج من نداء واحد
+
+منذ 1.28.0 عكس التنظيف هو أيضاً نداء واحد: ‏`extract(text, *kinds)` تسحب الروابط والإيميلات وHTML والإشارات والوسوم والإيموجي ورموز العربيزي وسلاسل الأرقام من النص العربي كسجلات مهيكلة — بالأنماط نفسها التي تستخدمها المعالجات (و`diagnose`)، فلا يمكن للاستخراج أن ينحرف عمّا يزيله المحرك. الكيانات متمايزة بالبناء: كل محرف يُطالب به نوع واحد على الأكثر.
+
+```python
+from aranorm import extract
+
+result = extract("راسلني على info@site.com أو زر https://site.com #تقنية")
+print(result.count, result.kinds_found)
+for e in result.entities:
+    print(e.kind, e.value, e.start, e.end)
+
+print(extract("السعر ٥٦ ريالاً")["numbers"][0].ascii_value)
+print(extract("تواصل @admin يا 7abibi").filter("arabizi")[0].value)
+```
+
+المخرج المنفَّذ:
+
+```text
+3 ('urls', 'emails', 'hashtags')
+emails info@site.com 11 24
+urls https://site.com 31 47
+hashtags #تقنية 48 54
+56
+7abibi
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `extract(text, *kinds)` | دالة | تعيد `ExtractResult` مجمّداً. تُصفّي `*kinds` إلى أي من الأنواع الثمانية؛ والأسماء المكررة تُجدَّد؛ والأنواع الثمانية كلها تعادل النداء الافتراضي. ترفع `InvalidTextError` لدخل غير `str` و`ConfigurationError` (بسرد الأنواع الصالحة) عند نوع مجهول. النص الفارغ صالح ويعطي نتيجة فارغة. التكلفة النموذجية أقل من 1 ms، كشف نقي حتمي |
+| `ExtractResult` | فئة بيانات مجمّدة | ‏`text`، `entities` (مرتّبة بـ`start`، والتعادل بـ`end` ثم `kind`)؛ ‏`count`، `is_empty`، `kinds_found`، `filter(kind)`، `by_kind()`؛ ‏`result[i]` تفهرس الكيانات، و`result["emails"]` تصفي حسب النوع، والتكرار يعطي الكيانات، و`len(result)` العدد، و`"emails" in result` فحص نوع؛ مع `to_dict()` / `to_json()` |
+| `ExtractedEntity` | فئة بيانات مجمّدة | ‏`kind`، `value` (الوسوم تتضمن `#` والإشارات `@`)، `start`، `end` (‏`text[start:end] == value` دائماً)، `context` (±10 محارف)، مع `ascii_value` (طيّ الأرقام الهندية-العربية/الفارسية إلى ASCII) و`to_dict()` |
+| `EXTRACT_KINDS` | ثابت | ‏`('urls', 'emails', 'html', 'mentions', 'hashtags', 'emojis', 'arabizi', 'numbers')` — الصف الثابت للأنواع بترتيب أولوية الكشف |
+| `aranorm.extract.*` | وحدة | الوحدة الحاملة — الأنماط مستوردة من `aranorm.utils.patterns` و`EmojiProcessor._is_emoji`، الكائنات نفسها التي تستخدمها المعالجات و`diagnose()`. الملكية: الأنواع البنيوية تطالب بنطاقاتها، ثم الإيموجي، ثم العربيزي (لاتيني داخل نص عربي — والرمز يحفظ أرقامه، ‏`7abibi` كيان واحد)، ثم سلاسل الأرقام |
+
+الدليل الكامل: [extract.md](extract.md).
 
 ---
 

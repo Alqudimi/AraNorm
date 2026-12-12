@@ -42,7 +42,7 @@ intended for piping into `jq`, logs, or downstream tools.
    - [Text statistics & structure](#text-statistics--structure) — `analyze`, `readability`, `detect`, `tokenize`
    - [Language identification & similarity](#language-identification--similarity) — `dialect`, `compare`, `similar`, `diff`
    - [Sentiment & emotions](#sentiment--emotions) — `sentiment`, `emotions`
-   - [Content extraction](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`, `dates`
+   - [Content extraction](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`, `dates`, `extract`
    - [Linguistic analysis](#linguistic-analysis) — `pronouns`, `idioms`, `roots`, `complexity`
    - [Rhetoric, style & discourse](#rhetoric-style--discourse) — `rhythm`, `figurate`, `contrast`, `rquestions`, `anaphora`, `wordplay`, `quotation`, `loans`, `fillers`, `coherence`, `style`, `freqprofile`, `textprofile`
    - [Quality & spelling](#quality--spelling) — `quality`, `spelling`
@@ -751,6 +751,57 @@ as the year (`2026-12-09`), otherwise day-first is assumed (`05/01/2027`)
 and flagged in the note. Ambiguous all-small triplets (`15/3/26`) get a
 day-first + two-digit-year note. See [Dates guide](dates.md) for the full
 analyzer API, conversion windows, and edge-case behaviour.
+
+#### `extract`
+
+Structured entity extraction — the opposite of cleaning: pull URLs,
+emails, HTML, mentions, hashtags, emojis, Arabizi tokens and digit runs
+out of Arabic text as records with exact offsets. Same patterns as the
+processors and `diagnose()`, so what is extracted is what the engine
+would remove (since 1.28.0).
+
+```text
+aranorm extract [text?] [-f FILE] [-k KINDS] [--json]
+```
+
+**Input.** Positional text → `--file` (**full content**) → stdin.
+
+**Output.** Human mode prints the entity count grouped by kind, each
+entity as `'value' @ [start:end]` plus its context snippet. JSON mode
+returns the full `ExtractResult.to_dict()` structure (`text`, `count`,
+`kinds_found`, `entities[]`). Kinds: `urls`, `emails`, `html`,
+`mentions`, `hashtags`, `emojis`, `arabizi`, `numbers`; an unknown
+`--kinds` name is rejected with the API's `ConfigurationError` message.
+
+```console
+$ aranorm extract "راسلني على info@site.com أو زر https://site.com #تقنية"
+Entities : 3
+  urls:
+    'https://site.com' @ [31:47]
+      context: 'com أو زر https://site.com #تقنية'
+  emails:
+    'info@site.com' @ [11:24]
+      context: 'اسلني على info@site.com أو زر htt'
+  hashtags:
+    '#تقنية' @ [48:54]
+      context: '/site.com #تقنية'
+```
+
+```console
+$ aranorm extract "السعر ٥٦ ريالاً والوزن ٧٥ كغم" -k numbers
+Entities : 2
+  numbers:
+    '٥٦' @ [6:8]
+      context: 'السعر ٥٦ ريالاً وا'
+    '٧٥' @ [23:25]
+      context: 'اً والوزن ٧٥ كغم'
+```
+
+Entities are disjoint by construction — the digits inside
+`http://a.io/2026` belong to the URL, and `7abibi` is one Arabizi
+entity, not a number plus a word. See the
+[One-call extraction guide](extract.md) for the API record types,
+ownership rules and FAQ.
 
 ### Linguistic analysis
 

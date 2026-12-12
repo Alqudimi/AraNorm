@@ -1,6 +1,6 @@
 # API Reference — المرجع البرمجي
 
-The complete public API surface of AraNorm 1.24.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
+The complete public API surface of AraNorm 1.28.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
 
 Import roots:
 
@@ -97,6 +97,13 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `SimilarityMatch` | dataclass | [One-call comparison](#one-call-comparison) |
 | `DuplicateRecord` | dataclass | [One-call comparison](#one-call-comparison) |
 | `DeduplicationResult` | dataclass | [One-call comparison](#one-call-comparison) |
+| `diagnose` | function | [One-call diagnosis](#one-call-diagnosis) |
+| `DiagnoseResult` | frozen dataclass | [One-call diagnosis](#one-call-diagnosis) |
+| `Finding` | frozen dataclass | [One-call diagnosis](#one-call-diagnosis) |
+| `extract` | function | [One-call extraction](#one-call-extraction) |
+| `ExtractResult` | frozen dataclass | [One-call extraction](#one-call-extraction) |
+| `ExtractedEntity` | frozen dataclass | [One-call extraction](#one-call-extraction) |
+| `EXTRACT_KINDS` | constant | [One-call extraction](#one-call-extraction) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -161,22 +168,24 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 1. [Pipeline](#pipeline)
 2. [One-call normalization](#one-call-normalization)
 3. [One-call comparison](#one-call-comparison)
-4. [PipelineConfig](#pipelineconfig)
-5. [StopWordsConfig](#stopwordsconfig)
-6. [Batch contracts](#batch-contracts)
-7. [Analysis entry points](#analysis-entry-points)
-8. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-9. [Runtime & specs](#runtime--specs)
-10. [Capability manifest](#capability-manifest)
-11. [Explain surface](#explain-surface)
-12. [Buckwalter transliteration](#buckwalter-transliteration)
-13. [Metrics & registry](#metrics--registry)
-14. [Public constants](#public-constants)
-15. [Streaming](#streaming)
-16. [Utils](#utils)
-17. [Lemmatization & stemming](#lemmatization--stemming)
-18. [Exceptions](#exceptions-1)
-19. [Models](#models-1)
+4. [One-call diagnosis](#one-call-diagnosis)
+5. [One-call extraction](#one-call-extraction)
+6. [PipelineConfig](#pipelineconfig)
+7. [StopWordsConfig](#stopwordsconfig)
+8. [Batch contracts](#batch-contracts)
+9. [Analysis entry points](#analysis-entry-points)
+10. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+11. [Runtime & specs](#runtime--specs)
+12. [Capability manifest](#capability-manifest)
+13. [Explain surface](#explain-surface)
+14. [Buckwalter transliteration](#buckwalter-transliteration)
+15. [Metrics & registry](#metrics--registry)
+16. [Public constants](#public-constants)
+17. [Streaming](#streaming)
+18. [Utils](#utils)
+19. [Lemmatization & stemming](#lemmatization--stemming)
+20. [Exceptions](#exceptions-1)
+21. [Models](#models-1)
 
 ---
 
@@ -339,6 +348,88 @@ different
 | `aranorm.similarity.*` | module | The backing module `aranorm.similarity` shares one lazily built comparator across all four functions (≈ 0.11 ms per call after the first, vs ≈ 8 ms to construct a fresh comparator) |
 
 Full guide: [similarity.md](similarity.md).
+
+---
+
+## One-call diagnosis
+
+Since 1.27.0 the first question — "what is wrong with this text and
+what should I run on it?" — is one call. `diagnose(text)` flags 20
+kinds of issues as `Finding` records and returns a ready-to-paste
+`normalize(...)` call that is executed against the real engine on
+every invocation and reported as verified (`recommendation_verified`).
+
+```python
+from aranorm import diagnose
+
+result = diagnose("أهـــلاً شلونك حبيبي؟ 😊")
+print(result.is_clean)
+print(result.recommendation)
+print(result.recommendation_verified)
+print([f.kind for f in result.findings])
+```
+
+Executed output:
+
+```text
+False
+normalize(text, preset="standard", clean_emojis=True)
+True
+['diacritics', 'tatweel', 'alef_variants', 'emojis']
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `diagnose(text)` | function | Returns a frozen `DiagnoseResult`: `findings` (20 kinds — 17 fixable + 3 informational), `has_arabic`, `is_clean`, `recommended_preset`, `recommended_overrides`, `recommendation`, `recommendation_verified`; `to_dict()` / `to_json()`. Raises `InvalidTextError` on non-`str` input; empty text diagnoses to a single informational `empty` finding. The contract `diagnose(normalize(text, **rec)).is_clean == recommendation_verified` holds for every text except the documented Arabizi exception (letters outside the transliteration map keep those letters) |
+| `Finding` | frozen dataclass | `kind`, `fixable`, `count`, `example` (first occurrence with ±10 chars of context, deterministic), `detail`, `remedy` (the exact flag or preset) |
+| `DiagnoseResult` | frozen dataclass | Aggregates the findings plus the verified recommendation; `to_dict()` / `to_json()` |
+| `aranorm.diagnose.*` | module | The backing module — detection imports the exact `aranorm.utils.patterns` / `aranorm.utils.constants` objects the processors use, so the diagnosis cannot drift from what the engine fixes |
+
+Full guide: [diagnose.md](diagnose.md).
+
+---
+
+## One-call extraction
+
+Since 1.28.0 the opposite of cleaning is also one call: `extract(text,
+*kinds)` pulls URLs, emails, HTML, mentions, hashtags, emojis, Arabizi
+tokens and digit runs out of Arabic text as structured records — using
+the exact patterns the processors (and `diagnose`) use, so extraction
+can never drift from what the engine removes. Entities are disjoint by
+construction: every character is claimed by at most one kind.
+
+```python
+from aranorm import extract
+
+result = extract("راسلني على info@site.com أو زر https://site.com #تقنية")
+print(result.count, result.kinds_found)
+for e in result.entities:
+    print(e.kind, e.value, e.start, e.end)
+
+print(extract("السعر ٥٦ ريالاً")["numbers"][0].ascii_value)
+print(extract("تواصل @admin يا 7abibi").filter("arabizi")[0].value)
+```
+
+Executed output:
+
+```text
+3 ('urls', 'emails', 'hashtags')
+emails info@site.com 11 24
+urls https://site.com 31 47
+hashtags #تقنية 48 54
+56
+7abibi
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `extract(text, *kinds)` | function | Returns a frozen `ExtractResult`. `*kinds` filters to any of the 8 kinds; duplicated names are deduplicated; all-eight equals the default call. Raises `InvalidTextError` on non-`str` input and `ConfigurationError` (listing valid kinds) on an unknown kind. Empty text is valid and yields an empty result. Typical cost < 1 ms, pure deterministic detection |
+| `ExtractResult` | frozen dataclass | `text`, `entities` (sorted by `start`, ties by `end` then `kind`); `count`, `is_empty`, `kinds_found`, `filter(kind)`, `by_kind()`; `result[i]` indexes entities, `result["emails"]` filters by kind, iteration yields entities, `len(result)` the count, `"emails" in result` a kind check; `to_dict()` / `to_json()` |
+| `ExtractedEntity` | frozen dataclass | `kind`, `value` (hashtags include `#`, mentions `@`), `start`, `end` (`text[start:end] == value` always), `context` (±10 chars), plus `ascii_value` (Arabic-Indic/Persian digits folded to ASCII) and `to_dict()` |
+| `EXTRACT_KINDS` | constant | `('urls', 'emails', 'html', 'mentions', 'hashtags', 'emojis', 'arabizi', 'numbers')` — the stable kind tuple in detection-priority order |
+| `aranorm.extract.*` | module | The backing module — patterns imported from `aranorm.utils.patterns` and `EmojiProcessor._is_emoji`, the same objects the processors and `diagnose()` use. Ownership: structural kinds claim their spans, then emojis, then Arabizi (Latin inside Arabic text — a token keeps its own digits, `7abibi` is one entity), then digit runs |
+
+Full guide: [extract.md](extract.md).
 
 ---
 

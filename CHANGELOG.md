@@ -9,6 +9,80 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.28.0] — 2026-12-13
+
+The opposite of cleaning is now one call too. **One new public
+surface — `extract(text, *kinds)` in the new `aranorm.extract` module
+plus the `aranorm extract` CLI command — pulls URLs, emails, HTML,
+mentions, hashtags, emojis, Arabizi tokens and digit runs out of
+Arabic text as structured, offset-addressable records**, using the
+exact patterns the processors and `diagnose()` use, so what extraction
+finds is by construction what the engine would remove. Extraction
+completes the one-call lifecycle: diagnose (what is wrong?) → extract
+(what is inside?) → normalize (do it) → explain (what happened?) →
+compare (did meaning shift?).
+
+### Added
+- **`extract(text, *kinds)`** (new `aranorm.extract` module): returns
+  a frozen `ExtractResult` — `text`, `entities` (sorted by `start`,
+  ties by `end` then `kind`), plus `count`, `is_empty`, `kinds_found`,
+  `filter(kind)`, `by_kind()`, integer indexing (`result[0]`),
+  kind-name sugar (`result["emails"]`), entity iteration
+  (`for e in result`, `len(result)`), kind membership
+  (`"emails" in result`) and `to_dict()` / `to_json()`. Raises
+  `InvalidTextError` for non-`str` input and `ConfigurationError`
+  (listing the valid kinds) for an unknown kind; empty text is valid
+  and yields an empty result. Typical cost: sub-millisecond, pure
+  detection — no pipeline construction, fully deterministic.
+- **8 entity kinds** (`EXTRACT_KINDS` = `urls`, `emails`, `html`,
+  `mentions`, `hashtags`, `emojis`, `arabizi`, `numbers`), each a
+  frozen `ExtractedEntity` with `kind`, `value` (hashtags include the
+  leading `#`, mentions the `@`), `start` / `end`
+  (`text[start:end] == value` always holds), `context` (deterministic
+  ±10-character snippet) and `ascii_value` (Arabic-Indic/Persian
+  digits folded to ASCII).
+- **Disjoint-by-construction ownership rules.** Detection runs in
+  four priority tiers — the five structural kinds claim their pattern
+  spans, emojis claim emoji code points outside those spans, Arabizi
+  claims Latin tokens inside Arabic text outside all claimed spans
+  (a token keeps its own digits: `7abibi` is one Arabizi entity, not
+  a number plus a word), and numbers claim standalone digit runs
+  (ASCII, Arabic-Indic or Persian). Every character is claimed by at
+  most one kind, so counts and offset math are always exact.
+- **Zero drift from the engine.** Patterns are imported from
+  `aranorm.utils.patterns` (`URL_PATTERN`, `EMAIL_PATTERN`,
+  `HTML_PATTERN`, `MENTION_PATTERN`, `HASHTAG_PATTERN`,
+  `ARABIZI_WORD_PATTERN`) and the emoji classifier from
+  `EmojiProcessor` itself — the same objects the processors and
+  `diagnose()` use.
+- **CLI `aranorm extract`** — positional text / `--file` / `-f` /
+  stdin, `--kinds` / `-k` comma-separated filter (unknown names are
+  rejected with the API's `ConfigurationError` message), `--json`
+  machine-readable output; file not found → stderr + exit 1.
+- **Capability manifest**: a new `extraction` section (kinds +
+  function) and the new `extract` CLI entry; the manifest's
+  drift-prevention tests are updated (55 CLI commands).
+- **Top-level exports**: `extract`, `ExtractResult`,
+  `ExtractedEntity`, `EXTRACT_KINDS` (137 named public exports).
+- **Bilingual guide**: [docs/extract.md](docs/extract.md) +
+  [docs/ar/extract.md](docs/ar/extract.md) with execution-verified
+  examples; API reference sections (EN + AR) for the extraction
+  surface — and the previously missing diagnosis section of the API
+  reference is restored in both languages; CLI reference sections
+  (EN + AR); README quick-start block, feature bullets, AI/agent
+  section and FAQ updated.
+
+### Fixed
+- `ExtractResult` iteration: `__getitem__` intercepted Python's
+  fallback iteration protocol, so `for e in result` raised
+  `ConfigurationError` ("unknown extraction kind: 0"). The result now
+  defines `__iter__` / `__len__` explicitly and `__getitem__` accepts
+  both entity indices and kind names deterministically.
+- Three stale drift-prevention pins from the interrupted cycle
+  (`test_cli_explain` 54 → 55 commands; `test_capabilities` human +
+  JSON 54 → 55; `test_analysis_exports` export-count audit extended
+  with the 1.28.0 quartet 132 → 136 named, 140 → 144 with submodules).
+
 ## [1.27.0] — 2026-12-12
 
 The first question every user — and every AI assistant — asks before

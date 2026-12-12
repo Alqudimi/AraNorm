@@ -32,6 +32,7 @@ import inspect
 from typing import Any, Dict, Tuple
 
 from aranorm.transliteration import ARABIC_TO_BUCKWALTER
+from aranorm.extract import EXTRACT_KINDS
 
 MANIFEST_SCHEMA_VERSION = "1.0"
 
@@ -45,7 +46,7 @@ _FAQ_URL = _GITHUB_URL + "/blob/main/docs/FAQ.md"
 
 _LIBRARY_SUMMARY = (
     "AraNorm: a composable Arabic text normalization, analysis and morphology stack "
-    "(normalize, analyze, explain, lemmatize, stem, transliterate; 53 CLI commands; Python >= 3.9, MIT)."
+    "(normalize, analyze, explain, extract, lemmatize, stem, transliterate; 55 CLI commands; Python >= 3.9, MIT)."
 )
 
 _QUICK_START_CODE = (
@@ -79,6 +80,7 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "emotions": "Detect emotions (Plutchik-style) in Arabic text",
     "entities": "Extract named entities from Arabic text",
     "explain": "Per-processor before/after trace of normalization on real input",
+    "extract": "Extract urls, emails, html, mentions, hashtags, emojis, arabizi and numbers from Arabic text",
     "figurate": "Detect Arabic rhetorical figures (simile, antithesis, ...)",
     "fillers": "Detect filler phrases and word repetition",
     "freqprofile": "Vocabulary frequency and diversity profile",
@@ -174,6 +176,7 @@ class CapabilitiesManifest:
     lemmatization: Dict[str, Any]
     stemming: Dict[str, Any]
     transliteration: Dict[str, Any]
+    extraction: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -191,6 +194,7 @@ class CapabilitiesManifest:
             "lemmatization": dict(self.lemmatization),
             "stemming": dict(self.stemming),
             "transliteration": dict(self.transliteration),
+            "extraction": dict(self.extraction),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -285,6 +289,10 @@ def capabilities() -> CapabilitiesManifest:
             "scheme": "buckwalter",
             "characters_mapped": len(ARABIC_TO_BUCKWALTER),
             "functions": ["to_buckwalter", "from_buckwalter"],
+        },
+        extraction={
+            "kinds": list(EXTRACT_KINDS),
+            "function": "extract",
         },
         exceptions=exception_names,
         ai={

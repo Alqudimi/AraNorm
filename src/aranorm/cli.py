@@ -1637,6 +1637,22 @@ def _build_parser() -> argparse.ArgumentParser:
     p_diag.add_argument("--file", "-f", help="Input file (reads full content)")
     p_diag.add_argument("--json", action="store_true", default=False)
 
+    # ── extract / pull entities out of Arabic text ─────────────────────
+    p_ext = sub.add_parser(
+        "extract",
+        help="Extract urls, emails, html, mentions, hashtags, emojis, arabizi and numbers",
+    )
+    p_ext.add_argument("text", nargs="?", help="Arabic text to extract from (or use --file / stdin)")
+    p_ext.add_argument("--file", "-f", help="Input file (reads full content)")
+    p_ext.add_argument(
+        "--kinds",
+        "-k",
+        default="",
+        help="Comma-separated kinds to extract (default: all); "
+        "valid: urls, emails, html, mentions, hashtags, emojis, arabizi, numbers",
+    )
+    p_ext.add_argument("--json", action="store_true", default=False)
+
     # ── explain / per-processor normalization trace ──────────────────────
     p_expl = sub.add_parser(
         "explain",
@@ -2593,6 +2609,38 @@ def _cmd_diagnose(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_extract(args: argparse.Namespace) -> int:
+    """Handle the ``extract`` sub-command — pull entities out of Arabic text."""
+    from aranorm.extract import extract
+
+    text = args.text
+    if args.file:
+        try:
+            with open(args.file, encoding="utf-8") as fh:
+                text = fh.read().rstrip("\n")
+        except FileNotFoundError:
+            print(f"Error: file not found: {args.file}", file=sys.stderr)
+            return 1
+    if not text:
+        text = sys.stdin.read()
+    kinds = tuple(k.strip() for k in args.kinds.split(",") if k.strip())
+    result = extract(text, *kinds)
+    if args.json:
+        print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
+        return 0
+    print(f"Entities : {result.count}")
+    if result.is_empty:
+        print("None found.")
+        return 0
+    for kind, entities in result.by_kind().items():
+        print(f"  {kind}:")
+        for entity in entities:
+            print(f"    {entity.value!r} @ [{entity.start}:{entity.end}]")
+            if entity.context != entity.value:
+                print(f"      context: {entity.context!r}")
+    return 0
+
+
 def _cmd_explain(args: argparse.Namespace) -> int:
     """Handle the ``explain`` sub-command — per-processor normalization trace."""
     from aranorm.explain import explain_normalization
@@ -2871,6 +2919,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "anaphora": _cmd_anaphora,
         "wordplay": _cmd_wordplay,
         "diagnose": _cmd_diagnose,
+        "extract": _cmd_extract,
         "explain": _cmd_explain,
         "buckwalter": _cmd_buckwalter,
         "lemmatize": _cmd_lemmatize,

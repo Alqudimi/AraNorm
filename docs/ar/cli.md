@@ -44,7 +44,7 @@ $ python -m aranorm.cli normalize "شلونك حبيبي؟"
    - [إحصاءات النص وبنيته](#text-statistics--structure) — `analyze`, `readability`, `detect`, `tokenize`
    - [تحديد اللغة والتشابه](#language-identification--similarity) — `dialect`, `compare`, `similar`, `diff`
    - [المشاعر والعواطف](#sentiment--emotions) — `sentiment`, `emotions`
-   - [استخراج المحتوى](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`, `dates`, `dates`
+   - [استخراج المحتوى](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`, `dates`, `extract`
    - [التحليل اللغوي](#linguistic-analysis) — `pronouns`, `idioms`, `roots`, `complexity`
    - [البلاغة والأسلوب والخطاب](#rhetoric-style--discourse) — `rhythm`, `figurate`, `contrast`, `rquestions`, `anaphora`, `wordplay`, `quotation`, `loans`, `fillers`, `coherence`, `style`, `freqprofile`, `textprofile`
    - [الجودة والإملاء](#quality--spelling) — `quality`, `spelling`
@@ -755,6 +755,55 @@ Years       : 1447, 2024, 2027
 (`15/3/26`) تحصل على ملاحظة «اليوم أولاً + سنة برقمين». راجع
 [دليل التواريخ](dates.md) للواجهة البرمجية الكاملة للمحلل ونوافذ التحويل
 وحالات الطرفية.
+
+#### `extract`
+
+استخراج الكيانات المهيكلة — عكس التنظيف: سحب الروابط والإيميلات وHTML
+والإشارات والوسوم والإيموجي ورموز العربيزي وسلاسل الأرقام من النص العربي
+كسجلات بإزاحات دقيقة. الأنماط نفسها التي تستخدمها المعالجات و
+`diagnose()`، فما يُستخرج هو ما كان المحرك سيزيله (منذ 1.28.0).
+
+```text
+aranorm extract [text?] [-f FILE] [-k KINDS] [--json]
+```
+
+**الدخل.** نص موضعي → `--file` (**المحتوى الكامل**) → stdin.
+
+**المخرجات.** يطبع الوضع البشري عدد الكيانات مجمّعاً حسب النوع، وكل
+كيان بصيغة `'value' @ [start:end]` مع مقتطف السياق. ووضع JSON يعيد بنية
+`ExtractResult.to_dict()` الكاملة (`text` و`count` و`kinds_found` و
+`entities[]`). الأنواع: `urls` و`emails` و`html` و`mentions` و
+`hashtags` و`emojis` و`arabizi` و`numbers`؛ واسم `--kinds` مجهول يرفض
+برسالة `ConfigurationError` نفسها التي تعطيها الواجهة البرمجية.
+
+```console
+$ aranorm extract "راسلني على info@site.com أو زر https://site.com #تقنية"
+Entities : 3
+  urls:
+    'https://site.com' @ [31:47]
+      context: 'com أو زر https://site.com #تقنية'
+  emails:
+    'info@site.com' @ [11:24]
+      context: 'اسلني على info@site.com أو زر htt'
+  hashtags:
+    '#تقنية' @ [48:54]
+      context: '/site.com #تقنية'
+```
+
+```console
+$ aranorm extract "السعر ٥٦ ريالاً والوزن ٧٥ كغم" -k numbers
+Entities : 2
+  numbers:
+    '٥٦' @ [6:8]
+      context: 'السعر ٥٦ ريالاً وا'
+    '٧٥' @ [23:25]
+      context: 'اً والوزن ٧٥ كغم'
+```
+
+الكيانات متمايزة بالبناء — الأرقام داخل `http://a.io/2026` تتبع الرابط،
+و`7abibi` كيان عربيزي واحد لا رقم مع كلمة. راجع
+[دليل الاستخراج من نداء واحد](extract.md) لأنواع سجلات الواجهة
+البرمجية وقواعد الملكية والأسئلة الشائعة.
 
 ### التحليل اللغوي
 
