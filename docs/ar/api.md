@@ -117,6 +117,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `SentenceResult` | فئة بيانات مجمّدة | [التقطيع من نداء واحد](#التقطيع-من-نداء-واحد) |
 | `SentenceSpan` | فئة بيانات مجمّدة | [التقطيع من نداء واحد](#التقطيع-من-نداء-واحد) |
 | `TOKEN_KINDS` | ثابت | [التقطيع من نداء واحد](#التقطيع-من-نداء-واحد) |
+| `summarize` | دالة | [التلخيص من نداء واحد](#التلخيص-من-نداء-واحد) |
+| `SummaryResult` | فئة بيانات | [التلخيص من نداء واحد](#التلخيص-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -185,22 +187,23 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 5. [الاستخراج من نداء واحد](#الاستخراج-من-نداء-واحد)
 6. [الإخفاء من نداء واحد](#الإخفاء-من-نداء-واحد)
 7. [التقطيع من نداء واحد](#التقطيع-من-نداء-واحد)
-8. [PipelineConfig](#pipelineconfig)
-9. [StopWordsConfig](#stopwordsconfig)
-10. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-11. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-12. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-13. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-14. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-15. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-16. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-17. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-18. [الثوابت العامة](#الثوابت-العامة)
-19. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-20. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-21. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-22. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-23. [النماذج (Models)](#النماذج-models)
+8. [التلخيص من نداء واحد](#التلخيص-من-نداء-واحد)
+9. [PipelineConfig](#pipelineconfig)
+10. [StopWordsConfig](#stopwordsconfig)
+11. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+12. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+13. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+14. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+15. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+16. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+17. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+18. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+19. [الثوابت العامة](#الثوابت-العامة)
+20. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+21. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+22. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+23. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+24. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -521,6 +524,48 @@ for span in sents:
 | `aranorm.tokenization.*` | وحدة | الوحدة الحاملة — تستورد `extract` (أنواع الكيانات) و`_SENTENCE_ENDS` من `utils.tokenizer` (قواعد الحدود) وتصنف جذور الفجوات: جذور حروف/علامات/أرقام ← `words`، والترقيم غير الفراغي المتجاور ← وسم `punct` واحد |
 
 الدليل الكامل: [tokenization.md](tokenization.md).
+
+---
+
+## التلخيص من نداء واحد
+
+منذ 1.31.0 صار أكثر سؤال يتكرر عن مستند عربي طويل — «ما الذي يقوله هذا النص فعلاً؟» — على بُعد نداء واحد أيضاً: ‏`summarize(text, *, ratio=0.3, max_sentences=None, min_sentences=1, position_weight=1.2)` يشغّل محرك TF-IDF الاستخلاصي (`ArabicTextSummarizer`) بانحياز موضعي وفلترة كلمات توقف عربية ويعيد `SummaryResult`. حتمي بالكامل — بلا نماذج ولا شبكة ولا عشوائية. النص الفارغ يعيد نتيجة فارغة؛ ومستند الجملة الواحدة يعيد نفسه بنسبة 1.0.
+
+```python
+from aranorm import summarize, SummaryResult
+
+article = (
+    "أعلنت وزارة الطاقة أمس عن خطة وطنية جديدة لتوسيع إنتاج الطاقة "
+    "المتجددة. وتشمل الخطة بناء عشرة محطات شمسية خلال السنوات الخمس "
+    "القادمة. وقال وزير الطاقة إن المشروع سيوفر آلاف فرص العمل "
+    "للشباب. كما تسهم المحطات الجديدة في خفض انبعاثات الكربون بنسبة "
+    "كبيرة. ويرى خبراء أن الخطة تعزز مكانة الدولة في سوق الطاقة "
+    "النظيفة. وتشير التقديرات إلى أن الاستثمار المطلوب يتجاوز عشرة "
+    "مليارات دولار. ومن المتوقع أن تبدأ أعمال البناء مطلع العام القادم."
+)
+
+result = summarize(article)
+print(result.summary_text)
+print(result.summary_sentence_count, result.original_sentence_count)
+print(result.compression_ratio, result.top_keywords[:3])
+```
+
+المخرج المنفَّذ:
+
+```text
+أعلنت وزارة الطاقة أمس عن خطة وطنية جديدة لتوسيع إنتاج الطاقة المتجددة. كما تسهم المحطات الجديدة في خفض انبعاثات الكربون بنسبة كبيرة.
+2 7
+0.3056 ['الطاقة', 'الخطة', 'عشرة']
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `summarize(text, *, ratio, max_sentences, min_sentences, position_weight)` | دالة | ملخص استخلاصي بنداء واحد. ‏`ratio` (افتراضياً 0.3) يُتجاهل عند تمرير `max_sentences`. يرفع `InvalidTextError` على مدخل غير `str` و`ConfigurationError` على معاملات خارج النطاق. المحرك نفسه الذي تستخدمه `analyze_summary()` وأمر `summarize` في CLI — تنفيذ واحد، صفر انحراف |
+| `SummaryResult` | فئة بيانات | ‏`original_text` (≤ 200 محرف)، ‏`summary_text`، ‏`summary_sentences` (بترتيب المستند)، ‏`sentence_scores` (معيارية، الأقصى 1.0 تماماً)، ‏`original_sentence_count`، ‏`summary_sentence_count`، ‏`compression_ratio` (`كلمات_الملخص / الكلمات_الأصلية`)، ‏`top_keywords` (كلمات محتوية ≥ 3 أحرف، حتى 10)؛ ‏`to_dict()` / ‏`to_json()` / ‏`from_dict()` تعود بلا فقدان |
+| `analyze_summary(text)` | نقطة أحادية | غلاف صندوق التحليل بالمعاملات الافتراضية (يبقى لتناظر الصندوق) |
+| أمر CLI ‏`aranorm summarize` | أمر | ‏`TEXT` أو `--file/-f` أو stdin؛ ‏`--max-sentences N` (افتراضياً 3)، ‏`--ratio F` (يتقدم، منذ 1.31.0)، ‏`--json` |
+
+الدليل الكامل: [summarization.md](summarization.md).
 
 ---
 

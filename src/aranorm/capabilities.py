@@ -184,6 +184,7 @@ class CapabilitiesManifest:
     extraction: Dict[str, Any]
     redaction: Dict[str, Any]
     tokenization: Dict[str, Any]
+    summarization: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -204,6 +205,7 @@ class CapabilitiesManifest:
             "extraction": dict(self.extraction),
             "redaction": dict(self.redaction),
             "tokenization": dict(self.tokenization),
+            "summarization": dict(self.summarization),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -312,6 +314,12 @@ def capabilities() -> CapabilitiesManifest:
             "kinds": list(TOKEN_KINDS),
             "functions": ["tokenize", "sentences"],
             "offset_addressable": True,
+        },
+        summarization={
+            "function": "summarize",
+            "method": "tfidf_extractive",
+            "position_bias": True,
+            "parameters": ["ratio", "max_sentences", "min_sentences", "position_weight"],
         },
         exceptions=exception_names,
         ai={

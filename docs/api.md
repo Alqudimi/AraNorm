@@ -115,6 +115,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `SentenceResult` | frozen dataclass | [One-call tokenization](#one-call-tokenization) |
 | `SentenceSpan` | frozen dataclass | [One-call tokenization](#one-call-tokenization) |
 | `TOKEN_KINDS` | constant | [One-call tokenization](#one-call-tokenization) |
+| `summarize` | function | [One-call summarization](#one-call-summarization) |
+| `SummaryResult` | dataclass | [One-call summarization](#one-call-summarization) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -183,22 +185,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 5. [One-call extraction](#one-call-extraction)
 6. [One-call redaction](#one-call-redaction)
 7. [One-call tokenization](#one-call-tokenization)
-8. [PipelineConfig](#pipelineconfig)
-9. [StopWordsConfig](#stopwordsconfig)
-10. [Batch contracts](#batch-contracts)
-11. [Analysis entry points](#analysis-entry-points)
-12. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-13. [Runtime & specs](#runtime--specs)
-14. [Capability manifest](#capability-manifest)
-15. [Explain surface](#explain-surface)
-16. [Buckwalter transliteration](#buckwalter-transliteration)
-17. [Metrics & registry](#metrics--registry)
-18. [Public constants](#public-constants)
-19. [Streaming](#streaming)
-20. [Utils](#utils)
-21. [Lemmatization & stemming](#lemmatization--stemming)
-22. [Exceptions](#exceptions-1)
-23. [Models](#models-1)
+8. [One-call summarization](#one-call-summarization)
+9. [PipelineConfig](#pipelineconfig)
+10. [StopWordsConfig](#stopwordsconfig)
+11. [Batch contracts](#batch-contracts)
+12. [Analysis entry points](#analysis-entry-points)
+13. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+14. [Runtime & specs](#runtime--specs)
+15. [Capability manifest](#capability-manifest)
+16. [Explain surface](#explain-surface)
+17. [Buckwalter transliteration](#buckwalter-transliteration)
+18. [Metrics & registry](#metrics--registry)
+19. [Public constants](#public-constants)
+20. [Streaming](#streaming)
+21. [Utils](#utils)
+22. [Lemmatization & stemming](#lemmatization--stemming)
+23. [Exceptions](#exceptions-1)
+24. [Models](#models-1)
 
 ---
 
@@ -550,6 +553,55 @@ Executed output:
 | `aranorm.tokenization.*` | module | The backing module — imports `extract` (entity kinds), `_SENTENCE_ENDS` from `utils.tokenizer` (boundary rules) and classifies gap runs: letter/mark/digit runs → `words`, adjacent non-whitespace punctuation → one `punct` token |
 
 Full guide: [tokenization.md](tokenization.md).
+
+---
+
+## One-call summarization
+
+Since 1.31.0 the most-asked question about a long Arabic document —
+"what is this text actually saying?" — is one call too:
+`summarize(text, *, ratio=0.3, max_sentences=None, min_sentences=1,
+position_weight=1.2)` runs the extractive TF-IDF engine
+(`ArabicTextSummarizer`) with position bias and Arabic stop-word
+filtering and returns a `SummaryResult`. Fully deterministic — no
+models, no network, no randomness. Empty text yields an empty result;
+a single-sentence document yields itself at ratio 1.0.
+
+```python
+from aranorm import summarize, SummaryResult
+
+article = (
+    "أعلنت وزارة الطاقة أمس عن خطة وطنية جديدة لتوسيع إنتاج الطاقة "
+    "المتجددة. وتشمل الخطة بناء عشرة محطات شمسية خلال السنوات الخمس "
+    "القادمة. وقال وزير الطاقة إن المشروع سيوفر آلاف فرص العمل "
+    "للشباب. كما تسهم المحطات الجديدة في خفض انبعاثات الكربون بنسبة "
+    "كبيرة. ويرى خبراء أن الخطة تعزز مكانة الدولة في سوق الطاقة "
+    "النظيفة. وتشير التقديرات إلى أن الاستثمار المطلوب يتجاوز عشرة "
+    "مليارات دولار. ومن المتوقع أن تبدأ أعمال البناء مطلع العام القادم."
+)
+
+result = summarize(article)
+print(result.summary_text)
+print(result.summary_sentence_count, result.original_sentence_count)
+print(result.compression_ratio, result.top_keywords[:3])
+```
+
+Executed output:
+
+```text
+أعلنت وزارة الطاقة أمس عن خطة وطنية جديدة لتوسيع إنتاج الطاقة المتجددة. كما تسهم المحطات الجديدة في خفض انبعاثات الكربون بنسبة كبيرة.
+2 7
+0.3056 ['الطاقة', 'الخطة', 'عشرة']
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `summarize(text, *, ratio, max_sentences, min_sentences, position_weight)` | function | Extractive summary in one call. `ratio` (default 0.3) is ignored when `max_sentences` is set. Raises `InvalidTextError` on non-`str` input and `ConfigurationError` on out-of-range parameters. Same engine as `analyze_summary()` and the CLI `summarize` command — one implementation, zero drift |
+| `SummaryResult` | dataclass | `original_text` (≤ 200 chars), `summary_text`, `summary_sentences` (document order), `sentence_scores` (normalized, max exactly 1.0), `original_sentence_count`, `summary_sentence_count`, `compression_ratio` (`summary_words / original_words`), `top_keywords` (≥ 3-char content words, up to 10); `to_dict()` / `to_json()` / `from_dict()` round-trip |
+| `analyze_summary(text)` | one-shot | The analysis-toolkit wrapper with default parameters (kept for toolkit symmetry) |
+| CLI `aranorm summarize` | command | `TEXT` or `--file/-f` or stdin; `--max-sentences N` (default 3), `--ratio F` (overrides, since 1.31.0), `--json` |
+
+Full guide: [summarization.md](summarization.md).
 
 ---
 

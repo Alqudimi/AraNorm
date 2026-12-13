@@ -9,6 +9,67 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.31.0] — 2026-12-14
+
+The most-asked question about a long Arabic document becomes one call.
+**A new top-level `summarize(text, *, ratio=0.3, max_sentences=None,
+min_sentences=1, position_weight=1.2)` function in the new
+`aranorm.summarize` module exposes the extractive summarization engine
+(`ArabicTextSummarizer`) as a first-class one-call surface**, so
+"لخّص هذا المقال" / "summarize this article" no longer requires
+knowing that an `analyze_summary()` one-shot or an `ArabicTextSummarizer`
+class exists inside the analysis toolkit. The engine itself is
+unchanged and fully deterministic: TF-IDF sentence scoring, a position
+bias for lead sentences (mirroring journalistic Arabic prose
+conventions) and Arabic stop-word filtering — no models, no network,
+no randomness. The CLI `summarize` command now routes through the same
+surface and gains a `--ratio F` flag that was previously missing
+(overriding `--max-sentences`), so all three entry points —
+`summarize()`, `analyze_summary()` and `aranorm summarize` — share one
+implementation with zero drift.
+
+### Added
+- **`summarize(text, *, ratio=0.3, max_sentences=None,
+  min_sentences=1, position_weight=1.2)`** (new `aranorm.summarize`
+  module): returns the engine's `SummaryResult` — `summary_text`,
+  `summary_sentences` (document order), `sentence_scores` (normalized,
+  max exactly 1.0), `original_sentence_count`, `summary_sentence_count`,
+  `compression_ratio` and `top_keywords`, plus `to_dict()` /
+  `to_json()` / `from_dict()`. Validation contract: non-`str` input
+  raises `InvalidTextError`; out-of-range parameters raise
+  `ConfigurationError`. Empty text is valid and yields an empty
+  result; a single-sentence document yields itself at ratio 1.0.
+  `SummaryResult` is re-exported at the top level. Deterministic
+  pure-Python selection, typically sub-millisecond.
+- **Bilingual guide** `docs/summarization.md` + `docs/ar/summarization.md`:
+  why the surface exists, quick start (executed on 1.31.0), how
+  sentence selection works, all four parameters, the `SummaryResult`
+  record, the CLI with `--ratio`, the error contract, recipes
+  (diagnose → summarize, summarize + analyze_keywords, batch
+  summarization, summarize + sentences), an AI-agents section and an
+  FAQ — every example executed against the real package.
+- **Capability manifest `summarization` section**: `{"function":
+  "summarize", "method": "tfidf_extractive", "position_bias": true,
+  "parameters": [...]}` — agents can discover the surface through
+  `aranorm.capabilities()` without reading any docs.
+
+### Changed
+- **CLI `aranorm summarize`**: the handler now routes through the new
+  one-call surface (same engine — no behavior change) and accepts a
+  new `--ratio F` option (in `(0, 1]`) which overrides
+  `--max-sentences`; invalid ratios exit 1 with a clear stderr
+  message.
+- Public exports grew from 148 to **150** (`summarize`,
+  `SummaryResult`); docs, README and llms.txt updated accordingly.
+- `docs/api.md` + `docs/ar/api.md`: new "One-call summarization"
+  section (EN/AR) with a symbol-index table, executed example and
+  contracts; `docs/cli.md` + `docs/ar/cli.md`: `summarize` section
+  documents `--ratio`; `docs/index.md` + `docs/ar/index.md`: guide
+  rows and descriptions.
+- `llms-full.txt` regenerated: now packs **45** English guides
+  including the new summarization guide; `llms.txt` updated (intro,
+  API-reference line now says 150 exports, new guide entry).
+
 ## [1.30.0] — 2026-12-13
 
 The universal first step becomes one call. **Two new public functions —

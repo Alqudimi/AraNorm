@@ -49,6 +49,8 @@ import json
 import sys
 from typing import Iterator, List, Optional
 
+from aranorm.exceptions import ConfigurationError
+
 # ── Input helpers ───────────────────────────────────────────────────────────────
 
 
@@ -679,7 +681,7 @@ def _cmd_readability(args: argparse.Namespace) -> int:
 
 def _cmd_summarize(args: argparse.Namespace) -> int:
     """Handle the ``summarize`` sub-command."""
-    from aranorm.analysis.summarizer import ArabicTextSummarizer
+    from aranorm.summarize import summarize as _summarize
 
     text = args.text
     if not text:
@@ -695,8 +697,12 @@ def _cmd_summarize(args: argparse.Namespace) -> int:
     if not text.strip():
         print("Error: no text provided.", file=sys.stderr)
         return 1
-    summarizer = ArabicTextSummarizer(max_sentences=args.max_sentences)
-    r = summarizer.summarize(text)
+    max_sentences = args.max_sentences if args.ratio is None else None
+    try:
+        r = _summarize(text, ratio=args.ratio if args.ratio is not None else 0.3, max_sentences=max_sentences)
+    except ConfigurationError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
     if args.json:
         print(
             json.dumps(
@@ -1353,6 +1359,13 @@ def _build_parser() -> argparse.ArgumentParser:
     p_sum.add_argument("--file", "-f", help="Input file")
     p_sum.add_argument(
         "--max-sentences", type=int, default=3, dest="max_sentences", help="Maximum summary sentences (default: 3)"
+    )
+    p_sum.add_argument(
+        "--ratio",
+        type=float,
+        default=None,
+        dest="ratio",
+        help="Target fraction of the document to keep in (0, 1] (overrides --max-sentences)",
     )
     p_sum.add_argument("--json", action="store_true", default=False)
 

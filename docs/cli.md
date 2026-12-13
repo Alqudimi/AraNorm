@@ -659,11 +659,12 @@ Keywords: الاقتصاد, تحولات, جذرية
 Extractive summarization.
 
 ```text
-aranorm summarize [text?] [-f FILE] [--max-sentences N] [--json]
+aranorm summarize [text?] [-f FILE] [--max-sentences N] [--ratio F] [--json]
 ```
 
 **Options.** `--max-sentences N` — maximum sentences in the summary
-(default `3`).
+(default `3`). `--ratio F` — target fraction of the document to keep
+in `(0, 1]`; overrides `--max-sentences` (since 1.31.0).
 
 **Input.** Positional text → `--file` (**full content**) → stdin.
 
@@ -678,6 +679,15 @@ Keywords    : يعتبر, أساس, التقدم, المجتمعات, وبناء
 
 Summary:
 يعتبر التعليم أساس التقدم في المجتمعات. وبناء عليه تنهض الأمم وتتطور.
+```
+
+```console
+$ aranorm summarize --ratio 0.5 "العلم نور. يفتح العقل أبواب الفهم. والعمل ثمرة العلم. من جد وجد. ومن زرع حصد. النجاح يحتاج صبراً. الصبر مفتاح الفرج."
+Compression : 7 → 4 sentences (57%)
+Keywords    : نور, يفتح, العقل, أبواب, الفهم
+
+Summary:
+العلم نور. يفتح العقل أبواب الفهم. والعمل ثمرة العلم. من جد وجد.
 ```
 
 #### `entities`

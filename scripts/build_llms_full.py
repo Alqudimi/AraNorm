@@ -35,6 +35,7 @@ SECTIONS: list[tuple[str, str]] = [
     ("extract", "One-call extraction (extract(), 8 entity kinds as disjoint offset records, since 1.28.0)"),
     ("redact", "One-call redaction (redact(), AI-friendly entity masking with tokens like [EMAIL], since 1.29.0)"),
     ("tokenization", "One-call tokenization & segmentation (tokenize() / sentences(), 10 kinds disjoint & total with absolute offsets, since 1.30.0)"),
+    ("summarization", "One-call summarization (summarize(), extractive TF-IDF with position bias, deterministic, since 1.31.0)"),
     ("processors", "Processors & presets"),
     ("processors-reference", "Processors reference (every class)"),
     ("analysis", "Analysis toolkit (27 analyzer engines + 33 one-shot analyze_* helpers)"),

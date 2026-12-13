@@ -52,6 +52,7 @@ def test_manifest_top_level_keys() -> None:
         "extraction",
         "redaction",
         "tokenization",
+        "summarization",
         "exceptions",
         "ai",
     }
