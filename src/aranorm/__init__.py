@@ -245,6 +245,12 @@ from aranorm.extract import (
     ExtractResult,
     extract,
 )
+from aranorm.redact import (
+    REDACT_TOKENS,
+    RedactedToken,
+    RedactResult,
+    redact,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -263,7 +269,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.28.0"
+__version__ = "1.29.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -419,6 +425,11 @@ __all__ = [
     "ExtractResult",
     "ExtractedEntity",
     "EXTRACT_KINDS",
+    # One-call redaction (privacy twin of extract, since 1.29.0)
+    "redact",
+    "RedactResult",
+    "RedactedToken",
+    "REDACT_TOKENS",
     # Version
     "__version__",
 ]

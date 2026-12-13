@@ -9,6 +9,81 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.29.0] — 2026-12-13
+
+Privacy joins the one-call lifecycle. **One new public surface —
+`redact(text, *kinds, replacement=None, tokens=None)` in the new
+`aranorm.redact` module plus the `aranorm redact` CLI command — masks
+everything `extract()` detects (urls, emails, html, mentions,
+hashtags, emojis, arabizi, numbers) with stable, AI-friendly tokens
+like `[EMAIL]` and `[URL]`**, so text can be shipped to logs, training
+corpora or LLM prompts without exposing raw values — while still
+reading like a sentence and still telling downstream models "one
+email, one URL". Detection is delegated to `extract()` itself: no
+second pattern path exists, so redaction can never drift from what
+the engine detects.
+
+### Added
+- **`redact(text, *kinds, replacement=None, tokens=None)`** (new
+  `aranorm.redact` module): returns a frozen `RedactResult` — `text`
+  (unchanged), `redacted` (masked text; everything outside entity
+  spans byte-identical to the source), `tokens` (applied
+  replacements in document order) — plus `count`, `is_empty`,
+  `kinds_redacted`, `original_chars`, `filter(kind)`, `by_kind()`,
+  integer indexing, kind-name sugar (`result["emails"]`), token
+  iteration, `"emails" in result` membership, and `to_dict()` /
+  `to_json()`.
+- **Default token vocabulary `REDACT_TOKENS`** (exported at the top
+  level): `urls→[URL]`, `emails→[EMAIL]`, `html→[HTML]`,
+  `mentions→[MENTION]`, `hashtags→[HASHTAG]`, `emojis→[EMOJI]`,
+  `arabizi→[ARABIZI]`, `numbers→[NUMBER]` — deterministic and
+  published in the capability manifest
+  (`capabilities().to_dict()["redaction"]["default_tokens"]`).
+- **Override knobs**: `replacement="█"` masks every entity with one
+  uniform string (no kind information in the output);
+  `tokens={"emails": "[بريد]", "urls": "[رابط]"}` overrides per kind
+  with fallback to defaults — Arabic tokens work. Passing both knobs,
+  unknown kind names (as `*kinds` or `tokens` keys), non-`str`
+  replacement/token values or a non-mapping `tokens` raise
+  `ConfigurationError`.
+- **`ExtractResult.redact(...)`** method: applies the exact same
+  splice to already-detected entities with no re-detection, so
+  `extract(text).redact()` and `redact(text)` can never disagree.
+- **`RedactedToken`** frozen record: `kind`, `original` (the exact
+  masked source text), `token`, `start`/`end` (offsets into the
+  *source* text — `text[start:end] == original` always), `to_dict()`.
+- **CLI `aranorm redact`** (the 56th sub-command): positional text or
+  `--file/-f` or stdin, `--kinds/-k` (comma-separated), `--replacement/-r`,
+  `--json`; human mode prints the count, the masked text and every
+  token; file-not-found → stderr + exit 1.
+- **Capability manifest**: new `redaction` section
+  (`{"kinds": [...], "function": "redact", "default_tokens": {...}}`).
+- **Bilingual guide** `docs/redact.md` + `docs/ar/redact.md`: token
+  vocabulary, why kind tokens beat blanking, override knobs, record
+  contracts, CLI, errors, the reversibility contract, agent notes,
+  use cases and FAQ — every example executed against the real package.
+- API reference (EN+AR) redaction section, CLI-reference redaction
+  entries (EN+AR), index/README/llms.txt updates, and `llms-full.txt`
+  regenerated (43 docs).
+
+### Changed
+- Public exports grew from 137 to **141** (`redact`, `RedactResult`,
+  `RedactedToken`, `REDACT_TOKENS`); CLI sub-commands from 55 to
+  **56**; the test suite from 2,882 to **2,919** passing tests
+  (37 new: 25 API contracts + 12 CLI contracts, plus drift-guard
+  updates).
+- `docs/api.md` / `docs/ar/api.md` symbol index and section numbering
+  extended for the redaction surface.
+
+### Notes
+- Masking is auditable and reversible: every token carries the exact
+  source span, and splicing `original` back at each recorded `start`
+  (document order) recovers the source byte-for-byte — locked by
+  tests. Use `replacement` mode when even kind names must not survive.
+- Empty text is valid (empty result); clean Arabic text returns
+  `is_empty == True` with `redacted == text`; non-`str` input raises
+  `InvalidTextError` as everywhere else.
+
 ## [1.28.0] — 2026-12-13
 
 The opposite of cleaning is now one call too. **One new public

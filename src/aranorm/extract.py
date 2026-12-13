@@ -51,7 +51,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
-from typing import Any, Dict, Iterator, List, Tuple
+from typing import TYPE_CHECKING, Any, Dict, Iterator, List, Mapping, Tuple
 
 from aranorm.exceptions import ConfigurationError
 from aranorm.processors.emoji_processor import EmojiProcessor
@@ -65,6 +65,9 @@ from aranorm.utils.patterns import (
     URL_PATTERN,
 )
 from aranorm.utils.validators import validate_text
+
+if TYPE_CHECKING:  # pragma: no cover
+    from aranorm.redact import RedactResult
 
 __all__ = ["EXTRACT_KINDS", "ExtractedEntity", "ExtractResult", "extract"]
 
@@ -239,6 +242,56 @@ class ExtractResult:
     def to_json(self, *, indent: int = 2) -> str:
         """Serialise to a JSON string (``ensure_ascii=False``)."""
         return json.dumps(self.to_dict(), ensure_ascii=False, indent=indent)
+
+    def redact(
+        self, *kinds: str, replacement: "str | None" = None, tokens: "Mapping[str, str] | None" = None
+    ) -> "RedactResult":
+        """Mask this result's entities — the one-call privacy twin of :func:`~aranorm.redact`.
+
+        Applies the exact same splicing as :func:`aranorm.redact.redact`
+        to the entities already detected here (no re-detection, so the
+        two surfaces can never disagree)::
+
+            extract(text).redact()                      # kind tokens
+            extract(text).redact("emails", "mentions")  # only those kinds
+            extract(text).redact(replacement="▇")       # uniform mask
+
+        Parameters and errors are identical to
+        :func:`~aranorm.redact.redact` (unknown kinds raise
+        :class:`~aranorm.exceptions.ConfigurationError`, a non-``str``
+        *replacement* or token value too, and passing both *replacement*
+        and *tokens* raises it as well).
+
+        Returns
+        -------
+        RedactResult
+            With ``text``, ``redacted``, ``tokens`` (applied
+            replacements in document order) and the same accessors as
+            the module-level surface.
+        """
+        from aranorm.redact import _redact_from_entities, _validate_replacement, _validate_tokens
+
+        _validate_replacement(replacement)
+        _validate_tokens(tokens)
+        if replacement is not None and tokens is not None:
+            raise ConfigurationError("pass either replacement or tokens, not both")
+        if replacement is not None:
+            token_for = lambda kind: replacement  # noqa: E731
+        elif tokens is not None:
+            from aranorm.redact import REDACT_TOKENS
+
+            token_for = lambda kind: tokens.get(kind, REDACT_TOKENS[kind])  # noqa: E731
+        else:
+            from aranorm.redact import REDACT_TOKENS
+
+            token_for = REDACT_TOKENS.__getitem__
+        wanted = tuple(dict.fromkeys(kinds)) if kinds else EXTRACT_KINDS
+        for kind in wanted:
+            if kind not in _VALID_KINDS:
+                raise _unknown_kind_error(kind)
+        allowed = frozenset(wanted)
+        entities = tuple(e for e in self.entities if e.kind in allowed)
+        return _redact_from_entities(self.text, entities, token_for)
 
 
 def _unknown_kind_error(kind: str) -> ConfigurationError:

@@ -44,7 +44,7 @@ $ python -m aranorm.cli normalize "شلونك حبيبي؟"
    - [إحصاءات النص وبنيته](#text-statistics--structure) — `analyze`, `readability`, `detect`, `tokenize`
    - [تحديد اللغة والتشابه](#language-identification--similarity) — `dialect`, `compare`, `similar`, `diff`
    - [المشاعر والعواطف](#sentiment--emotions) — `sentiment`, `emotions`
-   - [استخراج المحتوى](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`, `dates`, `extract`
+   - [استخراج المحتوى](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`, `dates`, `extract`, `redact`
    - [التحليل اللغوي](#linguistic-analysis) — `pronouns`, `idioms`, `roots`, `complexity`
    - [البلاغة والأسلوب والخطاب](#rhetoric-style--discourse) — `rhythm`, `figurate`, `contrast`, `rquestions`, `anaphora`, `wordplay`, `quotation`, `loans`, `fillers`, `coherence`, `style`, `freqprofile`, `textprofile`
    - [الجودة والإملاء](#quality--spelling) — `quality`, `spelling`
@@ -804,6 +804,53 @@ Entities : 2
 و`7abibi` كيان عربيزي واحد لا رقم مع كلمة. راجع
 [دليل الاستخراج من نداء واحد](extract.md) لأنواع سجلات الواجهة
 البرمجية وقواعد الملكية والأسئلة الشائعة.
+
+#### `redact`
+
+إخفاء الخصوصية — توأم `extract`: حجب ما يكشفه المحرك بدل إعادته. كل
+مقطع كيان يُستبدل بوسم مستقر صديق للذكاء الاصطناعي من `REDACT_TOKENS`
+‏(`[URL]` و`[EMAIL]` و`[HTML]` و`[MENTION]` و`[HASHTAG]` و`[EMOJI]`
+و`[ARABIZI]` و`[NUMBER]`)، فيبقى النص المقنّع يُقرأ كجملة وترى النماذج
+اللاحقة «بريداً واحداً ورابطاً واحداً» دون القيم الخام (منذ 1.29.0).
+
+```text
+aranorm redact [text?] [-f FILE] [-k KINDS] [-r REPLACEMENT] [--json]
+```
+
+**الدخل.** نص موضعي → `--file` (**المحتوى الكامل**) → stdin.
+
+**المخرجات.** يطبع الوضع البشري عدد الاستبدالات والنص المقنّع وكل وسم
+بصيغة `kind: 'original' -> token @ [start:end]`. ووضع JSON يعيد بنية
+`RedactResult.to_dict()` الكاملة (`text` و`redacted` و`count`
+و`kinds_redacted` و`tokens[]`). الوسوم الافتراضية لكل نوع؛ و`-r`
+يستبدل *كل* كيان بسلسلة واحدة موحّدة؛ والأنواع كأنواع `extract` واسم
+`--kinds` مجهول يرفض برسالة `ConfigurationError` نفسها.
+
+```console
+$ aranorm redact "راسلني على info@site.com أو زر https://site.com #تقنية 😊"
+Redacted : 4
+راسلني على [EMAIL] أو زر [URL] [HASHTAG] [EMOJI]
+Replacements:
+  emails: 'info@site.com' -> [EMAIL] @ [11:24]
+  urls: 'https://site.com' -> [URL] @ [31:47]
+  hashtags: '#تقنية' -> [HASHTAG] @ [48:54]
+  emojis: '😊' -> [EMOJI] @ [55:56]
+```
+
+```console
+$ aranorm redact "تواصل @admin على a@b.com" -r █
+Redacted : 2
+تواصل █ على █
+Replacements:
+  mentions: '@admin' -> █ @ [6:12]
+  emails: 'a@b.com' -> █ @ [17:24]
+```
+
+الكشف مفوّض إلى `extract` — بلا مسار أنماط ثانٍ وصفر انحراف؛ والإزاحات
+تحقق `text[start:end] == original` فالقناع قابل للتدقيق بالكامل،
+وإبقاء قائمة `tokens` يجعله قابلاً للاسترداد. راجع
+[دليل الإخفاء من نداء واحد](redact.md) لسجلات الواجهة البرمجية
+ومفتاحي التحكم والأسئلة الشائعة.
 
 ### التحليل اللغوي
 

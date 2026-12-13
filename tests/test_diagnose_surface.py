@@ -473,11 +473,11 @@ class TestCLI:
         out = self._run(capsys, ["aranorm", "--help"])
         assert "diagnose" in out
 
-    def test_total_command_count_is_55(self, capsys) -> None:
+    def test_total_command_count_is_56(self, capsys) -> None:
         import re
 
         out = self._run(capsys, ["aranorm", "--help"])
         block = re.search(r"\{([^}]+)\}", out)
         assert block is not None
-        assert len(block.group(1).split(",")) == 55
+        assert len(block.group(1).split(",")) == 56
         assert "diagnose" in block.group(1)

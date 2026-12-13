@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [API Reference](../api.md)
 
-الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.28.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
+الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.29.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
 
 جذور الاستيراد:
 
@@ -106,6 +106,10 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `ExtractResult` | فئة بيانات مجمّدة | [الاستخراج من نداء واحد](#الاستخراج-من-نداء-واحد) |
 | `ExtractedEntity` | فئة بيانات مجمّدة | [الاستخراج من نداء واحد](#الاستخراج-من-نداء-واحد) |
 | `EXTRACT_KINDS` | ثابت | [الاستخراج من نداء واحد](#الاستخراج-من-نداء-واحد) |
+| `redact` | دالة | [الإخفاء من نداء واحد](#الإخفاء-من-نداء-واحد) |
+| `RedactResult` | فئة بيانات مجمّدة | [الإخفاء من نداء واحد](#الإخفاء-من-نداء-واحد) |
+| `RedactedToken` | فئة بيانات مجمّدة | [الإخفاء من نداء واحد](#الإخفاء-من-نداء-واحد) |
+| `REDACT_TOKENS` | ثابت | [الإخفاء من نداء واحد](#الإخفاء-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -172,22 +176,23 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 3. [المقارنة من نداء واحد](#المقارنة-من-نداء-واحد)
 4. [التشخيص من نداء واحد](#التشخيص-من-نداء-واحد)
 5. [الاستخراج من نداء واحد](#الاستخراج-من-نداء-واحد)
-6. [PipelineConfig](#pipelineconfig)
-7. [StopWordsConfig](#stopwordsconfig)
-8. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-9. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-10. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-11. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-12. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-13. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-14. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-15. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-16. [الثوابت العامة](#الثوابت-العامة)
-17. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-18. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-19. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-20. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-21. [النماذج (Models)](#النماذج-models)
+6. [الإخفاء من نداء واحد](#الإخفاء-من-نداء-واحد)
+7. [PipelineConfig](#pipelineconfig)
+8. [StopWordsConfig](#stopwordsconfig)
+9. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+10. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+11. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+12. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+13. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+14. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+15. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+16. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+17. [الثوابت العامة](#الثوابت-العامة)
+18. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+19. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+20. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+21. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+22. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -415,6 +420,49 @@ hashtags #تقنية 48 54
 | `aranorm.extract.*` | وحدة | الوحدة الحاملة — الأنماط مستوردة من `aranorm.utils.patterns` و`EmojiProcessor._is_emoji`، الكائنات نفسها التي تستخدمها المعالجات و`diagnose()`. الملكية: الأنواع البنيوية تطالب بنطاقاتها، ثم الإيموجي، ثم العربيزي (لاتيني داخل نص عربي — والرمز يحفظ أرقامه، ‏`7abibi` كيان واحد)، ثم سلاسل الأرقام |
 
 الدليل الكامل: [extract.md](extract.md).
+
+---
+
+## الإخفاء من نداء واحد
+
+منذ 1.29.0 أصبح التوأم الخصوصي للاستخراج نداءً واحداً أيضاً: ‏`redact(text, *kinds, replacement=None, tokens=None)` تفوّض الكشف إلى `extract()` — أنماط المحرك نفسها، فلا يمكن للإخفاء أن ينحرف عمّا يكشفه المحرك — وتزرع وسوماً مستقرة صديقة للذكاء الاصطناعي فوق كل مطابقة. افتراضياً يأخذ كل نوع وسمه من `REDACT_TOKENS` ‏(`[URL]` و`[EMAIL]` و`[HTML]` و`[MENTION]` و`[HASHTAG]` و`[EMOJI]` و`[ARABIZI]` و`[NUMBER]`)؛ و`replacement` الموحّد يمحّص كل شيء؛ وربط `tokens` يتجاوز لكل نوع.
+
+```python
+from aranorm import redact
+
+result = redact("راسلني على info@site.com أو زر https://site.com #تقنية 😊")
+print(result.redacted)
+print(result.count, result.kinds_redacted)
+for t in result.tokens:
+    print(t.kind, repr(t.original), "->", t.token, t.start, t.end)
+
+print(redact("تواصل @admin على a@b.com", replacement="█").redacted)
+print(redact("راسل a@b.com أو زر https://x.com", tokens={"emails": "[بريد]", "urls": "[رابط]"}).redacted)
+```
+
+المخرج المنفَّذ:
+
+```text
+راسلني على [EMAIL] أو زر [URL] [HASHTAG] [EMOJI]
+4 ('urls', 'emails', 'hashtags', 'emojis')
+emails 'info@site.com' -> [EMAIL] 11 24
+urls 'https://site.com' -> [URL] 31 47
+hashtags '#تقنية' -> [HASHTAG] 48 54
+emojis '😊' -> [EMOJI] 55 56
+تواصل █ على █
+راسل [بريد] أو زر [رابط]
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `redact(text, *kinds, replacement=None, tokens=None)` | دالة | تحجب ما يكشفه `extract()` (بلا مسار كشف ثانٍ). ‏`*kinds` تصفّي مثل `extract`؛ و`replacement` يعطي وسماً موحّداً؛ و`tokens` يتجاوز لكل نوع مع الرجوع إلى `REDACT_TOKENS`. ترفع `InvalidTextError` لدخل غير `str`؛ و`ConfigurationError` عند نوع مجهول (حتى كمفتاح في `tokens`) أو `replacement`/قيمة وسم غير نصية أو `tokens` غير ربطي أو تمرير `replacement` و`tokens` معاً. النص الفارغ صالح. لحاف حتمي بتمريرة واحدة، أقل من 1 ms نموذجياً |
+| `RedactResult` | فئة بيانات مجمّدة | ‏`text` (دون تغيير)، `redacted` (النص المقنَّع — كل ما خارج مقاطع الكيانات مطابق بايتاً ببايت)، `tokens` بترتيب المستند؛ ‏`count`/`__len__`، `is_empty`، `kinds_redacted`، `original_chars`، `filter(kind)`، `by_kind()`، فهرسة `result[i]`، سكّر `result["emails"]`، و`"emails" in result`، و`to_dict()` / `to_json()` |
+| `RedactedToken` | فئة بيانات مجمّدة | ‏`kind`، `original` (النص المصدر المقصوص حرفياً)، `token` (البديل)، `start`، `end` (إزاحات في نص *المصدر* — ‏`text[start:end] == original` دائماً)، `to_dict()` |
+| `REDACT_TOKENS` | ثابت | ‏`{'urls': '[URL]', 'emails': '[EMAIL]', 'html': '[HTML]', 'mentions': '[MENTION]', 'hashtags': '[HASHTAG]', 'emojis': '[EMOJI]', 'arabizi': '[ARABIZI]', 'numbers': '[NUMBER]'}` — القاموس الافتراضي المستقر |
+| `ExtractResult.redact(*kinds, replacement=None, tokens=None)` | منهج | اللحاف نفسه مطبقاً على كيانات مكتشفة أصلاً — بلا كشف ثانٍ، فلا يمكن لـ`extract(...).redact()` و`redact(...)` أن تختلفا. المعاملات والأخطاء نفسها كالدالة |
+| `aranorm.redact.*` | وحدة | الوحدة الحاملة — تستورد `extract` وتعيد استخدام كياناتها المتمايزة المرتبة؛ إخفاء قابل للتدقيق (إعادة الرضم: عُدّ `original` موضعاً بموضع عند كل `start` بترتيب المستند) |
+
+الدليل الكامل: [redact.md](redact.md).
 
 ---
 

@@ -3,9 +3,9 @@
 **AraNorm** — Production-grade Arabic text normalization for MSA, dialects, Arabizi, and social media.
 **أرَنورم** — مكتبة احترافية لتطبيع النصوص العربية: الفصحى، اللهجات، العربيزي، ووسائل التواصل.
 
-Version 1.28.0 · Python 3.9 – 3.13 · MIT License · 40 deep guides + 6 starter guides, mirrored 1:1 in Arabic
+Version 1.29.0 · Python 3.9 – 3.13 · MIT License · 41 deep guides + 6 starter guides, mirrored 1:1 in Arabic
 
-> **بالعربية؟** التوثيق الكامل بالعربية (46 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
+> **بالعربية؟** التوثيق الكامل بالعربية (47 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
 
 ---
 
@@ -34,10 +34,11 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 | أريد مقارنة نصين أو إزالة التكرارات | Want to compare texts or deduplicate | **[One-call Comparison](similarity.md)** | `similarity()` · `compare_texts()` · `most_similar()` · `deduplicate()` |
 | أريد معرفة ماذا يخفي نصي قبل المعالجة | Want a pre-flight check of my text | **[One-call Diagnosis](diagnose.md)** | `diagnose()` — 20 finding kinds + a verified `normalize(...)` recommendation |
 | أريد سحب الروابط والوسوم والإيموجي والعربيزي كبيانات | Want URLs, hashtags, emojis, Arabizi as data | **[One-call Extraction](extract.md)** | `extract()` — 8 entity kinds with exact offsets (since 1.28.0) |
+| أريد حجب البريد والروابط قبل مشاركة النص | Want emails/URLs masked before sharing | **[One-call Redaction](redact.md)** | `redact()` — AI-friendly tokens like `[EMAIL]`, uniform or per-kind (since 1.29.0) |
 | أريد جدول دوال تحليل سريع | Want a one-shot cheat sheet | **[One-shot Functions](one-shots.md)** | All 33 `analyze_*` with verified outputs — callable as `aranorm.analyze_*` since 1.21.0 |
 | أُرجِّع الكلمات (lemma) أو أقطّعها (stem) | Lemmatizing or stemming words | **[Lemmatization & Stemming](lemmatization-stemming.md)** | builtin + 6 optional backends |
 | أريد تتبّع ماذا فعل التطبيع خطوة بخطوة | Want a per-processor before/after audit | **[Explain](explain.md)** | What every processor did — output identical to the pipeline |
-| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 55 commands |
+| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 56 commands |
 | أنشر خدمة HTTP | Serving HTTP | **[Server](server.md)** + **[Deployment](deployment.md)** | Endpoints + production ops |
 | أعالج مليون مستند | Processing a million docs | **[Streaming](streaming.md)** | Resumable sessions |
 | أدمج مع أدواتي | Integrating with my stack | **[Integrations](integrations.md)** | pandas/sklearn/spaCy/NLTK/HF |
@@ -73,6 +74,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 - **[One-call Comparison](similarity.md)** — ‏`similarity()` و`compare_texts()` و`most_similar()` و`deduplicate()`: المقارنة وإزالة التكرارات بنداء واحد / One-call similarity, ranking and first-occurrence deduplication (since 1.26.0)
 - **[One-call Diagnosis](diagnose.md)** — ‏`diagnose()`: فحص ما قبل الطيران يكشف 20 نوعاً من مشاكل النص ويعيد نداء `normalize(...)` جاهزاً ومُتحقَّقاً منه / Pre-flight check: 20 finding kinds and a verified, ready-to-paste normalization call (since 1.27.0)
 - **[One-call Extraction](extract.md)** — ‏`extract()`: سحب الروابط والإيميلات وHTML والإشارات والوسوم والإيموجي والعربيزي والأرقام كسجلات متمايزة بإزاحات دقيقة، بالأنماط نفسها التي يستخدمها المحرك / One-call entity extraction: 8 kinds as disjoint records with exact offsets, using the engine's own patterns (since 1.28.0)
+- **[One-call Redaction](redact.md)** — ‏`redact()`: حجب البريد والروابط والإشارات والوسوم والإيموجي والعربيزي والأرقام بوسوم صديقة للذكاء الاصطناعي مثل `[EMAIL]`، قناعاً موحّداً أو لكل نوع، بالكشف نفسه الذي يستخدمه المحرك / One-call redaction: mask emails, URLs, mentions, hashtags, emojis, Arabizi and numbers with AI-friendly tokens like `[EMAIL]` — uniform or per-kind, zero drift from extract (since 1.29.0)
 
 ### الواجهات والأدوات | Interfaces & tools
 
@@ -117,7 +119,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 جميع الأدلة أعلاه مترجمة بالكامل إلى العربية بنفس البنية والأمثلة:
 Every guide above has a complete Arabic mirror with identical structure and code samples:
 
-**[الفهرس العربي الكامل — docs/ar/](ar/index.md)** (46 دليلاً + الفهرس)
+**[الفهرس العربي الكامل — docs/ar/](ar/index.md)** (47 دليلاً + الفهرس)
 
 ---
 

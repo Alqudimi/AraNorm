@@ -201,7 +201,9 @@ def test_top_level_surface_unchanged() -> None:
     # DiagnoseResult and Finding (129 -> 132).
     # 1.28.0 adds the one-call extraction quartet: extract,
     # ExtractResult, ExtractedEntity and EXTRACT_KINDS (132 -> 136).
-    assert len(named) == 136
+    # 1.29.0 adds the one-call redaction quartet: redact,
+    # RedactResult, RedactedToken and REDACT_TOKENS (136 -> 140).
+    assert len(named) == 140
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
@@ -210,8 +212,9 @@ def test_top_level_surface_unchanged() -> None:
     # one-call normalization pair pushes it from 128 to 130; the 1.26.0
     # one-call comparison seven pushes it from 130 to 137; the 1.27.0
     # one-call diagnosis trio pushes it from 137 to 140; the 1.28.0
-    # one-call extraction quartet pushes it from 140 to 144.
-    assert len(named | submodules) == 144
+    # one-call extraction quartet pushes it from 140 to 144; the 1.29.0
+    # one-call redaction quartet pushes it from 144 to 148.
+    assert len(named | submodules) == 148
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

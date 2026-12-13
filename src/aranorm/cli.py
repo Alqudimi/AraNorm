@@ -1653,6 +1653,28 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_ext.add_argument("--json", action="store_true", default=False)
 
+    # ── redact / mask entities with AI-friendly tokens ────────────────
+    p_red = sub.add_parser(
+        "redact",
+        help="Mask urls, emails, html, mentions, hashtags, emojis, arabizi and numbers with tokens like [EMAIL]",
+    )
+    p_red.add_argument("text", nargs="?", help="Arabic text to redact (or use --file / stdin)")
+    p_red.add_argument("--file", "-f", help="Input file (reads full content)")
+    p_red.add_argument(
+        "--kinds",
+        "-k",
+        default="",
+        help="Comma-separated kinds to redact (default: all); "
+        "valid: urls, emails, html, mentions, hashtags, emojis, arabizi, numbers",
+    )
+    p_red.add_argument(
+        "--replacement",
+        "-r",
+        default=None,
+        help="Uniform replacement token for every entity (default: per-kind tokens like [EMAIL])",
+    )
+    p_red.add_argument("--json", action="store_true", default=False)
+
     # ── explain / per-processor normalization trace ──────────────────────
     p_expl = sub.add_parser(
         "explain",
@@ -2641,6 +2663,34 @@ def _cmd_extract(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_redact(args: argparse.Namespace) -> int:
+    """Handle the ``redact`` sub-command — mask entities with AI-friendly tokens."""
+    from aranorm.redact import redact
+
+    text = args.text
+    if args.file:
+        try:
+            with open(args.file, encoding="utf-8") as fh:
+                text = fh.read().rstrip("\n")
+        except FileNotFoundError:
+            print(f"Error: file not found: {args.file}", file=sys.stderr)
+            return 1
+    if not text:
+        text = sys.stdin.read()
+    kinds = tuple(k.strip() for k in args.kinds.split(",") if k.strip())
+    result = redact(text, *kinds, replacement=args.replacement)
+    if args.json:
+        print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
+        return 0
+    print(f"Redacted : {result.count}")
+    print(result.redacted)
+    if result.tokens:
+        print("Replacements:")
+        for token in result.tokens:
+            print(f"  {token.kind}: {token.original!r} -> {token.token} @ [{token.start}:{token.end}]")
+    return 0
+
+
 def _cmd_explain(args: argparse.Namespace) -> int:
     """Handle the ``explain`` sub-command — per-processor normalization trace."""
     from aranorm.explain import explain_normalization
@@ -2920,6 +2970,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "wordplay": _cmd_wordplay,
         "diagnose": _cmd_diagnose,
         "extract": _cmd_extract,
+        "redact": _cmd_redact,
         "explain": _cmd_explain,
         "buckwalter": _cmd_buckwalter,
         "lemmatize": _cmd_lemmatize,

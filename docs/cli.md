@@ -42,7 +42,7 @@ intended for piping into `jq`, logs, or downstream tools.
    - [Text statistics & structure](#text-statistics--structure) — `analyze`, `readability`, `detect`, `tokenize`
    - [Language identification & similarity](#language-identification--similarity) — `dialect`, `compare`, `similar`, `diff`
    - [Sentiment & emotions](#sentiment--emotions) — `sentiment`, `emotions`
-   - [Content extraction](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`, `dates`, `extract`
+   - [Content extraction](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`, `dates`, `extract`, `redact`
    - [Linguistic analysis](#linguistic-analysis) — `pronouns`, `idioms`, `roots`, `complexity`
    - [Rhetoric, style & discourse](#rhetoric-style--discourse) — `rhythm`, `figurate`, `contrast`, `rquestions`, `anaphora`, `wordplay`, `quotation`, `loans`, `fillers`, `coherence`, `style`, `freqprofile`, `textprofile`
    - [Quality & spelling](#quality--spelling) — `quality`, `spelling`
@@ -802,6 +802,55 @@ Entities are disjoint by construction — the digits inside
 entity, not a number plus a word. See the
 [One-call extraction guide](extract.md) for the API record types,
 ownership rules and FAQ.
+
+#### `redact`
+
+Privacy masking — the twin of `extract`: mask what the engine detects
+instead of returning it. Every entity span is replaced with a stable,
+AI-friendly token from `REDACT_TOKENS` (`[URL]`, `[EMAIL]`, `[HTML]`,
+`[MENTION]`, `[HASHTAG]`, `[EMOJI]`, `[ARABIZI]`, `[NUMBER]`), so the
+redacted text still reads like a sentence and downstream models still
+see "one email, one URL" without the raw values (since 1.29.0).
+
+```text
+aranorm redact [text?] [-f FILE] [-k KINDS] [-r REPLACEMENT] [--json]
+```
+
+**Input.** Positional text → `--file` (**full content**) → stdin.
+
+**Output.** Human mode prints the replacement count, the redacted text
+and each token as `kind: 'original' -> token @ [start:end]`. JSON mode
+returns the full `RedactResult.to_dict()` structure (`text`,
+`redacted`, `count`, `kinds_redacted`, `tokens[]`). Default tokens are
+per kind; `-r` replaces *every* entity with one uniform string; kinds
+mirror `extract` and an unknown `--kinds` name is rejected with the
+API's `ConfigurationError` message.
+
+```console
+$ aranorm redact "راسلني على info@site.com أو زر https://site.com #تقنية 😊"
+Redacted : 4
+راسلني على [EMAIL] أو زر [URL] [HASHTAG] [EMOJI]
+Replacements:
+  emails: 'info@site.com' -> [EMAIL] @ [11:24]
+  urls: 'https://site.com' -> [URL] @ [31:47]
+  hashtags: '#تقنية' -> [HASHTAG] @ [48:54]
+  emojis: '😊' -> [EMOJI] @ [55:56]
+```
+
+```console
+$ aranorm redact "تواصل @admin على a@b.com" -r █
+Redacted : 2
+تواصل █ على █
+Replacements:
+  mentions: '@admin' -> █ @ [6:12]
+  emails: 'a@b.com' -> █ @ [17:24]
+```
+
+Detection is delegated to `extract` — no second pattern path, zero
+drift; offsets satisfy `text[start:end] == original` so masking is
+fully auditable, and keeping the `tokens` list makes it reversible.
+See the [One-call redaction guide](redact.md) for the API records,
+override knobs and FAQ.
 
 ### Linguistic analysis
 

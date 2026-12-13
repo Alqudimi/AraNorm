@@ -102,8 +102,8 @@ class TestWordplayMain:
                 pass
         assert "wordplay" in capsys.readouterr().out
 
-    def test_total_command_count_is_55(self, capsys) -> None:
-        """The CLI surface now exposes 55 sub-commands (extract added in 1.28.0)."""
+    def test_total_command_count_is_56(self, capsys) -> None:
+        """The CLI surface now exposes 56 sub-commands (redact added in 1.29.0)."""
         with mock.patch("sys.argv", ["aranorm", "--help"]):
             try:
                 main(["--help"])
@@ -114,5 +114,5 @@ class TestWordplayMain:
         out = capsys.readouterr().out
         block = re.search(r"\{([^}]+)\}", out)
         assert block is not None
-        assert len(block.group(1).split(",")) == 55
+        assert len(block.group(1).split(",")) == 56
         assert "wordplay" in block.group(1)

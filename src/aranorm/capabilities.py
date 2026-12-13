@@ -33,6 +33,7 @@ from typing import Any, Dict, Tuple
 
 from aranorm.transliteration import ARABIC_TO_BUCKWALTER
 from aranorm.extract import EXTRACT_KINDS
+from aranorm.redact import REDACT_TOKENS
 
 MANIFEST_SCHEMA_VERSION = "1.0"
 
@@ -97,6 +98,7 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "quality": "Composite Arabic text quality score",
     "quotation": "Analyze Arabic quotation environments (direct speech, reports)",
     "readability": "Compute readability score for text",
+    "redact": "Mask urls, emails, html, mentions, hashtags, emojis, arabizi and numbers with AI-friendly tokens",
     "rhythm": "Arabic rhythmic patterns (saj', balance, repetition)",
     "roots": "Arabic trilateral-root derivation density profile",
     "rquestions": "Detect rhetorical and interrogative questions in Arabic text",
@@ -177,6 +179,7 @@ class CapabilitiesManifest:
     stemming: Dict[str, Any]
     transliteration: Dict[str, Any]
     extraction: Dict[str, Any]
+    redaction: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -195,6 +198,7 @@ class CapabilitiesManifest:
             "stemming": dict(self.stemming),
             "transliteration": dict(self.transliteration),
             "extraction": dict(self.extraction),
+            "redaction": dict(self.redaction),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -293,6 +297,11 @@ def capabilities() -> CapabilitiesManifest:
         extraction={
             "kinds": list(EXTRACT_KINDS),
             "function": "extract",
+        },
+        redaction={
+            "kinds": list(EXTRACT_KINDS),
+            "function": "redact",
+            "default_tokens": dict(REDACT_TOKENS),
         },
         exceptions=exception_names,
         ai={

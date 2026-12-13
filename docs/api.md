@@ -1,6 +1,6 @@
 # API Reference — المرجع البرمجي
 
-The complete public API surface of AraNorm 1.28.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
+The complete public API surface of AraNorm 1.29.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
 
 Import roots:
 
@@ -104,6 +104,10 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `ExtractResult` | frozen dataclass | [One-call extraction](#one-call-extraction) |
 | `ExtractedEntity` | frozen dataclass | [One-call extraction](#one-call-extraction) |
 | `EXTRACT_KINDS` | constant | [One-call extraction](#one-call-extraction) |
+| `redact` | function | [One-call redaction](#one-call-redaction) |
+| `RedactResult` | frozen dataclass | [One-call redaction](#one-call-redaction) |
+| `RedactedToken` | frozen dataclass | [One-call redaction](#one-call-redaction) |
+| `REDACT_TOKENS` | constant | [One-call redaction](#one-call-redaction) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -170,22 +174,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 3. [One-call comparison](#one-call-comparison)
 4. [One-call diagnosis](#one-call-diagnosis)
 5. [One-call extraction](#one-call-extraction)
-6. [PipelineConfig](#pipelineconfig)
-7. [StopWordsConfig](#stopwordsconfig)
-8. [Batch contracts](#batch-contracts)
-9. [Analysis entry points](#analysis-entry-points)
-10. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-11. [Runtime & specs](#runtime--specs)
-12. [Capability manifest](#capability-manifest)
-13. [Explain surface](#explain-surface)
-14. [Buckwalter transliteration](#buckwalter-transliteration)
-15. [Metrics & registry](#metrics--registry)
-16. [Public constants](#public-constants)
-17. [Streaming](#streaming)
-18. [Utils](#utils)
-19. [Lemmatization & stemming](#lemmatization--stemming)
-20. [Exceptions](#exceptions-1)
-21. [Models](#models-1)
+6. [One-call redaction](#one-call-redaction)
+7. [PipelineConfig](#pipelineconfig)
+8. [StopWordsConfig](#stopwordsconfig)
+9. [Batch contracts](#batch-contracts)
+10. [Analysis entry points](#analysis-entry-points)
+11. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+12. [Runtime & specs](#runtime--specs)
+13. [Capability manifest](#capability-manifest)
+14. [Explain surface](#explain-surface)
+15. [Buckwalter transliteration](#buckwalter-transliteration)
+16. [Metrics & registry](#metrics--registry)
+17. [Public constants](#public-constants)
+18. [Streaming](#streaming)
+19. [Utils](#utils)
+20. [Lemmatization & stemming](#lemmatization--stemming)
+21. [Exceptions](#exceptions-1)
+22. [Models](#models-1)
 
 ---
 
@@ -430,6 +435,56 @@ hashtags #تقنية 48 54
 | `aranorm.extract.*` | module | The backing module — patterns imported from `aranorm.utils.patterns` and `EmojiProcessor._is_emoji`, the same objects the processors and `diagnose()` use. Ownership: structural kinds claim their spans, then emojis, then Arabizi (Latin inside Arabic text — a token keeps its own digits, `7abibi` is one entity), then digit runs |
 
 Full guide: [extract.md](extract.md).
+
+---
+
+## One-call redaction
+
+Since 1.29.0 the privacy twin of extraction is one call too:
+`redact(text, *kinds, replacement=None, tokens=None)` delegates
+detection to `extract()` — the engine's own patterns, so redaction can
+never drift from what the engine detects — and splices stable,
+AI-friendly tokens over every match. By default each kind gets its
+token from `REDACT_TOKENS` (`[URL]`, `[EMAIL]`, `[HTML]`, `[MENTION]`,
+`[HASHTAG]`, `[EMOJI]`, `[ARABIZI]`, `[NUMBER]`); a uniform
+`replacement` blanks everything; a `tokens` mapping overrides per kind.
+
+```python
+from aranorm import redact
+
+result = redact("راسلني على info@site.com أو زر https://site.com #تقنية 😊")
+print(result.redacted)
+print(result.count, result.kinds_redacted)
+for t in result.tokens:
+    print(t.kind, repr(t.original), "->", t.token, t.start, t.end)
+
+print(redact("تواصل @admin على a@b.com", replacement="█").redacted)
+print(redact("راسل a@b.com أو زر https://x.com", tokens={"emails": "[بريد]", "urls": "[رابط]"}).redacted)
+```
+
+Executed output:
+
+```text
+راسلني على [EMAIL] أو زر [URL] [HASHTAG] [EMOJI]
+4 ('urls', 'emails', 'hashtags', 'emojis')
+emails 'info@site.com' -> [EMAIL] 11 24
+urls 'https://site.com' -> [URL] 31 47
+hashtags '#تقنية' -> [HASHTAG] 48 54
+emojis '😊' -> [EMOJI] 55 56
+تواصل █ على █
+راسل [بريد] أو زر [رابط]
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `redact(text, *kinds, replacement=None, tokens=None)` | function | Masks what `extract()` detects (no second detection path). `*kinds` filters like `extract`; `replacement` gives a uniform token; `tokens` overrides per kind with fallback to `REDACT_TOKENS`. Raises `InvalidTextError` on non-`str` input; `ConfigurationError` on an unknown kind (also as a `tokens` key), a non-`str` `replacement`/token value, a non-mapping `tokens`, or passing both `replacement` and `tokens`. Empty text is valid. Single deterministic splice pass, typically < 1 ms |
+| `RedactResult` | frozen dataclass | `text` (unchanged), `redacted` (masked text — everything outside entity spans byte-identical), `tokens` in document order; `count`/`__len__`, `is_empty`, `kinds_redacted`, `original_chars`, `filter(kind)`, `by_kind()`, `result[i]` indexing, `result["emails"]` kind sugar, `"emails" in result`, `to_dict()` / `to_json()` |
+| `RedactedToken` | frozen dataclass | `kind`, `original` (exact masked source text), `token` (the replacement), `start`, `end` (offsets into the *source* text — `text[start:end] == original` always), `to_dict()` |
+| `REDACT_TOKENS` | constant | `{'urls': '[URL]', 'emails': '[EMAIL]', 'html': '[HTML]', 'mentions': '[MENTION]', 'hashtags': '[HASHTAG]', 'emojis': '[EMOJI]', 'arabizi': '[ARABIZI]', 'numbers': '[NUMBER]'}` — the stable default vocabulary |
+| `ExtractResult.redact(*kinds, replacement=None, tokens=None)` | method | The same splice applied to already-detected entities — no re-detection, so `extract(...).redact()` and `redact(...)` can never disagree. Same parameters and errors as the function |
+| `aranorm.redact.*` | module | The backing module — imports `extract` and re-uses its disjoint, sorted entities; auditable masking (un-redaction is splicing `original` back at each recorded `start` in document order) |
+
+Full guide: [redact.md](redact.md).
 
 ---
 

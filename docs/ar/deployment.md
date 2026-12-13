@@ -537,7 +537,7 @@ RUN useradd --create-home --shell /usr/sbin/nologin aranorm
 WORKDIR /app
 
 # Pin the version you validated
-RUN pip install --no-cache-dir aranorm==1.28.0
+RUN pip install --no-cache-dir aranorm==1.29.0
 
 COPY config.json /app/config.json
 
@@ -556,11 +556,11 @@ CMD ["aranorm", "serve", "--host", "0.0.0.0", "--port", "8765", \
 شغِّلها:
 
 ```console
-$ docker build -t aranorm:1.28.0 .
+$ docker build -t aranorm:1.29.0 .
 $ docker run -d --name aranorm \
     -p 127.0.0.1:8765:8765 \
     -v $PWD/config.json:/app/config.json:ro \
-    aranorm:1.28.0
+    aranorm:1.29.0
 ```
 
 ملاحظات:
