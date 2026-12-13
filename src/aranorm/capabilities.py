@@ -34,6 +34,7 @@ from typing import Any, Dict, Tuple
 from aranorm.transliteration import ARABIC_TO_BUCKWALTER
 from aranorm.extract import EXTRACT_KINDS
 from aranorm.redact import REDACT_TOKENS
+from aranorm.tokenization import TOKEN_KINDS
 
 MANIFEST_SCHEMA_VERSION = "1.0"
 
@@ -47,7 +48,8 @@ _FAQ_URL = _GITHUB_URL + "/blob/main/docs/FAQ.md"
 
 _LIBRARY_SUMMARY = (
     "AraNorm: a composable Arabic text normalization, analysis and morphology stack "
-    "(normalize, analyze, explain, extract, lemmatize, stem, transliterate; 55 CLI commands; Python >= 3.9, MIT)."
+    "(normalize, analyze, explain, extract, tokenize, lemmatize, stem, "
+    "transliterate; 57 CLI commands; Python >= 3.9, MIT)."
 )
 
 _QUICK_START_CODE = (
@@ -115,6 +117,7 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "summarize": "Summarize Arabic text (extractive)",
     "textprofile": "Composite one-pass text profiling report",
     "tokenize": "Tokenize Arabic text into words or sentences",
+    "sentences": "Split Arabic text into offset-addressable sentences (with optional tokens)",
     "topics": "Classify the topic of Arabic text",
     "version": "Print the library version and exit",
     "wordplay": "Detect Arabic wordplay (jinās, saj', puns)",
@@ -180,6 +183,7 @@ class CapabilitiesManifest:
     transliteration: Dict[str, Any]
     extraction: Dict[str, Any]
     redaction: Dict[str, Any]
+    tokenization: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -199,6 +203,7 @@ class CapabilitiesManifest:
             "transliteration": dict(self.transliteration),
             "extraction": dict(self.extraction),
             "redaction": dict(self.redaction),
+            "tokenization": dict(self.tokenization),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -302,6 +307,11 @@ def capabilities() -> CapabilitiesManifest:
             "kinds": list(EXTRACT_KINDS),
             "function": "redact",
             "default_tokens": dict(REDACT_TOKENS),
+        },
+        tokenization={
+            "kinds": list(TOKEN_KINDS),
+            "functions": ["tokenize", "sentences"],
+            "offset_addressable": True,
         },
         exceptions=exception_names,
         ai={

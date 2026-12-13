@@ -41,7 +41,7 @@ $ python -m aranorm.cli normalize "شلونك حبيبي؟"
    - [`normalize`](#normalize)
    - [`buckwalter`](#buckwalter)
 4. [أوامر التحليل](#analysis-commands)
-   - [إحصاءات النص وبنيته](#text-statistics--structure) — `analyze`, `readability`, `detect`, `tokenize`
+   - [إحصاءات النص وبنيته](#text-statistics--structure) — `analyze`, `readability`, `detect`, `tokenize`, `sentences`
    - [تحديد اللغة والتشابه](#language-identification--similarity) — `dialect`, `compare`, `similar`, `diff`
    - [المشاعر والعواطف](#sentiment--emotions) — `sentiment`, `emotions`
    - [استخراج المحتوى](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`, `dates`, `extract`, `redact`
@@ -390,6 +390,41 @@ $ aranorm tokenize -s "أهلاً بكم. كيف حالكم؟"
 [0] أهلاً بكم.
 [1] كيف حالكم؟
 ```
+
+#### `sentences`
+
+تجزئة الجمل قابلة للعنونة بالإزاحات — الأمر الفرعي السابع والخمسون
+(منذ 1.30.0)، التوأم السطري لـ`sentences()`. كل مقطع يحمل إزاحتَي
+`start`/`end` في النص الأصلي و`text[start:end] == span.text` دائماً؛
+و`--with-tokens` ترفق تيار `TextToken` لكل جملة (إزاحات مطلقة).
+
+```text
+aranorm sentences [text?] [-f FILE] [-t|--with-tokens] [--json]
+```
+
+**الدخل.** النص الموضعي → `--file` (**محتوى كامل**) → stdin.
+
+**المخرجات.** الوضع البشري يطبع أسطر بالصيغة `[index] start-end: text`
+(مع سطر `tokens:` لكل جملة عند `-t`). وضع JSON يعيد بنية
+`SentenceResult.to_dict()` كاملة (`text` و`count` و`sentences[]` مع
+`token_count` و`tokens[]`). قواعد الحدود هي قواعد أمر
+`tokenize --sentences` نفسها — نمط واحد، صفر انحراف.
+
+```console
+$ aranorm sentences "التعليم أساس التقدم. والعمل بلا تنظيم يضيع! أين النتيجة؟"
+[0] 0-20: التعليم أساس التقدم.
+[1] 21-43: والعمل بلا تنظيم يضيع!
+[2] 44-56: أين النتيجة؟
+
+$ aranorm sentences "العلم نور. والجهل ظلام؟" --with-tokens
+[0] 0-10: العلم نور.
+    tokens: العلم | نور | .
+[1] 11-23: والجهل ظلام؟
+    tokens: والجهل | ظلام | ؟
+```
+
+انظر [دليل التقطيع من نداء واحد](tokenization.md) لسجلات الواجهة
+وتصفية الأنواع والأسئلة الشائعة.
 
 ### تحديد اللغة والتشابه
 

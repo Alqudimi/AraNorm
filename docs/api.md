@@ -1,6 +1,6 @@
 # API Reference — المرجع البرمجي
 
-The complete public API surface of AraNorm 1.29.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
+The complete public API surface of AraNorm 1.30.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
 
 Import roots:
 
@@ -108,6 +108,13 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `RedactResult` | frozen dataclass | [One-call redaction](#one-call-redaction) |
 | `RedactedToken` | frozen dataclass | [One-call redaction](#one-call-redaction) |
 | `REDACT_TOKENS` | constant | [One-call redaction](#one-call-redaction) |
+| `tokenize` | function | [One-call tokenization](#one-call-tokenization) |
+| `sentences` | function | [One-call tokenization](#one-call-tokenization) |
+| `TokenizationResult` | frozen dataclass | [One-call tokenization](#one-call-tokenization) |
+| `TextToken` | frozen dataclass | [One-call tokenization](#one-call-tokenization) |
+| `SentenceResult` | frozen dataclass | [One-call tokenization](#one-call-tokenization) |
+| `SentenceSpan` | frozen dataclass | [One-call tokenization](#one-call-tokenization) |
+| `TOKEN_KINDS` | constant | [One-call tokenization](#one-call-tokenization) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -175,22 +182,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 4. [One-call diagnosis](#one-call-diagnosis)
 5. [One-call extraction](#one-call-extraction)
 6. [One-call redaction](#one-call-redaction)
-7. [PipelineConfig](#pipelineconfig)
-8. [StopWordsConfig](#stopwordsconfig)
-9. [Batch contracts](#batch-contracts)
-10. [Analysis entry points](#analysis-entry-points)
-11. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-12. [Runtime & specs](#runtime--specs)
-13. [Capability manifest](#capability-manifest)
-14. [Explain surface](#explain-surface)
-15. [Buckwalter transliteration](#buckwalter-transliteration)
-16. [Metrics & registry](#metrics--registry)
-17. [Public constants](#public-constants)
-18. [Streaming](#streaming)
-19. [Utils](#utils)
-20. [Lemmatization & stemming](#lemmatization--stemming)
-21. [Exceptions](#exceptions-1)
-22. [Models](#models-1)
+7. [One-call tokenization](#one-call-tokenization)
+8. [PipelineConfig](#pipelineconfig)
+9. [StopWordsConfig](#stopwordsconfig)
+10. [Batch contracts](#batch-contracts)
+11. [Analysis entry points](#analysis-entry-points)
+12. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+13. [Runtime & specs](#runtime--specs)
+14. [Capability manifest](#capability-manifest)
+15. [Explain surface](#explain-surface)
+16. [Buckwalter transliteration](#buckwalter-transliteration)
+17. [Metrics & registry](#metrics--registry)
+18. [Public constants](#public-constants)
+19. [Streaming](#streaming)
+20. [Utils](#utils)
+21. [Lemmatization & stemming](#lemmatization--stemming)
+22. [Exceptions](#exceptions-1)
+23. [Models](#models-1)
 
 ---
 
@@ -485,6 +493,63 @@ emojis '😊' -> [EMOJI] 55 56
 | `aranorm.redact.*` | module | The backing module — imports `extract` and re-uses its disjoint, sorted entities; auditable masking (un-redaction is splicing `original` back at each recorded `start` in document order) |
 
 Full guide: [redact.md](redact.md).
+
+---
+
+## One-call tokenization
+
+Since 1.30.0 the universal first step is one call too: `tokenize(text,
+*kinds)` returns a **disjoint, total, offset-addressable token stream**
+in ten kinds (`TOKEN_KINDS` = the 8 `EXTRACT_KINDS` + `words` +
+`punct`), and `sentences(text, with_tokens=False)` returns
+offset-addressable sentence spans. Detection delegates the eight
+entity kinds to `extract()` and then fills every remaining
+non-whitespace gap, so every character is claimed by at most one token
+and nothing non-whitespace is lost.
+
+```python
+from aranorm import tokenize, sentences
+
+result = tokenize("مرحباً بكم! تفضلوا بزيارة https://site.com #تقنية 🎉")
+print(result.count, result.words)
+for t in result:
+    print(t.index, t.kind, repr(t.text), t.start, t.end)
+
+sents = sentences("أهلاً بكم. كيف حالكم؟", with_tokens=True)
+print(sents.count, sents.plain)
+for span in sents:
+    print(span.index, span.start, span.end, span.token_count, [t.text for t in span.tokens])
+```
+
+Executed output:
+
+```text
+8 ('مرحباً', 'بكم', 'تفضلوا', 'بزيارة')
+0 words 'مرحباً' 0 6
+1 words 'بكم' 7 10
+2 punct '!' 10 11
+3 words 'تفضلوا' 12 18
+4 words 'بزيارة' 19 25
+5 urls 'https://site.com' 26 42
+6 hashtags '#تقنية' 43 49
+7 emojis '🎉' 50 51
+2 ('أهلاً بكم.', 'كيف حالكم؟')
+0 0 10 3 ['أهلاً', 'بكم', '.']
+1 11 21 3 ['كيف', 'حالكم', '؟']
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `tokenize(text, *kinds)` | function | Total token stream over ten kinds. `*kinds` filters (duplicates deduplicated; survivors re-indexed from zero); all-ten equals the default call. Raises `InvalidTextError` on non-`str` input and `ConfigurationError` (listing valid kinds) on an unknown kind. Empty text is valid and yields an empty result. Deterministic pure scan, typically < 1 ms |
+| `TokenizationResult` | frozen dataclass | `text` (unchanged), `tokens` sorted by start; `count`/`__len__`, `is_empty`, `words` (surface texts of `words` tokens), `plain` (surface texts of all tokens), `kinds_found`, `filter(kind)`, `by_kind()`, `result[i]` indexing, `result["hashtags"]` kind sugar, `"kind" in result`, `to_dict()` / `to_json()` |
+| `TextToken` | frozen dataclass | `text` (exact surface), `kind` (one of `TOKEN_KINDS`), `start`, `end` (offsets into the original text — `text[start:end] == text` always), `index` (stream position), `normalized` (lower-cased for `words`/`arabizi` — Latin case folding only — otherwise unchanged), `to_dict()` |
+| `sentences(text, with_tokens=False)` | function | Sentence spans from the exact boundary rules the CLI `tokenize --sentences` command uses (imported from `utils.tokenizer` — one regex, zero drift). Spans exclude leading/trailing whitespace and keep closing punctuation. `with_tokens=True` attaches fully-contained `TextToken` objects with absolute offsets. Raises `InvalidTextError` on non-`str` input; empty text is valid |
+| `SentenceResult` | frozen dataclass | `text` (unchanged), `sentences` in document order; `count`/`__len__`, `is_empty`, `plain`, `to_dict()` / `to_json()`, iteration, integer indexing (kind-string indexing is a `TypeError`) |
+| `SentenceSpan` | frozen dataclass | `text`, `start`, `end` (`text[start:end] == text` always), `index`, `tokens` (empty tuple unless `with_tokens=True`), `token_count`, `to_dict()` |
+| `TOKEN_KINDS` | constant | `('urls', 'emails', 'html', 'mentions', 'hashtags', 'emojis', 'arabizi', 'numbers', 'words', 'punct')` — the stable ten-kind vocabulary shared with `extract` / `redact` |
+| `aranorm.tokenization.*` | module | The backing module — imports `extract` (entity kinds), `_SENTENCE_ENDS` from `utils.tokenizer` (boundary rules) and classifies gap runs: letter/mark/digit runs → `words`, adjacent non-whitespace punctuation → one `punct` token |
+
+Full guide: [tokenization.md](tokenization.md).
 
 ---
 

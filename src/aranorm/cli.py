@@ -474,6 +474,39 @@ def _cmd_tokenize(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_sentences(args: argparse.Namespace) -> int:
+    """Handle the ``sentences`` sub-command (offset-addressable segmentation, since 1.30.0)."""
+    from aranorm.tokenization import sentences as _sentences
+
+    if args.text:
+        text = args.text
+    elif args.file:
+        try:
+            with open(args.file, encoding="utf-8") as fh:
+                text = fh.read()
+        except FileNotFoundError:
+            print(f"Error: file not found: {args.file}", file=sys.stderr)
+            return 1
+    else:
+        text = sys.stdin.read()
+
+    result = _sentences(text, with_tokens=args.with_tokens)
+    if args.json:
+        print(result.to_json())
+        return 0
+
+    if not result.count:
+        print("No sentences found.")
+        return 0
+    for span in result.sentences:
+        print(f"[{span.index}] {span.start}-{span.end}: {span.text}")
+        if args.with_tokens:
+            pieces = [t.text for t in span.tokens]
+            if pieces:
+                print(f"    tokens: {' | '.join(pieces)}")
+    return 0
+
+
 def _cmd_sentiment(args: argparse.Namespace) -> int:
     """Handle the ``sentiment`` sub-command."""
     from aranorm.analysis.sentiment_analyzer import SentimentAnalyzer
@@ -1253,6 +1286,22 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Keep punctuation tokens",
     )
     p_tok.add_argument("--json", action="store_true", default=False)
+
+    # ── sentences (since 1.30.0) ─────────────────────────────────────
+    p_sents = sub.add_parser(
+        "sentences", help="Split Arabic text into offset-addressable sentences (with optional tokens)"
+    )
+    p_sents.add_argument("text", nargs="?", help="Text (or use --file / stdin)")
+    p_sents.add_argument("--file", "-f", help="Input file")
+    p_sents.add_argument(
+        "--with-tokens",
+        "-t",
+        action="store_true",
+        default=False,
+        dest="with_tokens",
+        help="Attach tokens to each sentence (offsets stay absolute in the input)",
+    )
+    p_sents.add_argument("--json", action="store_true", default=False)
 
     # ── sentiment ────────────────────────────────────────────────────────
     p_sent = sub.add_parser("sentiment", help="Analyze sentiment of Arabic text")
@@ -2971,6 +3020,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "diagnose": _cmd_diagnose,
         "extract": _cmd_extract,
         "redact": _cmd_redact,
+        "sentences": _cmd_sentences,
         "explain": _cmd_explain,
         "buckwalter": _cmd_buckwalter,
         "lemmatize": _cmd_lemmatize,

@@ -9,6 +9,100 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.30.0] — 2026-12-13
+
+The universal first step becomes one call. **Two new public functions —
+`tokenize(text, *kinds)` and `sentences(text, with_tokens=False)` in
+the new `aranorm.tokenization` module plus the `aranorm sentences` CLI
+command — return a disjoint, total, offset-addressable token stream in
+ten kinds and sentence spans with offsets and optional attached
+tokens**, so "split this Arabic text into words/sentences with
+positions" no longer requires gluing `text.split()` with homemade
+URL/hashtag/emoji regexes. Tokenization delegates the eight entity
+kinds to `extract()` and then classifies every remaining
+non-whitespace run (letter/mark/digit runs → `words`, adjacent
+punctuation → one `punct` token), so the stream is total: every
+character is claimed by at most one token and nothing non-whitespace
+is lost. Sentence boundaries come from the exact regex the CLI
+`tokenize --sentences` command uses — one pattern, zero drift.
+
+### Added
+- **`tokenize(text, *kinds)`** (new `aranorm.tokenization` module):
+  returns a frozen `TokenizationResult` — `text` (unchanged) and
+  `tokens` sorted by start, plus `count` / `__len__`, `is_empty`,
+  `words` (surface texts of the `words` tokens), `plain` (surface
+  texts of all tokens), `kinds_found`, `filter(kind)`, `by_kind()`,
+  integer indexing (`result[0]`), kind-name sugar
+  (`result["hashtags"]`), token iteration, `"kind" in result`
+  membership and `to_dict()` / `to_json()`. Raises `InvalidTextError`
+  for non-`str` input and `ConfigurationError` (listing the valid
+  kinds) for an unknown kind; duplicates in `*kinds` are
+  deduplicated; empty text is valid and yields an empty result;
+  surviving tokens re-index from zero after filtering. Typical cost:
+  sub-millisecond, pure deterministic scan.
+- **`TOKEN_KINDS`** (exported at the top level): the stable ten-kind
+  vocabulary — `('urls', 'emails', 'html', 'mentions', 'hashtags',
+  'emojis', 'arabizi', 'numbers', 'words', 'punct')` — the eight
+  extraction kinds first (sharing one vocabulary with `extract()` /
+  `redact()`), then `words` and `punct` covering every remaining
+  non-whitespace character.
+- **`TextToken`** frozen record: `text` (exact surface),
+  `kind`, `start`/`end` (offsets into the original text —
+  `text[start:end] == text` always), `index` (position in the token
+  stream) and `normalized` (lower-cased for `words`/`arabizi` — Latin
+  case folding only — otherwise the unchanged surface), `to_dict()`.
+- **`sentences(text, with_tokens=False)`** (same module): returns a
+  frozen `SentenceResult` — `text` and sentence spans in document
+  order, plus `count` / `__len__`, `is_empty`, `plain`,
+  `to_dict()` / `to_json()`, iteration and integer indexing
+  (kind-string indexing is deliberately a `TypeError`). Each
+  `SentenceSpan` carries `text` (leading/trailing whitespace
+  excluded, closing punctuation included), `start`/`end`
+  (`text[start:end] == span.text` always), `index` and, when
+  `with_tokens=True`, the `TextToken` objects fully contained in the
+  span — with **absolute** offsets (one coordinate system everywhere)
+  — and `token_count`.
+- **CLI `aranorm sentences`** (the 57th sub-command): positional text
+  or `--file/-f` or stdin, `--with-tokens/-t`, `--json`; human mode
+  prints `[index] start-end: text` lines (plus a `tokens:` line per
+  sentence with `-t`); JSON mode prints the full
+  `SentenceResult.to_dict()` payload; file-not-found → stderr +
+  exit 1.
+- **Capability manifest**: new `tokenization` section
+  (`{"kinds": [...], "functions": ["tokenize", "sentences"],
+  "offset_addressable": true}`); the library summary now reports the
+  tokenizer surface and 57 CLI commands.
+- **Bilingual guide** `docs/tokenization.md` + `docs/ar/tokenization.md`:
+  the ten kinds table, the coverage contract, kind filtering, record
+  contracts, sentence segmentation with absolute offsets, CLI, errors,
+  recipes with the rest of the toolkit, agent notes and FAQ — every
+  example executed against the real package.
+- API reference (EN+AR) tokenization section, CLI-reference
+  `sentences` entries (EN+AR), index/README/llms.txt updates, and
+  `llms-full.txt` regenerated (44 docs).
+
+### Changed
+- Public exports grew from 141 to **148** (`tokenize`, `sentences`,
+  `TokenizationResult`, `SentenceResult`, `TextToken`, `SentenceSpan`,
+  `TOKEN_KINDS`); CLI sub-commands from 56 to **57**; the test suite
+  from 2,919 to **2,966** passing tests (47 new: 42 API contracts +
+  8 CLI contracts − 3 merged drift-guards, plus drift-guard updates).
+- `docs/api.md` / `docs/ar/api.md` symbol index and section numbering
+  extended for the tokenization surface.
+
+### Notes
+- Disjoint + total by construction: tests assert that for mixed
+  texts the tokens claim exactly the non-whitespace characters and
+  never overlap — so downstream offset arithmetic is safe.
+- `sentences()` and `tokenize --sentences` share one boundary regex
+  (imported from `aranorm.utils.tokenizer`); surface tokenization is
+  deliberately not clitic splitting — morphological analysis stays in
+  `analyze_pronoun` / `MorphologicalProcessor`, and the legacy
+  `word_tokenize(text, split_clitics=True)` helper remains.
+- Empty text is valid (empty result); whitespace-only text yields
+  zero tokens; non-`str` input raises `InvalidTextError` as
+  everywhere else.
+
 ## [1.29.0] — 2026-12-13
 
 Privacy joins the one-call lifecycle. **One new public surface —

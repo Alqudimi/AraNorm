@@ -39,7 +39,7 @@ intended for piping into `jq`, logs, or downstream tools.
    - [`normalize`](#normalize)
    - [`buckwalter`](#buckwalter)
 4. [Analysis commands](#analysis-commands)
-   - [Text statistics & structure](#text-statistics--structure) — `analyze`, `readability`, `detect`, `tokenize`
+   - [Text statistics & structure](#text-statistics--structure) — `analyze`, `readability`, `detect`, `tokenize`, `sentences`
    - [Language identification & similarity](#language-identification--similarity) — `dialect`, `compare`, `similar`, `diff`
    - [Sentiment & emotions](#sentiment--emotions) — `sentiment`, `emotions`
    - [Content extraction](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`, `dates`, `extract`, `redact`
@@ -386,6 +386,42 @@ $ aranorm tokenize -s "أهلاً بكم. كيف حالكم؟"
 [0] أهلاً بكم.
 [1] كيف حالكم؟
 ```
+
+#### `sentences`
+
+Offset-addressable sentence segmentation — the 57th sub-command (since
+1.30.0), the CLI twin of `sentences()`. Every span carries
+`start`/`end` offsets into the original text and
+`text[start:end] == span.text` always holds; `--with-tokens` attaches
+the `TextToken` stream of each sentence (absolute offsets).
+
+```text
+aranorm sentences [text?] [-f FILE] [-t|--with-tokens] [--json]
+```
+
+**Input.** Positional text → `--file` (**full content**) → stdin.
+
+**Output.** Human mode prints `[index] start-end: text` lines (plus a
+`tokens:` line per sentence with `-t`). JSON mode returns the full
+`SentenceResult.to_dict()` structure (`text`, `count`, `sentences[]`
+with `token_count` and `tokens[]`). Boundary rules are the exact ones
+the `tokenize --sentences` command uses — one regex, zero drift.
+
+```console
+$ aranorm sentences "التعليم أساس التقدم. والعمل بلا تنظيم يضيع! أين النتيجة؟"
+[0] 0-20: التعليم أساس التقدم.
+[1] 21-43: والعمل بلا تنظيم يضيع!
+[2] 44-56: أين النتيجة؟
+
+$ aranorm sentences "العلم نور. والجهل ظلام؟" --with-tokens
+[0] 0-10: العلم نور.
+    tokens: العلم | نور | .
+[1] 11-23: والجهل ظلام؟
+    tokens: والجهل | ظلام | ؟
+```
+
+See the [One-call tokenization guide](tokenization.md) for the API
+records, kind filtering and FAQ.
 
 ### Language identification & similarity
 

@@ -251,6 +251,15 @@ from aranorm.redact import (
     RedactResult,
     redact,
 )
+from aranorm.tokenization import (
+    SentenceResult,
+    SentenceSpan,
+    TOKEN_KINDS,
+    TextToken,
+    TokenizationResult,
+    sentences,
+    tokenize,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -269,7 +278,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.29.0"
+__version__ = "1.30.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -430,6 +439,14 @@ __all__ = [
     "RedactResult",
     "RedactedToken",
     "REDACT_TOKENS",
+    # One-call tokenization & segmentation (since 1.30.0)
+    "tokenize",
+    "sentences",
+    "TokenizationResult",
+    "SentenceResult",
+    "TextToken",
+    "SentenceSpan",
+    "TOKEN_KINDS",
     # Version
     "__version__",
 ]

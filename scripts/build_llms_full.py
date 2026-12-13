@@ -34,6 +34,7 @@ SECTIONS: list[tuple[str, str]] = [
     ("diagnose", "One-call diagnosis (diagnose(), 20 finding kinds + verified recommendation, since 1.27.0)"),
     ("extract", "One-call extraction (extract(), 8 entity kinds as disjoint offset records, since 1.28.0)"),
     ("redact", "One-call redaction (redact(), AI-friendly entity masking with tokens like [EMAIL], since 1.29.0)"),
+    ("tokenization", "One-call tokenization & segmentation (tokenize() / sentences(), 10 kinds disjoint & total with absolute offsets, since 1.30.0)"),
     ("processors", "Processors & presets"),
     ("processors-reference", "Processors reference (every class)"),
     ("analysis", "Analysis toolkit (27 analyzer engines + 33 one-shot analyze_* helpers)"),

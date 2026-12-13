@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [API Reference](../api.md)
 
-الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.29.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
+الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.30.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
 
 جذور الاستيراد:
 
@@ -110,6 +110,13 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `RedactResult` | فئة بيانات مجمّدة | [الإخفاء من نداء واحد](#الإخفاء-من-نداء-واحد) |
 | `RedactedToken` | فئة بيانات مجمّدة | [الإخفاء من نداء واحد](#الإخفاء-من-نداء-واحد) |
 | `REDACT_TOKENS` | ثابت | [الإخفاء من نداء واحد](#الإخفاء-من-نداء-واحد) |
+| `tokenize` | دالة | [التقطيع من نداء واحد](#التقطيع-من-نداء-واحد) |
+| `sentences` | دالة | [التقطيع من نداء واحد](#التقطيع-من-نداء-واحد) |
+| `TokenizationResult` | فئة بيانات مجمّدة | [التقطيع من نداء واحد](#التقطيع-من-نداء-واحد) |
+| `TextToken` | فئة بيانات مجمّدة | [التقطيع من نداء واحد](#التقطيع-من-نداء-واحد) |
+| `SentenceResult` | فئة بيانات مجمّدة | [التقطيع من نداء واحد](#التقطيع-من-نداء-واحد) |
+| `SentenceSpan` | فئة بيانات مجمّدة | [التقطيع من نداء واحد](#التقطيع-من-نداء-واحد) |
+| `TOKEN_KINDS` | ثابت | [التقطيع من نداء واحد](#التقطيع-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -177,22 +184,23 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 4. [التشخيص من نداء واحد](#التشخيص-من-نداء-واحد)
 5. [الاستخراج من نداء واحد](#الاستخراج-من-نداء-واحد)
 6. [الإخفاء من نداء واحد](#الإخفاء-من-نداء-واحد)
-7. [PipelineConfig](#pipelineconfig)
-8. [StopWordsConfig](#stopwordsconfig)
-9. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-10. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-11. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-12. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-13. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-14. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-15. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-16. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-17. [الثوابت العامة](#الثوابت-العامة)
-18. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-19. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-20. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-21. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-22. [النماذج (Models)](#النماذج-models)
+7. [التقطيع من نداء واحد](#التقطيع-من-نداء-واحد)
+8. [PipelineConfig](#pipelineconfig)
+9. [StopWordsConfig](#stopwordsconfig)
+10. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+11. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+12. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+13. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+14. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+15. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+16. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+17. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+18. [الثوابت العامة](#الثوابت-العامة)
+19. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+20. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+21. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+22. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+23. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -463,6 +471,56 @@ emojis '😊' -> [EMOJI] 55 56
 | `aranorm.redact.*` | وحدة | الوحدة الحاملة — تستورد `extract` وتعيد استخدام كياناتها المتمايزة المرتبة؛ إخفاء قابل للتدقيق (إعادة الرضم: عُدّ `original` موضعاً بموضع عند كل `start` بترتيب المستند) |
 
 الدليل الكامل: [redact.md](redact.md).
+
+---
+
+## التقطيع من نداء واحد
+
+منذ 1.30.0 أصبحت الخطوة الأولى العالمية نداءً واحداً أيضاً: ‏`tokenize(text, *kinds)` تعيد **تيار وسوم متمايزاً شاملاً قابلاً للعنونة بالإزاحات** بـ10 أنواع (`TOKEN_KINDS` = أنواع `EXTRACT_KINDS` الثمانية + `words` + `punct`)، و`sentences(text, with_tokens=False)` تعيد مقاطع جمل قابلة للعنونة بالإزاحات. الكشف يفوّض الأنواع الثمانية إلى `extract()` ثم يملأ كل فجوة غير فراغية متبقية، فكل محرف يُطالب به وسم واحد على الأكثر ولا شيء غير فراغي يُهمس به.
+
+```python
+from aranorm import tokenize, sentences
+
+result = tokenize("مرحباً بكم! تفضلوا بزيارة https://site.com #تقنية 🎉")
+print(result.count, result.words)
+for t in result:
+    print(t.index, t.kind, repr(t.text), t.start, t.end)
+
+sents = sentences("أهلاً بكم. كيف حالكم؟", with_tokens=True)
+print(sents.count, sents.plain)
+for span in sents:
+    print(span.index, span.start, span.end, span.token_count, [t.text for t in span.tokens])
+```
+
+المخرج المنفذ:
+
+```text
+8 ('مرحباً', 'بكم', 'تفضلوا', 'بزيارة')
+0 words 'مرحباً' 0 6
+1 words 'بكم' 7 10
+2 punct '!' 10 11
+3 words 'تفضلوا' 12 18
+4 words 'بزيارة' 19 25
+5 urls 'https://site.com' 26 42
+6 hashtags '#تقنية' 43 49
+7 emojis '🎉' 50 51
+2 ('أهلاً بكم.', 'كيف حالكم؟')
+0 0 10 3 ['أهلاً', 'بكم', '.']
+1 11 21 3 ['كيف', 'حالكم', '؟']
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `tokenize(text, *kinds)` | دالة | تيار وسوم شامل بـ10 أنواع. ‏`*kinds` تصفّي (المكرر يُدَمج؛ والناجون يُعاد ترقيمهم من الصفر)؛ والأنواع العشرة كلها تساوي النداء الافتراضي. ترفع `InvalidTextError` لدخل غير `str` و`ConfigurationError` (تسرد الأنواع الصالحة) عند نوع مجهول. النص الفارغ صالح ويعيد نتيجة فارغة. مسح نقي حتمي، أقل من 1 ms نموذجياً |
+| `TokenizationResult` | فئة بيانات مجمّدة | ‏`text` (دون تغيير)، `tokens` مرتبة حسب البداية؛ `count`/`__len__`، `is_empty`، `words` (أسطح وسوم `words`)، `plain` (أسطح كل الوسوم)، `kinds_found`، `filter(kind)`، `by_kind()`، فهرسة `result[i]`، سكر النوع `result["hashtags"]`، اختبار `"kind" in result`، ‏`to_dict()` / `to_json()` |
+| `TextToken` | فئة بيانات مجمّدة | ‏`text` (السطح الحرفي)، `kind` (أحد `TOKEN_KINDS`)، `start`، `end` (إزاحات في النص الأصلي — ‏`text[start:end] == text` دائماً)، `index` (موضع التيار)، `normalized` (أحرف صغيرة لـ`words`/`arabizi` — طيّ الحالة اللاتيني فقط — وإلا دون تغيير)، `to_dict()` |
+| `sentences(text, with_tokens=False)` | دالة | مقاطع جمل بقواعد الحدود نفسها التي يستخدمها أمر CLI ‏`tokenize --sentences` (مستوردة من `utils.tokenizer` — نمط واحد، صفر انحراف). المقاطع تستبعد الفراغات البادئة/الذيلية وتحفظ الترقيم الختامي. ‏`with_tokens=True` ترفق وسوم `TextToken` المحتواة كلياً بإزاحات مطلقة. ترفع `InvalidTextError` لدخل غير `str`؛ والنص الفارغ صالح |
+| `SentenceResult` | فئة بيانات مجمّدة | ‏`text` (دون تغيير)، `sentences` بترتيب المستند؛ `count`/`__len__`، `is_empty`، `plain`، ‏`to_dict()` / `to_json()`، التكرار، الفهرسة الصحيحية (الفهرسة بسلسلة نوع `TypeError`) |
+| `SentenceSpan` | فئة بيانات مجمّدة | ‏`text`، `start`، `end` ‏(`text[start:end] == text` دائماً)، `index`، `tokens` (صف فارغ إلا عند `with_tokens=True`)، `token_count`، `to_dict()` |
+| `TOKEN_KINDS` | ثابت | ‏`('urls', 'emails', 'html', 'mentions', 'hashtags', 'emojis', 'arabizi', 'numbers', 'words', 'punct')` — قاموس الأنواع العشرة المستقر المشترك مع `extract` / `redact` |
+| `aranorm.tokenization.*` | وحدة | الوحدة الحاملة — تستورد `extract` (أنواع الكيانات) و`_SENTENCE_ENDS` من `utils.tokenizer` (قواعد الحدود) وتصنف جذور الفجوات: جذور حروف/علامات/أرقام ← `words`، والترقيم غير الفراغي المتجاور ← وسم `punct` واحد |
+
+الدليل الكامل: [tokenization.md](tokenization.md).
 
 ---
 
