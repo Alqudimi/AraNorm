@@ -261,18 +261,20 @@ def _cmd_info(args: argparse.Namespace) -> int:
 
 def _cmd_dialect(args: argparse.Namespace) -> int:
     """Handle the ``dialect`` sub-command."""
-    from aranorm.stages.dialect_id import DialectIdentifier
+    from aranorm.dialect_id import dialect as _dialect_call
+    from aranorm.exceptions import ConfigurationError, IntegrationUnavailableError
 
-    identifier = DialectIdentifier()
-    result = identifier.identify(args.text)
+    supported = None
+    if args.supported:
+        supported = [part.strip() for part in args.supported.split(",") if part.strip()]
+    try:
+        result = _dialect_call(args.text, supported=supported, use_camel_tools=args.camel)
+    except (ConfigurationError, IntegrationUnavailableError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
 
     if args.json:
-        data = {
-            "dialect": result.dialect_label,
-            "confidence": result.confidence_score,
-            "is_msa": result.is_msa,
-        }
-        print(json.dumps(data, ensure_ascii=False, indent=2))
+        print(result.to_json(indent=2))
     else:
         print(f"Dialect    : {result.dialect_label}")
         print(f"Confidence : {result.confidence_score:.0%}")
@@ -1202,6 +1204,17 @@ def _build_parser() -> argparse.ArgumentParser:
     # ── dialect ──────────────────────────────────────────────────────────
     p_dial = sub.add_parser("dialect", help="Identify dialect of Arabic text")
     p_dial.add_argument("text", help="Arabic text to classify")
+    p_dial.add_argument(
+        "--supported",
+        default=None,
+        help="Comma-separated candidate labels to restrict identification (e.g. EGY,GLF)",
+    )
+    p_dial.add_argument(
+        "--camel",
+        action="store_true",
+        default=False,
+        help="Use the CAMeL Tools model (requires pip install aranorm[camel])",
+    )
     p_dial.add_argument("--json", action="store_true", default=False)
 
     # ── keywords ─────────────────────────────────────────────────────────

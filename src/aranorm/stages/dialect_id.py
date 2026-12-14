@@ -1,5 +1,6 @@
 """Dialect identification with optional CAMeL Tools integration."""
 
+import json
 import logging
 import re
 from dataclasses import dataclass
@@ -39,6 +40,22 @@ class DialectIdentification:
     def dialect(self) -> str:
         """Backward-compatible short property name."""
         return self.dialect_label
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Return the result as a plain JSON-serializable dictionary.
+
+        Keys match the ``aranorm dialect --json`` CLI output exactly
+        (``dialect``, ``confidence``, ``is_msa``) — one shape, no drift.
+        """
+        return {
+            "dialect": self.dialect_label,
+            "confidence": self.confidence_score,
+            "is_msa": self.is_msa,
+        }
+
+    def to_json(self, indent: Optional[int] = None) -> str:
+        """Serialize the result to a JSON string (Arabic-safe, no escaping)."""
+        return json.dumps(self.to_dict(), ensure_ascii=False, indent=indent)
 
 
 class DialectIdentifier:

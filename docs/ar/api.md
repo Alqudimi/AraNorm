@@ -123,6 +123,9 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `SentimentResult` | فئة بيانات | [الرؤى من نداء واحد](#الرؤى-من-نداء-واحد) |
 | `keywords` | دالة | [الرؤى من نداء واحد](#الرؤى-من-نداء-واحد) |
 | `KeywordResult` | فئة بيانات | [الرؤى من نداء واحد](#الرؤى-من-نداء-واحد) |
+| `dialect` | دالة | [التعرف على اللهجة من نداء واحد](#التعرف-على-اللهجة-من-نداء-واحد) |
+| `DialectIdentification` | فئة بيانات | [التعرف على اللهجة من نداء واحد](#التعرف-على-اللهجة-من-نداء-واحد) |
+| `ALL_DIALECT_LABELS` | مجموعة مجمدة | [التعرف على اللهجة من نداء واحد](#التعرف-على-اللهجة-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -614,6 +617,47 @@ positive 1.0 0.52
 | أوامر CLI ‏`aranorm sentiment` / `aranorm keywords` | أمران | ‏`TEXT` أو `--file/-f` أو stdin؛ ‏`sentiment`: `--json`؛ ‏`keywords`: `--top-n N`، `--json`؛ ومنذ 1.32.0 يمرّ كلاهما عبر السطحتين من نداء واحد |
 
 الدليل الكامل: [insights.md](insights.md).
+
+---
+
+## التعرف على اللهجة من نداء واحد
+
+منذ 1.33.0 صار السؤال الأول عن أي نص عربي خام — *أي عربية هذه؟* —
+على بُعد نداء واحد: ‏`dialect(text, *, supported=None,
+use_camel_tools=False)` يشغّل محرك العلامات المعجمية الموزونة
+(`DialectIdentifier`، المحرك نفسه خلف أمر `dialect` في CLI ومرحلة
+`dialect_id` في الـpipeline) ويعيد سجلاً مجمداً من نوع
+`DialectIdentification`. عشرة رموز وفق مخطط CAMeL (`EGY`، `GLF`،
+`LEV`، `IRQ`، `NOR`، `TUN`، `YEM`، `SDN`، `MTN`، `MSA`)؛ حتمي بالكامل
+— بلا نماذج ولا شبكة ولا عشوائية؛ ثقة مرنة بسقف 0.95. النص الفارغ أو
+غير العربي صالح ويعيد `UNK` بثقة `0.0`؛ والنص العربي الذي بلا أي
+علامة لهجة يعيد الارتداد الموثّق `MSA 0.40`.
+
+```python
+from aranorm import dialect
+
+r = dialect("إزاي الحال؟ عايز أروح السوق دلوقتي بس مش عارف الطريق")
+print(r.dialect_label, r.confidence_score, r.is_msa)
+print(r.to_dict())
+print(dialect("").dialect_label)
+```
+
+المخرج المنفَّذ:
+
+```text
+EGY 0.95 False
+{'dialect': 'EGY', 'confidence': 0.95, 'is_msa': False}
+UNK
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `dialect(text, *, supported, use_camel_tools)` | دالة | تعرف على اللهجة بنداء واحد. تعيد `DialectIdentification` بـ`dialect_label` و`confidence_score` في `[0.0, 0.95]` و`is_msa` (مع الاسم المستعار المتوافق `dialect`). ‏`supported` يقيّد رموز المرشحين (الرموز غير المعروفة/غير `str`/الفارغة ترفع `ConfigurationError` مع تسمية الصحيحة)؛ و`use_camel_tools=True` يتطلب `pip install aranorm[camel]` ويرفع `IntegrationUnavailableError` عند غيابه. مدخل غير `str` يرفع `InvalidTextError`؛ والنص الفارغ أو غير العربي يعيد `UNK 0.0`. المحرك نفسه الذي تستخدمه مرحلة `dialect_id` في الـpipeline وأمر `dialect` في CLI — تنفيذ واحد، صفر انحراف |
+| `DialectIdentification` | فئة بيانات | سجل مجمد: ‏`dialect_label`، ‏`confidence_score`، ‏`is_msa`؛ اسم مستعار متوافق `dialect`؛ جديد `to_dict()` / `to_json()` بمفاتيح مطابقة لمخرج `--json` في CLI ‏(`dialect`، `confidence`، `is_msa`) |
+| `ALL_DIALECT_LABELS` | مجموعة مجمدة | الرموز العشرة المدعومة — ‏`EGY`، `GLF`، `LEV`، `IRQ`، `NOR`، `TUN`، `YEM`، `SDN`، `MTN`، `MSA` — للعدّ البرمجي |
+| أمر CLI ‏`aranorm dialect` | أمر | ‏`TEXT`؛ ومنذ 1.33.0 أيضاً `--supported "EGY,GLF"` (تقييد المرشحين مفصولاً بفواصل؛ الرموز غير المعروفة تخرج بشيفرة `1`) و`--camel` (نموذج CAMeL Tools؛ الثبّت المفقود يخرج بشيفرة `1`)؛ و`--json` يعيد `dialect` و`confidence` و`is_msa` — يمضي عبر سطح النداء الواحد |
+
+الدليل الكامل: [dialect-identification.md](dialect-identification.md).
 
 ---
 

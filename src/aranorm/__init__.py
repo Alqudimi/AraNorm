@@ -61,6 +61,14 @@ Normalization explanation quick start (per-processor before/after trace)::
         print(step.stage, step.name, step.before, "->", step.after)
     print(result.final_text)   # identical to pipeline.process(...).normalized_text
 
+One-call dialect identification quick start (since 1.33.0)::
+
+    from aranorm import dialect
+
+    result = dialect("إزاي الحال؟ عايز أروح السوق دلوقتي")
+    print(result.dialect_label, result.confidence_score)   # → EGY 0.95
+    print(result.is_msa)                                   # → False
+
 Engine classes, result types and the full 163-name toolkit live in
 ``aranorm.analysis``::
 
@@ -270,6 +278,11 @@ from aranorm.insights import (
     keywords,
     sentiment,
 )
+from aranorm.dialect_id import (
+    ALL_DIALECT_LABELS,
+    DialectIdentification,
+    dialect,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -288,7 +301,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.32.0"
+__version__ = "1.33.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -465,6 +478,10 @@ __all__ = [
     "SentimentResult",
     "keywords",
     "KeywordResult",
+    # One-call dialect identification (since 1.33.0)
+    "dialect",
+    "DialectIdentification",
+    "ALL_DIALECT_LABELS",
     # Version
     "__version__",
 ]

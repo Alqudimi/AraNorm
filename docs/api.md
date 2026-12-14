@@ -121,6 +121,9 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `SentimentResult` | dataclass | [One-call insights](#one-call-insights) |
 | `keywords` | function | [One-call insights](#one-call-insights) |
 | `KeywordResult` | dataclass | [One-call insights](#one-call-insights) |
+| `dialect` | function | [One-call dialect identification](#one-call-dialect-identification) |
+| `DialectIdentification` | dataclass | [One-call dialect identification](#one-call-dialect-identification) |
+| `ALL_DIALECT_LABELS` | frozenset | [One-call dialect identification](#one-call-dialect-identification) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -660,6 +663,48 @@ positive 1.0 0.52
 | CLI `aranorm sentiment` / `aranorm keywords` | commands | `TEXT` or `--file/-f` or stdin; `sentiment`: `--json`; `keywords`: `--top-n N`, `--json`; since 1.32.0 both route through the one-call surfaces |
 
 Full guide: [insights.md](insights.md).
+
+---
+
+## One-call dialect identification
+
+Since 1.33.0 the first question about a raw Arabic string — *which
+Arabic is this?* — is one call: `dialect(text, *, supported=None,
+use_camel_tools=False)` runs the weighted lexical-marker engine
+(`DialectIdentifier`, the same engine behind the `dialect` CLI command
+and the pipeline's `dialect_id` stage) and returns a frozen
+`DialectIdentification`. Ten CAMeL-schema labels (`EGY`, `GLF`,
+`LEV`, `IRQ`, `NOR`, `TUN`, `YEM`, `SDN`, `MTN`, `MSA`); fully
+deterministic — no models, no network, no randomness; soft confidence
+capped at 0.95. Empty or non-Arabic text is valid and yields
+`UNK` with confidence `0.0`; Arabic text with zero dialect markers
+yields the documented `MSA 0.40` fallback.
+
+```python
+from aranorm import dialect
+
+r = dialect("إزاي الحال؟ عايز أروح السوق دلوقتي بس مش عارف الطريق")
+print(r.dialect_label, r.confidence_score, r.is_msa)
+print(r.to_dict())
+print(dialect("").dialect_label)
+```
+
+Executed output:
+
+```text
+EGY 0.95 False
+{'dialect': 'EGY', 'confidence': 0.95, 'is_msa': False}
+UNK
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `dialect(text, *, supported, use_camel_tools)` | function | One-call dialect identification. Returns `DialectIdentification` with `dialect_label`, `confidence_score` in `[0.0, 0.95]`, `is_msa` (plus the backward-compatible `dialect` alias). `supported` restricts the candidate labels (unknown/non-`str`/empty labels raise `ConfigurationError` listing valid ones); `use_camel_tools=True` requires `pip install aranorm[camel]` and raises `IntegrationUnavailableError` when missing. Non-`str` text raises `InvalidTextError`; empty/non-Arabic text yields `UNK 0.0`. Same engine as the pipeline `dialect_id` stage and the CLI `dialect` command — one implementation, zero drift |
+| `DialectIdentification` | dataclass | Frozen record: `dialect_label`, `confidence_score`, `is_msa`; backward-compatible `dialect` alias property; new `to_dict()` / `to_json()` with keys identical to the CLI `--json` output (`dialect`, `confidence`, `is_msa`) |
+| `ALL_DIALECT_LABELS` | frozenset | The ten supported labels — `EGY`, `GLF`, `LEV`, `IRQ`, `NOR`, `TUN`, `YEM`, `SDN`, `MTN`, `MSA` — for programmatic enumeration |
+| CLI `aranorm dialect` | command | `TEXT`; since 1.33.0 also `--supported "EGY,GLF"` (comma-separated candidate restriction; unknown labels exit `1`) and `--camel` (CAMeL Tools model; missing install exits `1`); `--json` returns `dialect`, `confidence`, `is_msa` — routes through the one-call surface |
+
+Full guide: [dialect-identification.md](dialect-identification.md).
 
 ---
 

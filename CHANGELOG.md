@@ -9,6 +9,79 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.33.0] — 2026-12-14
+
+The first question an AI assistant should ask about a raw Arabic
+string is *which Arabic is this?* — and it is now one call.
+**A new top-level function — `dialect(text, *, supported=None,
+use_camel_tools=False)` in the new `aranorm.dialect_id` module —
+exposes the weighted lexical-marker `DialectIdentifier` engine
+(behind the `dialect` CLI command and the pipeline's `dialect_id`
+stage since the dialect release) as a first-class one-call surface**,
+so "أي عربية هذه؟" / "what dialect is this?" no longer requires
+building a pipeline or importing from `aranorm.stages`. The engine
+itself is unchanged and fully deterministic: ten CAMeL-schema labels
+(`EGY`, `GLF`, `LEV`, `IRQ`, `NOR`, `TUN`, `YEM`, `SDN`, `MTN`,
+`MSA`), boundary-aware word-level markers, soft confidence capped at
+0.95, no models, no network, no randomness. The CLI `dialect` command
+now routes through the new surface and gains `--supported` and
+`--camel` flags — one implementation, no drift.
+
+### Added
+- **`dialect(text, *, supported=None, use_camel_tools=False)`**
+  (new `aranorm.dialect_id` module): returns the engine's frozen
+  `DialectIdentification` record — `dialect_label`,
+  `confidence_score` in `[0.0, 0.95]`, `is_msa` — now also
+  serializable via new `to_dict()` / `to_json()` methods whose keys
+  match the CLI `--json` output exactly (`dialect`, `confidence`,
+  `is_msa`). Input contract: empty or non-Arabic text is valid and
+  yields `UNK` with confidence `0.0` (a machine-checkable "not
+  enough signal" verdict, not an error); Arabic text with zero
+  dialect markers yields the documented `MSA 0.40` fallback.
+  Validation contract: non-`str` input raises `InvalidTextError`;
+  non-`str`, empty or unknown labels in `supported` raise
+  `ConfigurationError` listing the valid labels (fail fast instead
+  of silently scanning an empty candidate set);
+  `use_camel_tools=True` without the optional dependency raises
+  `IntegrationUnavailableError`. `DialectIdentification` and
+  `ALL_DIALECT_LABELS` (the frozenset of all ten labels) are
+  re-exported at the top level — 157 public exports.
+- **CLI `aranorm dialect` upgrades**: the handler now routes through
+  the `dialect()` surface (zero drift), and the parser gains
+  `--supported "EGY,GLF"` (comma-separated candidate restriction) and
+  `--camel` (use the CAMeL Tools pretrained model; requires
+  `pip install aranorm[camel]`). Both misuse paths exit non-zero with
+  a clear stderr message.
+- **Capability manifest**: new `dialect_id` section advertising
+  `function`, `labels`, `method`, `confidence_cap`,
+  `msa_fallback_confidence`, `unknown_input_label` and
+  `optional_model` — agents can discover the surface without reading
+  these docs.
+- **Bilingual guide** `docs/dialect-identification.md` +
+  `docs/ar/dialect-identification.md`: why the surface exists, quick
+  start (executed on 1.33.0), the result record, the ten-label table,
+  how confidence works (the transparent soft formula), candidate
+  restriction, the CAMeL Tools upgrade path, the CLI, the error
+  contract, recipes (route-by-variety, identify-then-normalize,
+  pipeline codafication, JSON dataset tagging), an AI-agent section
+  and an FAQ.
+
+### Changed
+- `DialectIdentification` (in `aranorm.stages.dialect_id`) gains
+  `to_dict()` / `to_json()` — additive, backward compatible; the CLI
+  JSON output now serializes the record itself so the two shapes
+  cannot drift.
+
+### Docs
+- `docs/dialect-identification.md` + `docs/ar/dialect-identification.md`
+  (new, with executed examples); `docs/index.md` /
+  `docs/ar/index.md` updated (cheat-sheet row, guide list,
+  at-a-glance bullets — the Arabic mirror also gains the 1.31.0 /
+  1.32.0 bullets it was missing); README one-call section, docs
+  table, AI/agents section, stable facts (157 exports) and CLI FAQ
+  updated; `llms.txt` header updated; `llms-full.txt` regenerated
+  (47 docs).
+
 ## [1.32.0] — 2026-12-14
 
 The two most-asked "what does this text feel like / what is it about"

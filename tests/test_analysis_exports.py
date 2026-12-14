@@ -210,7 +210,9 @@ def test_top_level_surface_unchanged() -> None:
     # SummaryResult (147 -> 149).
     # 1.32.0 adds the one-call insights quartet: sentiment,
     # SentimentResult, keywords and KeywordResult (149 -> 153).
-    assert len(named) == 153
+    # 1.33.0 adds the one-call dialect-identification trio: dialect,
+    # DialectIdentification and ALL_DIALECT_LABELS (153 -> 156).
+    assert len(named) == 156
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
@@ -223,8 +225,9 @@ def test_top_level_surface_unchanged() -> None:
     # one-call redaction quartet pushes it from 144 to 148; the 1.30.0
     # one-call tokenization septet pushes it from 148 to 155; the 1.31.0
     # one-call summarization pair pushes it from 155 to 157; the 1.32.0
-    # one-call insights quartet pushes it from 157 to 161.
-    assert len(named | submodules) == 161
+    # one-call insights quartet pushes it from 157 to 161; the 1.33.0
+    # one-call dialect-identification trio pushes it from 161 to 164.
+    assert len(named | submodules) == 164
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

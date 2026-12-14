@@ -35,6 +35,7 @@ from aranorm.transliteration import ARABIC_TO_BUCKWALTER
 from aranorm.extract import EXTRACT_KINDS
 from aranorm.redact import REDACT_TOKENS
 from aranorm.tokenization import TOKEN_KINDS
+from aranorm.stages.dialect_id import ALL_DIALECT_LABELS
 
 MANIFEST_SCHEMA_VERSION = "1.0"
 
@@ -186,6 +187,7 @@ class CapabilitiesManifest:
     tokenization: Dict[str, Any]
     summarization: Dict[str, Any]
     insights: Dict[str, Any]
+    dialect_id: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -208,6 +210,7 @@ class CapabilitiesManifest:
             "tokenization": dict(self.tokenization),
             "summarization": dict(self.summarization),
             "insights": dict(self.insights),
+            "dialect_id": dict(self.dialect_id),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -329,6 +332,15 @@ def capabilities() -> CapabilitiesManifest:
             "sentiment_labels": ["positive", "negative", "neutral"],
             "keywords_method": "stopword_filtered_tf_or_tfidf",
             "keywords_parameters": ["top_n", "min_freq", "min_word_length", "reference_corpus"],
+        },
+        dialect_id={
+            "function": "dialect",
+            "labels": sorted(ALL_DIALECT_LABELS),
+            "method": "weighted_lexical_markers",
+            "confidence_cap": 0.95,
+            "msa_fallback_confidence": 0.4,
+            "unknown_input_label": "UNK",
+            "optional_model": "camel_tools",
         },
         exceptions=exception_names,
         ai={

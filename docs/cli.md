@@ -430,19 +430,36 @@ records, kind filtering and FAQ.
 Identify the Arabic dialect of a text (MSA, GLF, EGY, LEV, …).
 
 ```text
-aranorm dialect <text> [--json]
+aranorm dialect <text> [--supported LABELS] [--camel] [--json]
 ```
 
-**Input.** Required positional `text`.
+**Input.** Required positional `text`. Optional `--supported` restricts
+identification to a comma-separated set of candidate labels (e.g.
+`EGY,GLF`; unknown labels exit `1` with a `ConfigurationError`
+message). Optional `--camel` uses the CAMeL Tools pretrained model
+instead of the deterministic heuristic (requires `pip install
+aranorm[camel]`; missing install exits `1` with
+`IntegrationUnavailableError`).
 
 **Output.** Human mode prints the dialect label, a confidence percentage, and
-whether the text is MSA. JSON mode returns `dialect`, `confidence`, `is_msa`.
+whether the text is MSA. JSON mode returns `dialect`, `confidence`, `is_msa`
+— identical to `DialectIdentification.to_dict()` from the one-call
+`dialect()` surface (since 1.33.0 the CLI routes through that surface).
 
 ```console
 $ aranorm dialect "شلونك وايد زين"
 Dialect    : GLF
 Confidence : 95%
 Is MSA     : No
+```
+
+```console
+$ aranorm dialect --json --supported "EGY,GLF" "شخبارك؟ ابغى أروح الدامسة الحين بس ما أدري وين الطريق"
+{
+  "dialect": "GLF",
+  "confidence": 0.95,
+  "is_msa": false
+}
 ```
 
 #### `compare`

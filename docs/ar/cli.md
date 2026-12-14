@@ -433,19 +433,35 @@ $ aranorm sentences "العلم نور. والجهل ظلام؟" --with-tokens
 تحديد اللهجة (dialect) العربية لنص ما (MSA, GLF, EGY, LEV, …).
 
 ```text
-aranorm dialect <text> [--json]
+aranorm dialect <text> [--supported LABELS] [--camel] [--json]
 ```
 
-**الدخل.** وسيطة `text` موضعية إلزامية.
+**الدخل.** وسيطة `text` موضعية إلزامية. الاختياري `--supported` يقيّد
+التحديد إلى مجموعة مرشحين مفصولة بفواصل (مثل `EGY,GLF`؛ والرموز غير
+المعروفة تخرج بشيفرة `1` مع رسالة `ConfigurationError`). الاختياري
+`--camel` يستخدم نموذج CAMeL Tools المدرب بدل الاستدلال الحتمي (يتطلب
+`pip install aranorm[camel]`؛ والثبّت المفقود يخرج بشيفرة `1` مع
+`IntegrationUnavailableError`).
 
 **المخرجات.** يطبع الوضع البشري وسم اللهجة ونسبة الثقة وما إذا كان النص
-فصحى. ويعيد وضع JSON الحقول `dialect` و`confidence` و`is_msa`.
+فصحى. ويعيد وضع JSON الحقول `dialect` و`confidence` و`is_msa` — مطابق
+لـ `DialectIdentification.to_dict()` من سطح `dialect()` بنداء واحد
+(منذ 1.33.0 يمضي CLI عبر ذلك السطح).
 
 ```console
 $ aranorm dialect "شلونك وايد زين"
 Dialect    : GLF
 Confidence : 95%
 Is MSA     : No
+```
+
+```console
+$ aranorm dialect --json --supported "EGY,GLF" "شخبارك؟ ابغى أروح الدامسة الحين بس ما أدري وين الطريق"
+{
+  "dialect": "GLF",
+  "confidence": 0.95,
+  "is_msa": false
+}
 ```
 
 #### `compare`

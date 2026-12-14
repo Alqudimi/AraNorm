@@ -54,6 +54,7 @@ def test_manifest_top_level_keys() -> None:
         "tokenization",
         "summarization",
         "insights",
+        "dialect_id",
         "exceptions",
         "ai",
     }
