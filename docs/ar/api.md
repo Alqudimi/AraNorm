@@ -119,6 +119,10 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `TOKEN_KINDS` | ثابت | [التقطيع من نداء واحد](#التقطيع-من-نداء-واحد) |
 | `summarize` | دالة | [التلخيص من نداء واحد](#التلخيص-من-نداء-واحد) |
 | `SummaryResult` | فئة بيانات | [التلخيص من نداء واحد](#التلخيص-من-نداء-واحد) |
+| `sentiment` | دالة | [الرؤى من نداء واحد](#الرؤى-من-نداء-واحد) |
+| `SentimentResult` | فئة بيانات | [الرؤى من نداء واحد](#الرؤى-من-نداء-واحد) |
+| `keywords` | دالة | [الرؤى من نداء واحد](#الرؤى-من-نداء-واحد) |
+| `KeywordResult` | فئة بيانات | [الرؤى من نداء واحد](#الرؤى-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -566,6 +570,50 @@ print(result.compression_ratio, result.top_keywords[:3])
 | أمر CLI ‏`aranorm summarize` | أمر | ‏`TEXT` أو `--file/-f` أو stdin؛ ‏`--max-sentences N` (افتراضياً 3)، ‏`--ratio F` (يتقدم، منذ 1.31.0)، ‏`--json` |
 
 الدليل الكامل: [summarization.md](summarization.md).
+
+---
+
+## الرؤى من نداء واحد
+
+منذ 1.32.0 صار سؤالا «ما مشاعر هذا النص / عن ماذا يتحدث؟» الأكثر تكراراً على بُعد نداء واحد لكل منهما: ‏`sentiment(text)` يشغّل المحرك المعجمي (`SentimentAnalyzer`) — معاجم قطبية (138 كلمة إيجابية / 132 سلبية تغطي الفصحى ومفردات مصرية وخليجية ومغاربية شائعة)، و28 مكثفاً، ونافذة نفي من 3 رموز — ويعيد `SentimentResult` بسلسلة الأدلة كاملة. و`keywords(text, *, top_n=10, min_freq=1, min_word_length=3, reference_corpus=None)` يشغّل المستخرج المُصفى بكلمات التوقف (TF/TF-IDF) (`KeywordExtractor`) ويعيد `KeywordResult`. كلاهما حتمي بالكامل — بلا نماذج ولا شبكة ولا عشوائية. النص الفارغ صالح ويعيد نتيجة حيادية / فارغة.
+
+```python
+from aranorm import sentiment, keywords
+
+review = "هذا المنتج رائع جداً وممتاز والخدمة سريعة"
+article = (
+    "أعلنت وزارة الطاقة عن خطة وطنية لتوسيع إنتاج الطاقة المتجددة. "
+    "تشمل الخطة بناء عشرة محطات شمسية خلال السنوات الخمس القادمة. "
+    "وقال وزير الطاقة إن المشروع سيوفر آلاف فرص العمل للشباب. "
+    "كما تسهم المحطات الجديدة في خفض انبعاثات الكربون."
+)
+
+r = sentiment(review)
+print(r.label, r.score, r.confidence)
+print(r.positive_words, r.intensifiers_found)
+
+kw = keywords(article, top_n=3)
+print(kw.top_keywords, kw.coverage_ratio)
+```
+
+المخرج المنفَّذ:
+
+```text
+positive 1.0 0.52
+['رائع'] ['جدا']
+['الطاقة', 'أعلنت', 'وزارة'] 0.2632
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `sentiment(text)` | دالة | مشاعر معجمية بنداء واحد. تعيد `SentimentResult` بـ`label`‏ (`positive`/`negative`/`neutral`) و`score` في `[-1.0, 1.0]` و`confidence` وقوائم الأدلة (`positive_words`، `negative_words`، `intensifiers_found`، `negated_words`) وتقسيم الجمل `sentence_scores`. النص الفارغ صالح (حيادي، درجة 0.0). يرفع `InvalidTextError` على مدخل غير `str`. المحرك نفسه الذي تستخدمه `analyze_sentiment()` وأمر `sentiment` في CLI — تنفيذ واحد، صفر انحراف |
+| `SentimentResult` | فئة بيانات | ‏`text`، ‏`score`، ‏`label`، ‏`confidence`، ‏`positive_words`، ‏`negative_words`، ‏`intensifiers_found`، ‏`negated_words`، ‏`sentence_scores`؛ ‏`to_dict()` / ‏`to_json()` |
+| `keywords(text, *, top_n, min_freq, min_word_length, reference_corpus)` | دالة | TF مُصفى بكلمات التوقف (TF-IDF مع `reference_corpus`) بنداء واحد. يرفع `InvalidTextError` على مدخل غير `str` (النص أو عناصر المجمع) و`ConfigurationError` عند `top_n`/`min_freq`/`min_word_length` < 1. المحرك نفسه الذي تستخدمه `analyze_keywords()` وأمر `keywords` في CLI — تنفيذ واحد، صفر انحراف |
+| `KeywordResult` | فئة بيانات | ‏`original_text`، ‏`keywords` (ثنائيات `(كلمة, درجة)` مرتبة)، ‏`top_keywords`، ‏`keyword_count`، ‏`content_word_count`، ‏`stop_word_count`، ‏`coverage_ratio`؛ ‏`to_dict()` / ‏`to_json()` |
+| `analyze_sentiment(text)` / `analyze_keywords(text)` | نقطتان أحاديتان | غلافا صندوق التحليل بالمعاملات الافتراضية (يبقيان لتناظر الصندوق) |
+| أوامر CLI ‏`aranorm sentiment` / `aranorm keywords` | أمران | ‏`TEXT` أو `--file/-f` أو stdin؛ ‏`sentiment`: `--json`؛ ‏`keywords`: `--top-n N`، `--json`؛ ومنذ 1.32.0 يمرّ كلاهما عبر السطحتين من نداء واحد |
+
+الدليل الكامل: [insights.md](insights.md).
 
 ---
 

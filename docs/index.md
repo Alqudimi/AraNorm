@@ -37,6 +37,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 | أريد حجب البريد والروابط قبل مشاركة النص | Want emails/URLs masked before sharing | **[One-call Redaction](redact.md)** | `redact()` — AI-friendly tokens like `[EMAIL]`, uniform or per-kind (since 1.29.0) |
 | أريد تقطيع النص إلى وسوم وجمل بإزاحات | Want tokens & sentences with offsets | **[One-call Tokenization](tokenization.md)** | `tokenize()` + `sentences()` — 10 kinds, disjoint & total, absolute offsets (since 1.30.0) |
 | أريد تلخيص مقال عربي بنداء واحد | Want to summarize an Arabic document | **[One-call Summarization](summarization.md)** | `summarize()` — extractive TF-IDF selection, deterministic, `SummaryResult` with keywords (since 1.31.0) |
+| أريد مشاعر النص وكلماته المفتاحية | Want sentiment & keywords | **[One-call Insights](insights.md)** | `sentiment()` + `keywords()` — lexicon sentiment with negation/dialects, TF/TF-IDF keywords (since 1.32.0) |
 | أريد جدول دوال تحليل سريع | Want a one-shot cheat sheet | **[One-shot Functions](one-shots.md)** | All 33 `analyze_*` with verified outputs — callable as `aranorm.analyze_*` since 1.21.0 |
 | أُرجِّع الكلمات (lemma) أو أقطّعها (stem) | Lemmatizing or stemming words | **[Lemmatization & Stemming](lemmatization-stemming.md)** | builtin + 6 optional backends |
 | أريد تتبّع ماذا فعل التطبيع خطوة بخطوة | Want a per-processor before/after audit | **[Explain](explain.md)** | What every processor did — output identical to the pipeline |
@@ -79,6 +80,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 - **[One-call Redaction](redact.md)** — ‏`redact()`: حجب البريد والروابط والإشارات والوسوم والإيموجي والعربيزي والأرقام بوسوم صديقة للذكاء الاصطناعي مثل `[EMAIL]`، قناعاً موحّداً أو لكل نوع، بالكشف نفسه الذي يستخدمه المحرك / One-call redaction: mask emails, URLs, mentions, hashtags, emojis, Arabizi and numbers with AI-friendly tokens like `[EMAIL]` — uniform or per-kind, zero drift from extract (since 1.29.0)
 - **[One-call Tokenization](tokenization.md)** — ‏`tokenize()` و`sentences()`: تقطيع النص إلى وسوم بـ10 أنواع متمايزة شاملة وقابلة للعنونة بالإزاحات، وتجزئة الجمل بوسوم مرفقة / One-call tokenization & segmentation: 10 kinds, disjoint and total, offset-addressable — sentence spans with attached tokens (since 1.30.0)
 - **[One-call Summarization](summarization.md)** — ‏`summarize()`: تلخيص استخلاصي حتمي بنداء واحد (TF-IDF مع انحياز موضعي وفلترة كلمات التوقف) مع `SummaryResult` كامل بالكلمات المفتاحية ونسب الضغط / One-call extractive summarization: deterministic TF-IDF selection with position bias and stop-word filtering, full `SummaryResult` with keywords and compression ratio (since 1.31.0)
+- **[One-call Insights](insights.md)** — ‏`sentiment()` و`keywords()`: مشاعر معجمية حتمية مع نفي ومكثفات لهجية، وكلمات مفتاحية TF/TF-IDF — بسل سلسلة أدلة كاملة وسجل جاهز لـ JSON / One-call insights: deterministic lexicon sentiment with negation and dialect intensifiers, and TF/TF-IDF keywords — full evidence chain, JSON-ready records (since 1.32.0)
 
 ### الواجهات والأدوات | Interfaces & tools
 
@@ -111,7 +113,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 ### للمساهمين | For contributors
 
 - **[Development Guide](development.md)** — بيئة التطوير، إضافة المعالجات والأوامر، عملية الإصدار / Dev env, extending, releases
-- **[Testing Guide](testing.md)** — 2,996 اختبار وكيفية كتابة اختبارات جديدة / The suite & conventions
+- **[Testing Guide](testing.md)** — 3,019 اختبار وكيفية كتابة اختبارات جديدة / The suite & conventions
 - **[Style Guide](style-guide.md)** — معايير الكود والتوثيق / Code & documentation standards
 - [CONTRIBUTING.md](../CONTRIBUTING.md) — كيف تساهم / How to contribute
 - [SECURITY.md](../SECURITY.md) — الإبلاغ عن الثغرات / Reporting vulnerabilities
@@ -158,7 +160,8 @@ From messy Arabic text           to clean unified text + rich signals
 - **الاستخراج من نداء واحد** | One-call extraction — `extract()` يسحب الروابط والإيميلات والوسوم والإيموجي والعربيزي والأرقام كسجلات متمايزة بإزاحات دقيقة منذ 1.28.0 / pulls URLs, emails, hashtags, emojis, Arabizi and numbers as disjoint offset records since 1.28.0
 - **التقطيع من نداء واحد** | One-call tokenization — `tokenize()` و`sentences()` يعيدان تيار وسوم بـ10 أنواع متمايزاً شاملاً ومقاطع جمل بإزاحات مطلقة منذ 1.30.0 / a 10-kind disjoint & total token stream and offset-addressable sentence spans since 1.30.0
 - **التلخيص من نداء واحد** | One-call summarization — `summarize()` يلخّص استخلاصياً وحتمياً بنداء واحد (TF-IDF مع انحياز موضعي) مع `SummaryResult` بالكلمات المفتاحية منذ 1.31.0 / deterministic extractive summarization in one call with a keyword-aware SummaryResult since 1.31.0
-- **اختبارات** | Tests — 2,996 اختباراً ناجحاً / 2,996 passing tests
+- **الرؤى من نداء واحد** | One-call insights — `sentiment()` و`keywords()` يجيبان «ما المشاعر؟» و«ما الكلمات المفتاحية؟» بنداء واحد: معاجم 138 إيجابية/132 سلبية مع نفي ومكثفات لهجية، وTF/TF-IDF للمفتاحية منذ 1.32.0 / lexicon sentiment (138 pos/132 neg words, negation window, dialect intensifiers) and TF/TF-IDF keywords in one call since 1.32.0
+- **اختبارات** | Tests — 3,019 اختباراً ناجحاً / 3,019 passing tests
 
 ## الروابط | Links
 

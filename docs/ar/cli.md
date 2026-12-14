@@ -589,7 +589,8 @@ Edits            :
 #### `sentiment`
 
 تحليل القطبية (polarity) (`positive` / `negative` / `neutral`) مع الكلمات
-المطابقة.
+المطابقة. منذ 1.32.0 يمرّ المعالج عبر السطح العلوي من نداء واحد
+`sentiment()` — المحرك نفسه، بلا انحراف.
 
 ```text
 aranorm sentiment [text?] [-f FILE] [--json]
@@ -635,7 +636,8 @@ Matched words    : fear: المرعب
 
 #### `keywords`
 
-استخراج الكلمات المفتاحية (keywords) لكل نص.
+استخراج الكلمات المفتاحية (keywords) لكل نص. منذ 1.32.0 يمرّ المعالج عبر
+السطح العلوي من نداء واحد `keywords()` — المحرك نفسه، بلا انحراف.
 
 ```text
 aranorm keywords [text?] [-f FILE] [--top-n N] [--json]

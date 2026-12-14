@@ -9,6 +9,82 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.32.0] — 2026-12-14
+
+The two most-asked "what does this text feel like / what is it about"
+questions become one call each. **Two new top-level functions —
+`sentiment(text)` and `keywords(text, *, top_n=10, min_freq=1,
+min_word_length=3, reference_corpus=None)` in the new
+`aranorm.insights` module — expose the lexicon sentiment engine
+(`SentimentAnalyzer`) and the stop-word-filtered TF/TF-IDF keyword
+extractor (`KeywordExtractor`) as first-class one-call surfaces**, so
+"ما مشاعر هذا النص؟" / "what is the sentiment?" and
+"استخرج الكلمات المفتاحية" / "extract keywords" no longer require
+knowing that `analyze_sentiment()` / `analyze_keywords()` one-shots
+exist inside the analysis toolkit. The engines themselves are
+unchanged and fully deterministic: no models, no network, no
+randomness. The CLI `sentiment` and `keywords` commands now route
+through the same surfaces — one implementation, three entry points,
+zero drift.
+
+### Added
+- **`sentiment(text)`** (new `aranorm.insights` module): returns the
+  engine's `SentimentResult` — `score` in `[-1.0, 1.0]`, `label`
+  (`positive`/`negative`/`neutral`), `confidence` and the full
+  evidence chain (`positive_words`, `negative_words`,
+  `intensifiers_found`, `negated_words`, per-sentence
+  `sentence_scores`), plus `to_dict()` / `to_json()`. Lexicon-based:
+  138 positive and 132 negative words covering MSA plus common
+  Egyptian, Gulf and North-African vocabulary, 28 intensifiers and a
+  3-token negation window that flips polarity (e.g.
+  `sentiment("هذه ليست خدمة سيئة").negated_words == ["سيئة"]`).
+  Validation contract: non-`str` input raises `InvalidTextError`;
+  empty text is valid and yields a neutral result (score 0.0,
+  confidence 0.0). `SentimentResult` is re-exported at the top level.
+- **`keywords(text, *, top_n=10, min_freq=1, min_word_length=3,
+  reference_corpus=None)`** (same module): returns the engine's
+  `KeywordResult` — `keywords` (`(word, score)` pairs sorted by
+  score), `top_keywords`, `keyword_count`, `content_word_count`,
+  `stop_word_count` and `coverage_ratio`, plus `to_dict()` /
+  `to_json()`. Stop-word filtering uses the shared `universal`
+  Arabic registry; supplying `reference_corpus` switches scoring
+  from plain TF to TF-IDF. Validation contract: non-`str` input
+  (text or corpus entries) raises `InvalidTextError`;
+  `top_n`/`min_freq`/`min_word_length` below 1 raise
+  `ConfigurationError`; empty text is valid and yields an empty
+  result. `KeywordResult` is re-exported at the top level.
+- **Bilingual guide** `docs/insights.md` + `docs/ar/insights.md`:
+  why the surfaces exist, quick starts for both functions (executed
+  on 1.32.0), how scoring works, parameters and result records, the
+  CLI, the error contract, recipes (review triage, summarize +
+  keywords, diagnose-before-scoring, corpus TF-IDF profiles), an
+  AI-agents section and an FAQ — every example executed against the
+  real package.
+- **Capability manifest `insights` section**:
+  `{"functions": ["sentiment", "keywords"], "sentiment_method":
+  "lexicon_with_negation_and_intensifiers", "sentiment_labels":
+  ["positive", "negative", "neutral"], "keywords_method":
+  "stopword_filtered_tf_or_tfidf", "keywords_parameters": [...]}` —
+  agents can discover the surfaces through `aranorm.capabilities()`
+  without reading any docs.
+
+### Changed
+- **CLI `aranorm sentiment` and `aranorm keywords`**: the handlers
+  now route through the new one-call surfaces (same engines — no
+  behavior change), so all three entry points per question share one
+  implementation.
+- Public exports grew from 150 to **154** (`sentiment`,
+  `SentimentResult`, `keywords`, `KeywordResult`); docs, README and
+  llms.txt updated accordingly.
+- `docs/api.md` + `docs/ar/api.md`: new "One-call insights" section
+  (EN/AR) with a symbol-index table, executed example and contracts;
+  `docs/cli.md` + `docs/ar/cli.md`: `sentiment`/`keywords` sections
+  note the routing; `docs/index.md` + `docs/ar/index.md`: guide rows
+  and descriptions.
+- `llms-full.txt` regenerated: now packs **46** English guides
+  including the new insights guide; `llms.txt` updated (intro,
+  API-reference line now says 154 exports, new guide entry).
+
 ## [1.31.0] — 2026-12-14
 
 The most-asked question about a long Arabic document becomes one call.

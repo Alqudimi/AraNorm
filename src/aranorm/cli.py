@@ -282,9 +282,7 @@ def _cmd_dialect(args: argparse.Namespace) -> int:
 
 def _cmd_keywords(args: argparse.Namespace) -> int:
     """Handle the ``keywords`` sub-command."""
-    from aranorm.analysis.keyword_extractor import KeywordExtractor
-
-    extractor = KeywordExtractor(top_n=args.top_n)
+    from aranorm.insights import keywords as _keywords_call
 
     texts: List[str] = []
     if args.text:
@@ -299,7 +297,7 @@ def _cmd_keywords(args: argparse.Namespace) -> int:
     else:
         texts = [line.rstrip("\n") for line in sys.stdin if line.strip()]
 
-    results = extractor.extract_batch(texts)
+    results = [_keywords_call(t, top_n=args.top_n) for t in texts]
 
     if args.json:
         output_data = [
@@ -511,9 +509,7 @@ def _cmd_sentences(args: argparse.Namespace) -> int:
 
 def _cmd_sentiment(args: argparse.Namespace) -> int:
     """Handle the ``sentiment`` sub-command."""
-    from aranorm.analysis.sentiment_analyzer import SentimentAnalyzer
-
-    analyzer = SentimentAnalyzer()
+    from aranorm.insights import sentiment as _sentiment_call
 
     texts: List[str] = []
     if args.text:
@@ -528,7 +524,7 @@ def _cmd_sentiment(args: argparse.Namespace) -> int:
     else:
         texts = [line.rstrip("\n") for line in sys.stdin if line.strip()]
 
-    results = [analyzer.analyze(t) for t in texts]
+    results = [_sentiment_call(t) for t in texts]
 
     if args.json:
         output_data = [r.to_dict() for r in results]

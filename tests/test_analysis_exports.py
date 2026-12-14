@@ -208,7 +208,9 @@ def test_top_level_surface_unchanged() -> None:
     # TOKEN_KINDS (140 -> 147).
     # 1.31.0 adds the one-call summarization pair: summarize and
     # SummaryResult (147 -> 149).
-    assert len(named) == 149
+    # 1.32.0 adds the one-call insights quartet: sentiment,
+    # SentimentResult, keywords and KeywordResult (149 -> 153).
+    assert len(named) == 153
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
@@ -220,8 +222,9 @@ def test_top_level_surface_unchanged() -> None:
     # one-call extraction quartet pushes it from 140 to 144; the 1.29.0
     # one-call redaction quartet pushes it from 144 to 148; the 1.30.0
     # one-call tokenization septet pushes it from 148 to 155; the 1.31.0
-    # one-call summarization pair pushes it from 155 to 157.
-    assert len(named | submodules) == 157
+    # one-call summarization pair pushes it from 155 to 157; the 1.32.0
+    # one-call insights quartet pushes it from 157 to 161.
+    assert len(named | submodules) == 161
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

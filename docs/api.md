@@ -117,6 +117,10 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `TOKEN_KINDS` | constant | [One-call tokenization](#one-call-tokenization) |
 | `summarize` | function | [One-call summarization](#one-call-summarization) |
 | `SummaryResult` | dataclass | [One-call summarization](#one-call-summarization) |
+| `sentiment` | function | [One-call insights](#one-call-insights) |
+| `SentimentResult` | dataclass | [One-call insights](#one-call-insights) |
+| `keywords` | function | [One-call insights](#one-call-insights) |
+| `KeywordResult` | dataclass | [One-call insights](#one-call-insights) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -602,6 +606,60 @@ Executed output:
 | CLI `aranorm summarize` | command | `TEXT` or `--file/-f` or stdin; `--max-sentences N` (default 3), `--ratio F` (overrides, since 1.31.0), `--json` |
 
 Full guide: [summarization.md](summarization.md).
+
+---
+
+## One-call insights
+
+Since 1.32.0 the two most-asked "what does this text feel like / what
+is it about" questions are one call each:
+`sentiment(text)` runs the lexicon engine (`SentimentAnalyzer`) —
+polarity lexicons (138 positive / 132 negative words covering MSA plus
+common Egyptian, Gulf and North-African vocabulary), 28 intensifiers,
+a 3-token negation window — and returns a `SentimentResult` with the
+full evidence chain. `keywords(text, *, top_n=10, min_freq=1,
+min_word_length=3, reference_corpus=None)` runs the stop-word-filtered
+TF/TF-IDF extractor (`KeywordExtractor`) and returns a
+`KeywordResult`. Both fully deterministic — no models, no network, no
+randomness. Empty text is valid and yields a neutral / empty result.
+
+```python
+from aranorm import sentiment, keywords
+
+review = "هذا المنتج رائع جداً وممتاز والخدمة سريعة"
+article = (
+    "أعلنت وزارة الطاقة عن خطة وطنية لتوسيع إنتاج الطاقة المتجددة. "
+    "تشمل الخطة بناء عشرة محطات شمسية خلال السنوات الخمس القادمة. "
+    "وقال وزير الطاقة إن المشروع سيوفر آلاف فرص العمل للشباب. "
+    "كما تسهم المحطات الجديدة في خفض انبعاثات الكربون."
+)
+
+r = sentiment(review)
+print(r.label, r.score, r.confidence)
+print(r.positive_words, r.intensifiers_found)
+
+kw = keywords(article, top_n=3)
+print(kw.top_keywords, kw.coverage_ratio)
+```
+
+Executed output:
+
+```text
+positive 1.0 0.52
+['رائع'] ['جدا']
+['الطاقة', 'أعلنت', 'وزارة'] 0.2632
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `sentiment(text)` | function | Lexicon sentiment in one call. Returns `SentimentResult` with `label` (`positive`/`negative`/`neutral`), `score` in `[-1.0, 1.0]`, `confidence`, evidence lists (`positive_words`, `negative_words`, `intensifiers_found`, `negated_words`) and per-sentence `sentence_scores`. Empty text is valid (neutral, score 0.0). Raises `InvalidTextError` on non-`str` input. Same engine as `analyze_sentiment()` and the CLI `sentiment` command — one implementation, zero drift |
+| `SentimentResult` | dataclass | `text`, `score`, `label`, `confidence`, `positive_words`, `negative_words`, `intensifiers_found`, `negated_words`, `sentence_scores`; `to_dict()` / `to_json()` |
+| `keywords(text, *, top_n, min_freq, min_word_length, reference_corpus)` | function | Stop-word-filtered TF (TF-IDF with `reference_corpus`) in one call. Raises `InvalidTextError` on non-`str` input (text or corpus entries) and `ConfigurationError` when `top_n`/`min_freq`/`min_word_length` < 1. Same engine as `analyze_keywords()` and the CLI `keywords` command — one implementation, zero drift |
+| `KeywordResult` | dataclass | `original_text`, `keywords` (`(word, score)` sorted), `top_keywords`, `keyword_count`, `content_word_count`, `stop_word_count`, `coverage_ratio`; `to_dict()` / `to_json()` |
+| `analyze_sentiment(text)` / `analyze_keywords(text)` | one-shots | The analysis-toolkit wrappers with default parameters (kept for toolkit symmetry) |
+| CLI `aranorm sentiment` / `aranorm keywords` | commands | `TEXT` or `--file/-f` or stdin; `sentiment`: `--json`; `keywords`: `--top-n N`, `--json`; since 1.32.0 both route through the one-call surfaces |
+
+Full guide: [insights.md](insights.md).
 
 ---
 

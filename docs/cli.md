@@ -588,6 +588,8 @@ Edits            :
 #### `sentiment`
 
 Polarity analysis (`positive` / `negative` / `neutral`) with matched words.
+Since 1.32.0 the handler routes through the top-level `sentiment()`
+one-call surface — same engine, no drift.
 
 ```text
 aranorm sentiment [text?] [-f FILE] [--json]
@@ -634,7 +636,8 @@ Matched words    : fear: المرعب
 
 #### `keywords`
 
-Keyword extraction per text.
+Keyword extraction per text. Since 1.32.0 the handler routes through
+the top-level `keywords()` one-call surface — same engine, no drift.
 
 ```text
 aranorm keywords [text?] [-f FILE] [--top-n N] [--json]

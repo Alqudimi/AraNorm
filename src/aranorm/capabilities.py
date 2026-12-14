@@ -185,6 +185,7 @@ class CapabilitiesManifest:
     redaction: Dict[str, Any]
     tokenization: Dict[str, Any]
     summarization: Dict[str, Any]
+    insights: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -206,6 +207,7 @@ class CapabilitiesManifest:
             "redaction": dict(self.redaction),
             "tokenization": dict(self.tokenization),
             "summarization": dict(self.summarization),
+            "insights": dict(self.insights),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -320,6 +322,13 @@ def capabilities() -> CapabilitiesManifest:
             "method": "tfidf_extractive",
             "position_bias": True,
             "parameters": ["ratio", "max_sentences", "min_sentences", "position_weight"],
+        },
+        insights={
+            "functions": ["sentiment", "keywords"],
+            "sentiment_method": "lexicon_with_negation_and_intensifiers",
+            "sentiment_labels": ["positive", "negative", "neutral"],
+            "keywords_method": "stopword_filtered_tf_or_tfidf",
+            "keywords_parameters": ["top_n", "min_freq", "min_word_length", "reference_corpus"],
         },
         exceptions=exception_names,
         ai={
