@@ -2646,7 +2646,7 @@ def _cmd_anaphora(args: argparse.Namespace) -> int:
 
 def _cmd_wordplay(args: argparse.Namespace) -> int:
     """Handle the ``wordplay`` sub-command — jinās / saj' / pun detection."""
-    from aranorm.analysis.wordplay_analyzer import analyze_wordplay
+    from aranorm.wordplay import wordplay
 
     text = args.text
     if args.file:
@@ -2658,7 +2658,7 @@ def _cmd_wordplay(args: argparse.Namespace) -> int:
             return 1
     if not text:
         text = sys.stdin.read()
-    result = analyze_wordplay(text)
+    result = wordplay(text)
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     else:

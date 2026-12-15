@@ -189,6 +189,7 @@ class CapabilitiesManifest:
     insights: Dict[str, Any]
     dialect_id: Dict[str, Any]
     assessment: Dict[str, Any]
+    wordplay: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -213,6 +214,7 @@ class CapabilitiesManifest:
             "insights": dict(self.insights),
             "dialect_id": dict(self.dialect_id),
             "assessment": dict(self.assessment),
+            "wordplay": dict(self.wordplay),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -352,6 +354,15 @@ def capabilities() -> CapabilitiesManifest:
             "emotions_method": "plutchik_style_lexicon_8_buckets",
             "emotions_buckets": ["joy", "sadness", "anger", "fear", "surprise", "disgust", "trust", "hope"],
             "emotions_prefix_matching": True,
+        },
+        wordplay={
+            "functions": ["wordplay"],
+            "method": "lexicon_and_pattern_wordplay_detection",
+            "labels": ["playful", "moderate", "literal"],
+            "kinds": ["paronomasia", "jinas_tam", "saj", "pun"],
+            "density_unit": "mentions_per_100_words",
+            "offsets": True,
+            "deterministic": True,
         },
         exceptions=exception_names,
         ai={

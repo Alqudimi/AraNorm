@@ -126,6 +126,14 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `dialect` | دالة | [التعرف على اللهجة من نداء واحد](#التعرف-على-اللهجة-من-نداء-واحد) |
 | `DialectIdentification` | فئة بيانات | [التعرف على اللهجة من نداء واحد](#التعرف-على-اللهجة-من-نداء-واحد) |
 | `ALL_DIALECT_LABELS` | مجموعة مجمدة | [التعرف على اللهجة من نداء واحد](#التعرف-على-اللهجة-من-نداء-واحد) |
+| `readability` | دالة | [التقييم من نداء واحد](#التقييم-من-نداء-واحد) |
+| `ReadabilityResult` | فئة بيانات | [التقييم من نداء واحد](#التقييم-من-نداء-واحد) |
+| `emotions` | دالة | [التقييم من نداء واحد](#التقييم-من-نداء-واحد) |
+| `EmotionAnalysisResult` | فئة بيانات | [التقييم من نداء واحد](#التقييم-من-نداء-واحد) |
+| `EmotionCounts` | فئة بيانات | [التقييم من نداء واحد](#التقييم-من-نداء-واحد) |
+| `wordplay` | دالة | [التلاعب اللفظي من نداء واحد](#التلاعب-اللفظي-من-نداء-واحد) |
+| `WordplayResult` | فئة بيانات | [التلاعب اللفظي من نداء واحد](#التلاعب-اللفظي-من-نداء-واحد) |
+| `WordplayMention` | فئة بيانات | [التلاعب اللفظي من نداء واحد](#التلاعب-اللفظي-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -195,22 +203,26 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 6. [الإخفاء من نداء واحد](#الإخفاء-من-نداء-واحد)
 7. [التقطيع من نداء واحد](#التقطيع-من-نداء-واحد)
 8. [التلخيص من نداء واحد](#التلخيص-من-نداء-واحد)
-9. [PipelineConfig](#pipelineconfig)
-10. [StopWordsConfig](#stopwordsconfig)
-11. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-12. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-13. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-14. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-15. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-16. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-17. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-18. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-19. [الثوابت العامة](#الثوابت-العامة)
-20. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-21. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-22. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-23. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-24. [النماذج (Models)](#النماذج-models)
+9. [الرؤى من نداء واحد](#الرؤى-من-نداء-واحد)
+10. [التعرف على اللهجة من نداء واحد](#التعرف-على-اللهجة-من-نداء-واحد)
+11. [التقييم من نداء واحد](#التقييم-من-نداء-واحد)
+12. [التلاعب اللفظي من نداء واحد](#التلاعب-اللفظي-من-نداء-واحد)
+13. [PipelineConfig](#pipelineconfig)
+14. [StopWordsConfig](#stopwordsconfig)
+15. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+16. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+17. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+18. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+19. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+20. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+21. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+22. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+23. [الثوابت العامة](#الثوابت-العامة)
+24. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+25. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+26. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+27. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+28. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -658,6 +670,94 @@ UNK
 | أمر CLI ‏`aranorm dialect` | أمر | ‏`TEXT`؛ ومنذ 1.33.0 أيضاً `--supported "EGY,GLF"` (تقييد المرشحين مفصولاً بفواصل؛ الرموز غير المعروفة تخرج بشيفرة `1`) و`--camel` (نموذج CAMeL Tools؛ الثبّت المفقود يخرج بشيفرة `1`)؛ و`--json` يعيد `dialect` و`confidence` و`is_msa` — يمضي عبر سطح النداء الواحد |
 
 الدليل الكامل: [dialect-identification.md](dialect-identification.md).
+
+---
+
+## التقييم من نداء واحد
+
+منذ 1.34.0 أصبح لسؤالين إضافيين عن أي نص — *ما مستوى سهولة قراءته؟*
+و*ما المشاعر التي يعبر عنها؟* — جواب بنداء واحد لكل منهما:
+`readability(text, *, max_easy_sentence=10, max_easy_word=5)` تعيد
+المقياس المركب متعدد المحاور (`ArabicReadabilityAnalyzer`) — درجة
+`score` من 0–100 (الأعلى أسهل)، وصفاً `readability_label`
+(`very_easy`/`easy`/`moderate`/`complex`/`very_complex` و`unknown`
+للمدخل الفارغ) وكل العوامل في `detail`؛ و`emotions(text)` تعيد
+التصنيف الوجداني المعجمي بأسلوب بلوتشيك (`EmotionAnalyzer`) —
+`dominant_emotion` على ثمانية أوعية، و`counts` لكل وعاء، وسلسلة الأدلة
+`matched_words`، و`confidence` مشتقة. كلتاهما حتميتان بالكامل — لا
+نماذج ولا شبكة ولا عشوائية — ومنذ 1.34.0 أصبحت المطابقة الوجدانية
+**واعية بالسوابق**: الأشكال الملصوقة (`النجاح`، `وفرحان`، `بالخوف`،
+`والقلق`) تطابق جذوعها المعجمية المجردة فلا يعود النثر الحقيقي
+«محايداً» زوراً.
+
+```python
+from aranorm import readability, emotions
+
+r = readability("الجو جميل اليوم. ذهبت إلى الحديقة. رأيت أطفالاً يلعبون.")
+print(r.readability_label, r.score, r.avg_sentence_length)
+e = emotions("أشعر بالخوف من المستقبل والقلق يملأ قلبي")
+print(e.dominant_emotion, e.confidence, e.matched_words["fear"])
+print(readability("").score, readability("").readability_label, emotions("").dominant_emotion)
+```
+
+المخرج المنفَّذ:
+
+```text
+easy 70.23 3.0
+fear 1.0 ['بالخوف', 'والقلق']
+0.0 unknown neutral
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `readability(text, *, max_easy_sentence, max_easy_word)` | دالة | تقييم سهولة القراءة بنداء واحد. تعيد `ReadabilityResult` بـ`score` في 0–100 و`readability_label` وسجل المقاييس الكامل وتفصيل `detail` لكل مكوّن (مع `to_dict()`/`to_json()`). العتبات يجب أن تكون `>= 1` وإلا `ConfigurationError`؛ والمدخل غير `str` يرفع `InvalidTextError`؛ والنص الفارغ صالح → درجة `0.0` وصفاً `unknown` |
+| `emotions(text)` | دالة | تصنيف وجداني بنداء واحد على أوعية بلوتشيك الثمانية (`joy`، `sadness`، `anger`، `fear`، `surprise`، `disgust`، `trust`، `hope`) أو `neutral`. تعيد `EmotionAnalysisResult` بـ`counts` (`EmotionCounts` + `total()`) وأدلة `matched_words` و`confidence` مشتقة (مع `to_dict()`/`to_json()` بمفاتيح مطابقة لـCLI). المطابقة واعية بالسوابق منذ 1.34.0؛ وغير `str` يرفع `InvalidTextError`؛ والنص الفارغ صالح → `neutral` 0.0 |
+| `ReadabilityResult` | فئة بيانات | سجل مجمد: ‏`text_preview`، ‏`score`، ‏`readability_label`، مقاييس الجمل والكلمات (`sentence_count`، `word_count`، `unique_words`، `avg_sentence_length`، `max_sentence_length`، `sentence_length_variance`، `avg_word_length`، `long_word_ratio`، `type_token_ratio`، `hapax_ratio`، `diacritic_ratio`)، ‏`complexity_marker_count`، ‏`connector_count`، ‏`detail` |
+| `EmotionAnalysisResult` / `EmotionCounts` | فئة بيانات | ‏`EmotionAnalysisResult`: ‏`text`، ‏`dominant_emotion`، ‏`counts`، ‏`matched_words`، وخاصية `confidence`. ‏`EmotionCounts`: عدد صحيح لكل وعاء إضافة إلى `total()` |
+| أمرا CLI ‏`aranorm readability` / `aranorm emotions` | أمران | ‏`readability`: منذ 1.34.0 ‏`[text?] [-f FILE] [--json]` (نص → ملف → stdin؛ يمضي عبر سطح النداء الواحد)؛ و`emotions`: ‏`[text?] [-f FILE] [--json]`؛ و`--json` بمفاتيح مطابقة تماماً لحمولات بايثون |
+
+الدليل الكامل: [assessment.md](assessment.md).
+
+---
+
+## التلاعب اللفظي من نداء واحد
+
+منذ 1.35.0 أصبح للسؤال *هل هذا النص يلعب بالكلمات؟* — جناساً وسجعاً
+وتوريةً — جواب بنداء واحد: `wordplay(text)` تعيد السجل المجمّد
+`WordplayResult` من محرك `WordPlayAnalyzer` — صفاً `label`
+(`playful`/`moderate`/`literal`)، و`paronomasia_pairs` (تام + ناقص)،
+و`tamm_pairs`، و`saj_lines`، و`pun_words`، و`wordplay_density` لكل 100
+كلمة، و`word_count`، و`mentions` بإزاحات `start`/`end` دقيقة داخل النص
+الأصلي. حتمية بالكامل — لا نماذج ولا شبكة ولا عشوائية — والمدخل الفارغ
+حكم `literal` صالح بكثافة `0.0`. تنفيذ واحد وثلاث بوابات:
+`wordplay()` (المستوى العلوي)، و`analyze_wordplay()` (لقطة أحادية)،
+و`aranorm wordplay` (سطر الأوامر) تتشارك المحرك نفسه بصفر انحراف.
+
+```python
+from aranorm import wordplay
+
+r = wordplay("العلم يبني صاحبه، والعمل يرفع صاحبه")
+print(r.label, r.paronomasia_pairs, r.wordplay_density)
+s = wordplay("مرّت السنون ورد. ثم جاءت الأخبار وسرد. ولم يبقَ إلا الفرد.")
+print(s.label, s.saj_lines)
+print(wordplay("").label, wordplay("").wordplay_density)
+```
+
+المخرج المنفَّذ:
+
+```text
+moderate [('العلم', 'والعمل')] 16.666666666666664
+playful 3
+literal 0.0
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `wordplay(text)` | دالة | كشف التلاعب اللفظي بنداء واحد (جناس وسجع وتورية). تعيد `WordplayResult` بـ`label` و`paronomasia_pairs` و`tamm_pairs` و`saj_lines` و`pun_words` و`wordplay_density` لكل 100 كلمة و`word_count` و`mentions` بإزاحات دقيقة (مع `to_dict()`/`to_json()` بمفاتيح مطابقة لـJSON في CLI). غير `str` يرفع `InvalidTextError`؛ والنص الفارغ صالح → `literal` بكثافة `0.0` |
+| `WordplayResult` / `WordplayMention` | فئة بيانات | سجلات مجمّدة: ‏`WordplayResult` تحمل المجاميع و`mentions`؛ و`WordplayMention` تحمل `text` و`kind` (`paronomasia`/`jinās_tām`/`saj`/`pun`) و`pair` و`start` و`end` |
+| أمر CLI ‏`aranorm wordplay` | أمر | ‏`[text?] [-f FILE] [--json]` (نص → ملف → stdin؛ ومنذ 1.35.0 يمضي عبر سطح النداء الواحد)؛ و`--json` بمفاتيح مطابقة تماماً لحمولة بايثون |
+
+الدليل الكامل: [wordplay.md](wordplay.md).
 
 ---
 

@@ -215,7 +215,9 @@ def test_top_level_surface_unchanged() -> None:
     # 1.34.0 adds the one-call assessment quintet: readability,
     # ReadabilityResult, emotions, EmotionAnalysisResult and
     # EmotionCounts (156 -> 161).
-    assert len(named) == 161
+    # 1.35.0 adds the one-call wordplay trio: wordplay,
+    # WordplayResult and WordplayMention (161 -> 164).
+    assert len(named) == 164
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
@@ -230,8 +232,9 @@ def test_top_level_surface_unchanged() -> None:
     # one-call summarization pair pushes it from 155 to 157; the 1.32.0
     # one-call insights quartet pushes it from 157 to 161; the 1.33.0
     # one-call dialect-identification trio pushes it from 161 to 164; the
-    # 1.34.0 one-call assessment quintet pushes it from 164 to 169.
-    assert len(named | submodules) == 169
+    # 1.34.0 one-call assessment quintet pushes it from 164 to 169; the
+    # 1.35.0 one-call wordplay trio pushes it from 169 to 172.
+    assert len(named | submodules) == 172
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

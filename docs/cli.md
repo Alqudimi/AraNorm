@@ -1,6 +1,6 @@
 # AraNorm CLI Reference
 
-**Version 1.34.0** · Arabic text normalization & analysis toolkit
+**Version 1.35.0** · Arabic text normalization & analysis toolkit
 
 The `aranorm` command-line interface exposes the complete AraNorm pipeline —
 normalization, stop-word handling, and more than 40 Arabic text analyzers — to
@@ -1166,10 +1166,12 @@ Words            : 12
 
 With `--json` the payload carries `mentions` (with `kind`, `pair` and
 character offsets), `paronomasia_pairs`, `tamm_pairs`, `saj_lines`,
-`pun_words`, `wordplay_density`, `label` and `word_count`. The Python API
-behind it is `analyze_wordplay` in `aranorm.analysis`
+`pun_words`, `wordplay_density`, `label` and `word_count`. Since 1.35.0
+the command routes through the one-call surface `wordplay()` (importable
+from the top level) — the same engine as the `analyze_wordplay` one-shot
+in `aranorm.analysis`, zero drift
 (see the [rhetorical section](analysis.md#10-rhetorical-analysis) of the
-analysis guide).
+analysis guide and the [wordplay guide](wordplay.md)).
 
 #### `quotation`
 
@@ -1731,7 +1733,7 @@ saving.
 ```console
 $ aranorm snapshot save -o snap.json --preset deep
 Saved pipeline snapshot to snap.json
-AraNorm version: 1.34.0
+AraNorm version: 1.35.0
 Preset: deep
 ```
 
@@ -1753,7 +1755,7 @@ aranorm snapshot restore -i INPUT [--json]
 ```console
 $ aranorm snapshot restore -i snap.json
 Snapshot     : snap.json
-AraNorm      : 1.34.0
+AraNorm      : 1.35.0
 Preset       : deep
 Schema       : 1
 ```
@@ -2047,7 +2049,7 @@ stop-word list. JSON mode returns `{"version": …, "stop_words": {…}}`.
 
 ```console
 $ aranorm info
-AraNorm v1.34.0
+AraNorm v1.35.0
 
 Stop-words registry:
   arabizi             :    22
@@ -2064,12 +2066,12 @@ Print the package version.
 aranorm version [--json]
 ```
 
-**Output.** Human mode prints `aranorm 1.34.0`. JSON mode prints a compact,
+**Output.** Human mode prints `aranorm 1.35.0`. JSON mode prints a compact,
 sorted object:
 
 ```console
 $ aranorm version --json
-{"package": "aranorm", "schema_version": "1", "version": "1.34.0"}
+{"package": "aranorm", "schema_version": "1", "version": "1.35.0"}
 ```
 
 ### `capabilities`
@@ -2093,7 +2095,7 @@ the Buckwalter scheme size), `exceptions`, and `ai`
 
 ```console
 $ aranorm capabilities
-AraNorm 1.34.0 — capability manifest (schema 1.0)
+AraNorm 1.35.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
 Counts : 162 public exports, 57 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 

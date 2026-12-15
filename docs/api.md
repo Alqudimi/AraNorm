@@ -129,6 +129,9 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `emotions` | function | [One-call assessment](#one-call-assessment) |
 | `EmotionAnalysisResult` | dataclass | [One-call assessment](#one-call-assessment) |
 | `EmotionCounts` | dataclass | [One-call assessment](#one-call-assessment) |
+| `wordplay` | function | [One-call wordplay](#one-call-wordplay) |
+| `WordplayResult` | dataclass | [One-call wordplay](#one-call-wordplay) |
+| `WordplayMention` | dataclass | [One-call wordplay](#one-call-wordplay) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -198,22 +201,26 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 6. [One-call redaction](#one-call-redaction)
 7. [One-call tokenization](#one-call-tokenization)
 8. [One-call summarization](#one-call-summarization)
-9. [PipelineConfig](#pipelineconfig)
-10. [StopWordsConfig](#stopwordsconfig)
-11. [Batch contracts](#batch-contracts)
-12. [Analysis entry points](#analysis-entry-points)
-13. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-14. [Runtime & specs](#runtime--specs)
-15. [Capability manifest](#capability-manifest)
-16. [Explain surface](#explain-surface)
-17. [Buckwalter transliteration](#buckwalter-transliteration)
-18. [Metrics & registry](#metrics--registry)
-19. [Public constants](#public-constants)
-20. [Streaming](#streaming)
-21. [Utils](#utils)
-22. [Lemmatization & stemming](#lemmatization--stemming)
-23. [Exceptions](#exceptions-1)
-24. [Models](#models-1)
+9. [One-call insights](#one-call-insights)
+10. [One-call dialect identification](#one-call-dialect-identification)
+11. [One-call assessment](#one-call-assessment)
+12. [One-call wordplay](#one-call-wordplay)
+13. [PipelineConfig](#pipelineconfig)
+14. [StopWordsConfig](#stopwordsconfig)
+15. [Batch contracts](#batch-contracts)
+16. [Analysis entry points](#analysis-entry-points)
+17. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+18. [Runtime & specs](#runtime--specs)
+19. [Capability manifest](#capability-manifest)
+20. [Explain surface](#explain-surface)
+21. [Buckwalter transliteration](#buckwalter-transliteration)
+22. [Metrics & registry](#metrics--registry)
+23. [Public constants](#public-constants)
+24. [Streaming](#streaming)
+25. [Utils](#utils)
+26. [Lemmatization & stemming](#lemmatization--stemming)
+27. [Exceptions](#exceptions-1)
+28. [Models](#models-1)
 
 ---
 
@@ -757,6 +764,48 @@ fear 1.0 ['بالخوف', 'والقلق']
 | CLI `aranorm readability` / `aranorm emotions` | commands | `readability`: since 1.34.0 `[text?] [-f FILE] [--json]` (text → file → stdin; routes through the one-call surface); `emotions`: `[text?] [-f FILE] [--json]`; `--json` keys match the Python payloads exactly |
 
 Full guide: [assessment.md](assessment.md).
+
+---
+
+## One-call wordplay
+
+Since 1.35.0 the question *does this text play with words?* — jinās,
+saj' and puns — is one call: `wordplay(text)` returns the frozen
+`WordplayResult` from the `WordPlayAnalyzer` engine — a `label`
+(`playful`/`moderate`/`literal`), `paronomasia_pairs` (tām + nāqiṣ),
+`tamm_pairs`, `saj_lines`, `pun_words`, `wordplay_density` per 100
+words, `word_count` and `mentions` with exact `start`/`end` offsets
+into the original string. Fully deterministic — no models, no network,
+no randomness — and empty input is a valid `literal` verdict with
+density `0.0`. One implementation, three entry points: `wordplay()`
+(top-level), `analyze_wordplay()` (one-shot) and `aranorm wordplay`
+(CLI) share the same engine with zero drift.
+
+```python
+from aranorm import wordplay
+
+r = wordplay("العلم يبني صاحبه، والعمل يرفع صاحبه")
+print(r.label, r.paronomasia_pairs, r.wordplay_density)
+s = wordplay("مرّت السنون ورد. ثم جاءت الأخبار وسرد. ولم يبقَ إلا الفرد.")
+print(s.label, s.saj_lines)
+print(wordplay("").label, wordplay("").wordplay_density)
+```
+
+Executed output:
+
+```text
+moderate [('العلم', 'والعمل')] 16.666666666666664
+playful 3
+literal 0.0
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `wordplay(text)` | function | One-call wordplay detection (jinās, saj', puns). Returns `WordplayResult` with `label`, `paronomasia_pairs`, `tamm_pairs`, `saj_lines`, `pun_words`, `wordplay_density` per 100 words, `word_count` and `mentions` with exact offsets (plus `to_dict()`/`to_json()` matching the CLI JSON keys). Non-`str` raises `InvalidTextError`; empty text is valid → `literal` with density `0.0` |
+| `WordplayResult` / `WordplayMention` | dataclass | Frozen records: `WordplayResult` holds the aggregates and `mentions`; `WordplayMention` holds `text`, `kind` (`paronomasia`/`jinās_tām`/`saj`/`pun`), `pair`, `start`, `end` |
+| CLI `aranorm wordplay` | command | `[text?] [-f FILE] [--json]` (text → file → stdin; since 1.35.0 routes through the one-call surface); `--json` keys match the Python payload exactly |
+
+Full guide: [wordplay.md](wordplay.md).
 
 ---
 

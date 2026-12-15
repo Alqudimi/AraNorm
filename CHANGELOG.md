@@ -9,6 +9,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.35.0] — 2026-12-15
+
+"هل هذا النص فيه تورية أو جناس أو سجع؟" — the wordplay question — is now
+one call. **A new top-level function `wordplay(text)` in the new
+`aranorm.wordplay` module exposes the classical wordplay detector
+(`WordPlayAnalyzer`, shipped in 1.17.0) as a first-class one-call
+surface**, so "does this text play with words?" no longer requires
+reaching into `aranorm.analysis`. The `wordplay` CLI handler is routed
+through the new surface — one implementation, three entry points, zero
+drift.
+
+### Added
+- `wordplay(text)` — top-level one-call surface returning the frozen
+  `WordplayResult`: `label` (`playful`/`moderate`/`literal`),
+  `paronomasia_pairs` (jinās tām + nāqiṣ), `tamm_pairs`, `saj_lines`,
+  `pun_words`, `wordplay_density` per 100 words, `word_count`, and
+  `mentions` with exact `start`/`end` offsets into the original string;
+  `to_dict()` / `to_json()` match the CLI JSON keys exactly. Non-`str`
+  raises `InvalidTextError`; empty text is a valid `literal` verdict
+  with density `0.0`. Deterministic: no models, no network, no
+  randomness.
+- `WordplayResult` / `WordplayMention` re-exported at the top level —
+  the public API grows from 162 to **165 named exports**.
+- Capability manifest `wordplay` section (`aranorm capabilities --json`):
+  labels, kinds, density unit, offsets, deterministic flag.
+- New bilingual guide with executed examples: `docs/wordplay.md` +
+  `docs/ar/wordplay.md` (also packed into llms-full.txt — 49 docs).
+- 15 new tests in `tests/test_wordplay_surface.py` — surface/engine
+  identity, offset contract, CLI zero-drift, exports/manifest counts,
+  typed validation — **3,111 tests total**.
+
+### Changed
+- CLI `aranorm wordplay` routes through the one-call surface (behaviour
+  identical — the CLI JSON payload equals `wordplay(text).to_dict()`).
+- docs: `api.md` (EN) gains the one-call wordplay section; the Arabic
+  API reference (`docs/ar/api.md`) also gains the missing one-call
+  assessment section from 1.34.0 (bilingual parity fix) plus wordplay,
+  with both TOCs renumbered 1–28; `cli.md` (EN/AR) notes the new
+  routing; `docs/index.md` + `docs/ar/index.md` list the new guide and
+  carry the 1.35.0 version line; `llms.txt` header/index/counts updated.
+
+### Validation
+- flake8, mypy, black (line 120), full pytest (3,111 passed), three
+  streaming contracts, wheel+sdist build, twine check — all green
+  before push.
+
+
 ## [1.34.0] — 2026-12-15
 
 "ما مدى سهولة قراءة هذا النص؟" and "ما المشاعر التي يعبر عنها؟" — the

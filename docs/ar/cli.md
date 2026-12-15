@@ -1161,9 +1161,12 @@ Words            : 12
 
 مع `--json` تحمل الاستجابة `mentions` (مع `kind` و`pair` وإزاحات
 الأحرف)، و`paronomasia_pairs`، و`tamm_pairs`، و`saj_lines`،
-و`pun_words`، و`wordplay_density`، و`label`، و`word_count`. الواجهة
-البرمجية خلفها هي `analyze_wordplay` في `aranorm.analysis` (راجع قسم
-[البلاغة](analysis.md#10-rhetorical-analysis) في دليل التحليل).
+و`pun_words`، و`wordplay_density`، و`label`، و`word_count`. منذ 1.35.0
+يمضي الأمر عبر سطح النداء الواحد `wordplay()` (قابل للاستيراد من
+المستوى العلوي) — المحرك نفسه الذي تستخدمه اللقطة الأحادية
+`analyze_wordplay` في `aranorm.analysis` بصفر انحراف (راجع قسم
+[البلاغة](analysis.md#10-rhetorical-analysis) في دليل التحليل
+و[دليل التلاعب اللفظي](wordplay.md)).
 
 #### `quotation`
 
@@ -1725,7 +1728,7 @@ aranorm snapshot save -o OUTPUT [--preset PRESET] [--json]
 ```console
 $ aranorm snapshot save -o snap.json --preset deep
 Saved pipeline snapshot to snap.json
-AraNorm version: 1.34.0
+AraNorm version: 1.35.0
 Preset: deep
 ```
 
@@ -1746,7 +1749,7 @@ aranorm snapshot restore -i INPUT [--json]
 ```console
 $ aranorm snapshot restore -i snap.json
 Snapshot     : snap.json
-AraNorm      : 1.34.0
+AraNorm      : 1.35.0
 Preset       : deep
 Schema       : 1
 ```
@@ -2030,7 +2033,7 @@ aranorm info [--json]
 
 ```console
 $ aranorm info
-AraNorm v1.34.0
+AraNorm v1.35.0
 
 Stop-words registry:
   arabizi             :    22
@@ -2047,12 +2050,12 @@ Stop-words registry:
 aranorm version [--json]
 ```
 
-**المخرجات.** يطبع الوضع البشري `aranorm 1.34.0`. ويطبع وضع JSON كائناً
+**المخرجات.** يطبع الوضع البشري `aranorm 1.35.0`. ويطبع وضع JSON كائناً
 مضغوطاً بمفاتيح مرتبة:
 
 ```console
 $ aranorm version --json
-{"package": "aranorm", "schema_version": "1", "version": "1.34.0"}
+{"package": "aranorm", "schema_version": "1", "version": "1.35.0"}
 ```
 
 ### `capabilities`
@@ -2074,7 +2077,7 @@ aranorm capabilities [--json]
 
 ```console
 $ aranorm capabilities
-AraNorm 1.34.0 — capability manifest (schema 1.0)
+AraNorm 1.35.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
 Counts : 162 public exports, 57 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 

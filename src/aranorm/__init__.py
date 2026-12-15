@@ -290,6 +290,11 @@ from aranorm.assessment import (
     emotions,
     readability,
 )
+from aranorm.wordplay import (
+    WordplayMention,
+    WordplayResult,
+    wordplay,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -308,7 +313,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.34.0"
+__version__ = "1.35.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -495,6 +500,10 @@ __all__ = [
     "emotions",
     "EmotionAnalysisResult",
     "EmotionCounts",
+    # One-call wordplay (since 1.35.0)
+    "wordplay",
+    "WordplayResult",
+    "WordplayMention",
     # Version
     "__version__",
 ]
