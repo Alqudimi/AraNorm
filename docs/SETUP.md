@@ -35,7 +35,7 @@ python -m pip install -e ".[dev]"
 flake8 src tests
 mypy src
 black --check src tests --line-length=120
-pytest -q                      # 2,698 tests, ~43s
+pytest -q                      # 3,096 tests, ~43s
 ```
 
 There is **no** `requirements.txt` by design: the packaging metadata in `pyproject.toml` is the single source of truth. The extras are:

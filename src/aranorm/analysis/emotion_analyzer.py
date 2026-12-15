@@ -5,6 +5,15 @@ readers often want to know *which* emotion a text expresses. This module
 tags words against an emotion lexicon organized into eight buckets and
 reports the dominant emotion together with the full distribution.
 
+**Prefix-aware matching (since 1.34.0):** real Arabic prose glues the
+definite article ``ال``, the conjunction ``و`` and the prepositions
+``ب ل ك ف`` directly onto words (``النجاح``، ``وفرحان``، ``بالخوف``،
+``والقلق``). Before 1.34.0 only bare lexicon forms matched, so typical
+prose matched almost nothing; now both lexicon entries and input tokens
+are reduced to prefix-free candidate forms before lookup (exact forms
+win over stripped ones, one clitic layer, stems of at least three
+characters). Every bare form that matched before still matches.
+
 +----------+---------------------------------------------------------------+
 | Bucket   | Representative vocabulary                                     |
 +----------+---------------------------------------------------------------+
@@ -198,6 +207,36 @@ _EMOTION_LEXICON: Dict[str, Tuple[str, ...]] = {
 }
 
 # Canonical normalized forms per bucket for fast lookup.
+#
+# Since 1.34.0 the lookup is **prefix-aware**: real Arabic prose glues the
+# definite article (ال), the conjunction و and prepositions (ب ل ك ف) onto
+# words (النجاح، وفرحان، بالخوف، والقلق), so both the lexicon and the input
+# tokens are reduced to prefix-free candidates before matching. Every bare
+# form that matched before 1.34.0 still matches (the candidate set is a
+# strict superset of the old one).
+
+# Clitic prefixes stripped from lexicon entries and input tokens, longest first.
+_PREFIXES: Tuple[str, ...] = ("وال", "بال", "كال", "فال", "لل", "ال", "و", "ب", "ل", "ك", "ف")
+
+# Minimum length of a token AFTER stripping (guards against degenerate 1-2 char remains).
+_MIN_STEM_LEN = 3
+
+
+def _strip_prefixes(token: str) -> Tuple[str, ...]:
+    """Return deterministic prefix-free candidate forms of *token*.
+
+    The full token always comes first; then each single clitic removal that
+    leaves a stem of at least ``_MIN_STEM_LEN`` characters. Only one prefix
+    layer is removed (real clitics do not stack deeper than that in this
+    lexicon's vocabulary).
+    """
+    forms: List[str] = [token]
+    for prefix in _PREFIXES:
+        if token.startswith(prefix) and len(token) - len(prefix) >= _MIN_STEM_LEN:
+            stripped = token[len(prefix) :]
+            if stripped not in forms:
+                forms.append(stripped)
+    return tuple(forms)
 
 
 def _normalize_tokens(tokens: Tuple[str, ...]) -> List[str]:
@@ -209,9 +248,13 @@ def _normalize_tokens(tokens: Tuple[str, ...]) -> List[str]:
     return out
 
 
-_NORMALIZED_LEXICON: Dict[str, frozenset] = {
-    bucket: frozenset(_normalize_tokens(tokens)) for bucket, tokens in _EMOTION_LEXICON.items()
-}
+_NORMALIZED_LEXICON: Dict[str, frozenset] = {}
+for _bucket, _tokens in _EMOTION_LEXICON.items():
+    _forms: set = set()
+    for _tok in _normalize_tokens(_tokens):
+        for _form in _strip_prefixes(_tok):
+            _forms.add(_form)
+    _NORMALIZED_LEXICON[_bucket] = frozenset(_forms)
 
 
 @dataclass
@@ -277,10 +320,15 @@ class EmotionAnalysisResult:
 
 
 def _bucket_for(normalized: str) -> Optional[str]:
-    """Return the first bucket whose lexicon contains *normalized*."""
-    for bucket, forms in _NORMALIZED_LEXICON.items():
-        if normalized in forms:
-            return bucket
+    """Return the first bucket whose lexicon contains any prefix-free form of *normalized*.
+
+    Exact (unstripped) forms are tried before clitic-stripped variants, so an
+    exact lexicon hit always wins over a stripped one — deterministic order.
+    """
+    for form in _strip_prefixes(normalized):
+        for bucket, forms in _NORMALIZED_LEXICON.items():
+            if form in forms:
+                return bucket
     return None
 
 

@@ -1,6 +1,6 @@
 # AraNorm CLI Reference
 
-**Version 1.27.0** · Arabic text normalization & analysis toolkit
+**Version 1.34.0** · Arabic text normalization & analysis toolkit
 
 The `aranorm` command-line interface exposes the complete AraNorm pipeline —
 normalization, stop-word handling, and more than 40 Arabic text analyzers — to
@@ -89,12 +89,14 @@ source is supplied, the first available one in this order wins:
 | Mode | Behavior | Commands |
 |------|----------|----------|
 | **Line-oriented** | Each non-empty line is one independent input; results are reported per line. | `normalize`, `keywords`, `sentiment`, `pronouns` (one *word* per line), `similar` (one text per line), plus `batch`, `corpus`, `profile` (file required) |
-| **Full content** | The whole file is read as a single text and analyzed as one document. | `spelling`, `quality`, `entities`, `topics`, `idioms`, `freqprofile`, `coherence`, `style`, `emotions`, `textprofile`, `rhythm`, `figurate`, `numbers`, `dates`, `quotation`, `loans`, `roots`, `contrast`, `fillers`, `complexity`, `rquestions`, `anaphora`, `wordplay`, `tokenize`, `summarize` |
+| **Full content** | The whole file is read as a single text and analyzed as one document. | `spelling`, `quality`, `entities`, `topics`, `idioms`, `freqprofile`, `coherence`, `style`, `emotions`, `readability`, `textprofile`, `rhythm`, `figurate`, `numbers`, `dates`, `quotation`, `loans`, `roots`, `contrast`, `fillers`, `complexity`, `rquestions`, `anaphora`, `wordplay`, `tokenize`, `summarize` |
 
 ### Commands with special input rules
 
 - **Required positional text — no `--file`/stdin support:** `stopwords`,
-  `analyze`, `dialect`, `compare` (two positionals), `readability`, `detect`.
+  `analyze`, `dialect`, `compare` (two positionals), `detect`.
+  (`readability` accepted only positional text before 1.34.0; it now
+  follows the `emotions` pattern — text → `--file` → stdin.)
 - **Special multi-input rules:** `similar` takes two or more positional texts,
   repeatable `--file` flags (one text per line each) or stdin lines;
   `diff` takes two positional texts, a `--files SOURCE TARGET` pair (full
@@ -299,13 +301,17 @@ Readability        : very_easy (80/100)
 
 #### `readability`
 
-A dedicated readability score (0–100) with its drivers.
+A dedicated readability score (0–100) with its drivers. Since 1.34.0 the
+handler routes through the top-level `readability()` one-call surface —
+same engine, no drift — and follows the `emotions` input pattern.
 
 ```text
-aranorm readability <text> [--json]
+aranorm readability [text?] [-f FILE] [--json]
 ```
 
-**Input.** Required positional `text`.
+**Input.** Positional text → `--file` (**full content**) → stdin.
+A missing `--file` path prints `Error: file not found: <path>` on stderr
+and exits `1`.
 
 **Output.** Human mode prints the score with label, average sentence length,
 average word length, long-word ratio, and complexity marker count. JSON mode
@@ -645,9 +651,15 @@ result object.
 ```console
 $ aranorm emotions "أشعر بالخوف والرعب من هذا الموقف المرعب المخيف"
 Dominant emotion : fear (confidence 1.0000)
-Counts           : joy=0, sadness=0, anger=0, fear=1, surprise=0, disgust=0, trust=0, hope=0
-Matched words    : fear: المرعب
+Counts           : joy=0, sadness=0, anger=0, fear=4, surprise=0, disgust=0, trust=0, hope=0
+Matched words    : fear: بالخوف, والرعب, المرعب, المخيف
 ```
+
+Since 1.34.0 the matching is **prefix-aware**: clitic-glued forms like
+`بالخوف` (ب + الخوف), `والرعب` (و + الرعب) and `المخيف` (ال + مخيف) now
+match their bare lexicon stems too — before 1.34.0 only the bare form
+`المرعب` matched. See the [assessment guide](assessment.md) for the
+full contract.
 
 ### Content extraction
 
@@ -1719,7 +1731,7 @@ saving.
 ```console
 $ aranorm snapshot save -o snap.json --preset deep
 Saved pipeline snapshot to snap.json
-AraNorm version: 1.27.0
+AraNorm version: 1.34.0
 Preset: deep
 ```
 
@@ -1741,7 +1753,7 @@ aranorm snapshot restore -i INPUT [--json]
 ```console
 $ aranorm snapshot restore -i snap.json
 Snapshot     : snap.json
-AraNorm      : 1.27.0
+AraNorm      : 1.34.0
 Preset       : deep
 Schema       : 1
 ```
@@ -2035,7 +2047,7 @@ stop-word list. JSON mode returns `{"version": …, "stop_words": {…}}`.
 
 ```console
 $ aranorm info
-AraNorm v1.27.0
+AraNorm v1.34.0
 
 Stop-words registry:
   arabizi             :    22
@@ -2052,12 +2064,12 @@ Print the package version.
 aranorm version [--json]
 ```
 
-**Output.** Human mode prints `aranorm 1.27.0`. JSON mode prints a compact,
+**Output.** Human mode prints `aranorm 1.34.0`. JSON mode prints a compact,
 sorted object:
 
 ```console
 $ aranorm version --json
-{"package": "aranorm", "schema_version": "1", "version": "1.27.0"}
+{"package": "aranorm", "schema_version": "1", "version": "1.34.0"}
 ```
 
 ### `capabilities`
@@ -2081,11 +2093,11 @@ the Buckwalter scheme size), `exceptions`, and `ai`
 
 ```console
 $ aranorm capabilities
-AraNorm 1.27.0 — capability manifest (schema 1.0)
+AraNorm 1.34.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
-Counts : 130 public exports, 53 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+Counts : 162 public exports, 57 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 
-CLI commands (53):
+CLI commands (57):
   analyze        — Text statistics and readability
   anaphora       — Arabic anaphora and cross-sentence cohesion analysis
   batch          — Bulk normalize with export (CSV/JSON/JSONL)

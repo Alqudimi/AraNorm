@@ -649,10 +649,19 @@ def _cmd_plugins(args: argparse.Namespace) -> int:
 
 def _cmd_readability(args: argparse.Namespace) -> int:
     """Handle the ``readability`` sub-command."""
-    from aranorm.analysis.readability import ArabicReadabilityAnalyzer
+    from aranorm.assessment import readability as _readability_call
 
-    analyzer = ArabicReadabilityAnalyzer()
-    r = analyzer.analyze(args.text)
+    text = args.text
+    if args.file:
+        try:
+            with open(args.file, encoding="utf-8") as fh:
+                text = fh.read()
+        except FileNotFoundError:
+            print(f"Error: file not found: {args.file}", file=sys.stderr)
+            return 1
+    if not text:
+        text = sys.stdin.read()
+    r = _readability_call(text)
     if args.json:
         print(
             json.dumps(
@@ -1359,7 +1368,8 @@ def _build_parser() -> argparse.ArgumentParser:
 
     # ── readability ───────────────────────────────────────────────────────
     p_read = sub.add_parser("readability", help="Compute readability score for text")
-    p_read.add_argument("text", help="Arabic text to score")
+    p_read.add_argument("text", nargs="?", help="Arabic text to score (or use --file / stdin)")
+    p_read.add_argument("--file", "-f", help="Input file (reads full content)")
     p_read.add_argument("--json", action="store_true", default=False)
 
     # ── summarize ────────────────────────────────────────────────────────
@@ -1866,7 +1876,7 @@ def _cmd_style(args: argparse.Namespace) -> int:
 
 def _cmd_emotions(args: argparse.Namespace) -> int:
     """Handle the ``emotions`` sub-command — Plutchik-style emotion detection."""
-    from aranorm.analysis.emotion_analyzer import analyze_emotions
+    from aranorm.assessment import emotions as _emotions_call
 
     text = args.text
     if args.file:
@@ -1878,7 +1888,7 @@ def _cmd_emotions(args: argparse.Namespace) -> int:
             return 1
     if not text:
         text = sys.stdin.read()
-    result = analyze_emotions(text)
+    result = _emotions_call(text)
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     else:

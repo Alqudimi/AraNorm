@@ -244,9 +244,15 @@ class TestEmotionPositiveNonJoy:
 
 class TestEmotionMixedAndNeutral:
     def test_mixed_emotions(self) -> None:
+        # Since 1.34.0 prefix-aware matching: "وتفاؤل" and "وخوف" now match
+        # their bare lexicon forms (captured from real execution, 1.34.0).
         result = analyze_emotions("أمل وتفاؤل مع حزن وخوف")
-        assert result.dominant_emotion in ("hope", "sadness")
-        assert result.counts.total() == 2
+        assert result.dominant_emotion == "hope"
+        assert result.counts.hope == 2
+        assert result.counts.sadness == 1
+        assert result.counts.fear == 1
+        assert result.counts.total() == 4
+        assert result.confidence == 0.5
 
     def test_neutral_text(self) -> None:
         result = analyze_emotions("نص عادي محايد تماما")

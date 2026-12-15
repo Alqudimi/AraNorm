@@ -38,6 +38,7 @@ SECTIONS: list[tuple[str, str]] = [
     ("summarization", "One-call summarization (summarize(), extractive TF-IDF with position bias, deterministic, since 1.31.0)"),
     ("insights", "One-call insights (sentiment() lexicon sentiment + keywords() TF/TF-IDF, deterministic, since 1.32.0)"),
     ("dialect-identification", "One-call dialect identification (dialect(), ten CAMeL-schema labels with deterministic weighted markers, since 1.33.0)"),
+    ("assessment", "One-call assessment (readability() 0-100 composite + emotions() 8 Plutchik buckets with prefix-aware matching, since 1.34.0)"),
     ("processors", "Processors & presets"),
     ("processors-reference", "Processors reference (every class)"),
     ("analysis", "Analysis toolkit (27 analyzer engines + 33 one-shot analyze_* helpers)"),
@@ -121,7 +122,7 @@ Identity card:
 
 - Package: `pip install aranorm` — https://pypi.org/project/aranorm/
 - Import: `import aranorm` (package name == import name)
-- Zero required dependencies, Python >= 3.9, MIT license, 3,063 passing tests
+- Zero required dependencies, Python >= 3.9, MIT license, 3,096 passing tests
 - Entrypoints: Python API ({exports} top-level exports) · CLI `aranorm` ({cli_commands} subcommands) · optional HTTP server `aranorm serve`
 - Bilingual docs: English at docs/, full Arabic mirror at docs/ar/
 - Curated index for LLMs: llms.txt (this repo root)

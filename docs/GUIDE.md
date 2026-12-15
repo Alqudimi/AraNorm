@@ -21,7 +21,7 @@
 
 ## 1. Introduction
 
-AraNorm is a production-grade Arabic text normalization and analysis library: Modern Standard Arabic, 7 dialect groups, Arabizi (Franco-Arabic), stop-words management, lemmatization and stemming, 60 analysis entry points, a 53-command CLI and a built-in HTTP server — with **zero mandatory dependencies** on Python 3.9 through 3.13, backed by 2,698 passing tests, published on [PyPI](https://pypi.org/project/aranorm/).
+AraNorm is a production-grade Arabic text normalization and analysis library: Modern Standard Arabic, 7 dialect groups, Arabizi (Franco-Arabic), stop-words management, lemmatization and stemming, 60 analysis entry points, a 57-command CLI and a built-in HTTP server — with **zero mandatory dependencies** on Python 3.9 through 3.13, backed by 3,096 passing tests, published on [PyPI](https://pypi.org/project/aranorm/).
 
 Every command and every code block in this guide was executed against AraNorm 1.20.0; the outputs shown are real. If anything is unclear, [open an issue](../../issues/new/choose) — documentation gaps are treated as bugs.
 
@@ -35,8 +35,8 @@ Concretely, it provides:
 - **60 analysis entry points** over the normalized text — 27 analyzer engines + 33 one-shot `analyze_*` helpers: sentiment, emotions, dialect identification, readability, quality, keywords, entities, topics, jinās/saj'/puns (wordplay), ṭibāq, anaphora, numbers, and more
 - **Lemmatization & stemming** with built-in backends plus optional dictionary backends (Alma via SinaTools, CAMeL Tools, Farasa, Tashaphyne, ARLSTem/ARLSTem2)
 - **Stop-words management** with per-dialect attribution (2,449 universal words + scoped lists)
-- **A 53-command CLI** (`aranorm …`) and **a zero-dependency HTTP server** (`aranorm serve`)
-- **2,698 passing tests**, black-formatted, fully typed (py.typed), MIT licensed
+- **A 57-command CLI** (`aranorm …`) and **a zero-dependency HTTP server** (`aranorm serve`)
+- **3,096 passing tests**, black-formatted, fully typed (py.typed), MIT licensed
 
 ## 3. Who This Is For
 

@@ -124,6 +124,11 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `dialect` | function | [One-call dialect identification](#one-call-dialect-identification) |
 | `DialectIdentification` | dataclass | [One-call dialect identification](#one-call-dialect-identification) |
 | `ALL_DIALECT_LABELS` | frozenset | [One-call dialect identification](#one-call-dialect-identification) |
+| `readability` | function | [One-call assessment](#one-call-assessment) |
+| `ReadabilityResult` | dataclass | [One-call assessment](#one-call-assessment) |
+| `emotions` | function | [One-call assessment](#one-call-assessment) |
+| `EmotionAnalysisResult` | dataclass | [One-call assessment](#one-call-assessment) |
+| `EmotionCounts` | dataclass | [One-call assessment](#one-call-assessment) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -705,6 +710,53 @@ UNK
 | CLI `aranorm dialect` | command | `TEXT`; since 1.33.0 also `--supported "EGY,GLF"` (comma-separated candidate restriction; unknown labels exit `1`) and `--camel` (CAMeL Tools model; missing install exits `1`); `--json` returns `dialect`, `confidence`, `is_msa` — routes through the one-call surface |
 
 Full guide: [dialect-identification.md](dialect-identification.md).
+
+---
+
+## One-call assessment
+
+Since 1.34.0 the next two questions about a text — *how readable is
+it?* and *what emotions does it express?* — are one call each:
+`readability(text, *, max_easy_sentence=10, max_easy_word=5)` returns
+the multi-metric composite (`ArabicReadabilityAnalyzer`) — a 0–100
+`score` (higher = easier), a `readability_label` band
+(`very_easy`/`easy`/`moderate`/`complex`/`very_complex`, `unknown` for
+empty input) and every driver in `detail`; `emotions(text)` returns the
+Plutchik-style lexicon classification (`EmotionAnalyzer`) —
+`dominant_emotion` over eight buckets, per-bucket `counts`, the
+`matched_words` evidence chain and a derived `confidence`. Both are
+fully deterministic — no models, no network, no randomness — and since
+1.34.0 the emotion matching is **prefix-aware**: clitic-glued forms
+(`النجاح`، `وفرحان`، `بالخوف`، `والقلق`) match their bare lexicon
+stems, so real prose no longer comes back falsely `neutral`.
+
+```python
+from aranorm import readability, emotions
+
+r = readability("الجو جميل اليوم. ذهبت إلى الحديقة. رأيت أطفالاً يلعبون.")
+print(r.readability_label, r.score, r.avg_sentence_length)
+e = emotions("أشعر بالخوف من المستقبل والقلق يملأ قلبي")
+print(e.dominant_emotion, e.confidence, e.matched_words["fear"])
+print(readability("").score, readability("").readability_label, emotions("").dominant_emotion)
+```
+
+Executed output:
+
+```text
+easy 70.23 3.0
+fear 1.0 ['بالخوف', 'والقلق']
+0.0 unknown neutral
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `readability(text, *, max_easy_sentence, max_easy_word)` | function | One-call readability scoring. Returns `ReadabilityResult` with `score` in 0–100, `readability_label`, the full metric record and the per-component `detail` breakdown (plus `to_dict()`/`to_json()`). Thresholds must be `>= 1` (`ConfigurationError` otherwise); non-`str` text raises `InvalidTextError`; empty text is valid → score `0.0`, label `unknown` |
+| `emotions(text)` | function | One-call emotion classification over the eight Plutchik buckets (`joy`, `sadness`, `anger`, `fear`, `surprise`, `disgust`, `trust`, `hope`) or `neutral`. Returns `EmotionAnalysisResult` with `counts` (`EmotionCounts` + `total()`), `matched_words` evidence and derived `confidence` (plus `to_dict()`/`to_json()` matching the CLI keys). Prefix-aware matching since 1.34.0; non-`str` raises `InvalidTextError`; empty text is valid → `neutral` 0.0 |
+| `ReadabilityResult` | dataclass | Frozen record: `text_preview`, `score`, `readability_label`, sentence/word metrics (`sentence_count`, `word_count`, `unique_words`, `avg_sentence_length`, `max_sentence_length`, `sentence_length_variance`, `avg_word_length`, `long_word_ratio`, `type_token_ratio`, `hapax_ratio`, `diacritic_ratio`), `complexity_marker_count`, `connector_count`, `detail` |
+| `EmotionAnalysisResult` / `EmotionCounts` | dataclass | `EmotionAnalysisResult`: `text`, `dominant_emotion`, `counts`, `matched_words`, `confidence` property. `EmotionCounts`: one integer per bucket plus `total()` |
+| CLI `aranorm readability` / `aranorm emotions` | commands | `readability`: since 1.34.0 `[text?] [-f FILE] [--json]` (text → file → stdin; routes through the one-call surface); `emotions`: `[text?] [-f FILE] [--json]`; `--json` keys match the Python payloads exactly |
+
+Full guide: [assessment.md](assessment.md).
 
 ---
 

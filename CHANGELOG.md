@@ -9,6 +9,103 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.34.0] — 2026-12-15
+
+"ما مدى سهولة قراءة هذا النص؟" and "ما المشاعر التي يعبر عنها؟" — the
+two next-most-asked "understand this text" questions after sentiment and
+keywords — are now one call each. **Two new top-level functions —
+`readability(text, *, max_easy_sentence=10, max_easy_word=5)` and
+`emotions(text)` in the new `aranorm.assessment` module — expose the
+multi-metric readability composite (`ArabicReadabilityAnalyzer`) and the
+Plutchik-style lexicon emotion classifier (`EmotionAnalyzer`) as
+first-class one-call surfaces**, so "how readable is this?" and "what
+emotions does it express?" no longer require reaching into
+`aranorm.analysis`. And the release ships a real accuracy fix inside
+the emotion engine itself: **prefix-aware lexicon matching** — real
+Arabic prose glues the definite article, the conjunction and the
+prepositions onto words (`النجاح`، `وفرحان`، `بالخوف`، `والقلق`), and
+before 1.34.0 none of those matched their bare lexicon stems, so
+ordinary sentences came back falsely "neutral".
+
+### Added
+- **`readability(text, *, max_easy_sentence=10, max_easy_word=5)`**
+  (new `aranorm.assessment` module): returns the analyzer's
+  `ReadabilityResult` — composite `score` in 0–100 (higher = easier),
+  `readability_label` in `very_easy` / `easy` / `moderate` / `complex` /
+  `very_complex` (`unknown` for empty input) and the full metric set
+  (`avg_sentence_length`, `max_sentence_length`, `avg_word_length`,
+  `type_token_ratio`, `hapax_ratio`, `complexity_marker_count`,
+  `connector_count`, …) with the raw per-component breakdown in
+  `detail` (`sentence_length_score`, `word_length_score`,
+  `vocabulary_score`, `complexity_score`, `diacritic_score`), plus
+  `to_dict()` / `to_json()`. Executed example: the simple sentence
+  «الجو جميل اليوم. ذهبت إلى الحديقة. رأيت أطفالاً يلعبون.» scores
+  `70.23` / `easy` (3.0 words per sentence), while the dense academic
+  sentence about monetary policy scores `19.78` / `very_complex` (36-word
+  sentence, 2 complexity markers). The two `max_easy_*` thresholds are
+  tunable per audience (`>= 1`, out-of-range raises `ConfigurationError`).
+- **`emotions(text)`** (same new module): returns the engine's
+  `EmotionAnalysisResult` — `dominant_emotion` over the eight Plutchik
+  buckets (`joy`, `sadness`, `anger`, `fear`, `surprise`, `disgust`,
+  `trust`, `hope`) or `neutral`, per-bucket `counts` (`EmotionCounts`
+  with a `total()` helper), the `matched_words` evidence chain
+  (bucket → the actual surface forms that matched) and the derived
+  `confidence` (dominant share of all matches), plus `to_dict()` /
+  `to_json()` whose keys match the CLI `--json` output exactly.
+  Executed example: «أشعر بالخوف من المستقبل والقلق يملأ قلبي» reports
+  `fear` with confidence `1.0` and evidence
+  `['بالخوف', 'والقلق']`; emotion-free text is valid and reports
+  `neutral` with confidence `0.0` — not an error.
+  `EmotionAnalysisResult`, `EmotionCounts` and `ReadabilityResult` are
+  re-exported at the top level — 162 public exports.
+- **CLI `aranorm readability` upgrades**: the handler now routes
+  through the `readability()` surface (zero drift) and gains
+  `--file/-f` and stdin support (the `emotions` command already had
+  them and now routes through `emotions()` the same way). A missing
+  `--file` path prints `Error: file not found: <path>` on stderr and
+  exits `1`.
+- **Capability manifest**: new `assessment` section advertising
+  `functions`, `readability_method`, `readability_labels`,
+  `readability_parameters`, `emotions_method`, `emotions_buckets` and
+  `emotions_prefix_matching: true`
+  — agents can discover the surface without reading these docs.
+- **Bilingual guide** `docs/assessment.md` + `docs/ar/assessment.md`:
+  why the surfaces exist, quick starts for both (executed on 1.34.0),
+  the prefix-aware fix explained with a before/after table, how the
+  readability composite works (all five components with real values),
+  parameters and result records, the CLI (with `--file`/stdin), the
+  error contract, recipes with the rest of the toolkit (normalize →
+  score, editorial triage, audience fitting, summarize → re-check), an
+  AI-agent section and an FAQ.
+
+### Changed
+- **`EmotionAnalyzer` matching is now prefix-aware (accuracy fix).**
+  Both the lexicon and each input token are reduced to prefix-free
+  candidate forms before lookup: the exact form first, then single
+  clitic removals of `وال`، `بال`، `كال`، `فال`، `لل`، `ال`، `و`، `ب`،
+  `ل`، `ك`، `ف` that leave a stem of at least three characters. Exact
+  forms win over stripped ones (deterministic order); the candidate
+  set is a strict superset of the pre-1.34.0 one, so every bare form
+  that matched before still matches — locked by tests. Executed
+  before/after: «أشعر بالخوف من المستقبل والقلق يملأ قلبي» reported
+  `dominant_emotion="neutral", confidence=0.0` in 1.33.0 and reports
+  `dominant_emotion="fear", confidence=1.0` in 1.34.0; the CLI smoke
+  sentence «أشعر بالخوف والرعب من هذا الموقف المرعب المخيف» went from
+  one matched form (`المرعب`) to four (`بالخوف`، `والرعب`، `المرعب`،
+  `المخيف`).
+
+### Docs
+- `docs/assessment.md` + `docs/ar/assessment.md` (new, with executed
+  examples); `docs/index.md` / `docs/ar/index.md` updated (cheat-sheet
+  row, guide list, at-a-glance bullets); README one-call section, docs
+  table, AI/agents section, stable facts (162 exports) updated;
+  `docs/cli.md` / `docs/ar/cli.md`: the `readability` command
+  documents `--file`/stdin, the stale `emotions` example refreshed to
+  the real 1.34.0 output; `docs/api.md` gains the one-call assessment
+  section; `docs/analysis.md` documents the prefix-aware fix inside
+  `EmotionAnalyzer`; `llms.txt` header, guide index and export count
+  updated; `llms-full.txt` regenerated (48 docs).
+
 ## [1.33.0] — 2026-12-14
 
 The first question an AI assistant should ask about a raw Arabic

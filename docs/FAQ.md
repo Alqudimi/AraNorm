@@ -5,7 +5,7 @@
 ## General
 
 **Q: What is AraNorm in one line?**
-A: Production-grade Arabic text normalization and analysis: MSA, 7 dialect groups, Arabizi, 41 processors, 60 analysis entry points (27 engines + 33 one-shot helpers), lemmatization & stemming, a 53-command CLI and an HTTP server — with zero mandatory dependencies / تطبيع وتحليل نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و41 معالجاً و60 أداة تحليل وإشتقاق وتجذيع وواجهة سطر من 52 أمراً وخادم HTTP — بصفر تبعيات إلزامية.
+A: Production-grade Arabic text normalization and analysis: MSA, 7 dialect groups, Arabizi, 41 processors, 60 analysis entry points (27 engines + 33 one-shot helpers), lemmatization & stemming, a 57-command CLI and an HTTP server — with zero mandatory dependencies / تطبيع وتحليل نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و41 معالجاً و60 أداة تحليل وإشتقاق وتجذيع وواجهة سطر من 57 أمراً وخادم HTTP — بصفر تبعيات إلزامية.
 
 **Q: Is it free? Under what license?**
 A: Yes — MIT License. See [LICENSE](../LICENSE).
@@ -50,7 +50,7 @@ A: That is a documentation bug — please [open an issue](../../issues/new/choos
 ## Development
 
 **Q: How do I run the test suite?**
-A: `pip install -e ".[dev]"` then `pytest -q` — 2,698 tests run in under a minute on a laptop. Quality gates: `flake8 src tests && mypy src && black --check src tests --line-length=120`.
+A: `pip install -e ".[dev]"` then `pytest -q` — 3,096 tests run in under a minute on a laptop. Quality gates: `flake8 src tests && mypy src && black --check src tests --line-length=120`.
 
 **Q: How is this different from other Arabic NLP tools?**
 A: One typed package instead of a pile of incompatible tools — normalization, Arabizi, dialect handling, stop words, lemmatization, stemming, 45+ analyzers and serving in one dependency-free install, with deterministic output and an llms.txt surface for AI agents. Comparison table: [README.md](../README.md).

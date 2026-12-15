@@ -188,6 +188,7 @@ class CapabilitiesManifest:
     summarization: Dict[str, Any]
     insights: Dict[str, Any]
     dialect_id: Dict[str, Any]
+    assessment: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -211,6 +212,7 @@ class CapabilitiesManifest:
             "summarization": dict(self.summarization),
             "insights": dict(self.insights),
             "dialect_id": dict(self.dialect_id),
+            "assessment": dict(self.assessment),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -341,6 +343,15 @@ def capabilities() -> CapabilitiesManifest:
             "msa_fallback_confidence": 0.4,
             "unknown_input_label": "UNK",
             "optional_model": "camel_tools",
+        },
+        assessment={
+            "functions": ["readability", "emotions"],
+            "readability_method": "multi_metric_composite_0_100",
+            "readability_labels": ["very_easy", "easy", "moderate", "complex", "very_complex"],
+            "readability_parameters": ["max_easy_sentence", "max_easy_word"],
+            "emotions_method": "plutchik_style_lexicon_8_buckets",
+            "emotions_buckets": ["joy", "sadness", "anger", "fear", "surprise", "disgust", "trust", "hope"],
+            "emotions_prefix_matching": True,
         },
         exceptions=exception_names,
         ai={

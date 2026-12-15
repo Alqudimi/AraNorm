@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [CLI Reference](../cli.md)
 
-**الإصدار 1.27.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
+**الإصدار 1.34.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
 
 تكشف واجهة سطر الأوامر (CLI) الخاصة بالأمر `aranorm` خط المعالجة (pipeline)
 الكامل لأرَنورم (AraNorm) — التطبيع، ومعالجة كلمات الوقف (stop words)، وأكثر
@@ -92,12 +92,14 @@ code) `2`.
 | الوضع | السلوك | الأوامر |
 |------|----------|----------|
 | **الوضع السطري (line-oriented)** | كل سطر غير فارغ يمثل دخلاً مستقلاً واحداً؛ وتُعرض النتائج لكل سطر على حدة. | `normalize`، `keywords`، `sentiment`، `pronouns` (كلمة *واحدة* في كل سطر)، `similar` (نص واحد في كل سطر)، إضافة إلى `batch` و`corpus` و`profile` (الملف إلزامي) |
-| **وضع المحتوى الكامل (full content)** | يُقرأ الملف بأكمله نصاً واحداً ويُحلَّل كمستند واحد. | `spelling`، `quality`، `entities`، `topics`، `idioms`، `freqprofile`، `coherence`، `style`، `emotions`، `textprofile`، `rhythm`، `figurate`، `numbers`، `dates`، `quotation`، `loans`، `roots`، `contrast`، `fillers`، `complexity`، `rquestions`، `anaphora`، `wordplay`، `tokenize`، `summarize` |
+| **وضع المحتوى الكامل (full content)** | يُقرأ الملف بأكمله نصاً واحداً ويُحلَّل كمستند واحد. | `spelling`، `quality`، `entities`، `topics`، `idioms`، `freqprofile`، `coherence`، `style`، `emotions`، `readability`، `textprofile`، `rhythm`، `figurate`، `numbers`، `dates`، `quotation`، `loans`، `roots`، `contrast`، `fillers`، `complexity`، `rquestions`، `anaphora`، `wordplay`، `tokenize`، `summarize` |
 
 ### أوامر بقواعد دخل خاصة
 
 - **نص موضعي إلزامي — لا دعم لـ `--file`/stdin:** `stopwords`، `analyze`،
-  `dialect`، `compare` (وسيطتان موضعيتان)، `readability`، `detect`.
+  `dialect`، `compare` (وسيطتان موضعيتان)، `detect`.
+  (كان `readability` قبل 1.34.0 يقبل النص الموضعي فقط؛ وهو الآن يتبع نمط
+  `emotions` — نص ← `--file` ← stdin.)
 - **قواعد دخل متعدد خاصة:** يأخذ `similar` وسيطين موضعيين أو أكثر، أو راية
   `--file` قابلة للتكرار (نص واحد في كل سطر من كل ملف)، أو أسطر stdin؛
   ويأخذ `diff` نصين موضعيين، أو زوج `--files SOURCE TARGET` (المحتوى الكامل
@@ -302,13 +304,17 @@ Readability        : very_easy (80/100)
 
 #### `readability`
 
-درجة مقروئية مخصصة (0–100) مع العوامل المؤثرة فيها.
+درجة مقروئية مخصصة (0–100) مع العوامل المؤثرة فيها. ومنذ 1.34.0 يمرّ المعالج
+عبر سطح `readability()` من النداء الواحد في الطبقة العليا — المحرك نفسه بلا
+انحراف — ويتبع نمط الدخل المعتمد في `emotions`.
 
 ```text
-aranorm readability <text> [--json]
+aranorm readability [text?] [-f FILE] [--json]
 ```
 
-**الدخل.** وسيطة `text` موضعية إلزامية.
+**الدخل.** النص الموضعي ← `--file` (**المحتوى الكامل**) ← stdin.
+ومسار `--file` المفقود يطبع `Error: file not found: <path>` على stderr
+ويخرج بالكود `1`.
 
 **المخرجات.** يطبع الوضع البشري الدرجة مع الوسم ومتوسط طول الجملة ومتوسط
 طول الكلمة ونسبة الكلمات الطويلة وعدد علامات التعقيد. ويعيد وضع JSON هذه
@@ -644,9 +650,14 @@ aranorm emotions [text?] [-f FILE] [--json]
 ```console
 $ aranorm emotions "أشعر بالخوف والرعب من هذا الموقف المرعب المخيف"
 Dominant emotion : fear (confidence 1.0000)
-Counts           : joy=0, sadness=0, anger=0, fear=1, surprise=0, disgust=0, trust=0, hope=0
-Matched words    : fear: المرعب
+Counts           : joy=0, sadness=0, anger=0, fear=4, surprise=0, disgust=0, trust=0, hope=0
+Matched words    : fear: بالخوف, والرعب, المرعب, المخيف
 ```
+
+وأصبحت المطابقة منذ 1.34.0 **واعية بالسوابق**: الأشكال الملصوقة بسبق مثل
+`بالخوف` (ب + الخوف) و`والرعب` (و + الرعب) و`المخيف` (ال + مخيف) تطابق
+جذوعها المعجمية المجردة أيضاً — قبل 1.34.0 لم يطابق إلا الشكل المجرد
+`المرعب`. انظر [دليل التقييم](assessment.md) للعقد الكامل.
 
 ### استخراج المحتوى
 
@@ -1714,7 +1725,7 @@ aranorm snapshot save -o OUTPUT [--preset PRESET] [--json]
 ```console
 $ aranorm snapshot save -o snap.json --preset deep
 Saved pipeline snapshot to snap.json
-AraNorm version: 1.27.0
+AraNorm version: 1.34.0
 Preset: deep
 ```
 
@@ -1735,7 +1746,7 @@ aranorm snapshot restore -i INPUT [--json]
 ```console
 $ aranorm snapshot restore -i snap.json
 Snapshot     : snap.json
-AraNorm      : 1.27.0
+AraNorm      : 1.34.0
 Preset       : deep
 Schema       : 1
 ```
@@ -2019,7 +2030,7 @@ aranorm info [--json]
 
 ```console
 $ aranorm info
-AraNorm v1.27.0
+AraNorm v1.34.0
 
 Stop-words registry:
   arabizi             :    22
@@ -2036,12 +2047,12 @@ Stop-words registry:
 aranorm version [--json]
 ```
 
-**المخرجات.** يطبع الوضع البشري `aranorm 1.27.0`. ويطبع وضع JSON كائناً
+**المخرجات.** يطبع الوضع البشري `aranorm 1.34.0`. ويطبع وضع JSON كائناً
 مضغوطاً بمفاتيح مرتبة:
 
 ```console
 $ aranorm version --json
-{"package": "aranorm", "schema_version": "1", "version": "1.27.0"}
+{"package": "aranorm", "schema_version": "1", "version": "1.34.0"}
 ```
 
 ### `capabilities`
@@ -2063,11 +2074,11 @@ aranorm capabilities [--json]
 
 ```console
 $ aranorm capabilities
-AraNorm 1.27.0 — capability manifest (schema 1.0)
+AraNorm 1.34.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
-Counts : 130 public exports, 53 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+Counts : 162 public exports, 57 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 
-CLI commands (53):
+CLI commands (57):
   analyze        — Text statistics and readability
   anaphora       — Arabic anaphora and cross-sentence cohesion analysis
   batch          — Bulk normalize with export (CSV/JSON/JSONL)

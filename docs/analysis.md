@@ -472,6 +472,18 @@ Where sentiment collapses everything onto one axis, `EmotionAnalyzer` answers
 hope**. The dominant emotion is the bucket with the most matches; ties break
 in lexical order; empty text returns `"neutral"` with a zeroed distribution.
 
+**Prefix-aware matching (since 1.34.0):** real Arabic prose glues the
+definite article `ال`, the conjunction `و` and the prepositions `ب ل ك ف`
+directly onto words (`النجاح`، `وفرحان`، `بالخوف`، `والقلق`). Both the
+lexicon and each input token are reduced to prefix-free candidate forms
+before lookup — the exact form first, then single clitic removals that
+leave a stem of at least three characters, with exact forms winning over
+stripped ones. The candidate set is a strict superset of the pre-1.34.0
+one, so every bare form that matched before still matches. Executed
+before/after: «أشعر بالخوف من المستقبل والقلق يملأ قلبي» reported
+`dominant_emotion="neutral", confidence=0.0` before 1.34.0 and reports
+`fear` with confidence `1.0` and evidence `['بالخوف', 'والقلق']` since.
+
 ```python
 from aranorm.analysis import EmotionAnalyzer, EmotionCounts, analyze_emotions
 ```

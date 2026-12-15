@@ -283,6 +283,13 @@ from aranorm.dialect_id import (
     DialectIdentification,
     dialect,
 )
+from aranorm.assessment import (
+    EmotionAnalysisResult,
+    EmotionCounts,
+    ReadabilityResult,
+    emotions,
+    readability,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -301,7 +308,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.33.0"
+__version__ = "1.34.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -482,6 +489,12 @@ __all__ = [
     "dialect",
     "DialectIdentification",
     "ALL_DIALECT_LABELS",
+    # One-call assessment (since 1.34.0)
+    "readability",
+    "ReadabilityResult",
+    "emotions",
+    "EmotionAnalysisResult",
+    "EmotionCounts",
     # Version
     "__version__",
 ]
