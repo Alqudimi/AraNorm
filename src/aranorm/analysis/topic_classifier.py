@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Optional, Set, Tuple
 
 _ARABIC_WORD = re.compile(r"[\u0621-\u064A\u0671-\u06D3]{2,}")
 _DIA_RE = re.compile(r"[\u064B-\u0652\u0670\u0640]")
@@ -348,6 +348,10 @@ _TOPIC_LEXICON: Dict[str, List[str]] = {
 }
 
 _DEFAULT_TOPICS = tuple(_TOPIC_LEXICON.keys())
+
+#: Public, sorted tuple of every built-in topic label (since 1.36.0).
+#: ``general`` is the marker-free fallback verdict, not a scored lexicon.
+ALL_TOPICS: Tuple[str, ...] = tuple(sorted(_TOPIC_LEXICON))
 
 
 @dataclass

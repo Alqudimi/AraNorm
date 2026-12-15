@@ -134,6 +134,14 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `wordplay` | دالة | [التلاعب اللفظي من نداء واحد](#التلاعب-اللفظي-من-نداء-واحد) |
 | `WordplayResult` | فئة بيانات | [التلاعب اللفظي من نداء واحد](#التلاعب-اللفظي-من-نداء-واحد) |
 | `WordplayMention` | فئة بيانات | [التلاعب اللفظي من نداء واحد](#التلاعب-اللفظي-من-نداء-واحد) |
+| `entities` | دالة | [الفهم من نداء واحد](#الفهم-من-نداء-واحد) |
+| `EntityAnalysisResult` | فئة بيانات | [الفهم من نداء واحد](#الفهم-من-نداء-واحد) |
+| `EntitySpan` | فئة بيانات | [الفهم من نداء واحد](#الفهم-من-نداء-واحد) |
+| `ENTITY_TYPES` | ثابت | [الفهم من نداء واحد](#الفهم-من-نداء-واحد) |
+| `topics` | دالة | [الفهم من نداء واحد](#الفهم-من-نداء-واحد) |
+| `TopicClassificationResult` | فئة بيانات | [الفهم من نداء واحد](#الفهم-من-نداء-واحد) |
+| `TopicScore` | فئة بيانات | [الفهم من نداء واحد](#الفهم-من-نداء-واحد) |
+| `ALL_TOPICS` | ثابت | [الفهم من نداء واحد](#الفهم-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -207,22 +215,23 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 10. [التعرف على اللهجة من نداء واحد](#التعرف-على-اللهجة-من-نداء-واحد)
 11. [التقييم من نداء واحد](#التقييم-من-نداء-واحد)
 12. [التلاعب اللفظي من نداء واحد](#التلاعب-اللفظي-من-نداء-واحد)
-13. [PipelineConfig](#pipelineconfig)
-14. [StopWordsConfig](#stopwordsconfig)
-15. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-16. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-17. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-18. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-19. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-20. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-21. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-22. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-23. [الثوابت العامة](#الثوابت-العامة)
-24. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-25. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-26. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-27. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-28. [النماذج (Models)](#النماذج-models)
+13. [الفهم من نداء واحد](#الفهم-من-نداء-واحد)
+14. [PipelineConfig](#pipelineconfig)
+15. [StopWordsConfig](#stopwordsconfig)
+16. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+17. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+18. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+19. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+20. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+21. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+22. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+23. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+24. [الثوابت العامة](#الثوابت-العامة)
+25. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+26. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+27. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+28. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+29. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -758,6 +767,57 @@ literal 0.0
 | أمر CLI ‏`aranorm wordplay` | أمر | ‏`[text?] [-f FILE] [--json]` (نص → ملف → stdin؛ ومنذ 1.35.0 يمضي عبر سطح النداء الواحد)؛ و`--json` بمفاتيح مطابقة تماماً لحمولة بايثون |
 
 الدليل الكامل: [wordplay.md](wordplay.md).
+
+---
+
+## الفهم من نداء واحد
+
+منذ 1.36.0 أصبح سؤالا الفهم الأشهر — «مَن/أين/متى/كم؟» و«في ماذا هذا
+النص؟» — جواباً بنداء واحد لكل منهما. تشغّل `entities(text)` محرك
+`EntityAnalyzer` وتعيد `EntityAnalysisResult` بستة صفوف (`person`،
+`location`، `organization`، `money`، `date`، `phone` — المجموعة العامة
+`ENTITY_TYPES`) كسجلات `EntitySpan` قابلة للعنونة بالإزاحات مع عدّادات
+لكل صف و`coverage_ratio`؛ وتشغّل `topics(text)` محرك `TopicClassifier`
+وتعيد `TopicClassificationResult` بـ`primary_topic` على 13 عنواناً
+مُقيَّماً في `ALL_TOPICS` مع `confidence` مطبّعة (فجوة أعلى نتيجتين)
+وسلاسل أدلة `TopicScore` لكل موضوع و`top_topics`. حتمي بالكامل — لا
+نماذج ولا شبكة ولا عشوائية — والمدخل الفارغ حكم صالح (صفر كيانات /
+`general`). تنفيذ واحد، ثلاث بوابات: `entities()` / `topics()`
+(المستوى العلوي)، و`analyze_entities()` / `analyze_topics()` (لقطتان
+أحاديتان)، و`aranorm entities` / `aranorm topics` (سطر الأوامر)
+تتشارك المحركين نفسهما بصفر انحراف.
+
+```python
+from aranorm import entities, topics
+
+r = entities("زار الرئيس القاهرة صباح اليوم والتقى وزير الخارجية "
+             "لبحث استثمارات تتجاوز مليون دولار في مشروع شركة البترول")
+print(r.location_count, r.entities[0].text, r.entities[0].confidence)
+p = entities("أتصل بالدكتور أحمد محمود على الرقم ٠٩٦٦٥٠١٢٣٤٥٦٧ أو عبر البريد")
+print(p.person_count, p.phone_count, p.entities[0].text)
+t = topics("فاز المنتخب بالمباراة النهائية بعد هدف رائع في الدقيقة الأخيرة")
+print(t.primary_topic, t.confidence, t.scores[0].matched_terms)
+print(entities("").entity_count, topics("").primary_topic)
+```
+
+المخرَج المنفَّذ:
+
+```text
+1 القاهرة 0.8
+1 1 أحمد محمود
+sport 1.0 ['المنتخب']
+0 general
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `entities(text, *, detect_types=None, name_threshold=1, location_override=None, organization_override=None)` | دالة | كشف كيانات عربي أحادي على ستة صفوف. تعيد `EntityAnalysisResult` بسجلات `EntitySpan` قابلة للعنونة بالإزاحات (`text` و`start` و`end` و`entity_type` و`confidence`) وعروض `by_type` مجمّعة وعدّادات لكل صف و`coverage_ratio` (مع `to_dict()`/`to_json()` بمفاتيح مطابقة لـJSON في CLI). غير `str` يرفع `InvalidTextError`؛ و`detect_types` مجهول يرفع `ConfigurationError`؛ والنص الفارغ صالح → صفر كيانات |
+| `topics(text, *, topics=None, min_word_length=3)` | دالة | تصنيف موضوعي معجمي أحادي على `ALL_TOPICS` (13 عنواناً مُقيَّماً؛ و`general` حكم احتياطي). تعيد `TopicClassificationResult` بـ`primary_topic` و`primary_score` و`confidence` مطبّعة (فجوة أعلى نتيجتين) وسجلات `TopicScore` لكل موضوع بسلاسل أدلة `matched_terms` و`top_topics` وعدّادات كلمات (مع `to_dict()`/`to_json()`). غير `str` يرفع `InvalidTextError`؛ وموضوع مجهول أو `min_word_length < 2` يرفع `ConfigurationError`؛ والنص الفارغ صالح → `general` بثقة `0.0` |
+| `ENTITY_TYPES` / `ALL_TOPICS` | ثابتان | عالَما العناوين العامان: صفوف الكيانات الستة وعناوين الموضوعات المُقيَّمة الثلاثة عشر |
+| `EntityAnalysisResult` / `EntitySpan` / `TopicClassificationResult` / `TopicScore` | فئات بيانات | سجلات النتائج؛ `EntitySpan` هو الكيان القابل للعنونة بالإزاحات، و`TopicScore` هو الدليل لكل موضوع |
+| أمرا CLI ‏`aranorm entities` / `aranorm topics` | أمران | ‏`[text?] [-f FILE] [--json]` (نص → ملف → stdin؛ ومنذ 1.36.0 يمضيان عبر سطح النداء الواحد)؛ و`--json` بمفاتيح مطابقة تماماً لحمولتي بايثون |
+
+الدليل الكامل: [understanding.md](understanding.md).
 
 ---
 

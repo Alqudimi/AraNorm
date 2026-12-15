@@ -35,6 +35,8 @@ from aranorm.transliteration import ARABIC_TO_BUCKWALTER
 from aranorm.extract import EXTRACT_KINDS
 from aranorm.redact import REDACT_TOKENS
 from aranorm.tokenization import TOKEN_KINDS
+from aranorm.analysis.entity_analyzer import ENTITY_TYPES
+from aranorm.analysis.topic_classifier import ALL_TOPICS
 from aranorm.stages.dialect_id import ALL_DIALECT_LABELS
 
 MANIFEST_SCHEMA_VERSION = "1.0"
@@ -190,6 +192,7 @@ class CapabilitiesManifest:
     dialect_id: Dict[str, Any]
     assessment: Dict[str, Any]
     wordplay: Dict[str, Any]
+    understanding: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -215,6 +218,7 @@ class CapabilitiesManifest:
             "dialect_id": dict(self.dialect_id),
             "assessment": dict(self.assessment),
             "wordplay": dict(self.wordplay),
+            "understanding": dict(self.understanding),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -363,6 +367,13 @@ def capabilities() -> CapabilitiesManifest:
             "density_unit": "mentions_per_100_words",
             "offsets": True,
             "deterministic": True,
+        },
+        understanding={
+            "functions": ["entities", "topics"],
+            "entity_types": list(ENTITY_TYPES),
+            "topics": list(ALL_TOPICS),
+            "method": "rules_and_lexicons_deterministic",
+            "offset_addressable": True,
         },
         exceptions=exception_names,
         ai={

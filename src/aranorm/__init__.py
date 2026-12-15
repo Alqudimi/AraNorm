@@ -295,6 +295,20 @@ from aranorm.wordplay import (
     WordplayResult,
     wordplay,
 )
+from aranorm.analysis.entity_analyzer import (
+    ENTITY_TYPES,
+)
+from aranorm.analysis.topic_classifier import (
+    ALL_TOPICS,
+)
+from aranorm.understanding import (
+    EntityAnalysisResult,
+    EntitySpan,
+    TopicClassificationResult,
+    TopicScore,
+    entities,
+    topics,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -313,7 +327,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.35.0"
+__version__ = "1.36.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -504,6 +518,15 @@ __all__ = [
     "wordplay",
     "WordplayResult",
     "WordplayMention",
+    # One-call understanding (since 1.36.0)
+    "entities",
+    "EntityAnalysisResult",
+    "EntitySpan",
+    "ENTITY_TYPES",
+    "topics",
+    "TopicClassificationResult",
+    "TopicScore",
+    "ALL_TOPICS",
     # Version
     "__version__",
 ]

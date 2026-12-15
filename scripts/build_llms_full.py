@@ -40,6 +40,7 @@ SECTIONS: list[tuple[str, str]] = [
     ("dialect-identification", "One-call dialect identification (dialect(), ten CAMeL-schema labels with deterministic weighted markers, since 1.33.0)"),
     ("assessment", "One-call assessment (readability() 0-100 composite + emotions() 8 Plutchik buckets with prefix-aware matching, since 1.34.0)"),
     ("wordplay", "One-call wordplay (wordplay() — jinās pairs, saj' runs, puns, density per 100 words, exact offsets, since 1.35.0)"),
+    ("understanding", "One-call understanding (entities() — six Arabic entity classes with exact offsets and per-class counters; topics() — 13 deterministic lexicon labels with evidence chains, since 1.36.0)"),
     ("processors", "Processors & presets"),
     ("processors-reference", "Processors reference (every class)"),
     ("analysis", "Analysis toolkit (27 analyzer engines + 33 one-shot analyze_* helpers)"),

@@ -2449,7 +2449,7 @@ def _cmd_profile(args: argparse.Namespace) -> int:
 
 def _cmd_entities(args: argparse.Namespace) -> int:
     """Handle the ``entities`` sub-command — named entity extraction."""
-    from aranorm.analysis.entity_analyzer import EntityAnalyzer
+    from aranorm.understanding import entities as _entities_call
 
     text = args.text
     if args.file:
@@ -2462,8 +2462,7 @@ def _cmd_entities(args: argparse.Namespace) -> int:
     if not text:
         text = sys.stdin.read()
 
-    analyzer = EntityAnalyzer()
-    result = analyzer.analyze(text)
+    result = _entities_call(text)
 
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
@@ -2485,7 +2484,7 @@ def _cmd_entities(args: argparse.Namespace) -> int:
 
 def _cmd_topics(args: argparse.Namespace) -> int:
     """Handle the ``topics`` sub-command — topic classification."""
-    from aranorm.analysis.topic_classifier import TopicClassifier
+    from aranorm.understanding import topics as _topics_call
 
     text = args.text
     if args.file:
@@ -2498,8 +2497,7 @@ def _cmd_topics(args: argparse.Namespace) -> int:
     if not text:
         text = sys.stdin.read()
 
-    classifier = TopicClassifier()
-    result = classifier.classify(text)
+    result = _topics_call(text)
 
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))

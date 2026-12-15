@@ -9,6 +9,80 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.36.0] — 2026-12-16
+
+"مَن ذُكر؟ أين؟ متى؟ كم؟ وما موضوع هذا النص؟" — the two comprehension
+questions — are now one call each. **Two new top-level functions —
+`entities(text, *, detect_types, name_threshold, location_override,
+organization_override)` and `topics(text, *, topics, min_word_length)`
+in the new `aranorm.understanding` module — expose the rule-based Arabic
+NER (`EntityAnalyzer`, six entity classes with exact offsets) and the
+lexicon topic classifier (`TopicClassifier`, 13 scored labels) as
+first-class one-call surfaces**, so "who/where/when/how much?" and "what
+is this about?" no longer require reaching into `aranorm.analysis`. The
+`entities` and `topics` CLI handlers are routed through the new surfaces
+— one implementation, three entry points, zero drift.
+
+### Added
+- `entities(text)` — top-level one-call Arabic NER returning the
+  `EntityAnalysisResult`: six classes (`person`, `location`,
+  `organization`, `money`, `date`, `phone` — the public tuple
+  `ENTITY_TYPES`) as offset-addressable `EntitySpan` records (`text`,
+  `start`, `end`, `entity_type`, deterministic `confidence` in
+  `[0.0, 1.0]`; `text[start:end] == span.text` always), `by_type`
+  grouped views, per-class counters and `coverage_ratio`; restriction
+  via `detect_types`, custom vocabularies via `location_override` /
+  `organization_override`; `to_dict()` / `to_json()` match the CLI JSON
+  keys exactly. Non-`str` raises `InvalidTextError`; unknown types or
+  empty restriction raise `ConfigurationError`; empty text is a valid
+  zero-entity result. Deterministic: no models, no network, no
+  randomness.
+- `topics(text)` — top-level one-call lexicon topic classification
+  returning the `TopicClassificationResult`: `primary_topic` over the
+  13 scored labels in the public tuple `ALL_TOPICS` (`general` is the
+  marker-free fallback verdict), `primary_score`, normalised top-2-gap
+  `confidence` in `[0.0, 1.0]`, per-topic `TopicScore` records with
+  `matched_terms` evidence chains and `coverage`, `top_topics` and word
+  counts; restriction via the `topics` parameter; `to_dict()` /
+  `to_json()` match the CLI JSON keys exactly. Non-`str` raises
+  `InvalidTextError`; unknown topics or `min_word_length < 2` raise
+  `ConfigurationError`; empty text is a valid `general` verdict with
+  confidence `0.0`. Deterministic.
+- `ENTITY_TYPES` and `ALL_TOPICS` promoted to the top level (the label
+  universes an agent needs before calling); `EntityAnalysisResult`,
+  `EntitySpan`, `TopicClassificationResult` and `TopicScore` re-exported
+  at the top level — the public API grows from 165 to **173 named
+  exports**.
+- Capability manifest `understanding` section
+  (`aranorm capabilities --json`): functions, entity types, topic
+  labels, method, offset-addressable flag.
+- New bilingual guide with executed examples:
+  `docs/understanding.md` + `docs/ar/understanding.md` (also packed
+  into llms-full.txt — 50 docs).
+- 36 new tests in `tests/test_understanding_surface.py` —
+  surface/engine identity, offset contract, `by_type` views,
+  restriction parameters, CLI zero-drift, exports/manifest counts,
+  typed validation — **3,147 tests total**.
+
+### Changed
+- CLI `aranorm entities` / `aranorm topics` route through the one-call
+  surfaces (behaviour identical — the CLI JSON payloads equal
+  `entities(text).to_dict()` / `topics(text).to_dict()`).
+- `docs/cli.md` version line refreshed (EN 1.35.0 → 1.36.0; AR
+  1.34.0 → 1.36.0) and both languages note the new routing on the
+  `entities` / `topics` sections.
+- docs: `api.md` (EN/AR) gains the one-call understanding section with
+  both TOCs renumbered 1–29; `docs/index.md` + `docs/ar/index.md` list
+  the new guide and carry the 1.36.0 version line; README badge and
+  test counts updated to 3,147, the one-call heading and the AI/agents
+  facts list mention the understanding surface; `llms.txt`
+  header/index/counts updated.
+
+### Validation
+- flake8, mypy, black (line 120), full pytest (3,147 passed), three
+  streaming contracts, wheel+sdist build, twine check — all green
+  before push.
+
 ## [1.35.0] — 2026-12-15
 
 "هل هذا النص فيه تورية أو جناس أو سجع؟" — the wordplay question — is now

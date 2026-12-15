@@ -57,6 +57,7 @@ def test_manifest_top_level_keys() -> None:
         "dialect_id",
         "assessment",
         "wordplay",
+        "understanding",
         "exceptions",
         "ai",
     }

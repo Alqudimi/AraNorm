@@ -217,7 +217,10 @@ def test_top_level_surface_unchanged() -> None:
     # EmotionCounts (156 -> 161).
     # 1.35.0 adds the one-call wordplay trio: wordplay,
     # WordplayResult and WordplayMention (161 -> 164).
-    assert len(named) == 164
+    # 1.36.0 adds the one-call understanding octet: entities,
+    # EntityAnalysisResult, EntitySpan, ENTITY_TYPES, topics,
+    # TopicClassificationResult, TopicScore and ALL_TOPICS (164 -> 172).
+    assert len(named) == 172
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
@@ -233,8 +236,9 @@ def test_top_level_surface_unchanged() -> None:
     # one-call insights quartet pushes it from 157 to 161; the 1.33.0
     # one-call dialect-identification trio pushes it from 161 to 164; the
     # 1.34.0 one-call assessment quintet pushes it from 164 to 169; the
-    # 1.35.0 one-call wordplay trio pushes it from 169 to 172.
-    assert len(named | submodules) == 172
+    # 1.35.0 one-call wordplay trio pushes it from 169 to 172; the
+    # 1.36.0 one-call understanding octet pushes it from 172 to 180.
+    assert len(named | submodules) == 180
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

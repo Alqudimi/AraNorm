@@ -3,9 +3,9 @@
 **AraNorm** — Production-grade Arabic text normalization for MSA, dialects, Arabizi, and social media.
 **أرَنورم** — مكتبة احترافية لتطبيع النصوص العربية: الفصحى، اللهجات، العربيزي، ووسائل التواصل.
 
-Version 1.35.0 · Python 3.9 – 3.13 · MIT License · 44 deep guides + 6 starter guides, mirrored 1:1 in Arabic
+Version 1.36.0 · Python 3.9 – 3.13 · MIT License · 45 deep guides + 6 starter guides, mirrored 1:1 in Arabic
 
-> **بالعربية؟** التوثيق الكامل بالعربية (49 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
+> **بالعربية؟** التوثيق الكامل بالعربية (50 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
 
 ---
 
@@ -41,6 +41,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 | أريد معرفة لهجة النص | Want the text's dialect | **[One-call Dialect Identification](dialect-identification.md)** | `dialect()` — 10 labels with weighted markers, deterministic, `UNK` contract (since 1.33.0) |
 | أريد قياس سهولة القراءة والمشاعر | Want readability & emotional tone | **[One-call Assessment](assessment.md)** | `readability()` composite 0–100 + `emotions()` Plutchik 8 buckets, prefix-aware matching (since 1.34.0) |
 | أريد معرفة إن كان النص يلعب بالكلمات | Want wordplay detection (jinās/saj'/puns) | **[One-call Wordplay](wordplay.md)** | `wordplay()` — jinās pairs, saj' runs, puns, density per 100 words, exact offsets (since 1.35.0) |
+| أريد من ذُكر وأين وما موضوع النص | Want named entities & the document topic | **[One-call Understanding](understanding.md)** | `entities()` 6 offset-addressable classes + `topics()` 13 labels with confidence (since 1.36.0) |
 | أريد جدول دوال تحليل سريع | Want a one-shot cheat sheet | **[One-shot Functions](one-shots.md)** | All 33 `analyze_*` with verified outputs — callable as `aranorm.analyze_*` since 1.21.0 |
 | أُرجِّع الكلمات (lemma) أو أقطّعها (stem) | Lemmatizing or stemming words | **[Lemmatization & Stemming](lemmatization-stemming.md)** | builtin + 6 optional backends |
 | أريد تتبّع ماذا فعل التطبيع خطوة بخطوة | Want a per-processor before/after audit | **[Explain](explain.md)** | What every processor did — output identical to the pipeline |
@@ -87,6 +88,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 - **[One-call Dialect Identification](dialect-identification.md)** — ‏`dialect()`: أي عربية هذه؟ عشرة رموز (EGY/GLF/LEV/IRQ/NOR/TUN/YEM/SDN/MTN/MSA) بعلامات معجمية موزونة حتمية، عقد `UNK` للمدخل غير القابل للاستخدام، تسلسل JSON مطابق لـ CLI، وترقية اختيارية بنموذج CAMeL Tools / One-call dialect identification: ten labels with deterministic weighted lexical markers, the `UNK` contract, CLI-identical JSON and an optional CAMeL Tools model upgrade (since 1.33.0)
 - **[One-call Assessment](assessment.md)** — ‏`readability()` و`emotions()`: درجة مركّبة 0–100 لسهولة القراءة بخمسة مكوّنات مع تفصيلها، وتصنيف عاطفي حتمي بثمانية أوعية بأسلوب بلوتشيك مع سلسلة أدلة — مع مطابقة واعية بالسوابق تلتقط (النجاح، وفرحان، بالخوف، والقلق) / One-call assessment: composite 0–100 readability with a per-component breakdown and a deterministic Plutchik-style 8-bucket emotion classifier with an evidence chain — prefix-aware matching now detects clitic-glued forms like (بالخوف، والقلق) (since 1.34.0)
 - **[One-call Wordplay](wordplay.md)** — ‏`wordplay()`: كشف التلاعب اللفظي العربي بنداء واحد (جناس تام وناقص، سجع، تورية) بكثافة لكل 100 كلمة وإزاحات حرفية دقيقة وسجل مجمّد جاهز لـ JSON / One-call wordplay detection: jinās pairs (tām + nāqiṣ), saj' runs, puns, density per 100 words, exact character offsets and a frozen JSON-ready record (since 1.35.0)
+- **[One-call Understanding](understanding.md)** — ‏`entities()` و`topics()`: كشف الكيانات المسماة العربية بنداء واحد (أشخاص، أماكن، مؤسسات، مبالغ، تواريخ، هواتف) بإزاحات حرفية دقيقة وعدّادات لكل صف، وتصنيف موضوعي حتمي على 13 عنواناً مع سلسلة أدلة وثقة مطبّعة / One-call understanding: Arabic NER (persons, locations, organizations, money, dates, phones) with exact offsets and per-class counters, plus deterministic topic classification over 13 labels with an evidence chain and normalised confidence (since 1.36.0)
 
 ### الواجهات والأدوات | Interfaces & tools
 

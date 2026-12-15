@@ -1,6 +1,6 @@
 # AraNorm CLI Reference
 
-**Version 1.35.0** · Arabic text normalization & analysis toolkit
+**Version 1.36.0** · Arabic text normalization & analysis toolkit
 
 The `aranorm` command-line interface exposes the complete AraNorm pipeline —
 normalization, stop-word handling, and more than 40 Arabic text analyzers — to
@@ -725,7 +725,9 @@ Summary:
 #### `entities`
 
 Named entity extraction: persons, locations, organizations, money, dates,
-phone numbers.
+phone numbers. Since 1.36.0 the command routes through the one-call
+`entities()` surface — same engine as the top-level import and the
+`analyze_entities` one-shot, zero drift (see [understanding.md](understanding.md)).
 
 ```text
 aranorm entities [text?] [-f FILE] [--json]
@@ -752,7 +754,9 @@ Detected entities:
 
 Topic classification across 13 domains: news, social, legal, medical,
 religious, sport, technology, economy, education, history, environment,
-culture, community.
+culture, community. Since 1.36.0 the command routes through the one-call
+`topics()` surface — same engine as the top-level import and the
+`analyze_topics` one-shot, zero drift (see [understanding.md](understanding.md)).
 
 ```text
 aranorm topics [text?] [-f FILE] [--json]

@@ -132,6 +132,14 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `wordplay` | function | [One-call wordplay](#one-call-wordplay) |
 | `WordplayResult` | dataclass | [One-call wordplay](#one-call-wordplay) |
 | `WordplayMention` | dataclass | [One-call wordplay](#one-call-wordplay) |
+| `entities` | function | [One-call understanding](#one-call-understanding) |
+| `EntityAnalysisResult` | dataclass | [One-call understanding](#one-call-understanding) |
+| `EntitySpan` | dataclass | [One-call understanding](#one-call-understanding) |
+| `ENTITY_TYPES` | constant | [One-call understanding](#one-call-understanding) |
+| `topics` | function | [One-call understanding](#one-call-understanding) |
+| `TopicClassificationResult` | dataclass | [One-call understanding](#one-call-understanding) |
+| `TopicScore` | dataclass | [One-call understanding](#one-call-understanding) |
+| `ALL_TOPICS` | constant | [One-call understanding](#one-call-understanding) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -205,22 +213,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 10. [One-call dialect identification](#one-call-dialect-identification)
 11. [One-call assessment](#one-call-assessment)
 12. [One-call wordplay](#one-call-wordplay)
-13. [PipelineConfig](#pipelineconfig)
-14. [StopWordsConfig](#stopwordsconfig)
-15. [Batch contracts](#batch-contracts)
-16. [Analysis entry points](#analysis-entry-points)
-17. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-18. [Runtime & specs](#runtime--specs)
-19. [Capability manifest](#capability-manifest)
-20. [Explain surface](#explain-surface)
-21. [Buckwalter transliteration](#buckwalter-transliteration)
-22. [Metrics & registry](#metrics--registry)
-23. [Public constants](#public-constants)
-24. [Streaming](#streaming)
-25. [Utils](#utils)
-26. [Lemmatization & stemming](#lemmatization--stemming)
-27. [Exceptions](#exceptions-1)
-28. [Models](#models-1)
+13. [One-call understanding](#one-call-understanding)
+14. [PipelineConfig](#pipelineconfig)
+15. [StopWordsConfig](#stopwordsconfig)
+16. [Batch contracts](#batch-contracts)
+17. [Analysis entry points](#analysis-entry-points)
+18. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+19. [Runtime & specs](#runtime--specs)
+20. [Capability manifest](#capability-manifest)
+21. [Explain surface](#explain-surface)
+22. [Buckwalter transliteration](#buckwalter-transliteration)
+23. [Metrics & registry](#metrics--registry)
+24. [Public constants](#public-constants)
+25. [Streaming](#streaming)
+26. [Utils](#utils)
+27. [Lemmatization & stemming](#lemmatization--stemming)
+28. [Exceptions](#exceptions-1)
+29. [Models](#models-1)
 
 ---
 
@@ -806,6 +815,58 @@ literal 0.0
 | CLI `aranorm wordplay` | command | `[text?] [-f FILE] [--json]` (text → file → stdin; since 1.35.0 routes through the one-call surface); `--json` keys match the Python payload exactly |
 
 Full guide: [wordplay.md](wordplay.md).
+
+---
+
+## One-call understanding
+
+Since 1.36.0 the two comprehension questions — *who/where/when/how much?*
+and *what is this about?* — are one call each. `entities(text)` runs the
+`EntityAnalyzer` engine and returns `EntityAnalysisResult` with six
+classes (`person`, `location`, `organization`, `money`, `date`, `phone` —
+the public tuple `ENTITY_TYPES`) as offset-addressable `EntitySpan`
+records plus per-class counters and `coverage_ratio`; `topics(text)` runs
+the `TopicClassifier` engine and returns `TopicClassificationResult` with
+a `primary_topic` over the 13 scored labels in `ALL_TOPICS`, a
+normalised top-2-gap `confidence`, per-topic `TopicScore` evidence chains
+and `top_topics`. Fully deterministic — no models, no network, no
+randomness — and empty input is a valid zero-entity result / `general`
+verdict. One implementation, three entry points: `entities()` /
+`topics()` (top-level), `analyze_entities()` / `analyze_topics()`
+(one-shots) and `aranorm entities` / `aranorm topics` (CLI) share the
+same engines with zero drift.
+
+```python
+from aranorm import entities, topics
+
+r = entities("زار الرئيس القاهرة صباح اليوم والتقى وزير الخارجية "
+             "لبحث استثمارات تتجاوز مليون دولار في مشروع شركة البترول")
+print(r.location_count, r.entities[0].text, r.entities[0].confidence)
+p = entities("أتصل بالدكتور أحمد محمود على الرقم ٠٩٦٦٥٠١٢٣٤٥٦٧ أو عبر البريد")
+print(p.person_count, p.phone_count, p.entities[0].text)
+t = topics("فاز المنتخب بالمباراة النهائية بعد هدف رائع في الدقيقة الأخيرة")
+print(t.primary_topic, t.confidence, t.scores[0].matched_terms)
+print(entities("").entity_count, topics("").primary_topic)
+```
+
+Executed output:
+
+```text
+1 القاهرة 0.8
+1 1 أحمد محمود
+sport 1.0 ['المنتخب']
+0 general
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `entities(text, *, detect_types=None, name_threshold=1, location_override=None, organization_override=None)` | function | One-call Arabic NER over six classes. Returns `EntityAnalysisResult` with offset-addressable `EntitySpan` records (`text`, `start`, `end`, `entity_type`, `confidence`), `by_type` grouped views, per-class counters and `coverage_ratio` (plus `to_dict()`/`to_json()` matching the CLI JSON keys). Non-`str` raises `InvalidTextError`; unknown `detect_types` raises `ConfigurationError`; empty text is valid → zero entities |
+| `topics(text, *, topics=None, min_word_length=3)` | function | One-call lexicon topic classification over `ALL_TOPICS` (13 scored labels; `general` is the fallback verdict). Returns `TopicClassificationResult` with `primary_topic`, `primary_score`, normalised top-2-gap `confidence`, per-topic `TopicScore` records with `matched_terms` evidence chains, `top_topics` and word counts (plus `to_dict()`/`to_json()`). Non-`str` raises `InvalidTextError`; unknown topics or `min_word_length < 2` raise `ConfigurationError`; empty text is valid → `general` with confidence `0.0` |
+| `ENTITY_TYPES` / `ALL_TOPICS` | constants | Public label universes: the six entity classes and the thirteen scored topic labels |
+| `EntityAnalysisResult` / `EntitySpan` / `TopicClassificationResult` / `TopicScore` | dataclass | Result records; `EntitySpan` is the offset-addressable entity, `TopicScore` the per-topic evidence |
+| CLI `aranorm entities` / `aranorm topics` | commands | `[text?] [-f FILE] [--json]` (text → file → stdin; since 1.36.0 route through the one-call surface); `--json` keys match the Python payloads exactly |
+
+Full guide: [understanding.md](understanding.md).
 
 ---
 
