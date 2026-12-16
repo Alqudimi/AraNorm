@@ -140,6 +140,12 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `TopicClassificationResult` | dataclass | [One-call understanding](#one-call-understanding) |
 | `TopicScore` | dataclass | [One-call understanding](#one-call-understanding) |
 | `ALL_TOPICS` | constant | [One-call understanding](#one-call-understanding) |
+| `style` | function | [One-call style](#one-call-style) |
+| `StyleAnalysisResult` / `StyleSignals` | dataclass | [One-call style](#one-call-style) |
+| `figurate` | function | [One-call rhetoric](#one-call-rhetoric) |
+| `FigurativeResult` / `FigureOccurrence` | dataclass | [One-call rhetoric](#one-call-rhetoric) |
+| `rhythm` | function | [One-call rhetoric](#one-call-rhetoric) |
+| `RhythmResult` / `SajPair` | dataclass | [One-call rhetoric](#one-call-rhetoric) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -215,22 +221,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 12. [One-call wordplay](#one-call-wordplay)
 13. [One-call understanding](#one-call-understanding)
 14. [One-call style](#one-call-style)
-15. [PipelineConfig](#pipelineconfig)
-16. [StopWordsConfig](#stopwordsconfig)
-17. [Batch contracts](#batch-contracts)
-18. [Analysis entry points](#analysis-entry-points)
-19. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-20. [Runtime & specs](#runtime--specs)
-21. [Capability manifest](#capability-manifest)
-22. [Explain surface](#explain-surface)
-23. [Buckwalter transliteration](#buckwalter-transliteration)
-24. [Metrics & registry](#metrics--registry)
-25. [Public constants](#public-constants)
-26. [Streaming](#streaming)
-27. [Utils](#utils)
-28. [Lemmatization & stemming](#lemmatization--stemming)
-29. [Exceptions](#exceptions-1)
-30. [Models](#models-1)
+15. [One-call rhetoric](#one-call-rhetoric)
+16. [PipelineConfig](#pipelineconfig)
+17. [StopWordsConfig](#stopwordsconfig)
+18. [Batch contracts](#batch-contracts)
+19. [Analysis entry points](#analysis-entry-points)
+20. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+21. [Runtime & specs](#runtime--specs)
+22. [Capability manifest](#capability-manifest)
+23. [Explain surface](#explain-surface)
+24. [Buckwalter transliteration](#buckwalter-transliteration)
+25. [Metrics & registry](#metrics--registry)
+26. [Public constants](#public-constants)
+27. [Streaming](#streaming)
+28. [Utils](#utils)
+29. [Lemmatization & stemming](#lemmatization--stemming)
+30. [Exceptions](#exceptions-1)
+31. [Models](#models-1)
 
 ---
 
@@ -884,6 +891,28 @@ digital/chat signals, blended into one index in `[-1, 1]`.
 | CLI `aranorm style` | command | `[text?] [-f FILE] [--json]` (text → file → stdin; since 1.37.0 routes through the one-call surface); `--json` keys match the Python payload exactly |
 
 Full guide: [style.md](style.md).
+
+---
+
+## One-call rhetoric
+
+Since 1.38.0. One-call Arabic balāgha over two engines: rhetorical-figure
+detection (`FigurateAnalyzer` — tashbih/tibaq/taraduf/takrir) and rhythmic
+cadence scoring (`RhythmAnalyzer` — saj pairs, parallel balance, repetition
+density, poetic line ratio).
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `figurate(text)` | function | One-call rhetorical-figure detection. Returns `FigurativeResult` with `label` (`rich`/`moderate`/`plain`), `figure_index` in `[0, 1]`, `figures`, offset-addressable `occurrences` (`FigureOccurrence`: `figure`, `words`, `start`, `end`), per-figure counters (`simile_count`, `tibaq_count`, `taraduf_count`, `takrir_count`), `takrir_words` and `word_count` (plus `to_dict()`/`to_json()` matching the CLI JSON keys). Non-`str` raises `InvalidTextError`; empty text is valid → index `0.0` with label `plain` |
+| `rhythm(text)` | function | One-call cadence scoring. Returns `RhythmResult` with `label` (`rhythmic`/`semi_rhythmic`/`flat`), `rhythm_index` in `[0, 1]`, `saj_signals`, offset-addressable `saj_pairs` (`SajPair`: `clause_a`, `clause_b`, `shared_stem`, `start`, `end`), `parallel_balance`, `repetition_density`, `poetic_line_ratio`, `sentence_count` and `word_count` (plus `to_dict()`/`to_json()` matching the CLI JSON keys). Non-`str` raises `InvalidTextError`; empty text is valid → index `0.0` with label `flat` |
+| `FigurativeResult` / `FigureOccurrence` / `RhythmResult` / `SajPair` | dataclass | Frozen result records |
+| CLI `aranorm figurate` / `aranorm rhythm` | commands | `[text?] [-f FILE] [--json]` (text → file → stdin; since 1.38.0 route through the one-call surfaces); `--json` keys match the Python payloads exactly |
+
+1.38.0 accuracy fix: the `tashbih` occurrence `end` offset used to be a
+fixed `bridge end + 80` that could exceed the input length; it now
+addresses the real end of the detected content phrase.
+
+Full guide: [rhetoric.md](rhetoric.md).
 
 ---
 

@@ -1941,7 +1941,7 @@ def _cmd_textprofile(args: argparse.Namespace) -> int:
 
 def _cmd_rhythm(args: argparse.Namespace) -> int:
     """Handle the ``rhythm`` sub-command — Arabic rhythmic pattern analysis."""
-    from aranorm.analysis.rhythm_analyzer import analyze_rhythm
+    from aranorm.rhetoric import rhythm
 
     text = args.text
     if args.file:
@@ -1953,7 +1953,7 @@ def _cmd_rhythm(args: argparse.Namespace) -> int:
             return 1
     if not text:
         text = sys.stdin.read()
-    result = analyze_rhythm(text)
+    result = rhythm(text)
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     else:
@@ -1973,7 +1973,7 @@ def _cmd_rhythm(args: argparse.Namespace) -> int:
 
 def _cmd_figurate(args: argparse.Namespace) -> int:
     """Handle the ``figurate`` sub-command — rhetorical figure detection."""
-    from aranorm.analysis.figurate_analyzer import analyze_figurative
+    from aranorm.rhetoric import figurate
 
     text = args.text
     if args.file:
@@ -1985,7 +1985,7 @@ def _cmd_figurate(args: argparse.Namespace) -> int:
             return 1
     if not text:
         text = sys.stdin.read()
-    result = analyze_figurative(text)
+    result = figurate(text)
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     else:

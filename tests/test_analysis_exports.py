@@ -222,7 +222,10 @@ def test_top_level_surface_unchanged() -> None:
     # TopicClassificationResult, TopicScore and ALL_TOPICS (164 -> 172).
     # 1.37.0 adds the one-call style trio: style, StyleAnalysisResult
     # and StyleSignals (172 -> 175).
-    assert len(named) == 175
+    # 1.38.0 adds the one-call rhetoric sextet: figurate,
+    # FigurativeResult, FigureOccurrence, rhythm, RhythmResult and
+    # SajPair (175 -> 181).
+    assert len(named) == 181
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
@@ -240,8 +243,9 @@ def test_top_level_surface_unchanged() -> None:
     # 1.34.0 one-call assessment quintet pushes it from 164 to 169; the
     # 1.35.0 one-call wordplay trio pushes it from 169 to 172; the
     # 1.36.0 one-call understanding octet pushes it from 172 to 180; the
-    # 1.37.0 one-call style trio pushes it from 180 to 183.
-    assert len(named | submodules) == 183
+    # 1.37.0 one-call style trio pushes it from 180 to 183; the
+    # 1.38.0 one-call rhetoric sextet pushes it from 183 to 189.
+    assert len(named | submodules) == 189
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

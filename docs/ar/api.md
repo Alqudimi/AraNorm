@@ -142,6 +142,12 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `TopicClassificationResult` | فئة بيانات | [الفهم من نداء واحد](#الفهم-من-نداء-واحد) |
 | `TopicScore` | فئة بيانات | [الفهم من نداء واحد](#الفهم-من-نداء-واحد) |
 | `ALL_TOPICS` | ثابت | [الفهم من نداء واحد](#الفهم-من-نداء-واحد) |
+| `style` | دالة | [الأسلوب من نداء واحد](#الأسلوب-من-نداء-واحد) |
+| `StyleAnalysisResult` / `StyleSignals` | فئتا بيانات | [الأسلوب من نداء واحد](#الأسلوب-من-نداء-واحد) |
+| `figurate` | دالة | [البلاغة من نداء واحد](#البلاغة-من-نداء-واحد) |
+| `FigurativeResult` / `FigureOccurrence` | فئتا بيانات | [البلاغة من نداء واحد](#البلاغة-من-نداء-واحد) |
+| `rhythm` | دالة | [البلاغة من نداء واحد](#البلاغة-من-نداء-واحد) |
+| `RhythmResult` / `SajPair` | فئتا بيانات | [البلاغة من نداء واحد](#البلاغة-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -217,22 +223,23 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 12. [التلاعب اللفظي من نداء واحد](#التلاعب-اللفظي-من-نداء-واحد)
 13. [الفهم من نداء واحد](#الفهم-من-نداء-واحد)
 14. [الأسلوب من نداء واحد](#الأسلوب-من-نداء-واحد)
-15. [PipelineConfig](#pipelineconfig)
-16. [StopWordsConfig](#stopwordsconfig)
-17. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-18. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-19. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-20. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-21. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-22. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-23. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-24. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-25. [الثوابت العامة](#الثوابت-العامة)
-26. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-27. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-28. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-29. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-30. [النماذج (Models)](#النماذج-models)
+15. [البلاغة من نداء واحد](#البلاغة-من-نداء-واحد)
+16. [PipelineConfig](#pipelineconfig)
+17. [StopWordsConfig](#stopwordsconfig)
+18. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+19. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+20. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+21. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+22. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+23. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+24. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+25. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+26. [الثوابت العامة](#الثوابت-العامة)
+27. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+28. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+29. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+30. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+31. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -835,6 +842,27 @@ sport 1.0 ['المنتخب']
 | أمر CLI ‏`aranorm style` | أمر | ‏`[text?] [-f FILE] [--json]` (نص → ملف → stdin؛ ومنذ 1.37.0 يمضي عبر سطح النداء الواحد)؛ و`--json` بمفاتيح مطابقة تماماً للحمولة البايثونية |
 
 الدليل الكامل: [style.md](style.md).
+
+---
+
+## البلاغة من نداء واحد
+
+منذ 1.38.0 — بلاغة العربية بنداء واحد عبر محركين: كشف الصور البلاغية
+(`FigurateAnalyzer` — تشبيه/طباق/ترادف/تكرير) وتقييم الإيقاع
+(`RhythmAnalyzer` — أزواج السجع والتوازن وكثافة التكرار ونسبة الأسطر).
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `figurate(text)` | دالة | كشف الصور البلاغية بنداء واحد. تعيد `FigurativeResult` بـ`label` (`rich`/`moderate`/`plain`) و`figure_index` في `[0, 1]` و`figures` و`occurrences` معنونة بالإزاحات (`FigureOccurrence`: `figure` و`words` و`start` و`end`) وعدّادات لكل صورة (`simile_count` و`tibaq_count` و`taraduf_count` و`takrir_count`) و`takrir_words` و`word_count` (مع `to_dict()`/`to_json()` بمفاتيح مطابقة لمخرج JSON في سطر الأوامر). غير `str` يرفع `InvalidTextError`؛ والنص الفارغ صالح → مؤشر `0.0` بصف `plain` |
+| `rhythm(text)` | دالة | تقييم الإيقاع بنداء واحد. تعيد `RhythmResult` بـ`label` (`rhythmic`/`semi_rhythmic`/`flat`) و`rhythm_index` في `[0, 1]` و`saj_signals` و`saj_pairs` معنونة بالإزاحات (`SajPair`: `clause_a` و`clause_b` و`shared_stem` و`start` و`end`) و`parallel_balance` و`repetition_density` و`poetic_line_ratio` و`sentence_count` و`word_count` (مع `to_dict()`/`to_json()`). غير `str` يرفع `InvalidTextError`؛ والنص الفارغ صالح → مؤشر `0.0` بصف `flat` |
+| `FigurativeResult` / `FigureOccurrence` / `RhythmResult` / `SajPair` | فئات بيانات | سجلات النتائج المجمدة |
+| أمرا CLI ‏`aranorm figurate` / `aranorm rhythm` | أمران | ‏`[text?] [-f FILE] [--json]` (نص → ملف → stdin؛ ومنذ 1.38.0 يمضيان عبر سطحَي النداء الواحد)؛ و`--json` بمفاتيح مطابقة تماماً للحمولتين البايثونيتين |
+
+إصلاح دقة 1.38.0: كانت إزاحة `end` لحالة `tashbih` ثابتة عند «نهاية الجسر
++ 80» وقد تتجاوز طول المدخل؛ صارت الآن تشير إلى نهاية العبارة المحتواية
+المكتشَفة فعلاً.
+
+الدليل الكامل: [rhetoric.md](rhetoric.md).
 
 ---
 

@@ -194,6 +194,7 @@ class CapabilitiesManifest:
     wordplay: Dict[str, Any]
     understanding: Dict[str, Any]
     style: Dict[str, Any]
+    rhetoric: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -221,6 +222,7 @@ class CapabilitiesManifest:
             "wordplay": dict(self.wordplay),
             "understanding": dict(self.understanding),
             "style": dict(self.style),
+            "rhetoric": dict(self.rhetoric),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -383,6 +385,16 @@ def capabilities() -> CapabilitiesManifest:
             "signal_families": ["formal_markers", "colloquial_markers", "digital_signals"],
             "method": "weighted_lexicon_and_pattern_register_scoring",
             "index_range": [-1.0, 1.0],
+            "deterministic": True,
+        },
+        rhetoric={
+            "functions": ["figurate", "rhythm"],
+            "figurate_figures": ["tashbih", "tibaq", "taraduf", "takrir"],
+            "figurate_labels": ["rich", "moderate", "plain"],
+            "rhythm_labels": ["rhythmic", "semi_rhythmic", "flat"],
+            "method": "rule_and_lexicon_rhetoric_and_cadence_scoring",
+            "index_range": [0.0, 1.0],
+            "offset_addressable": True,
             "deterministic": True,
         },
         exceptions=exception_names,

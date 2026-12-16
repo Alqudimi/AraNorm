@@ -195,16 +195,22 @@ def _find_similes(text: str) -> List[FigureOccurrence]:
         ):
             continue
         start = match.start()
-        window_text = text[match.end() : match.end() + 80]
-        window_words = _words(window_text)
-        content = [word for word in window_words[:4] if word not in _STOP_WORDS]
-        if content:
+        window_start = match.end()
+        window_text = text[window_start : window_start + 80]
+        # Same selection as before — the first four raw window words filtered
+        # by stop words — but track their real character spans so the
+        # occurrence offsets address actual text (1.38.0 fix: ``end`` used to
+        # be a fixed ``match.end() + 80`` that could point past the end of
+        # the input and break offset-addressable spans).
+        window_spans = [(m.group(), m.start(), m.end()) for m in _WORD_RE.finditer(window_text)]
+        content_spans = [span for span in window_spans[:4] if span[0] not in _STOP_WORDS]
+        if content_spans:
             occurrences.append(
                 FigureOccurrence(
                     figure="tashbih",
-                    words=[match.group(), *content],
+                    words=[match.group()] + [span[0] for span in content_spans],
                     start=start,
-                    end=match.end() + 80,
+                    end=window_start + content_spans[-1][2],
                 )
             )
     return occurrences
@@ -297,7 +303,9 @@ class FigurateAnalyzer:
         return FigurativeResult(
             figure_index=round(index, 4),
             label=label,
-            figures=list({occurrence.figure for occurrence in all_occurrences}),
+            # Order by first occurrence, not a bare set — set iteration order
+            # is salted per process and would break the determinism contract.
+            figures=list(dict.fromkeys(occurrence.figure for occurrence in all_occurrences)),
             occurrences=all_occurrences,
             simile_count=len(simile_occurrences),
             tibaq_count=len(tibaq_occurrences),

@@ -9,6 +9,73 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.38.0] — 2026-12-16
+
+"ما الصور البلاغية في هذا النص؟ وما إيقاعه؟" — the two balāgha questions —
+are now one call each. **A new top-level module — `aranorm.rhetoric` with
+`figurate(text)` and `rhythm(text)` — exposes the rhetorical-figure
+analyzer (`FigurateAnalyzer`) and the cadence analyzer (`RhythmAnalyzer`)
+as first-class one-call surfaces**, so rhetorical-figure detection and
+rhythm scoring no longer require reaching into `aranorm.analysis`. The
+`figurate` and `rhythm` CLI handlers are routed through the new surfaces —
+one implementation, three entry points, zero drift.
+
+### Added
+- `figurate(text)` — top-level one-call Arabic rhetorical-figure
+  detection returning the frozen `FigurativeResult`: `label`
+  (`rich` / `moderate` / `plain`), `figure_index` in `[0, 1]`, the
+  detected `figures` list, offset-addressable `occurrences`
+  (`FigureOccurrence`: `figure`, `words`, `start`, `end`),
+  per-figure counters (`simile_count`, `tibaq_count`,
+  `taraduf_count`, `takrir_count`), `takrir_words` and `word_count`;
+  `to_dict()` / `to_json()` match the CLI JSON keys exactly.
+- `rhythm(text)` — top-level one-call Arabic cadence scoring
+  returning the frozen `RhythmResult`: `label`
+  (`rhythmic` / `semi_rhythmic` / `flat`), `rhythm_index` in
+  `[0, 1]`, `saj_signals`, offset-addressable `saj_pairs`
+  (`SajPair`: `clause_a`, `clause_b`, `shared_stem`, `start`,
+  `end`), `parallel_balance`, `repetition_density`,
+  `poetic_line_ratio`, `sentence_count` and `word_count`; `to_dict()`
+  / `to_json()` match the CLI JSON keys exactly.
+- `FigureOccurrence`, `FigurativeResult`, `RhythmResult` and
+  `SajPair` re-exported at the top level — **182 named public
+  exports** (up from 176).
+- A `rhetoric` section in the capability manifest
+  (`functions`, `figurate_figures`, `figurate_labels`,
+  `rhythm_labels`, `index_range`, `offset_addressable`,
+  `deterministic`).
+- Bilingual guide `docs/rhetoric.md` + `docs/ar/rhetoric.md` with
+  executed examples (every printed value captured from real
+  executions on 1.38.0), and the new surface documented in
+  `docs/api.md` + `docs/ar/api.md` (one-call rhetoric section, TOCs
+  renumbered 1-31), `docs/cli.md` + `docs/ar/cli.md` (zero-drift
+  routing notes), the doc indexes, the README (quick-start block,
+  AI facts, stable-name facts) and `llms.txt`.
+- 28 new tests in `tests/test_rhetoric_surface.py` (captured-output
+  basics across all figurate/rhythm labels, surface/engine identity,
+  offset contract, batch consistency, `to_dict`/`to_json`
+  contracts, CLI zero-drift with human + JSON + file + missing-file
+  cases, exports/manifest counts 182, typed validation) — 3,208
+  tests total.
+
+### Fixed
+- `tashbih` (simile) occurrence `end` offset: used to be a fixed
+  `bridge end + 80` that could point past the end of the input and
+  break offset-addressable spans (`text[occ.start:occ.end]`). It now
+  addresses the real end of the detected content phrase. Locked by a
+  regression test.
+- The `figures` list is now ordered by first occurrence instead of
+  bare set iteration order, whose string-hash salting made the order
+  vary between processes — the determinism contract ("same input →
+  same result") now holds across processes. Locked by a regression
+  test.
+
+### Compatibility
+- Zero drift: `analyze_figurative()` / `analyze_rhythm()` and the
+  `figurate` / `rhythm` CLI commands return identical payloads to
+  before (modulo the two documented engine fixes); the new surfaces
+  wrap the same engines. Python 3.9+ unchanged.
+
 ## [1.37.0] — 2026-12-16
 
 "بأي أسلوب كُتب هذا النص؟" — the register question — is now one call.

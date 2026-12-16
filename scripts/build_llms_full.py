@@ -42,6 +42,7 @@ SECTIONS: list[tuple[str, str]] = [
     ("wordplay", "One-call wordplay (wordplay() — jinās pairs, saj' runs, puns, density per 100 words, exact offsets, since 1.35.0)"),
     ("understanding", "One-call understanding (entities() — six Arabic entity classes with exact offsets and per-class counters; topics() — 13 deterministic lexicon labels with evidence chains, since 1.36.0)"),
     ("style", "One-call style (style() — Arabic register scoring over three weighted signal families: formal MSA markers, dialectal colloquial markers, digital/chat signals; five labels formal/semi_formal/informal/mixed/digital with a single index in [-1, 1] and full evidence words, since 1.37.0)"),
+    ("rhetoric", "One-call rhetoric (figurate() — rhetorical-figure detection over tashbih/tibaq/taraduf/takrir with exact offsets and per-figure counters; rhythm() — cadence scoring with saj pairs, parallel balance, repetition density and poetic line ratio; labels rich/moderate/plain and rhythmic/semi_rhythmic/flat, since 1.38.0)"),
     ("processors", "Processors & presets"),
     ("processors-reference", "Processors reference (every class)"),
     ("analysis", "Analysis toolkit (27 analyzer engines + 33 one-shot analyze_* helpers)"),

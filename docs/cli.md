@@ -1,6 +1,6 @@
 # AraNorm CLI Reference
 
-**Version 1.37.0** · Arabic text normalization & analysis toolkit
+**Version 1.38.0** · Arabic text normalization & analysis toolkit
 
 The `aranorm` command-line interface exposes the complete AraNorm pipeline —
 normalization, stop-word handling, and more than 40 Arabic text analyzers — to
@@ -1035,7 +1035,10 @@ prints a labeled report; `--json` prints the analyzer's result object.
 #### `rhythm`
 
 Rhythmic pattern analysis — sajʿ (rhymed prose), parallel balance, repetition,
-and poetic line structure.
+and poetic line structure. Since 1.38.0 this handler routes through the
+one-call `rhythm()` surface — CLI output, `rhythm(text).to_dict()` and
+`analyze_rhythm(text).to_dict()` can never disagree (full guide:
+[rhetoric.md](rhetoric.md)).
 
 ```text
 aranorm rhythm [text?] [-f FILE] [--json]
@@ -1055,7 +1058,13 @@ Saj signals : 1
 #### `figurate`
 
 Rhetorical figure detection — simile (تشبيه), antithesis (طباق), synonymy
-(ترادف), and refrain/epizeuxis (تكرار).
+(ترادف), and refrain/epizeuxis (تكرار). Since 1.38.0 this handler routes
+through the one-call `figurate()` surface — CLI output,
+`figurate(text).to_dict()` and `analyze_figurative(text).to_dict()` can
+never disagree (full guide: [rhetoric.md](rhetoric.md)). 1.38.0 also fixes
+the `tashbih` occurrence `end` offset (used to be bridge end + 80, could
+exceed the input length) and makes the `figures` list order deterministic
+(first-occurrence order).
 
 ```text
 aranorm figurate [text?] [-f FILE] [--json]
@@ -1067,7 +1076,7 @@ counts, refrain words, and up to five located occurrences.
 ```console
 $ aranorm figurate "العلم نور والجهل ظلام، وهو كالشمس في السماء"
 Figure idx  : 0.3150 (moderate)
-Figures     : tibaq, tashbih
+Figures     : tashbih, tibaq
 Counts      : simile=1 tibaq=1 taraduf=0 takrir=0
   occurrence: tashbih (كالشمس, السماء)
   occurrence: tibaq (نور, ظلام)

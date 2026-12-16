@@ -59,6 +59,7 @@ def test_manifest_top_level_keys() -> None:
         "wordplay",
         "understanding",
         "style",
+        "rhetoric",
         "exceptions",
         "ai",
     }

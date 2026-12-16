@@ -314,6 +314,14 @@ from aranorm.style import (
     StyleSignals,
     style,
 )
+from aranorm.rhetoric import (
+    FigureOccurrence,
+    FigurativeResult,
+    RhythmResult,
+    SajPair,
+    figurate,
+    rhythm,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -332,7 +340,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.37.0"
+__version__ = "1.38.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -536,6 +544,13 @@ __all__ = [
     "style",
     "StyleAnalysisResult",
     "StyleSignals",
+    # One-call rhetoric (since 1.38.0)
+    "figurate",
+    "FigurativeResult",
+    "FigureOccurrence",
+    "rhythm",
+    "RhythmResult",
+    "SajPair",
     # Version
     "__version__",
 ]

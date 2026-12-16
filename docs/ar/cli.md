@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [CLI Reference](../cli.md)
 
-**الإصدار 1.37.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
+**الإصدار 1.38.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
 
 تكشف واجهة سطر الأوامر (CLI) الخاصة بالأمر `aranorm` خط المعالجة (pipeline)
 الكامل لأرَنورم (AraNorm) — التطبيع، ومعالجة كلمات الوقف (stop words)، وأكثر
@@ -1030,7 +1030,10 @@ Distribution    : 4 letters→1, 7 letters→3
 #### `rhythm`
 
 تحليل الأنماط الإيقاعية — السجع (sajʿ)، والتوازي (parallel balance)،
-والتكرار، وبنية السطر الشعري.
+والتكرار، وبنية السطر الشعري. ومنذ 1.38.0 يمرّ هذا المعالج عبر سطح
+النداء الواحد `rhythm()` — مخرَج سطر الأوامر و`rhythm(text).to_dict()`
+و`analyze_rhythm(text).to_dict()` لا يمكن أن يختلفوا أبداً (الدليل الكامل:
+[rhetoric.md](rhetoric.md)).
 
 ```text
 aranorm rhythm [text?] [-f FILE] [--json]
@@ -1050,7 +1053,12 @@ Saj signals : 1
 #### `figurate`
 
 اكتشاف الصور البلاغية — التشبيه (simile)، والطباق (antithesis)، والترادف
-(synonymy)، والتكرار/الترديد (refrain/epizeuxis).
+(synonymy)، والتكرار/الترديد (refrain/epizeuxis). ومنذ 1.38.0 يمرّ هذا
+المعالج عبر سطح النداء الواحد `figurate()` — مخرَج سطر الأوامر و
+`figurate(text).to_dict()` و`analyze_figurative(text).to_dict()` لا يمكن
+أن يختلفوا أبداً (الدليل الكامل: [rhetoric.md](rhetoric.md)). كما يصلح
+1.38.0 إزاحة `end` لحالة `tashbih` (كانت نهاية الجسر + 80 وقد تتجاوز طول
+المدخل) ويجعل ترتيب قائمة `figures` حتمياً (ترتيب أول ظهور).
 
 ```text
 aranorm figurate [text?] [-f FILE] [--json]
@@ -1062,7 +1070,7 @@ aranorm figurate [text?] [-f FILE] [--json]
 ```console
 $ aranorm figurate "العلم نور والجهل ظلام، وهو كالشمس في السماء"
 Figure idx  : 0.3150 (moderate)
-Figures     : tibaq, tashbih
+Figures     : tashbih, tibaq
 Counts      : simile=1 tibaq=1 taraduf=0 takrir=0
   occurrence: tashbih (كالشمس, السماء)
   occurrence: tibaq (نور, ظلام)
