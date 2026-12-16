@@ -2101,7 +2101,7 @@ def _cmd_quotation(args: argparse.Namespace) -> int:
 
 def _cmd_loans(args: argparse.Namespace) -> int:
     """Handle the ``loans`` sub-command — loanword and foreign-word detection."""
-    from aranorm.analysis.loanword_analyzer import analyze_loanwords
+    from aranorm.lexis import loans as _surface
 
     text = args.text
     if args.file:
@@ -2113,7 +2113,7 @@ def _cmd_loans(args: argparse.Namespace) -> int:
             return 1
     if not text:
         text = sys.stdin.read()
-    result = analyze_loanwords(text)
+    result = _surface(text)
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     else:
@@ -2131,7 +2131,7 @@ def _cmd_loans(args: argparse.Namespace) -> int:
 
 def _cmd_roots(args: argparse.Namespace) -> int:
     """Handle the ``roots`` sub-command — trilateral-root derivation profile."""
-    from aranorm.analysis.root_density_analyzer import analyze_root_density
+    from aranorm.lexis import roots as _surface
 
     text = args.text
     if args.file:
@@ -2143,7 +2143,7 @@ def _cmd_roots(args: argparse.Namespace) -> int:
             return 1
     if not text:
         text = sys.stdin.read()
-    result = analyze_root_density(text)
+    result = _surface(text)
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     else:
@@ -2185,7 +2185,7 @@ def _cmd_contrast(args: argparse.Namespace) -> int:
 
 def _cmd_fillers(args: argparse.Namespace) -> int:
     """Handle the ``fillers`` sub-command — filler / repetition detection."""
-    from aranorm.analysis.filler_analyzer import analyze_fillers
+    from aranorm.lexis import fillers as _surface
 
     text = args.text
     if args.file:
@@ -2197,7 +2197,7 @@ def _cmd_fillers(args: argparse.Namespace) -> int:
             return 1
     if not text:
         text = sys.stdin.read()
-    result = analyze_fillers(text)
+    result = _surface(text)
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     else:
@@ -2215,7 +2215,7 @@ def _cmd_fillers(args: argparse.Namespace) -> int:
 
 def _cmd_complexity(args: argparse.Namespace) -> int:
     """Handle the ``complexity`` sub-command — morphological complexity profile."""
-    from aranorm.analysis.complexity_analyzer import analyze_complexity
+    from aranorm.lexis import complexity as _surface
 
     text = args.text
     if args.file:
@@ -2227,7 +2227,7 @@ def _cmd_complexity(args: argparse.Namespace) -> int:
             return 1
     if not text:
         text = sys.stdin.read()
-    result = analyze_complexity(text)
+    result = _surface(text)
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     else:

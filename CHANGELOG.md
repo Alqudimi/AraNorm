@@ -9,6 +9,100 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.39.0] — 2026-12-17
+
+"كم كلمة أجنبية في هذا النص؟ وكم ثراء اشتقاقه؟ وكم حشوه؟ وكم عمق كلماته؟"
+— the four vocabulary-texture questions — are now one call each. **A new
+top-level module — `aranorm.lexis` with `loans(text)`, `roots(text)`,
+`fillers(text)` and `complexity(text)` — exposes the loanword analyzer
+(`LoanwordAnalyzer`), the root-density analyzer (`RootDensityAnalyzer`),
+the filler analyzer (`FillerAnalyzer`) and the complexity analyzer
+(`ComplexityAnalyzer`) as first-class one-call surfaces**, so vocabulary
+profiling no longer requires reaching into `aranorm.analysis`. The `loans`,
+`roots`, `fillers` and `complexity` CLI handlers are routed through the new
+surfaces — one implementation, three entry points, zero drift. The release
+also ships two real accuracy fixes in the engines themselves.
+
+### Added
+- `loans(text)` — top-level one-call foreign-vocabulary detection
+  returning the frozen `LoanwordResult`: `label`
+  (`pure_arabic` / `loanwords` / `mixed`), `loanword_count` /
+  `loanword_ratio`, `latin_count` / `latin_ratio`, `foreign_density`,
+  offset-addressable `spans` (`LoanwordSpan`: `text`, `category`,
+  `start`, `end`), canonical `samples` and `word_count`; `to_dict()` /
+  `to_json()` match the CLI JSON keys exactly.
+- `roots(text)` — top-level one-call trilateral-root derivation
+  profile returning the frozen `RootDensityResult`: `label`
+  (`root_rich` / `balanced` / `sparse`), `root_count`,
+  `unique_roots`, `hapax_ratio`, `top_root` (`{"root": ...,
+  "frequency": ...}` or `None`) and `diversity_index` in `[0, 1]`;
+  `to_dict()` / `to_json()` match the CLI JSON keys exactly.
+- `fillers(text)` — top-level one-call filler/repetition noise
+  detection returning the frozen `FillerResult`: `label`
+  (`clean` / `repetitive` / `filler_heavy`), offset-addressable
+  `filler_spans` (`FillerSpan`: `text`, `start`, `end`) and
+  `repetition_spans` (`RepetitionSpan`: `word`, `first_start`,
+  `second_start`, `second_end`), `filler_count`, `repetition_count`,
+  `filler_density`, `repetition_density` and `word_count`;
+  `to_dict()` / `to_json()` match the CLI JSON keys exactly.
+- `complexity(text)` — top-level one-call morphological complexity
+  profile returning the frozen `ComplexityResult`: `label`
+  (`simple` / `moderate` / `complex`), `avg_word_length`,
+  `max_word_length`, `fused_ratio`, `length_distribution`
+  (int-keyed on the record, string-keyed in `to_dict()`) and
+  `word_count`; `to_dict()` / `to_json()` match the CLI JSON keys
+  exactly.
+- `LoanwordResult`, `LoanwordSpan`, `RootDensityResult`,
+  `FillerResult`, `FillerSpan`, `RepetitionSpan` and
+  `ComplexityResult` re-exported at the top level — **193 named
+  public exports** (up from 182).
+- A `lexis` section in the capability manifest (`functions`,
+  `loans_labels`, `roots_labels`, `fillers_labels`,
+  `complexity_labels`, `method`, `offset_addressable`,
+  `deterministic`).
+- Bilingual guide `docs/lexis.md` + `docs/ar/lexis.md` with executed
+  examples (every printed value captured from real executions on
+  1.39.0), and the new surface documented in `docs/api.md` +
+  `docs/ar/api.md` (one-call lexis section, TOCs renumbered 1–32)
+  and `docs/cli.md` + `docs/ar/cli.md` (zero-drift routing notes
+  for the four commands).
+- `tests/test_lexis_surface.py` — 32 new tests (captured-output
+  basics across all four functions and labels, the two engine
+  fixes as regression tests, surface/engine identity, offset
+  contract, batch consistency, to_dict/to_json contracts, CLI
+  zero-drift incl. file + missing-file cases, exports/manifest
+  counts 193, typed validation) and export-count pins updated in
+  7 existing surface test files — **3,240 tests total** (up from
+  3,208).
+
+### Fixed
+- **Filler span offsets now address the source text.** The filler
+  engine searched a diacritic-stripped copy of the input and applied
+  the stripped offsets verbatim to the original — any diacritic or
+  alef variant before a phrase shifted every following span,
+  producing corrupted slices such as `"ً في الوا"` that did not
+  address the source. Matching now goes through a
+  normalised-text/index-map pair and every span satisfies
+  `text[span.start:span.end] == span.text`. A shorter lexicon entry
+  fully contained in a longer match (والحقيقة inside والحقيقة أن) no
+  longer double-counts the same source site either — deterministic
+  longest-match-wins.
+- **Loanword recall: the definite article is stripped before
+  lookup.** The prefix stripper removed only a single conjunction
+  letter (و، ف، ب، ك، ل), so `التليفون` / `التلفزيون` / `الراديو` /
+  `والراديو` / `بالتلفزيون` — by far the most frequent real-prose
+  shapes — never matched their dictionary entries. Up to two prefix
+  layers (a conjunction letter or `ال`) are now removed, and the
+  original token (with prefixes) remains the reported span text.
+
+### Changed
+- The `loans`, `roots`, `fillers` and `complexity` CLI handlers
+  route through the new one-call surfaces (zero drift; the captured
+  CLI outputs in the docs are unchanged except where the engine
+  fixes improve recall).
+- README, docs indexes (EN/AR), llms.txt and llms-full.txt updated
+  for the new surface and counts.
+
 ## [1.38.0] — 2026-12-16
 
 "ما الصور البلاغية في هذا النص؟ وما إيقاعه؟" — the two balāgha questions —

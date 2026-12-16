@@ -322,6 +322,19 @@ from aranorm.rhetoric import (
     figurate,
     rhythm,
 )
+from aranorm.lexis import (
+    ComplexityResult,
+    FillerResult,
+    FillerSpan,
+    LoanwordResult,
+    LoanwordSpan,
+    RepetitionSpan,
+    RootDensityResult,
+    complexity,
+    fillers,
+    loans,
+    roots,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -340,7 +353,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.38.0"
+__version__ = "1.39.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -551,6 +564,18 @@ __all__ = [
     "rhythm",
     "RhythmResult",
     "SajPair",
+    # One-call lexical texture (since 1.39.0)
+    "loans",
+    "LoanwordResult",
+    "LoanwordSpan",
+    "roots",
+    "RootDensityResult",
+    "fillers",
+    "FillerResult",
+    "FillerSpan",
+    "RepetitionSpan",
+    "complexity",
+    "ComplexityResult",
     # Version
     "__version__",
 ]

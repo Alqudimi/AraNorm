@@ -94,22 +94,54 @@ def _normalize_token(token: str) -> str:
     return normalised.translate(_ALEF_NORMALISE)
 
 
-def _span_for_phrase(text: str, phrase: str) -> List[int]:
-    """Return start offsets of every verbatim occurrence of *phrase* in *text*.
-    Comparison ignores diacritics and alef variants so that
-    ``في الحقيقةِ`` still matches the entry ``في الحقيقة``.
+def _normalised_with_map(text: str) -> tuple:
+    """Return ``(normalised_text, index_map)`` for exact offset mapping.
+
+    ``index_map[i]`` is the index in *text* of the original character that
+    produced normalised character ``i`` (diacritics are dropped, alef
+    variants are unified one-to-one). Matching offsets computed on the
+    normalised text can therefore be mapped back exactly onto the source
+    text — ``1.39.0`` fix: earlier versions searched the normalised text
+    but applied the offsets verbatim to the original, so any diacritic or
+    alef variant before a phrase shifted every following span (corrupted
+    spans such as ``"ً في الوا"`` with offsets pointing mid-word).
     """
-    norm_text = _normalize_token(text)
-    norm_phrase = _normalize_token(phrase)
-    offsets: List[int] = []
-    index = 0
-    while True:
-        found = norm_text.find(norm_phrase, index)
-        if found < 0:
-            break
-        offsets.append(found)
-        index = found + len(norm_phrase)
-    return offsets
+    normalised: List[str] = []
+    mapping: List[int] = []
+    for position, char in enumerate(text):
+        if _DIACRITICS.match(char):
+            continue
+        normalised.append(char.translate(_ALEF_NORMALISE))
+        mapping.append(position)
+    return "".join(normalised), mapping
+
+
+def _filler_candidates(text: str) -> List[tuple]:
+    """Collect every lexicon match as an original-text ``(start, end, length)``.
+
+    Matching ignores diacritics and alef variants (``في الحقيقةِ`` still
+    matches the entry ``في الحقيقة``) but the returned span addresses the
+    *source* text: ``end`` sits one past the last matched source character,
+    so ``text[start:end]`` slices the phrase exactly as it appears. Results
+    are ordered deterministically by ``(start, -length)`` so the longest
+    match at each site comes first.
+    """
+    norm_text, mapping = _normalised_with_map(text)
+    candidates: List[tuple] = []
+    for phrase in _FILLER_PHRASES:
+        norm_phrase = _normalize_token(phrase)
+        if not norm_phrase:
+            continue
+        index = 0
+        while True:
+            found = norm_text.find(norm_phrase, index)
+            if found < 0:
+                break
+            last = found + len(norm_phrase) - 1
+            candidates.append((mapping[found], mapping[last] + 1, len(norm_phrase)))
+            index = found + len(norm_phrase)
+    candidates.sort(key=lambda candidate: (candidate[0], -candidate[2], candidate[1]))
+    return candidates
 
 
 @dataclass
@@ -235,15 +267,15 @@ class FillerAnalyzer:
         """Detect fillers and defective repetitions in *text*."""
         # ── Filler phrases ───────────────────────────────────────────────
         spans: List[FillerSpan] = []
-        for phrase in _FILLER_PHRASES:
-            for start in _span_for_phrase(text, phrase):
-                spans.append(
-                    FillerSpan(
-                        text=text[start : start + len(phrase)],
-                        start=start,
-                        end=start + len(phrase),
-                    )
-                )
+        accepted: List[tuple] = []
+        for start, end, _length in _filler_candidates(text):
+            if any(a_start <= start and end <= a_end for a_start, a_end in accepted):
+                # A shorter lexicon entry fully contained in an accepted
+                # match (والحقيقة inside والحقيقة أن) must not double-count
+                # the same source site — deterministic longest-match-wins.
+                continue
+            spans.append(FillerSpan(text=text[start:end], start=start, end=end))
+            accepted.append((start, end))
         spans.sort(key=lambda span: span.start)
         # ── Word repetitions within a window ─────────────────────────────
         words = [(match.group(), match.start(), match.end()) for match in _WORD_RE.finditer(text)]

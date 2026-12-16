@@ -174,16 +174,26 @@ _LOAN_MAP: Dict[str, str] = _build_loan_map()
 
 
 def _strip_attached_prefixes(token: str) -> str:
-    """Strip common attached Arabic conjunction prefixes (waw, fa, ba, kaf, lam).
+    """Strip common attached Arabic prefixes before dictionary lookup.
 
-    Loanwords in running Arabic prose frequently pick up a conjunctive prefix
-    (``ونورمال``، ``فأوكيه``) that must be removed before dictionary lookup.
+    Loanwords in running Arabic prose pick up attached prefixes that must
+    be removed before lookup: the conjunctive waw and its friends
+    (``ونورمال``، ``فأوكيه``) and the definite article (``التليفون``،
+    ``التلفزيون``). ``1.39.0`` fix: earlier versions stripped only a single
+    conjunction letter, so ``التليفون`` / ``والراديو`` / ``بالتلفزيون`` —
+    by far the most frequent real-prose shapes — never matched. Up to two
+    layers are removed (conjunction letter or ``ال`` per layer).
     """
     if not token:
         return token
-    for prefix in ("و", "ف", "ب", "ك", "ل"):
-        if token.startswith(prefix) and len(token) > 3:
-            return token[1:]
+    for _layer in range(2):
+        if token.startswith("ال") and len(token) > 4:
+            token = token[2:]
+            continue
+        if len(token) > 3 and token[0] in "وفبكل":
+            token = token[1:]
+            continue
+        break
     return token
 
 

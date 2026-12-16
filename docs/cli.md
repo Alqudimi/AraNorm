@@ -1,6 +1,6 @@
 # AraNorm CLI Reference
 
-**Version 1.38.0** · Arabic text normalization & analysis toolkit
+**Version 1.39.0** · Arabic text normalization & analysis toolkit
 
 The `aranorm` command-line interface exposes the complete AraNorm pipeline —
 normalization, stop-word handling, and more than 40 Arabic text analyzers — to
@@ -984,7 +984,10 @@ Detected idioms:
 
 #### `roots`
 
-Trilateral-root derivation density profile.
+Trilateral-root derivation density profile. Since 1.39.0 this handler routes
+through the one-call `roots()` surface — CLI output, `roots(text).to_dict()`
+and `analyze_root_density(text).to_dict()` can never disagree (full guide:
+[lexis.md](lexis.md)).
 
 ```text
 aranorm roots [text?] [-f FILE] [--json]
@@ -1005,7 +1008,10 @@ Top root     : كتب (x3)
 
 #### `complexity`
 
-Morphological complexity and word-length profile.
+Morphological complexity and word-length profile. Since 1.39.0 this handler
+routes through the one-call `complexity()` surface — CLI output,
+`complexity(text).to_dict()` and `analyze_complexity(text).to_dict()` can
+never disagree (full guide: [lexis.md](lexis.md)).
 
 ```text
 aranorm complexity [text?] [-f FILE] [--json]
@@ -1206,7 +1212,12 @@ Types        : standard_quotes=1
 
 #### `loans`
 
-Loanword (Arabicised borrowings) and Latin-script fragment detection.
+Loanword (Arabicised borrowings) and Latin-script fragment detection. Since
+1.39.0 this handler routes through the one-call `loans()` surface — CLI
+output, `loans(text).to_dict()` and `analyze_loanwords(text).to_dict()` can
+never disagree. 1.39.0 also strips the definite article `ال` (and one glued
+conjunction on top of it) before dictionary lookup, so `التليفون` /
+`التلفزيون` / `والراديو` are detected (full guide: [lexis.md](lexis.md)).
 
 ```text
 aranorm loans [text?] [-f FILE] [--json]
@@ -1227,7 +1238,14 @@ Samples      : نورمال, أوكيه
 
 #### `fillers`
 
-Filler phrase and word-repetition detection.
+Filler phrase and word-repetition detection. Since 1.39.0 this handler routes
+through the one-call `fillers()` surface — CLI output, `fillers(text).to_dict()`
+and `analyze_fillers(text).to_dict()` can never disagree. 1.39.0 also fixes
+the span offsets: matching maps normalised hits back onto source coordinates,
+so every span slices the real text (`text[span.start:span.end] == span.text`)
+even when diacritics appear earlier in the input, and the longest lexicon
+match at a site wins (الحقيقة أن over the contained الحقيقة) (full guide:
+[lexis.md](lexis.md)).
 
 ```text
 aranorm fillers [text?] [-f FILE] [--json]

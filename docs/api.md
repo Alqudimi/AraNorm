@@ -146,6 +146,14 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `FigurativeResult` / `FigureOccurrence` | dataclass | [One-call rhetoric](#one-call-rhetoric) |
 | `rhythm` | function | [One-call rhetoric](#one-call-rhetoric) |
 | `RhythmResult` / `SajPair` | dataclass | [One-call rhetoric](#one-call-rhetoric) |
+| `loans` | function | [One-call lexis](#one-call-lexis) |
+| `LoanwordResult` / `LoanwordSpan` | dataclass | [One-call lexis](#one-call-lexis) |
+| `roots` | function | [One-call lexis](#one-call-lexis) |
+| `RootDensityResult` | dataclass | [One-call lexis](#one-call-lexis) |
+| `fillers` | function | [One-call lexis](#one-call-lexis) |
+| `FillerResult` / `FillerSpan` / `RepetitionSpan` | dataclass | [One-call lexis](#one-call-lexis) |
+| `complexity` | function | [One-call lexis](#one-call-lexis) |
+| `ComplexityResult` | dataclass | [One-call lexis](#one-call-lexis) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -222,22 +230,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 13. [One-call understanding](#one-call-understanding)
 14. [One-call style](#one-call-style)
 15. [One-call rhetoric](#one-call-rhetoric)
-16. [PipelineConfig](#pipelineconfig)
-17. [StopWordsConfig](#stopwordsconfig)
-18. [Batch contracts](#batch-contracts)
-19. [Analysis entry points](#analysis-entry-points)
-20. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-21. [Runtime & specs](#runtime--specs)
-22. [Capability manifest](#capability-manifest)
-23. [Explain surface](#explain-surface)
-24. [Buckwalter transliteration](#buckwalter-transliteration)
-25. [Metrics & registry](#metrics--registry)
-26. [Public constants](#public-constants)
-27. [Streaming](#streaming)
-28. [Utils](#utils)
-29. [Lemmatization & stemming](#lemmatization--stemming)
-30. [Exceptions](#exceptions-1)
-31. [Models](#models-1)
+16. [One-call lexis](#one-call-lexis)
+17. [PipelineConfig](#pipelineconfig)
+18. [StopWordsConfig](#stopwordsconfig)
+19. [Batch contracts](#batch-contracts)
+20. [Analysis entry points](#analysis-entry-points)
+21. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+22. [Runtime & specs](#runtime--specs)
+23. [Capability manifest](#capability-manifest)
+24. [Explain surface](#explain-surface)
+25. [Buckwalter transliteration](#buckwalter-transliteration)
+26. [Metrics & registry](#metrics--registry)
+27. [Public constants](#public-constants)
+28. [Streaming](#streaming)
+29. [Utils](#utils)
+30. [Lemmatization & stemming](#lemmatization--stemming)
+31. [Exceptions](#exceptions-1)
+32. [Models](#models-1)
 
 ---
 
@@ -913,6 +922,36 @@ fixed `bridge end + 80` that could exceed the input length; it now
 addresses the real end of the detected content phrase.
 
 Full guide: [rhetoric.md](rhetoric.md).
+
+---
+
+## One-call lexis
+
+Since 1.39.0. One-call lexical-texture profiling over four engines:
+foreign-vocabulary detection (`LoanwordAnalyzer` — Arabicised loans +
+Latin fragments), trilateral-root derivation (`RootDensityAnalyzer`),
+filler/repetition noise (`FillerAnalyzer`) and morphological complexity
+(`ComplexityAnalyzer`).
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `loans(text)` | function | One-call loanword/foreign-word detection. Returns `LoanwordResult` with `label` (`pure_arabic`/`loanwords`/`mixed`), `loanword_count`/`loanword_ratio`, `latin_count`/`latin_ratio`, `foreign_density`, offset-addressable `spans` (`LoanwordSpan`: `text`, `category`, `start`, `end`), `samples` and `word_count` (plus `to_dict()`/`to_json()` matching the CLI JSON keys). Non-`str` raises `InvalidTextError`; empty text is valid → `pure_arabic` at zero density |
+| `roots(text)` | function | One-call root-derivation profile. Returns `RootDensityResult` with `label` (`root_rich`/`balanced`/`sparse`), `root_count`, `unique_roots`, `hapax_ratio`, `top_root` (`{"root": ..., "frequency": ...}` or `None`) and `diversity_index` in `[0, 1]` (plus `to_dict()`/`to_json()` matching the CLI JSON keys). Non-`str` raises `InvalidTextError`; empty text is valid → `sparse` |
+| `fillers(text)` | function | One-call filler/repetition noise detection. Returns `FillerResult` with `label` (`clean`/`repetitive`/`filler_heavy`), offset-addressable `filler_spans` (`FillerSpan`: `text`, `start`, `end`) and `repetition_spans` (`RepetitionSpan`: `word`, `first_start`, `second_start`, `second_end`), `filler_count`, `repetition_count`, `filler_density`, `repetition_density` and `word_count` (plus `to_dict()`/`to_json()` matching the CLI JSON keys). Non-`str` raises `InvalidTextError`; empty text is valid → `clean` |
+| `complexity(text)` | function | One-call morphological complexity profile. Returns `ComplexityResult` with `label` (`simple`/`moderate`/`complex`), `avg_word_length`, `max_word_length`, `fused_ratio`, `length_distribution` (int-keyed on the record, string-keyed in `to_dict()`) and `word_count` (plus `to_dict()`/`to_json()` matching the CLI JSON keys). Non-`str` raises `InvalidTextError`; empty text is valid → `simple` |
+| `LoanwordResult` / `LoanwordSpan` / `RootDensityResult` / `FillerResult` / `FillerSpan` / `RepetitionSpan` / `ComplexityResult` | dataclass | Frozen result records |
+| CLI `aranorm loans` / `aranorm roots` / `aranorm fillers` / `aranorm complexity` | commands | `[text?] [-f FILE] [--json]` (text → file → stdin; since 1.39.0 route through the one-call surfaces); `--json` keys match the Python payloads exactly |
+
+1.39.0 accuracy fixes: (a) the filler engine searched a diacritic-stripped
+copy of the input and applied the stripped offsets to the original, so any
+diacritic before a phrase corrupted every following span — matching now
+maps normalised hits back onto source coordinates and the longest lexicon
+match at a site wins (والحقيقة أن over the contained والحقيقة); (b) the
+loanword prefix stripper now removes the definite article `ال` (and one
+glued conjunction on top of it) before dictionary lookup, so `التليفون` /
+`التلفزيون` / `والراديو` are detected.
+
+Full guide: [lexis.md](lexis.md).
 
 ---
 

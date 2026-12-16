@@ -285,4 +285,4 @@ class TestManifestIntegration:
         assert payload["tokenization"]["functions"] == ["tokenize", "sentences"]
         assert payload["tokenization"]["offset_addressable"] is True
         assert payload["counts"]["cli_commands"] == 57
-        assert payload["counts"]["public_exports"] == 182
+        assert payload["counts"]["public_exports"] == 193

@@ -195,6 +195,7 @@ class CapabilitiesManifest:
     understanding: Dict[str, Any]
     style: Dict[str, Any]
     rhetoric: Dict[str, Any]
+    lexis: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -223,6 +224,7 @@ class CapabilitiesManifest:
             "understanding": dict(self.understanding),
             "style": dict(self.style),
             "rhetoric": dict(self.rhetoric),
+            "lexis": dict(self.lexis),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -394,6 +396,16 @@ def capabilities() -> CapabilitiesManifest:
             "rhythm_labels": ["rhythmic", "semi_rhythmic", "flat"],
             "method": "rule_and_lexicon_rhetoric_and_cadence_scoring",
             "index_range": [0.0, 1.0],
+            "offset_addressable": True,
+            "deterministic": True,
+        },
+        lexis={
+            "functions": ["loans", "roots", "fillers", "complexity"],
+            "loans_labels": ["pure_arabic", "loanwords", "mixed"],
+            "roots_labels": ["root_rich", "balanced", "sparse"],
+            "fillers_labels": ["clean", "repetitive", "filler_heavy"],
+            "complexity_labels": ["simple", "moderate", "complex"],
+            "method": "dictionary_and_rule_lexical_texture_profiling",
             "offset_addressable": True,
             "deterministic": True,
         },

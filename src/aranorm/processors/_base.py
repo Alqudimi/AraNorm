@@ -24,7 +24,7 @@ class TextProcessor(Processor):
 class RegexProcessor(TextProcessor):
     """Processor that replaces regex matches with a static or callable value."""
 
-    pattern: re.Pattern
+    pattern: re.Pattern[str]
     replacement: str
 
     def transform(self, text: str) -> str:

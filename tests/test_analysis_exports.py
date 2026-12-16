@@ -224,8 +224,11 @@ def test_top_level_surface_unchanged() -> None:
     # and StyleSignals (172 -> 175).
     # 1.38.0 adds the one-call rhetoric sextet: figurate,
     # FigurativeResult, FigureOccurrence, rhythm, RhythmResult and
-    # SajPair (175 -> 181).
-    assert len(named) == 181
+    # SajPair (175 -> 181). 1.39.0 adds the one-call lexis undecet:
+    # loans, LoanwordResult, LoanwordSpan, roots, RootDensityResult,
+    # fillers, FillerResult, FillerSpan, RepetitionSpan, complexity
+    # and ComplexityResult (181 -> 192, excluding __version__).
+    assert len(named) == 192
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
@@ -244,8 +247,9 @@ def test_top_level_surface_unchanged() -> None:
     # 1.35.0 one-call wordplay trio pushes it from 169 to 172; the
     # 1.36.0 one-call understanding octet pushes it from 172 to 180; the
     # 1.37.0 one-call style trio pushes it from 180 to 183; the
-    # 1.38.0 one-call rhetoric sextet pushes it from 183 to 189.
-    assert len(named | submodules) == 189
+    # 1.38.0 one-call rhetoric sextet pushes it from 183 to 189; the
+    # 1.39.0 one-call lexis undecet pushes it from 189 to 200.
+    assert len(named | submodules) == 200
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

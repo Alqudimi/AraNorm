@@ -148,6 +148,14 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `FigurativeResult` / `FigureOccurrence` | فئتا بيانات | [البلاغة من نداء واحد](#البلاغة-من-نداء-واحد) |
 | `rhythm` | دالة | [البلاغة من نداء واحد](#البلاغة-من-نداء-واحد) |
 | `RhythmResult` / `SajPair` | فئتا بيانات | [البلاغة من نداء واحد](#البلاغة-من-نداء-واحد) |
+| `loans` | دالة | [الملمس المعجمي من نداء واحد](#الملمس-المعجمي-من-نداء-واحد) |
+| `LoanwordResult` / `LoanwordSpan` | فئتا بيانات | [الملمس المعجمي من نداء واحد](#الملمس-المعجمي-من-نداء-واحد) |
+| `roots` | دالة | [الملمس المعجمي من نداء واحد](#الملمس-المعجمي-من-نداء-واحد) |
+| `RootDensityResult` | فئة بيانات | [الملمس المعجمي من نداء واحد](#الملمس-المعجمي-من-نداء-واحد) |
+| `fillers` | دالة | [الملمس المعجمي من نداء واحد](#الملمس-المعجمي-من-نداء-واحد) |
+| `FillerResult` / `FillerSpan` / `RepetitionSpan` | فئات بيانات | [الملمس المعجمي من نداء واحد](#الملمس-المعجمي-من-نداء-واحد) |
+| `complexity` | دالة | [الملمس المعجمي من نداء واحد](#الملمس-المعجمي-من-نداء-واحد) |
+| `ComplexityResult` | فئة بيانات | [الملمس المعجمي من نداء واحد](#الملمس-المعجمي-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -224,22 +232,23 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 13. [الفهم من نداء واحد](#الفهم-من-نداء-واحد)
 14. [الأسلوب من نداء واحد](#الأسلوب-من-نداء-واحد)
 15. [البلاغة من نداء واحد](#البلاغة-من-نداء-واحد)
-16. [PipelineConfig](#pipelineconfig)
-17. [StopWordsConfig](#stopwordsconfig)
-18. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-19. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-20. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-21. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-22. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-23. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-24. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-25. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-26. [الثوابت العامة](#الثوابت-العامة)
-27. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-28. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-29. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-30. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-31. [النماذج (Models)](#النماذج-models)
+16. [الملمس المعجمي من نداء واحد](#الملمس-المعجمي-من-نداء-واحد)
+17. [PipelineConfig](#pipelineconfig)
+18. [StopWordsConfig](#stopwordsconfig)
+19. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+20. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+21. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+22. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+23. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+24. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+25. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+26. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+27. [الثوابت العامة](#الثوابت-العامة)
+28. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+29. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+30. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+31. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+32. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -863,6 +872,33 @@ sport 1.0 ['المنتخب']
 المكتشَفة فعلاً.
 
 الدليل الكامل: [rhetoric.md](rhetoric.md).
+
+---
+
+## الملمس المعجمي من نداء واحد
+
+منذ 1.39.0 — قياس الملمس المعجمي بنداء واحد عبر أربعة محركات: كشف
+المفردات الأجنبية (`LoanwordAnalyzer` — المعاجم المعرَّبة والمقاطع
+اللاتينية) واشتقاق الجذور الثلاثية (`RootDensityAnalyzer`) وضوضاء الحشو
+والتكرار (`FillerAnalyzer`) والتعقيد المورفولوجي (`ComplexityAnalyzer`).
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `loans(text)` | دالة | كشف المعاجم والكلمات الأجنبية بنداء واحد. تعيد `LoanwordResult` بـ`label` (`pure_arabic`/`loanwords`/`mixed`) و`loanword_count`/`loanword_ratio` و`latin_count`/`latin_ratio` و`foreign_density` و`spans` معنونة بالإزاحات (`LoanwordSpan`: `text` و`category` و`start` و`end`) و`samples` و`word_count` (مع `to_dict()`/`to_json()` بمفاتيح مطابقة لمخرج JSON في سطر الأوامر). غير `str` يرفع `InvalidTextError`؛ والنص الفارغ صالح → `pure_arabic` بكثافة صفرية |
+| `roots(text)` | دالة | بروفايل الاشتقاق الجذري بنداء واحد. تعيد `RootDensityResult` بـ`label` (`root_rich`/`balanced`/`sparse`) و`root_count` و`unique_roots` و`hapax_ratio` و`top_root` (`{"root": ..., "frequency": ...}` أو `None`) و`diversity_index` في `[0, 1]` (مع `to_dict()`/`to_json()`). غير `str` يرفع `InvalidTextError`؛ والنص الفارغ صالح → `sparse` |
+| `fillers(text)` | دالة | كشف ضوضاء الحشو والتكرار بنداء واحد. تعيد `FillerResult` بـ`label` (`clean`/`repetitive`/`filler_heavy`) و`filler_spans` معنونة بالإزاحات (`FillerSpan`: `text` و`start` و`end`) و`repetition_spans` (`RepetitionSpan`: `word` و`first_start` و`second_start` و`second_end`) و`filler_count` و`repetition_count` و`filler_density` و`repetition_density` و`word_count` (مع `to_dict()`/`to_json()`). غير `str` يرفع `InvalidTextError`؛ والنص الفارغ صالح → `clean` |
+| `complexity(text)` | دالة | بروفايل التعقيد المورفولوجي بنداء واحد. تعيد `ComplexityResult` بـ`label` (`simple`/`moderate`/`complex`) و`avg_word_length` و`max_word_length` و`fused_ratio` و`length_distribution` (مفاتيح رقمية على السجل ونصية في `to_dict()`) و`word_count` (مع `to_dict()`/`to_json()`). غير `str` يرفع `InvalidTextError`؛ والنص الفارغ صالح → `simple` |
+| `LoanwordResult` / `LoanwordSpan` / `RootDensityResult` / `FillerResult` / `FillerSpan` / `RepetitionSpan` / `ComplexityResult` | فئات بيانات | سجلات النتائج المجمدة |
+| أوامر CLI ‏`aranorm loans` / `aranorm roots` / `aranorm fillers` / `aranorm complexity` | أربعة أوامر | ‏`[text?] [-f FILE] [--json]` (نص → ملف → stdin؛ ومنذ 1.39.0 تمضي عبر أسطح النداء الواحد)؛ و`--json` بمفاتيح مطابقة تماماً للحمولات البايثونية |
+
+إصلاحا دقة 1.39.0: (أ) كان محرك الحشو يبحث في نسخة منزوعة التشكيل من المدخل
+ويطبق الإزاحات المنزوعة على الأصل، فأي تشكيل قبل العبارة يفسد كل ما بعدها —
+المطابقة الآن تعيد الضربات المطبَّعة إلى إحداثيات المصدر والأطول يفوز في
+الموقع (والحقيقة أن فوق والحقيقة المحتاة)؛ و(ب) نازع بادئات المعاجم يزيل
+الآن أل التعريف `ال` (وحرف عطف ملصوقاً فوقها) قبل البحث القاموسي، فتُكشف
+`التليفون` / `التلفزيون` / `والراديو`.
+
+الدليل الكامل: [lexis.md](lexis.md).
 
 ---
 
