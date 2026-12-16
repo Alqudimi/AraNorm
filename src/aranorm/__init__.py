@@ -309,6 +309,11 @@ from aranorm.understanding import (
     entities,
     topics,
 )
+from aranorm.style import (
+    StyleAnalysisResult,
+    StyleSignals,
+    style,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -327,7 +332,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.36.0"
+__version__ = "1.37.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -527,6 +532,10 @@ __all__ = [
     "TopicClassificationResult",
     "TopicScore",
     "ALL_TOPICS",
+    # One-call style (since 1.37.0)
+    "style",
+    "StyleAnalysisResult",
+    "StyleSignals",
     # Version
     "__version__",
 ]

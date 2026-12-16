@@ -1840,8 +1840,12 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def _cmd_style(args: argparse.Namespace) -> int:
-    """Handle the ``style`` sub-command — Arabic register analysis."""
-    from aranorm.analysis.style_analyzer import analyze_style
+    """Handle the ``style`` sub-command — Arabic register analysis.
+
+    Routes through the one-call ``style()`` surface (since 1.37.0) so the
+    CLI, the surface and ``analyze_style`` can never disagree.
+    """
+    from aranorm.style import style
 
     text = args.text
     if args.file:
@@ -1853,7 +1857,7 @@ def _cmd_style(args: argparse.Namespace) -> int:
             return 1
     if not text:
         text = sys.stdin.read()
-    result = analyze_style(text)
+    result = style(text)
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     else:

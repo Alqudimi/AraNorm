@@ -19,7 +19,7 @@
 ج: نعم — رخصة MIT تسمح بالاستخدام التجاري والتعديل والتوزيع؛ مع الإبقاء على إشعار الرخصة.
 
 **س: من أين أحصل عليه؟**
-ج: [PyPI](https://pypi.org/project/aranorm/) — `pip install aranorm` (الإصدار الحالي: 1.27.0).
+ج: [PyPI](https://pypi.org/project/aranorm/) — `pip install aranorm` (الإصدار الحالي: 1.37.0).
 
 ## التثبيت والتهيئة
 

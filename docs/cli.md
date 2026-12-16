@@ -1,6 +1,6 @@
 # AraNorm CLI Reference
 
-**Version 1.36.0** · Arabic text normalization & analysis toolkit
+**Version 1.37.0** · Arabic text normalization & analysis toolkit
 
 The `aranorm` command-line interface exposes the complete AraNorm pipeline —
 normalization, stop-word handling, and more than 40 Arabic text analyzers — to
@@ -1264,7 +1264,10 @@ Axis breakdown:
 
 #### `style`
 
-Register analysis: formal / colloquial / digital signals.
+Register analysis: formal / colloquial / digital signals. Since 1.37.0
+this handler routes through the one-call `style()` surface — CLI output,
+`style(text).to_dict()` and `analyze_style(text).to_dict()` can never
+disagree (full guide: [style.md](style.md)).
 
 ```text
 aranorm style [text?] [-f FILE] [--json]

@@ -140,7 +140,7 @@ class TestWordplayExports:
             assert name in aranorm.__all__
         assert aranorm.wordplay is wordplay
         assert aranorm.wordplay is _surface_wordplay
-        assert len(aranorm.__all__) == 173
+        assert len(aranorm.__all__) == 176
 
     def test_capability_manifest_section(self) -> None:
         manifest = aranorm.capabilities().to_dict()
@@ -148,7 +148,7 @@ class TestWordplayExports:
         assert section["functions"] == ["wordplay"]
         assert section["labels"] == ["playful", "moderate", "literal"]
         assert section["deterministic"] is True
-        assert manifest["counts"]["public_exports"] == 173
+        assert manifest["counts"]["public_exports"] == 176
 
 
 class TestWordplayValidation:

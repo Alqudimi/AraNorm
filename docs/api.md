@@ -214,22 +214,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 11. [One-call assessment](#one-call-assessment)
 12. [One-call wordplay](#one-call-wordplay)
 13. [One-call understanding](#one-call-understanding)
-14. [PipelineConfig](#pipelineconfig)
-15. [StopWordsConfig](#stopwordsconfig)
-16. [Batch contracts](#batch-contracts)
-17. [Analysis entry points](#analysis-entry-points)
-18. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-19. [Runtime & specs](#runtime--specs)
-20. [Capability manifest](#capability-manifest)
-21. [Explain surface](#explain-surface)
-22. [Buckwalter transliteration](#buckwalter-transliteration)
-23. [Metrics & registry](#metrics--registry)
-24. [Public constants](#public-constants)
-25. [Streaming](#streaming)
-26. [Utils](#utils)
-27. [Lemmatization & stemming](#lemmatization--stemming)
-28. [Exceptions](#exceptions-1)
-29. [Models](#models-1)
+14. [One-call style](#one-call-style)
+15. [PipelineConfig](#pipelineconfig)
+16. [StopWordsConfig](#stopwordsconfig)
+17. [Batch contracts](#batch-contracts)
+18. [Analysis entry points](#analysis-entry-points)
+19. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+20. [Runtime & specs](#runtime--specs)
+21. [Capability manifest](#capability-manifest)
+22. [Explain surface](#explain-surface)
+23. [Buckwalter transliteration](#buckwalter-transliteration)
+24. [Metrics & registry](#metrics--registry)
+25. [Public constants](#public-constants)
+26. [Streaming](#streaming)
+27. [Utils](#utils)
+28. [Lemmatization & stemming](#lemmatization--stemming)
+29. [Exceptions](#exceptions-1)
+30. [Models](#models-1)
 
 ---
 
@@ -867,6 +868,22 @@ sport 1.0 ['المنتخب']
 | CLI `aranorm entities` / `aranorm topics` | commands | `[text?] [-f FILE] [--json]` (text → file → stdin; since 1.36.0 route through the one-call surface); `--json` keys match the Python payloads exactly |
 
 Full guide: [understanding.md](understanding.md).
+
+---
+
+## One-call style
+
+Since 1.37.0. One-call Arabic register (style) analysis over three signal
+families: formal MSA markers, dialectal colloquial markers and
+digital/chat signals, blended into one index in `[-1, 1]`.
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `style(text)` | function | One-call register scoring. Returns `StyleAnalysisResult` with `label` (`formal`/`semi_formal`/`informal`/`mixed`/`digital`), `style_index` in `[-1, 1]` (`0.45*formal − 0.40*colloquial − 0.35*digital`), `signals` (`StyleSignals`: normalized formal/colloquial/digital intensities), `formal_words`, `colloquial_words`, `elongations` (`emoji:N`/`elongation:N`/`slang:N`) and `emoji_count` (plus `to_dict()`/`to_json()` matching the CLI JSON keys). Non-`str` raises `InvalidTextError`; empty text is valid → index `0.0` with the neutral-zone label `digital` |
+| `StyleAnalysisResult` / `StyleSignals` | dataclass | Frozen result records; `StyleSignals` carries the three intensities with a `to_dict()` helper |
+| CLI `aranorm style` | command | `[text?] [-f FILE] [--json]` (text → file → stdin; since 1.37.0 routes through the one-call surface); `--json` keys match the Python payload exactly |
+
+Full guide: [style.md](style.md).
 
 ---
 

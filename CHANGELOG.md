@@ -9,6 +9,74 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.37.0] — 2026-12-16
+
+"بأي أسلوب كُتب هذا النص؟" — the register question — is now one call.
+**A new top-level function — `style(text)` in the new `aranorm.style`
+module — exposes the weighted register analyzer (`StyleAnalyzer`, three
+signal families) as a first-class one-call surface**, so "what register
+is this text written in?" no longer requires reaching into
+`aranorm.analysis`. The `style` CLI handler is routed through the new
+surface — one implementation, three entry points, zero drift.
+
+### Added
+- `style(text)` — top-level one-call Arabic register (style) analysis
+  returning the frozen `StyleAnalysisResult`: `label`
+  (`formal` / `semi_formal` / `informal` / `mixed` / `digital`),
+  `style_index` in `[-1, 1]` (the weighted blend
+  `0.45*formal − 0.40*colloquial − 0.35*digital`), `signals`
+  (`StyleSignals`: normalized `formal_markers`, `colloquial_markers`,
+  `digital_signals` intensities), `formal_words`,
+  `colloquial_words`, `elongations` (`emoji:N` / `elongation:N` /
+  `slang:N` descriptors) and `emoji_count`; `to_dict()` / `to_json()`
+  match the CLI JSON keys exactly. Non-`str` raises
+  `InvalidTextError`; empty text is a valid neutral result (index
+  `0.0`, neutral-zone label `digital`). Deterministic: no models, no
+  network, no randomness. The three signal families: formal MSA
+  markers (classical particles, report/office vocabulary,
+  tanween-carrying adverbials), dialectal colloquial markers across
+  the major dialects (normalize-aware matching), and digital/chat
+  signals (emoji density, character elongation, internet slang) as a
+  capped density over text length.
+- `StyleAnalysisResult` and `StyleSignals` re-exported at the top
+  level — 176 named public exports (was 173).
+- New bilingual guide: `docs/style.md` + `docs/ar/style.md` — every
+  example executed against the released package before being written
+  (formal/informal/mixed/digital worked examples, the full label-band
+  table, the captured CLI human and JSON outputs, register + dialect /
+  sentiment / readability / keywords recipes, corpus bucketing recipe).
+- Capability manifest gains a `style` section
+  (`weighted_lexicon_and_pattern_register_scoring`, five labels,
+  `[-1.0, 1.0]` index range, deterministic).
+
+### Changed
+- The `aranorm style` CLI handler routes through the one-call `style()`
+  surface — CLI JSON output, `style(text).to_dict()` and
+  `analyze_style(text).to_dict()` are byte-identical, locked by tests.
+- `docs/api.md` + `docs/ar/api.md`: the "One-call style" /
+  "الأسلوب من نداء واحد" section added and the table of contents
+  renumbered (now 1–30).
+- `docs/cli.md` + `docs/ar/cli.md`: the `style` command documents the
+  1.37.0 zero-drift routing.
+- `docs/index.md` + `docs/ar/index.md`: the style guide joins the
+  "where do I start" table and the full guide list (46 deep guides,
+  52 Arabic guides).
+- README: the one-call quick-start heading now lists style (1.37.0),
+  a `style()` example block with executed outputs, the style bullet in
+  the AI/agents facts list, and refreshed stable facts (176 exports,
+  3,180 tests).
+- `llms.txt` header/index/counts updated; `llms-full.txt` regenerated
+  (51 docs — now packs the style guide).
+
+### Tests
+- New `tests/test_style_surface.py` (18 tests): captured-output basics
+  across all five labels, surface/engine identity, frozen-record and
+  batch consistency, deterministic repeat calls, `to_dict()` key and
+  `to_json()` round-trip contracts, CLI zero-drift (JSON + human),
+  top-level exports and manifest counts (176), and typed validation.
+- Export-count assertions in the five earlier surface test files
+  updated 173 → 176. Full suite: 3,180 tests.
+
 ## [1.36.0] — 2026-12-16
 
 "مَن ذُكر؟ أين؟ متى؟ كم؟ وما موضوع هذا النص؟" — the two comprehension

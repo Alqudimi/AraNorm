@@ -216,22 +216,23 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 11. [التقييم من نداء واحد](#التقييم-من-نداء-واحد)
 12. [التلاعب اللفظي من نداء واحد](#التلاعب-اللفظي-من-نداء-واحد)
 13. [الفهم من نداء واحد](#الفهم-من-نداء-واحد)
-14. [PipelineConfig](#pipelineconfig)
-15. [StopWordsConfig](#stopwordsconfig)
-16. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-17. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-18. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-19. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-20. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-21. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-22. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-23. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-24. [الثوابت العامة](#الثوابت-العامة)
-25. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-26. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-27. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-28. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-29. [النماذج (Models)](#النماذج-models)
+14. [الأسلوب من نداء واحد](#الأسلوب-من-نداء-واحد)
+15. [PipelineConfig](#pipelineconfig)
+16. [StopWordsConfig](#stopwordsconfig)
+17. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+18. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+19. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+20. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+21. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+22. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+23. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+24. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+25. [الثوابت العامة](#الثوابت-العامة)
+26. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+27. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+28. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+29. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+30. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -818,6 +819,22 @@ sport 1.0 ['المنتخب']
 | أمرا CLI ‏`aranorm entities` / `aranorm topics` | أمران | ‏`[text?] [-f FILE] [--json]` (نص → ملف → stdin؛ ومنذ 1.36.0 يمضيان عبر سطح النداء الواحد)؛ و`--json` بمفاتيح مطابقة تماماً لحمولتي بايثون |
 
 الدليل الكامل: [understanding.md](understanding.md).
+
+---
+
+## الأسلوب من نداء واحد
+
+منذ 1.37.0 — تحليل سجل الكتابة العربية (الأسلوب) بنداء واحد عبر ثلاث
+عائلات إشارة: علامات الفصحى الرسمية، والعلامات العامية اللهجية، والإشارات
+الرقمية/الدردشة، ممزوجة في مؤشر واحد في `[-1, 1]`.
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `style(text)` | دالة | تسجيل السجل بنداء واحد. تعيد `StyleAnalysisResult` بـ`label` (`formal`/`semi_formal`/`informal`/`mixed`/`digital`) و`style_index` في `[-1, 1]` (`0.45*فصحى − 0.40*عامية − 0.35*رقمي`) و`signals` (`StyleSignals`: شدات فصحى/عامية/رقمي منمّطة) و`formal_words` و`colloquial_words` و`elongations` (`emoji:N`/`elongation:N`/`slang:N`) و`emoji_count` (مع `to_dict()`/`to_json()` بمفاتيح مطابقة لمخرج JSON في سطر الأوامر). غير `str` يرفع `InvalidTextError`؛ والنص الفارغ صالح → مؤشر `0.0` بصف المنطقة المحايدة `digital` |
+| `StyleAnalysisResult` / `StyleSignals` | فئتا بيانات | سجلا النتائج المجمدان؛ `StyleSignals` تحمل الشدات الثلاث مع مساعد `to_dict()` |
+| أمر CLI ‏`aranorm style` | أمر | ‏`[text?] [-f FILE] [--json]` (نص → ملف → stdin؛ ومنذ 1.37.0 يمضي عبر سطح النداء الواحد)؛ و`--json` بمفاتيح مطابقة تماماً للحمولة البايثونية |
+
+الدليل الكامل: [style.md](style.md).
 
 ---
 

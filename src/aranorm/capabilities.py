@@ -193,6 +193,7 @@ class CapabilitiesManifest:
     assessment: Dict[str, Any]
     wordplay: Dict[str, Any]
     understanding: Dict[str, Any]
+    style: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -219,6 +220,7 @@ class CapabilitiesManifest:
             "assessment": dict(self.assessment),
             "wordplay": dict(self.wordplay),
             "understanding": dict(self.understanding),
+            "style": dict(self.style),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -374,6 +376,14 @@ def capabilities() -> CapabilitiesManifest:
             "topics": list(ALL_TOPICS),
             "method": "rules_and_lexicons_deterministic",
             "offset_addressable": True,
+        },
+        style={
+            "functions": ["style"],
+            "labels": ["formal", "semi_formal", "informal", "mixed", "digital"],
+            "signal_families": ["formal_markers", "colloquial_markers", "digital_signals"],
+            "method": "weighted_lexicon_and_pattern_register_scoring",
+            "index_range": [-1.0, 1.0],
+            "deterministic": True,
         },
         exceptions=exception_names,
         ai={
