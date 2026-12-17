@@ -198,6 +198,7 @@ class CapabilitiesManifest:
     lexis: Dict[str, Any]
     discourse: Dict[str, Any]
     signals: Dict[str, Any]
+    textmetrics: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -229,6 +230,7 @@ class CapabilitiesManifest:
             "lexis": dict(self.lexis),
             "discourse": dict(self.discourse),
             "signals": dict(self.signals),
+            "textmetrics": dict(self.textmetrics),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -438,6 +440,15 @@ def capabilities() -> CapabilitiesManifest:
             "pronouns_labels": ["pronoun-rich", "moderate", "sparse"],
             "spelling_categories": ["hamza", "waw", "alef", "typo"],
             "method": "rule_and_dictionary_concrete_signal_extraction_with_offset_spans",
+            "offset_addressable": True,
+            "deterministic": True,
+        },
+        textmetrics={
+            "functions": ["profile", "quality", "wordfreq", "idioms"],
+            "profile_axes": 22,
+            "quality_labels": ["excellent", "good", "fair", "poor"],
+            "diversity_metrics": ["type_token_ratio", "corrected_ttr", "root_ttr", "lexical_density", "zipf_exponent"],
+            "method": "rule_and_dictionary_composite_profiling_scoring_and_frequency_analysis",
             "offset_addressable": True,
             "deterministic": True,
         },

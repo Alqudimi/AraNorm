@@ -1,6 +1,6 @@
 # API Reference — المرجع البرمجي
 
-The complete public API surface of AraNorm 1.30.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
+The complete public API surface of AraNorm 1.42.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
 
 Import roots:
 
@@ -170,6 +170,14 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `PronounTextResult` / `PronounMention` / `PronounAnalysisResult` / `CliticSegment` | dataclass | [One-call signals](#one-call-signals) |
 | `spelling` | function | [One-call signals](#one-call-signals) |
 | `SpellingReport` / `SpellingCorrection` | dataclass | [One-call signals](#one-call-signals) |
+| `profile` | function | [One-call text metrics](#one-call-text-metrics) |
+| `ProfilerResult` / `ProfilerInsight` | dataclass | [One-call text metrics](#one-call-text-metrics) |
+| `quality` | function | [One-call text metrics](#one-call-text-metrics) |
+| `TextQualityScore` / `ComponentScore` | dataclass | [One-call text metrics](#one-call-text-metrics) |
+| `wordfreq` | function | [One-call text metrics](#one-call-text-metrics) |
+| `WordFrequencyResult` / `FrequencyEntry` | dataclass | [One-call text metrics](#one-call-text-metrics) |
+| `idioms` | function | [One-call text metrics](#one-call-text-metrics) |
+| `IdiomAnalysisResult` / `IdiomSpan` | dataclass | [One-call text metrics](#one-call-text-metrics) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -1031,6 +1039,33 @@ runs on the diacritic-stripped form, the exact form the segmentation
 already works on.
 
 Full guide: [signals.md](signals.md).
+
+---
+
+## One-call text metrics
+
+Since 1.42.0. One-call quantitative profiling over four engines: the
+22-axis composite profiler (`AnalysisProfiler`), the weighted quality
+score (`QualityScoreAnalyzer`), the vocabulary frequency/diversity
+profiler (`WordFrequencyProfiler`) and the idiom detector
+(`IdiomAnalyzer`).
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `profile(text)` | function | One-call 22-axis composite profiling. Returns `ProfilerResult` with `text`, `axes` (dict of 22 plain-dict payloads — sentiment, coherence, quality, style, rhythm, figurate, quotation, loanwords, root_density, contrast, fillers, complexity, rquestions, anaphora, wordplay and the numeric axes — each with its `label` and full metrics) and `insights` (list of `ProfilerInsight(rule, message)` cross-signal notes). Delegates to `AnalysisProfiler().profile(text)`; the `textprofile --axes` CLI option keeps its subset engine path. Carries `to_dict()`/`to_json()`. Non-`str` raises `InvalidTextError`; empty text is valid → 22 empty axes |
+| `quality(text)` | function | One-call weighted composite score. Returns `TextQualityScore` with `score` (0-100), `label` (`excellent` ≥ 90 / `good` ≥ 75 / `fair` ≥ 55 / `poor`), `components` (eight weighted `ComponentScore` records: `name`, `score`, `weight`, `issues` — weights sum to 1.0 and the composite is the weighted sum), `issues`, `suggestions`, `analyzed_text_length` plus `to_dict()`/`to_json()`/`summary()`. Non-`str` raises `InvalidTextError`; empty text is valid → scored like any text |
+| `wordfreq(text, top_n=10)` | function | One-call frequency/diversity profiling. Returns `WordFrequencyResult` with `original_text`, `total_tokens`, `unique_types`, `frequency_table` (rank-ordered `FrequencyEntry`: `word`, `count`, `rank`, `relative_frequency`, `first_positions`), `type_token_ratio`, `corrected_ttr`, `root_ttr`, `lexical_density`, `zipf_exponent` (`None` below 4 ranked types), `top_n`. `top_n` (default 10, CLI default 10, engine-wrapper default 20) caps only the table; all summary metrics always cover the whole text. Carries `to_dict()`/`to_json()`. Non-`str` raises `InvalidTextError`; empty text is valid → zero tokens |
+| `idioms(text)` | function | One-call fixed-expression detection (35 built-in idioms with spelling variants, category-tagged). Returns `IdiomAnalysisResult` with `original_text`, offset-addressable `idioms` (`IdiomSpan`: `text`, `canonical`, `category`, `start`, `end` — `text[span.start:span.end] == span.text`), `idiom_count`, `by_category` and `unique_idioms` (first-occurrence ordered since the 1.42.0 determinism fix). Carries `to_dict()`/`to_json()`. Non-`str` raises `InvalidTextError`; empty text is valid → no idioms |
+| `ProfilerResult` / `ProfilerInsight` / `TextQualityScore` / `ComponentScore` / `WordFrequencyResult` / `FrequencyEntry` / `IdiomAnalysisResult` / `IdiomSpan` | dataclass | Frozen result records (`ProfilerResult` carries the source text in `text`; `IdiomAnalysisResult` in `original_text`) |
+| CLI `aranorm textprofile` / `aranorm quality` / `aranorm freqprofile` / `aranorm idioms` | commands | `[text?] [-f FILE] [--json]` (text → file → stdin; since 1.42.0 route through the one-call surfaces — zero drift); `--json` keys match the Python payloads exactly; `textprofile --axes a,b` keeps the subset engine path |
+
+1.42.0 determinism fix: `IdiomAnalysisResult.unique_idioms` was built from
+a bare set whose salted iteration order varied across processes — JSON
+pipelines and docs captured different orders for the same text on
+different runs. It is now ordered by first occurrence (`dict.fromkeys`),
+restoring the determinism contract.
+
+Full guide: [textmetrics.md](textmetrics.md).
 
 ---
 

@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [CLI Reference](../cli.md)
 
-**الإصدار 1.41.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
+**الإصدار 1.42.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
 
 تكشف واجهة سطر الأوامر (CLI) الخاصة بالأمر `aranorm` خط المعالجة (pipeline)
 الكامل لأرَنورم (AraNorm) — التطبيع، ومعالجة كلمات الوقف (stop words)، وأكثر
@@ -970,6 +970,8 @@ $ aranorm pronouns "كتابهم"
 aranorm idioms [text?] [-f FILE] [--json]
 ```
 
+منذ 1.42.0 هذا الأمر يتوجه عبر سطح النداء الواحد `idioms()` — بلا انحراف مع واجهة بايثون.
+
 **الدخل.** النص الموضعي → `--file` (**محتوى كامل**) → stdin.
 
 **المخرجات.** يطبع الوضع البشري عدد التعبيرات الاصطلاحية وكل تعبير منها
@@ -1335,6 +1337,8 @@ Formal words: علاوة
 aranorm freqprofile [text?] [-f FILE] [--top-n N] [--json]
 ```
 
+منذ 1.42.0 هذا الأمر يتوجه عبر سطح النداء الواحد `wordfreq()` — بلا انحراف مع واجهة بايثون.
+
 **الخيارات.** `--top-n N` — عدد الكلمات الأعلى تكراراً في القائمة (الافتراضي `10`).
 
 مخرجات الوضع البشري: عدد الرموز (Tokens) والأنواع (Types)، ونسبة TTR، وTTR
@@ -1362,6 +1366,8 @@ Top words:
 ```text
 aranorm textprofile [text?] [-f FILE] [--axes AXIS ...] [--json]
 ```
+
+منذ 1.42.0 التشغيلة الافتراضية (دون `--axes`) تتوجه عبر سطح النداء الواحد `profile()` — بلا انحراف مع واجهة بايثون؛ ويحتفظ `--axes` بمسار المحرك الجزئي.
 
 **الخيارات.** `--axes AXIS ...` — حصر التقرير في مجموعة فرعية من المحاور،
 تُختار من: `sentiment`، `coherence`، `quality`، `readability`، `style`،
@@ -1392,6 +1398,8 @@ Insights:
 ```text
 aranorm quality [text?] [-f FILE] [--json]
 ```
+
+منذ 1.42.0 هذا الأمر يتوجه عبر سطح النداء الواحد `quality()` — بلا انحراف مع واجهة بايثون.
 
 **الإدخال.** النص الموضعي أولاً، ثم `--file` (**المحتوى الكامل**)، ثم stdin.
 
@@ -2133,7 +2141,7 @@ aranorm capabilities [--json]
 
 ```console
 $ aranorm capabilities
-AraNorm 1.41.0 — capability manifest (schema 1.0)
+AraNorm 1.42.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
 Counts : 218 public exports, 57 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 

@@ -364,6 +364,19 @@ from aranorm.signals import (
     pronouns,
     spelling,
 )
+from aranorm.textmetrics import (
+    ComponentScore,
+    FrequencyEntry,
+    IdiomAnalysisResult,
+    IdiomSpan,
+    ProfilerInsight,
+    ProfilerResult,
+    WordFrequencyResult,
+    idioms,
+    profile,
+    quality,
+    wordfreq,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -382,7 +395,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.41.0"
+__version__ = "1.42.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -632,6 +645,18 @@ __all__ = [
     "CliticSegment",
     "spelling",
     "SpellingCorrection",
+    # One-call text metrics (since 1.42.0)
+    "profile",
+    "ProfilerResult",
+    "ProfilerInsight",
+    "quality",
+    "ComponentScore",
+    "wordfreq",
+    "WordFrequencyResult",
+    "FrequencyEntry",
+    "idioms",
+    "IdiomAnalysisResult",
+    "IdiomSpan",
     # Version
     "__version__",
 ]

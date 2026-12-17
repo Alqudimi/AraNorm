@@ -46,6 +46,7 @@ SECTIONS: list[tuple[str, str]] = [
     ("lexis", "One-call lexis (loans() / roots() / fillers() / complexity() — the four vocabulary-texture questions: foreign load, root-derivation richness, filler noise with source-true offsets, morphological depth, since 1.39.0)"),
     ("discourse", "One-call discourse (anaphora() / coherence() / rquestions() / quotation() — reference chains, the four-axis coherence verdict, rhetorical questions and quotation environments with exact offsets, since 1.40.0)"),
     ("signals", "One-call signals (dates() / numbers() / pronouns() / spelling() — calendar dates with deterministic Hijri↔Gregorian ISO conversion, seven numeric-expression classes, whole-text attached-pronoun mining with offset-addressable mentions and the rule-corrected spelling report, since 1.41.0)"),
+    ("textmetrics", "One-call text metrics (profile() 22-axis composite profiling / quality() weighted 0-100 score with component breakdown / wordfreq() rank-ordered frequency table with TTR-CTTR-rootTTR-density-Zipf / idioms() offset-addressable fixed-expression spans, since 1.42.0)"),
     ("processors", "Processors & presets"),
     ("processors-reference", "Processors reference (every class)"),
     ("analysis", "Analysis toolkit (27 analyzer engines + 33 one-shot analyze_* helpers)"),

@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [API Reference](../api.md)
 
-الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.30.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
+الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.42.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
 
 جذور الاستيراد:
 
@@ -172,6 +172,14 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `PronounTextResult` / `PronounMention` / `PronounAnalysisResult` / `CliticSegment` | فئات بيانات | [الإشارات الملموسة من نداء واحد](#الإشارات-الملموسة-من-نداء-واحد) |
 | `spelling` | دالة | [الإشارات الملموسة من نداء واحد](#الإشارات-الملموسة-من-نداء-واحد) |
 | `SpellingReport` / `SpellingCorrection` | فئتا بيانات | [الإشارات الملموسة من نداء واحد](#الإشارات-الملموسة-من-نداء-واحد) |
+| `profile` | دالة | [مقاييس النص من نداء واحد](#مقاييس-النص-من-نداء-واحد) |
+| `ProfilerResult` / `ProfilerInsight` | فئة بيانات | [مقاييس النص من نداء واحد](#مقاييس-النص-من-نداء-واحد) |
+| `quality` | دالة | [مقاييس النص من نداء واحد](#مقاييس-النص-من-نداء-واحد) |
+| `TextQualityScore` / `ComponentScore` | فئة بيانات | [مقاييس النص من نداء واحد](#مقاييس-النص-من-نداء-واحد) |
+| `wordfreq` | دالة | [مقاييس النص من نداء واحد](#مقاييس-النص-من-نداء-واحد) |
+| `WordFrequencyResult` / `FrequencyEntry` | فئة بيانات | [مقاييس النص من نداء واحد](#مقاييس-النص-من-نداء-واحد) |
+| `idioms` | دالة | [مقاييس النص من نداء واحد](#مقاييس-النص-من-نداء-واحد) |
+| `IdiomAnalysisResult` / `IdiomSpan` | فئة بيانات | [مقاييس النص من نداء واحد](#مقاييس-النص-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -975,6 +983,31 @@ sport 1.0 ['المنتخب']
 الصورة نفسها التي يعمل عليها التفكيك.
 
 الدليل الكامل: [signals.md](signals.md).
+
+---
+
+## مقاييس النص من نداء واحد
+
+منذ 1.42.0. توصيف كمي باستدعاء واحد عبر أربعة محركات: الموصّف المركّب
+بالمحاور الـ22 (`AnalysisProfiler`)، ودرجة الجودة الموزونة
+(`QualityScoreAnalyzer`)، ومحلّل تكرار المعجم وتنوّعه
+(`WordFrequencyProfiler`)، وكاشف التعابير الاصطلاحية (`IdiomAnalyzer`).
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `profile(text)` | دالة | توصيف مركّب بـ22 محوراً باستدعاء واحد. تُعيد `ProfilerResult` مع `text`، و`axes` (قاموس بـ22 حمولة قاموسية بسيطة — sentiment وcoherence وquality وstyle وrhythm وfigurate وquotation وloanwords وroot_density وcontrast وfillers وcomplexity وrquestions وanaphora وwordplay والمحاور العددية — كلٌّ بـ`label` ومقاييسه الكاملة)، و`insights` (قائمة من `ProfilerInsight(rule, message)` بإحالات متعددة الإشارات). تفوّض إلى `AnalysisProfiler().profile(text)`؛ ويحتفظ خيار CLI ‏`textprofile --axes` بمسار المحرك الجزئي. تحمل `to_dict()`/`to_json()`. الدخل غير `str` يرفع `InvalidTextError`؛ النص الفارغ صالح → 22 محوراً فارغاً |
+| `quality(text)` | دالة | درجة مركّبة موزونة باستدعاء واحد. تُعيد `TextQualityScore` مع `score` (0-100)، و`label` (`excellent` ≥ 90 / `good` ≥ 75 / `fair` ≥ 55 / `poor`)، و`components` (ثمانية سجلات `ComponentScore` موزونة: `name` و`score` و`weight` و`issues` — مجموع الأوزان 1.0 والمركّب هو مجموعها الموزون)، و`issues`، و`suggestions`، و`analyzed_text_length` مع `to_dict()`/`to_json()`/`summary()`. الدخل غير `str` يرفع `InvalidTextError`؛ النص الفارغ صالح → يُقيَّم كأي نص |
+| `wordfreq(text, top_n=10)` | دالة | توصيف التكرار والتنوّع باستدعاء واحد. تُعيد `WordFrequencyResult` مع `original_text`، و`total_tokens`، و`unique_types`، و`frequency_table` (مرتّبة بالرتبة من `FrequencyEntry`: `word` و`count` و`rank` و`relative_frequency` و`first_positions`)، و`type_token_ratio`، و`corrected_ttr`، و`root_ttr`، و`lexical_density`، و`zipf_exponent` (`None` تحت 4 أنواع مرتّبة)، و`top_n`. ‏`top_n` (افتراضه 10، وافتراض CLI ‏10، وافتراض غلاف المحرك 20) يقتصر على الجدول؛ وكل مقاييس الخلاصة تغطي النص كله دائماً. تحمل `to_dict()`/`to_json()`. الدخل غير `str` يرفع `InvalidTextError`؛ النص الفارغ صالح → صفر رموز |
+| `idioms(text)` | دالة | كشف العبارات الثابتة باستدعاء واحد (35 تعبيراً مدمجاً بمتغيرات إملائية موسومة بالفئة). تُعيد `IdiomAnalysisResult` مع `original_text`، و`idioms` قابلة للعنونة بالإزاحة (`IdiomSpan`: `text` و`canonical` و`category` و`start` و`end` — ‏`text[span.start:span.end] == span.text`)، و`idiom_count`، و`by_category`، و`unique_idioms` (مرتّبة بأول ظهور منذ إصلاح الحتمية في 1.42.0). تحمل `to_dict()`/`to_json()`. الدخل غير `str` يرفع `InvalidTextError`؛ النص الفارغ صالح → لا تعابير |
+| `ProfilerResult` / `ProfilerInsight` / `TextQualityScore` / `ComponentScore` / `WordFrequencyResult` / `FrequencyEntry` / `IdiomAnalysisResult` / `IdiomSpan` | فئة بيانات | سجلات نتائج ثابتة (`ProfilerResult` يحمل النص المصدر في `text`؛ و`IdiomAnalysisResult` في `original_text`) |
+| أمر السطر `aranorm textprofile` / `aranorm quality` / `aranorm freqprofile` / `aranorm idioms` | أوامر | `[text?] [-f FILE] [--json]` (نص → ملف → stdin؛ منذ 1.42.0 تمر عبر الأسطح ذات النداء الواحد — بلا انحراف)؛ مفاتيح `--json` مطابقة تماماً لحمولات بايثون؛ ويحتفظ `textprofile --axes a,b` بمسار المحرك الجزئي |
+
+إصلاح حتمية في 1.42.0: كان `IdiomAnalysisResult.unique_idioms` يُبنى من
+مجموعة bare يختلف ترتيبها المُملَّح بين العمليات — فتلتقط خطوط JSON
+والتوثيق ترتيبات مختلفة للنص نفسه بين التشغيلات. وهو الآن مرتّب بأول
+ظهور (`dict.fromkeys`)، ما يعيد عقد الحتمية.
+
+الدليل الكامل: [textmetrics.md](textmetrics.md).
 
 ---
 

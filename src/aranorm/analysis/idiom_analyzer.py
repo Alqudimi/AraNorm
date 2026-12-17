@@ -203,7 +203,7 @@ class IdiomAnalyzer:
             idioms=spans,
             idiom_count=len(spans),
             by_category=by_category,
-            unique_idioms=list({s.canonical for s in spans}),
+            unique_idioms=list(dict.fromkeys(s.canonical for s in spans)),
         )
 
     def analyze_batch(self, texts: List[str]) -> List[IdiomAnalysisResult]:

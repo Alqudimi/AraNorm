@@ -238,7 +238,7 @@ def test_top_level_surface_unchanged() -> None:
     # PronounTextResult, PronounMention, PronounAnalysisResult,
     # CliticSegment, spelling and SpellingCorrection (204 -> 217,
     # excluding __version__; SpellingReport was already exported).
-    assert len(named) == 217
+    assert len(named) == 228
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
@@ -261,7 +261,7 @@ def test_top_level_surface_unchanged() -> None:
     # 1.39.0 one-call lexis undecet pushes it from 189 to 200; the
     # 1.40.0 one-call discourse duodecet pushes it from 200 to 212; the
     # 1.41.0 one-call signals tredecet pushes it from 212 to 225.
-    assert len(named | submodules) == 225
+    assert len(named | submodules) == 236
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

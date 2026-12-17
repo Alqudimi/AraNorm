@@ -9,6 +9,77 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.42.0] — 2026-12-18
+
+"ممّ يتكوّن النص؟ وما جودته؟ وأي الكلمات تسوده؟ وأي العبارات الثابتة
+يحتويها؟" — the four quantitative-shape questions — are now one call
+each. **A new top-level module — `aranorm.textmetrics` with
+`profile(text)`, `quality(text)`, `wordfreq(text, top_n=10)` and
+`idioms(text)` — exposes the 22-axis composite profiler
+(`AnalysisProfiler`), the weighted quality scorer
+(`QualityScoreAnalyzer`), the vocabulary frequency/diversity profiler
+(`WordFrequencyProfiler`) and the idiom detector (`IdiomAnalyzer`) as
+first-class one-call surfaces**, so quantitative text profiling no
+longer requires reaching into `aranorm.analysis`. The `textprofile`,
+`quality`, `freqprofile` and `idioms` CLI handlers are routed through
+the new surfaces — one implementation, three entry points, zero drift
+(`textprofile --axes` keeps its subset engine path). The release also
+ships one real determinism fix in the idiom engine.
+
+### Added
+- `profile(text)` — one-call 22-axis composite profiling returning
+  `ProfilerResult` (`text`, `axes` — a dict of 22 plain-dict payloads
+  each with its `label` and full metrics — and `insights`, a list of
+  cross-signal `ProfilerInsight(rule, message)` notes derived from two
+  or more axes) with `to_dict()`/`to_json()`.
+- `quality(text)` — one-call weighted composite score returning
+  `TextQualityScore` (`score` 0-100, `label` excellent/good/fair/poor,
+  eight weighted `ComponentScore` records whose weights sum to exactly
+  1.0, `issues`, `suggestions`, `analyzed_text_length`) with
+  `to_dict()`/`to_json()`/`summary()`.
+- `wordfreq(text, top_n=10)` — one-call frequency/diversity profiling
+  returning `WordFrequencyResult` (rank-ordered `FrequencyEntry`
+  records with `word`/`count`/`rank`/`relative_frequency`/
+  `first_positions`, `total_tokens`, `unique_types`, `type_token_ratio`,
+  `corrected_ttr`, `root_ttr`, `lexical_density`, `zipf_exponent`,
+  `top_n`) with `to_dict()`/`to_json()`.
+- `idioms(text)` — one-call fixed-expression detection returning
+  `IdiomAnalysisResult` (offset-addressable `IdiomSpan` records with
+  `text`/`canonical`/`category`/`start`/`end`, `idiom_count`,
+  `by_category`, `unique_idioms`) with `to_dict()`/`to_json()`.
+- 8 new top-level exports: `ProfilerResult`, `ProfilerInsight`,
+  `TextQualityScore` (now re-exported through the surface),
+  `ComponentScore`, `WordFrequencyResult`, `FrequencyEntry`,
+  `IdiomAnalysisResult`, `IdiomSpan` — plus the four functions: 218 →
+  229 top-level public exports.
+- New capability-manifest section `textmetrics` (functions, quality
+  labels, diversity metrics, determinism flags).
+- Bilingual guide `docs/textmetrics.md` + `docs/ar/textmetrics.md` with
+  executed examples (all values captured from real executions on
+  1.42.0).
+- 36 new tests (captured-output basics across all four functions, the
+  determinism fix as first-occurrence and cross-process regression
+  tests, surface/engine identity, batch consistency, to_dict/to_json
+  contracts, CLI zero-drift incl. file + missing-file + --axes cases,
+  exports/manifest counts 229, typed validation) + count pins updated
+  in 13 existing test files; 3,333 tests total.
+
+### Fixed
+- **Idiom engine determinism (cross-process output drift)**:
+  `IdiomAnalysisResult.unique_idioms` was built from a bare set,
+  `list({s.canonical for s in spans})`, whose salted iteration order
+  varies across processes — the same determinism-bug family fixed for
+  rhetorical `figures` in 1.38.0. JSON pipelines and documentation
+  captured different orders for the same text on different runs. It is
+  now built with `dict.fromkeys`, ordered by first occurrence,
+  restoring the determinism contract (proven by a three-interpreter
+  regression test).
+
+### Changed
+- CLI `textprofile` / `quality` / `freqprofile` / `idioms` route through
+  the one-call surfaces (zero drift); `freqprofile`'s surface default
+  `top_n=10` mirrors the CLI, while the engine wrapper keeps its 20.
+
 ## [1.41.0] — 2026-12-17
 
 "ما التواريخ المذكورة؟ وكم عدداً ونسبة ومبلغاً يحويه النص؟ ولمن تشير

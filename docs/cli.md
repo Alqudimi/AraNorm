@@ -1,6 +1,6 @@
 # AraNorm CLI Reference
 
-**Version 1.41.0** · Arabic text normalization & analysis toolkit
+**Version 1.42.0** · Arabic text normalization & analysis toolkit
 
 The `aranorm` command-line interface exposes the complete AraNorm pipeline —
 normalization, stop-word handling, and more than 40 Arabic text analyzers — to
@@ -975,6 +975,8 @@ Idiom and fixed-expression detection.
 aranorm idioms [text?] [-f FILE] [--json]
 ```
 
+Since 1.42.0 this command routes through the one-call `idioms()` surface — zero drift with the Python API.
+
 **Input.** Positional text → `--file` (**full content**) → stdin.
 
 **Output.** Human mode prints the idiom count and each idiom as
@@ -1342,6 +1344,8 @@ Vocabulary frequency & diversity profile.
 aranorm freqprofile [text?] [-f FILE] [--top-n N] [--json]
 ```
 
+Since 1.42.0 this command routes through the one-call `wordfreq()` surface — zero drift with the Python API.
+
 **Options.** `--top-n N` — number of top words to list (default `10`).
 
 Human output: token and type counts, TTR, corrected TTR, root TTR, lexical
@@ -1369,6 +1373,8 @@ and topics axes together.
 ```text
 aranorm textprofile [text?] [-f FILE] [--axes AXIS ...] [--json]
 ```
+
+Since 1.42.0 the default (no `--axes`) run routes through the one-call `profile()` surface — zero drift with the Python API; `--axes` keeps the subset engine path.
 
 **Options.** `--axes AXIS ...` — restrict the report to a subset of axes,
 chosen from: `sentiment`, `coherence`, `quality`, `readability`, `style`,
@@ -1399,6 +1405,8 @@ richness, structural balance, and rhetorical depth.
 ```text
 aranorm quality [text?] [-f FILE] [--json]
 ```
+
+Since 1.42.0 this command routes through the one-call `quality()` surface — zero drift with the Python API.
 
 **Input.** Positional text → `--file` (**full content**) → stdin.
 
@@ -2155,7 +2163,7 @@ the Buckwalter scheme size), `exceptions`, and `ai`
 
 ```console
 $ aranorm capabilities
-AraNorm 1.41.0 — capability manifest (schema 1.0)
+AraNorm 1.42.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
 Counts : 218 public exports, 57 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 

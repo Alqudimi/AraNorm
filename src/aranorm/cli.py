@@ -1907,8 +1907,6 @@ def _cmd_emotions(args: argparse.Namespace) -> int:
 
 def _cmd_textprofile(args: argparse.Namespace) -> int:
     """Handle the ``textprofile`` sub-command — composite one-pass text profiling."""
-    from aranorm.analysis.profiler import AnalysisProfiler
-
     text = args.text
     if args.file:
         try:
@@ -1920,7 +1918,14 @@ def _cmd_textprofile(args: argparse.Namespace) -> int:
     if not text:
         text = sys.stdin.read()
     axes = args.axes if args.axes else None
-    result = AnalysisProfiler(axes=axes).profile(text)
+    if axes is None:
+        from aranorm.textmetrics import profile
+
+        result = profile(text)
+    else:
+        from aranorm.analysis.profiler import AnalysisProfiler
+
+        result = AnalysisProfiler(axes=axes).profile(text)
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     else:
@@ -2250,7 +2255,7 @@ def _cmd_complexity(args: argparse.Namespace) -> int:
 
 def _cmd_freqprofile(args: argparse.Namespace) -> int:
     """Handle the ``freqprofile`` sub-command — vocabulary frequency profile."""
-    from aranorm.analysis.word_frequency import WordFrequencyProfiler
+    from aranorm.textmetrics import wordfreq
 
     text = args.text
     if args.file:
@@ -2262,8 +2267,7 @@ def _cmd_freqprofile(args: argparse.Namespace) -> int:
             return 1
     if not text:
         text = sys.stdin.read()
-    profiler = WordFrequencyProfiler(top_n=getattr(args, "top_n", 10))
-    result = profiler.profile(text)
+    result = wordfreq(text, top_n=getattr(args, "top_n", 10))
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     else:
@@ -2359,7 +2363,7 @@ def _cmd_spelling(args: argparse.Namespace) -> int:
 
 def _cmd_quality(args: argparse.Namespace) -> int:
     """Handle the ``quality`` sub-command — composite quality score for text."""
-    from aranorm.analysis.quality_score import analyze_quality
+    from aranorm.textmetrics import quality
 
     text = args.text
     if args.file:
@@ -2370,7 +2374,7 @@ def _cmd_quality(args: argparse.Namespace) -> int:
             print(f"Error: file not found: {args.file}", file=sys.stderr)
             return 1
 
-    result = analyze_quality(text)
+    result = quality(text)
 
     if args.json:
         print(
@@ -2550,7 +2554,7 @@ def _cmd_pronouns(args: argparse.Namespace) -> int:
 
 def _cmd_idioms(args: argparse.Namespace) -> int:
     """Handle the ``idioms`` sub-command — idiom and fixed expression detection."""
-    from aranorm.analysis.idiom_analyzer import IdiomAnalyzer
+    from aranorm.textmetrics import idioms
 
     text = args.text
     if args.file:
@@ -2563,8 +2567,7 @@ def _cmd_idioms(args: argparse.Namespace) -> int:
     if not text:
         text = sys.stdin.read()
 
-    analyzer = IdiomAnalyzer()
-    result = analyzer.analyze(text)
+    result = idioms(text)
 
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
