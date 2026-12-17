@@ -35,7 +35,7 @@ Example
 >>> from aranorm.analysis.rhetorical_question_analyzer import analyze_rquestions
 >>> result = analyze_rquestions("أليس الوقت قد حان؟ ألم نقل لكم؟ هل تدري؟")
 >>> result.inversion_questions
-1
+2
 >>> result.label
 'interrogative-rich'
 """
@@ -282,7 +282,31 @@ class RhetoricalQuestionAnalyzer:
             # as incomplete single-word inversions.
             elif clean_word in _CLEAN_TWO_WORD_HEADS and index + 1 < len(words):
                 next_word = _clean(words[index + 1][0])
-                if next_word in ("يكن", "تكن", "يكون", "يكنوا", "كنّ", "يكنوا"):
+                # 1.40.0 recall fix: ``ألم`` / ``ألا`` are unambiguous
+                # negation-question heads, so any following word confirms the
+                # inversion (ألم تروا، ألم نشرح، ألا ترى) — previously only
+                # the كان family confirmed them, hiding the most common
+                # classical rhetorical forms. ``أما`` keeps the stricter verb
+                # confirmation because it doubles as the emphasis particle
+                # (``أما أنت`` is not a question). ``كنّ`` is now matched in
+                # its cleaned form ``كن`` — diacritics are stripped before the
+                # comparison, so the shadda variant could never match.
+                if clean_word in ("الم", "ال"):
+                    confirmed = True
+                else:
+                    confirmed = next_word in (
+                        "يكن",
+                        "تكن",
+                        "يكون",
+                        "يكنوا",
+                        "كن",
+                        "ترى",
+                        "تدري",
+                        "تعلم",
+                        "يرى",
+                        "يعلم",
+                    )
+                if confirmed:
                     combined_start = start
                     combined_end = words[index + 1][2]
                     combined_span = (combined_start, combined_end)

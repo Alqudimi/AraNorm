@@ -1,6 +1,6 @@
 # AraNorm CLI Reference
 
-**Version 1.39.0** · Arabic text normalization & analysis toolkit
+**Version 1.40.0** · Arabic text normalization & analysis toolkit
 
 The `aranorm` command-line interface exposes the complete AraNorm pipeline —
 normalization, stop-word handling, and more than 40 Arabic text analyzers — to
@@ -1109,7 +1109,12 @@ Contrast pairs : 2
 
 #### `rquestions`
 
-Rhetorical and interrogative question detection.
+Rhetorical and interrogative question detection. Since 1.40.0 this handler
+routes through the one-call `rquestions()` surface — CLI output,
+`rquestions(text).to_dict()` and `analyze_rquestions(text).to_dict()` can
+never disagree (full guide: [discourse.md](discourse.md)). 1.40.0 also
+confirms the `ألم` / `ألا` inversion heads on any following word, so the
+classical forms `ألم تروا` / `ألا ترى` are now detected.
 
 ```text
 aranorm rquestions [text?] [-f FILE] [--json]
@@ -1128,7 +1133,10 @@ Inversion    : 1   Direct       : 0   Markers      : 1
 
 #### `anaphora`
 
-Anaphora and cross-sentence cohesion analysis.
+Anaphora and cross-sentence cohesion analysis. Since 1.40.0 this handler
+routes through the one-call `anaphora()` surface — CLI output,
+`anaphora(text).to_dict()` and `analyze_anaphora(text).to_dict()` can never
+disagree (full guide: [discourse.md](discourse.md)).
 
 ```text
 aranorm anaphora [text?] [-f FILE] [--json]
@@ -1195,6 +1203,10 @@ analysis guide and the [wordplay guide](wordplay.md)).
 #### `quotation`
 
 Quotation environment analysis — direct speech, reported speech, citations.
+Since 1.40.0 this handler routes through the one-call `quotation()` surface
+— CLI output, `quotation(text).to_dict()` and
+`analyze_quotations(text).to_dict()` can never disagree (full guide:
+[discourse.md](discourse.md)).
 
 ```text
 aranorm quotation [text?] [-f FILE] [--json]
@@ -1267,7 +1279,10 @@ Repetitions       : 2
 #### `coherence`
 
 Deterministic coherence score across four weighted axes: lexical repetition,
-connectors, sentence balance, and topic consistency.
+connectors, sentence balance, and topic consistency. Since 1.40.0 this
+handler routes through the one-call `coherence()` surface — CLI output,
+`coherence(text).to_dict()` and `analyze_coherence(text).to_dict()` can
+never disagree (full guide: [discourse.md](discourse.md)).
 
 ```text
 aranorm coherence [text?] [-f FILE] [--json]

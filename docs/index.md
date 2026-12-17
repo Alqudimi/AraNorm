@@ -3,9 +3,9 @@
 **AraNorm** — Production-grade Arabic text normalization for MSA, dialects, Arabizi, and social media.
 **أرَنورم** — مكتبة احترافية لتطبيع النصوص العربية: الفصحى، اللهجات، العربيزي، ووسائل التواصل.
 
-Version 1.39.0 · Python 3.9 – 3.13 · MIT License · 52 deep guides + 6 starter guides, mirrored 1:1 in Arabic
+Version 1.40.0 · Python 3.9 – 3.13 · MIT License · 53 deep guides + 6 starter guides, mirrored 1:1 in Arabic
 
-> **بالعربية؟** التوثيق الكامل بالعربية (51 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
+> **بالعربية؟** التوثيق الكامل بالعربية (52 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
 
 ---
 
@@ -45,6 +45,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 | أريد معرفة سجل الكتابة (رسمي/عامي/رقمي) | Want the text's register (formal/informal/digital) | **[One-call Style](style.md)** | `style()` — 5 labels, weighted signal blend in [-1, 1], full evidence words (since 1.37.0) |
 | أريد الصور البلاغية وإيقاع النص | Want rhetorical figures & cadence | **[One-call Rhetoric](rhetoric.md)** | `figurate()` — tashbih/tibaq/taraduf/takrir with exact offsets + `rhythm()` — saj pairs, balance, line ratio (since 1.38.0) |
 | أريد قياس المفردات الأجنبية والجذور والحشو والتعقيد | Want foreign vocab, roots, fillers & complexity | **[One-call Lexis](lexis.md)** | `loans()` + `roots()` + `fillers()` + `complexity()` — dictionary loans with article-stripping recall, root diversity, offset-addressable fillers, word-length profile (since 1.39.0) |
+| أريد تتبّع الإحالات وترابط الجمل والاستفهام البلاغي والاقتباس | Want references, sentence coherence, rhetorical questions & quotations | **[One-call Discourse](discourse.md)** | `anaphora()` + `coherence()` + `rquestions()` + `quotation()` — offset-addressable reference chains, four-axis coherence verdict, inversion recall fixed on ألم/ألا, quotation environments (since 1.40.0) |
 | أريد جدول دوال تحليل سريع | Want a one-shot cheat sheet | **[One-shot Functions](one-shots.md)** | All 33 `analyze_*` with verified outputs — callable as `aranorm.analyze_*` since 1.21.0 |
 | أُرجِّع الكلمات (lemma) أو أقطّعها (stem) | Lemmatizing or stemming words | **[Lemmatization & Stemming](lemmatization-stemming.md)** | builtin + 6 optional backends |
 | أريد تتبّع ماذا فعل التطبيع خطوة بخطوة | Want a per-processor before/after audit | **[Explain](explain.md)** | What every processor did — output identical to the pipeline |
@@ -95,6 +96,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 - **[One-call Style](style.md)** — ‏`style()`: تحليل سجل الكتابة العربية بنداء واحد (فصحى رسمي / شبه رسمي / عامي / مختلط / رقمي) عبر ثلاث عائلات إشارة موزونة بمؤشر في [-1, 1] مع كلمات الدليل الكاملة / One-call Arabic register analysis: formal / semi_formal / informal / mixed / digital via three weighted signal families with a single index in [-1, 1] and full evidence words (since 1.37.0)
 - **[One-call Rhetoric](rhetoric.md)** — ‏`figurate()` و`rhythm()`: كشف الصور البلاغية العربية بنداء واحد (تشبيه، طباق، ترادف، تكرير) بإزاحات حرفية دقيقة وعدّادات لكل صورة، وتقييم الإيقاع بأزواج السجع والتوازي وكثافة التكرار ونسبة الأسطر الشعرية — مع إصلاح إزاحة `end` للتشبيه وترتيب حتمي لقائمة `figures` / One-call rhetoric: rhetorical-figure detection (tashbih, tibaq, taraduf, takrir) with exact offsets and per-figure counters, plus rhythmic cadence scoring with saj pairs, parallel balance, repetition density and poetic line ratio — with the tashbih `end` offset fix and deterministic first-occurrence `figures` order (since 1.38.0)
 - **[One-call Lexis](lexis.md)** — ‏`loans()` و`roots()` و`fillers()` و`complexity()`: قياس الملمس المعجمي بنداء واحد — المعاجم المعرَّبة والمقاطع اللاتينية بإزاحات دقيقة، وثراء الجذور بجذرها المسيطر، وعبارات الحشو والتكرارات المعيبة بعنونة إزاحية صحيحة حتى مع التشكيل، وعمق الكلمات المورفولوجي — مع إصلاحَي 1.39.0: إزاحة الحشو على إحداثيات المصدر ونزع أل التعريف في استرجاع المعاجم / One-call lexis: foreign-vocabulary load (Arabicised loans + Latin fragments with exact offsets), root-derivation richness with the dominant root, filler/repetition noise with source-true offsets even under diacritics, and morphological word depth — with the 1.39.0 fixes: filler offsets on source coordinates and definite-article stripping in loan recall (since 1.39.0)
+- **[One-call Discourse](discourse.md)** — ‏`anaphora()` و`coherence()` و`rquestions()` و`quotation()`: تحليل ما بعد الجملة بنداء واحد — سلاسل الإحالات (الضمائر المتصلة والمنفصلة والإشارات والروابط) بإزاحات حرفية دقيقة ومؤشر تماسك مركب، والحكم الرباعي المحاور للترابط (قوي/متوسط/ضعيف/متفرق)، والاستفهام البلاغي بالرؤوس الثنائية بعد إصلاح الاسترجاع على ألم/ألا، وبيئات الاقتباس المغلقة وغير المغلقة بفئاتها / One-call discourse: reference chains (clitic and independent pronouns, demonstratives, relative links) with exact offsets and a composite cohesion score, the four-axis coherence verdict (strong/moderate/weak/fragmented), rhetorical-question detection with the 1.40.0 ألم/ألا inversion recall fix, and closed plus unclosed quotation environments by category (since 1.40.0)
 
 ### الواجهات والأدوات | Interfaces & tools
 

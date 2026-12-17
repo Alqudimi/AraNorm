@@ -2072,7 +2072,7 @@ def _cmd_dates(args: argparse.Namespace) -> int:
 
 def _cmd_quotation(args: argparse.Namespace) -> int:
     """Handle the ``quotation`` sub-command — quotation environment analysis."""
-    from aranorm.analysis.quotation_analyzer import analyze_quotations
+    from aranorm.discourse import quotation
 
     text = args.text
     if args.file:
@@ -2084,7 +2084,7 @@ def _cmd_quotation(args: argparse.Namespace) -> int:
             return 1
     if not text:
         text = sys.stdin.read()
-    result = analyze_quotations(text)
+    result = quotation(text)
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     else:
@@ -2285,7 +2285,7 @@ def _cmd_freqprofile(args: argparse.Namespace) -> int:
 
 def _cmd_coherence(args: argparse.Namespace) -> int:
     """Handle the ``coherence`` sub-command — deterministic coherence score."""
-    from aranorm.analysis.coherence_score import analyze_coherence
+    from aranorm.discourse import coherence
 
     text = args.text
     if args.file:
@@ -2297,7 +2297,7 @@ def _cmd_coherence(args: argparse.Namespace) -> int:
             return 1
     if not text:
         text = sys.stdin.read()
-    result = analyze_coherence(text)
+    result = coherence(text)
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     else:
@@ -2580,7 +2580,7 @@ def _cmd_idioms(args: argparse.Namespace) -> int:
 
 def _cmd_rquestions(args: argparse.Namespace) -> int:
     """Handle the ``rquestions`` sub-command — rhetorical question detection."""
-    from aranorm.analysis.rhetorical_question_analyzer import analyze_rquestions
+    from aranorm.discourse import rquestions
 
     text = args.text
     if args.file:
@@ -2592,7 +2592,7 @@ def _cmd_rquestions(args: argparse.Namespace) -> int:
             return 1
     if not text:
         text = sys.stdin.read()
-    result = analyze_rquestions(text)
+    result = rquestions(text)
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     else:
@@ -2611,7 +2611,7 @@ def _cmd_rquestions(args: argparse.Namespace) -> int:
 
 def _cmd_anaphora(args: argparse.Namespace) -> int:
     """Handle the ``anaphora`` sub-command — anaphora and cohesion analysis."""
-    from aranorm.analysis.anaphora_analyzer import analyze_anaphora
+    from aranorm.discourse import anaphora
 
     text = args.text
     if args.file:
@@ -2623,7 +2623,7 @@ def _cmd_anaphora(args: argparse.Namespace) -> int:
             return 1
     if not text:
         text = sys.stdin.read()
-    result = analyze_anaphora(text)
+    result = anaphora(text)
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     else:

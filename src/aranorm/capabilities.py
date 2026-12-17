@@ -196,6 +196,7 @@ class CapabilitiesManifest:
     style: Dict[str, Any]
     rhetoric: Dict[str, Any]
     lexis: Dict[str, Any]
+    discourse: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -225,6 +226,7 @@ class CapabilitiesManifest:
             "style": dict(self.style),
             "rhetoric": dict(self.rhetoric),
             "lexis": dict(self.lexis),
+            "discourse": dict(self.discourse),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -406,6 +408,16 @@ def capabilities() -> CapabilitiesManifest:
             "fillers_labels": ["clean", "repetitive", "filler_heavy"],
             "complexity_labels": ["simple", "moderate", "complex"],
             "method": "dictionary_and_rule_lexical_texture_profiling",
+            "offset_addressable": True,
+            "deterministic": True,
+        },
+        discourse={
+            "functions": ["anaphora", "coherence", "rquestions", "quotation"],
+            "anaphora_labels": ["tightly-cohesive", "moderate", "loose"],
+            "coherence_labels": ["strong", "moderate", "weak", "fragmented"],
+            "rquestions_labels": ["interrogative-rich", "moderate", "plain"],
+            "quotation_labels": ["quoted", "partially_quoted", "plain"],
+            "method": "rule_reference_chain_and_cross_sentence_discourse_analysis",
             "offset_addressable": True,
             "deterministic": True,
         },

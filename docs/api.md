@@ -154,6 +154,14 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `FillerResult` / `FillerSpan` / `RepetitionSpan` | dataclass | [One-call lexis](#one-call-lexis) |
 | `complexity` | function | [One-call lexis](#one-call-lexis) |
 | `ComplexityResult` | dataclass | [One-call lexis](#one-call-lexis) |
+| `anaphora` | function | [One-call discourse](#one-call-discourse) |
+| `AnaphoraResult` / `AnaphoraMention` | dataclass | [One-call discourse](#one-call-discourse) |
+| `coherence` | function | [One-call discourse](#one-call-discourse) |
+| `CoherenceScore` / `CoherenceBreakdown` | dataclass | [One-call discourse](#one-call-discourse) |
+| `rquestions` | function | [One-call discourse](#one-call-discourse) |
+| `RhetoricalQuestionsResult` / `RhetoricalQuestion` | dataclass | [One-call discourse](#one-call-discourse) |
+| `quotation` | function | [One-call discourse](#one-call-discourse) |
+| `QuotationResult` / `QuotationSpan` | dataclass | [One-call discourse](#one-call-discourse) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -231,22 +239,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 14. [One-call style](#one-call-style)
 15. [One-call rhetoric](#one-call-rhetoric)
 16. [One-call lexis](#one-call-lexis)
-17. [PipelineConfig](#pipelineconfig)
-18. [StopWordsConfig](#stopwordsconfig)
-19. [Batch contracts](#batch-contracts)
-20. [Analysis entry points](#analysis-entry-points)
-21. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-22. [Runtime & specs](#runtime--specs)
-23. [Capability manifest](#capability-manifest)
-24. [Explain surface](#explain-surface)
-25. [Buckwalter transliteration](#buckwalter-transliteration)
-26. [Metrics & registry](#metrics--registry)
-27. [Public constants](#public-constants)
-28. [Streaming](#streaming)
-29. [Utils](#utils)
-30. [Lemmatization & stemming](#lemmatization--stemming)
-31. [Exceptions](#exceptions-1)
-32. [Models](#models-1)
+17. [One-call discourse](#one-call-discourse)
+18. [PipelineConfig](#pipelineconfig)
+19. [StopWordsConfig](#stopwordsconfig)
+20. [Batch contracts](#batch-contracts)
+21. [Analysis entry points](#analysis-entry-points)
+22. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+23. [Runtime & specs](#runtime--specs)
+24. [Capability manifest](#capability-manifest)
+25. [Explain surface](#explain-surface)
+26. [Buckwalter transliteration](#buckwalter-transliteration)
+27. [Metrics & registry](#metrics--registry)
+28. [Public constants](#public-constants)
+29. [Streaming](#streaming)
+30. [Utils](#utils)
+31. [Lemmatization & stemming](#lemmatization--stemming)
+32. [Exceptions](#exceptions-1)
+33. [Models](#models-1)
 
 ---
 
@@ -952,6 +961,37 @@ glued conjunction on top of it) before dictionary lookup, so `التليفون` 
 `التلفزيون` / `والراديو` are detected.
 
 Full guide: [lexis.md](lexis.md).
+
+---
+
+## One-call discourse
+
+Since 1.40.0. One-call discourse analysis over four engines: reference
+mapping (`AnaphoraAnalyzer` — clitic/independent pronouns, demonstratives,
+relative links), cross-sentence coherence (`CoherenceAnalyzer` — four
+weighted axes), rhetorical-question detection (`RhetoricalQuestionAnalyzer`)
+and quotation environments (`QuotationAnalyzer`).
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `anaphora(text)` | function | One-call reference mapping. Returns `AnaphoraResult` with `label` (`tightly-cohesive`/`moderate`/`loose`), offset-addressable `attached_pronouns`/`independent_pronouns`/`demonstratives`/`relative_references` (`AnaphoraMention`: `text`, `mention_type`, `start`, `end`), `lexical_rementions`, `reference_density` (mentions per 100 words), `cohesion_score` in `[0, 1]`, `word_count`, `sentence_count` (plus `to_dict()`/`to_json()` matching the CLI JSON keys). Non-`str` raises `InvalidTextError`; empty text is valid → `loose` |
+| `coherence(text)` | function | One-call cross-sentence coherence. Returns `CoherenceScore` with `score` (weighted 0.0-1.0), `label` (`strong`/`moderate`/`weak`/`fragmented`), `sentence_count`, `content_word_count`, `connective_count`, `breakdown` (`CoherenceBreakdown`: `axis`/`value`/`weight`/`contribution` over `lexical_repeat`, `connectors`, `sentence_balance`, `topic_consistency`) and flat `axes` (plus `to_dict()`/`to_json()` matching the CLI JSON keys). Non-`str` raises `InvalidTextError`; empty text is valid → `fragmented` at score 0.0 |
+| `rquestions(text)` | function | One-call rhetorical/direct question detection. Returns `RhetoricalQuestionsResult` with `label` (`interrogative-rich`/`moderate`/`plain`), offset-addressable `questions` (`RhetoricalQuestion`: `text`, `question_type` `inversion`/`direct`/`marker`, `start`, `end`), `inversion_questions`, `direct_questions`, `rhetorical_markers` and `question_density` (per 100 words). Since 1.40.0 any following word confirms the `ألم`/`ألا` two-word inversion heads (ألم تروا، ألا ترى); `أما` keeps the stricter verb confirmation (plus `to_dict()`/`to_json()` matching the CLI JSON keys). Non-`str` raises `InvalidTextError`; empty text is valid → `plain` |
+| `quotation(text)` | function | One-call quotation environments. Returns `QuotationResult` with `label` (`quoted`/`partially_quoted`/`plain`), offset-addressable `spans` (`QuotationSpan`: `text`, `category`, `start`, `end`), `quotation_types` (category → count), `quotation_ratio`, `partial_count` (unclosed environments) and `word_count` (plus `to_dict()`/`to_json()` matching the CLI JSON keys). Non-`str` raises `InvalidTextError`; empty text is valid → `plain` |
+| `AnaphoraResult` / `AnaphoraMention` / `CoherenceScore` / `CoherenceBreakdown` / `RhetoricalQuestionsResult` / `RhetoricalQuestion` / `QuotationResult` / `QuotationSpan` | dataclass | Frozen result records |
+| CLI `aranorm anaphora` / `aranorm coherence` / `aranorm rquestions` / `aranorm quotation` | commands | `[text?] [-f FILE] [--json]` (text → file → stdin; since 1.40.0 route through the one-call surfaces); `--json` keys match the Python payloads exactly |
+
+1.40.0 recall fix: the rhetorical-question engine confirmed the two-word
+inversion heads `ألم` / `ألا` only when followed by the كان family
+(`ألم يكن`...), so the most common classical rhetorical inversions —
+`ألم تروا`، `ألم نشرح`، `ألا ترى` — were silently missed. Any following
+word now confirms `ألم` / `ألا`, while `أما` keeps the stricter verb
+confirmation because it doubles as the emphasis particle (`أما أنت` is
+not a question). The shadda form `كنّ` is also matched in its cleaned
+form `كن` — diacritics are stripped before the comparison, so the old
+literal entry could never match.
+
+Full guide: [discourse.md](discourse.md).
 
 ---
 

@@ -156,6 +156,14 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `FillerResult` / `FillerSpan` / `RepetitionSpan` | فئات بيانات | [الملمس المعجمي من نداء واحد](#الملمس-المعجمي-من-نداء-واحد) |
 | `complexity` | دالة | [الملمس المعجمي من نداء واحد](#الملمس-المعجمي-من-نداء-واحد) |
 | `ComplexityResult` | فئة بيانات | [الملمس المعجمي من نداء واحد](#الملمس-المعجمي-من-نداء-واحد) |
+| `anaphora` | دالة | [التحليل الخطابي من نداء واحد](#التحليل-الخطابي-من-نداء-واحد) |
+| `AnaphoraResult` / `AnaphoraMention` | فئتا بيانات | [التحليل الخطابي من نداء واحد](#التحليل-الخطابي-من-نداء-واحد) |
+| `coherence` | دالة | [التحليل الخطابي من نداء واحد](#التحليل-الخطابي-من-نداء-واحد) |
+| `CoherenceScore` / `CoherenceBreakdown` | فئتا بيانات | [التحليل الخطابي من نداء واحد](#التحليل-الخطابي-من-نداء-واحد) |
+| `rquestions` | دالة | [التحليل الخطابي من نداء واحد](#التحليل-الخطابي-من-نداء-واحد) |
+| `RhetoricalQuestionsResult` / `RhetoricalQuestion` | فئتا بيانات | [التحليل الخطابي من نداء واحد](#التحليل-الخطابي-من-نداء-واحد) |
+| `quotation` | دالة | [التحليل الخطابي من نداء واحد](#التحليل-الخطابي-من-نداء-واحد) |
+| `QuotationResult` / `QuotationSpan` | فئتا بيانات | [التحليل الخطابي من نداء واحد](#التحليل-الخطابي-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -233,22 +241,23 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 14. [الأسلوب من نداء واحد](#الأسلوب-من-نداء-واحد)
 15. [البلاغة من نداء واحد](#البلاغة-من-نداء-واحد)
 16. [الملمس المعجمي من نداء واحد](#الملمس-المعجمي-من-نداء-واحد)
-17. [PipelineConfig](#pipelineconfig)
-18. [StopWordsConfig](#stopwordsconfig)
-19. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-20. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-21. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-22. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-23. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-24. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-25. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-26. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-27. [الثوابت العامة](#الثوابت-العامة)
-28. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-29. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-30. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-31. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-32. [النماذج (Models)](#النماذج-models)
+17. [التحليل الخطابي من نداء واحد](#التحليل-الخطابي-من-نداء-واحد)
+18. [PipelineConfig](#pipelineconfig)
+19. [StopWordsConfig](#stopwordsconfig)
+20. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+21. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+22. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+23. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+24. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+25. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+26. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+27. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+28. [الثوابت العامة](#الثوابت-العامة)
+29. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+30. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+31. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+32. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+33. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -899,6 +908,36 @@ sport 1.0 ['المنتخب']
 `التليفون` / `التلفزيون` / `والراديو`.
 
 الدليل الكامل: [lexis.md](lexis.md).
+
+---
+
+## التحليل الخطابي من نداء واحد
+
+منذ 1.40.0. تحليل خطابي باستدعاء واحد عبر أربعة محركات: رسم الإحالات
+(`AnaphoraAnalyzer` — الضمائر المتصلة والمنفصلة وأسماء الإشارة والروابط)،
+الترابط عبر الجمل (`CoherenceAnalyzer` — أربعة محاور موزونة)، كشف الأسئلة
+البلاغية (`RhetoricalQuestionAnalyzer`) وبيئات الاقتباس
+(`QuotationAnalyzer`).
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `anaphora(text)` | دالة | رسم الإحالات باستدعاء واحد. تُعيد `AnaphoraResult` مع `label` (`tightly-cohesive`/`moderate`/`loose`)، وقوائم إحالات قابلة للعنونة بالإزاحة `attached_pronouns`/`independent_pronouns`/`demonstratives`/`relative_references` (`AnaphoraMention`: `text`، `mention_type`، `start`، `end`)، و`lexical_rementions`، و`reference_density` (إحالات لكل 100 كلمة)، و`cohesion_score` في `[0, 1]`، و`word_count`، و`sentence_count` (مع `to_dict()`/`to_json()` المطابقة لمفاتيح JSON في سطر الأوامر). الدخل غير `str` يرفع `InvalidTextError`؛ النص الفارغ صالح → `loose` |
+| `coherence(text)` | دالة | ترابط الجمل باستدعاء واحد. تُعيد `CoherenceScore` مع `score` (موزون 0.0-1.0)، و`label` (`strong`/`moderate`/`weak`/`fragmented`)، و`sentence_count`، و`content_word_count`، و`connective_count`، و`breakdown` (`CoherenceBreakdown`: `axis`/`value`/`weight`/`contribution` عبر `lexical_repeat` و`connectors` و`sentence_balance` و`topic_consistency`) والمحاور المسطحة `axes` (مع `to_dict()`/`to_json()` المطابقة لمفاتيح JSON في سطر الأوامر). الدخل غير `str` يرفع `InvalidTextError`؛ النص الفارغ صالح → `fragmented` بنقاط 0.0 |
+| `rquestions(text)` | دالة | كشف الأسئلة البلاغية والمباشرة باستدعاء واحد. تُعيد `RhetoricalQuestionsResult` مع `label` (`interrogative-rich`/`moderate`/`plain`)، وأسئلة قابلة للعنونة بالإزاحة `questions` (`RhetoricalQuestion`: `text`، و`question_type` `inversion`/`direct`/`marker`، و`start`، و`end`)، و`inversion_questions`، و`direct_questions`، و`rhetorical_markers` و`question_density` (لكل 100 كلمة). منذ 1.40.0 أي كلمة تالية تؤكد رأسي الاستفهام الثنائيين `ألم`/`ألا` (ألم تروا، ألا ترى)؛ وتبقى `أما` بتأكيد الفعل الصارم (مع `to_dict()`/`to_json()` المطابقة لمفاتيح JSON في سطر الأوامر). الدخل غير `str` يرفع `InvalidTextError`؛ النص الفارغ صالح → `plain` |
+| `quotation(text)` | دالة | بيئات الاقتباس باستدعاء واحد. تُعيد `QuotationResult` مع `label` (`quoted`/`partially_quoted`/`plain`)، وسلاسل قابلة للعنونة بالإزاحة `spans` (`QuotationSpan`: `text`، `category`، `start`، `end`)، و`quotation_types` (صنف → عدد)، و`quotation_ratio`، و`partial_count` (البيئات غير المغلقة) و`word_count` (مع `to_dict()`/`to_json()` المطابقة لمفاتيح JSON في سطر الأوامر). الدخل غير `str` يرفع `InvalidTextError`؛ النص الفارغ صالح → `plain` |
+| `AnaphoraResult` / `AnaphoraMention` / `CoherenceScore` / `CoherenceBreakdown` / `RhetoricalQuestionsResult` / `RhetoricalQuestion` / `QuotationResult` / `QuotationSpan` | فئة بيانات | سجلات نتائج ثابتة |
+| أمر السطر `aranorm anaphora` / `aranorm coherence` / `aranorm rquestions` / `aranorm quotation` | أوامر | `[text?] [-f FILE] [--json]` (نص → ملف → stdin؛ منذ 1.40.0 تمر عبر الأسطح ذات النداء الواحد)؛ مفاتيح `--json` مطابقة تماماً لحمولات بايثون |
+
+إصلاح استرجاع في 1.40.0: كان محرك الأسئلة البلاغية يؤكد رأسي
+الاستفهام الثنائيين `ألم` / `ألا` فقط إذا تبعها فعل من عائلة كان
+(`ألم يكن`...)، فتسربت بصمت أشهر صيغ الاستفهام البلاغي الكلاسيكية —
+`ألم تروا` و`ألم نشرح` و`ألا ترى`. الآن أي كلمة تالية تؤكد `ألم` /
+`ألا`، بينما تحتفظ `أما` بتأكيد الفعل الصارم لأنها تتضاعف كأداة تأكيد
+(`أما أنت` ليست سؤالاً). كما أصبحت الصيغة المشددة `كنّ` تُطابق بصورتها
+المنقّاة `كن` — التنقيح يجري قبل المقارنة، فالمدخل الحرفي القديم لم
+يكن قادراً على المطابقة أبداً.
+
+الدليل الكامل: [discourse.md](discourse.md).
 
 ---
 

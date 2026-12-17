@@ -9,6 +9,89 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.40.0] — 2026-12-17
+
+"من يعود إليه الضمير؟ وهل تترابط الجمل؟ وأين الاستفهام البلاغي؟ ومن يقول
+ماذا؟" — the four beyond-the-sentence discourse questions — are now one
+call each. **A new top-level module — `aranorm.discourse` with
+`anaphora(text)`, `coherence(text)`, `rquestions(text)` and
+`quotation(text)` — exposes the anaphora analyzer (`AnaphoraAnalyzer`),
+the coherence scorer (`CoherenceAnalyzer`), the rhetorical-question
+analyzer (`RhetoricalQuestionAnalyzer`) and the quotation analyzer
+(`QuotationAnalyzer`) as first-class one-call surfaces**, so discourse
+analysis no longer requires reaching into `aranorm.analysis`. The
+`anaphora`, `coherence`, `rquestions` and `quotation` CLI handlers are
+routed through the new surfaces — one implementation, three entry points,
+zero drift. The release also ships a real recall fix in the
+rhetorical-question engine.
+
+### Added
+- `anaphora(text)` — top-level one-call reference mapping returning the
+  frozen `AnaphoraResult`: `label` (`tightly-cohesive` / `moderate` /
+  `loose`), offset-addressable `attached_pronouns` /
+  `independent_pronouns` / `demonstratives` / `relative_references`
+  (`AnaphoraMention`: `text`, `mention_type`, `start`, `end`),
+  `lexical_rementions`, `reference_density` (mentions per 100 words),
+  `cohesion_score` in `[0, 1]`, `word_count` and `sentence_count`;
+  `to_dict()` / `to_json()` match the CLI JSON keys exactly.
+- `coherence(text)` — top-level one-call cross-sentence coherence
+  returning the frozen `CoherenceScore`: `score` (weighted 0.0-1.0),
+  `label` (`strong` / `moderate` / `weak` / `fragmented`),
+  `sentence_count`, `content_word_count`, `connective_count`,
+  `breakdown` (`CoherenceBreakdown`: `axis`, `value`, `weight`,
+  `contribution` over `lexical_repeat` 0.35, `connectors` 0.25,
+  `sentence_balance` 0.15, `topic_consistency` 0.25) and flat `axes`;
+  `to_dict()` / `to_json()` match the CLI JSON keys exactly.
+- `rquestions(text)` — top-level one-call rhetorical/direct question
+  detection returning the frozen `RhetoricalQuestionsResult`: `label`
+  (`interrogative-rich` / `moderate` / `plain`), offset-addressable
+  `questions` (`RhetoricalQuestion`: `text`, `question_type`
+  `inversion` / `direct` / `marker`, `start`, `end`),
+  `inversion_questions`, `direct_questions`, `rhetorical_markers` and
+  `question_density` (per 100 words); `to_dict()` / `to_json()` match
+  the CLI JSON keys exactly.
+- `quotation(text)` — top-level one-call quotation environments
+  returning the frozen `QuotationResult`: `label` (`quoted` /
+  `partially_quoted` / `plain`), offset-addressable `spans`
+  (`QuotationSpan`: `text`, `category`, `start`, `end`),
+  `quotation_types` (category → count), `quotation_ratio`,
+  `partial_count` (unclosed environments) and `word_count`;
+  `to_dict()` / `to_json()` match the CLI JSON keys exactly.
+- `AnaphoraResult`, `AnaphoraMention`, `CoherenceScore`,
+  `CoherenceBreakdown`, `RhetoricalQuestionsResult`,
+  `RhetoricalQuestion`, `QuotationResult` and `QuotationSpan`
+  re-exported at the top level — **205 named public exports** (up from
+  193).
+- A `discourse` section in the capability manifest (`functions`,
+  `anaphora_labels`, `coherence_labels`, `rquestions_labels`,
+  `quotation_labels`, `method`, `offset_addressable`,
+  `deterministic`).
+- Bilingual guide `docs/discourse.md` + `docs/ar/discourse.md` with
+  executed examples (every printed value captured from real executions
+  on 1.40.0), and the new surface documented in `docs/api.md` +
+  `docs/ar/api.md` (one-call discourse section, TOCs renumbered 1–33)
+  and `docs/cli.md` + `docs/ar/cli.md` (zero-drift routing notes for
+  the four commands).
+- `tests/test_discourse_surface.py` — 37 new tests (captured-output
+  basics across all four functions and labels, the engine fix as a
+  regression test, surface/engine identity, offset contract, batch
+  consistency, to_dict/to_json contracts, CLI zero-drift incl. file +
+  missing-file cases, exports/manifest counts 205, typed validation)
+  and export-count pins updated in 8 existing test files — **3,277
+  tests total** (up from 3,240).
+
+### Fixed
+- **Rhetorical-question recall: ألم / ألا are confirmed by any
+  following word.** The two-word inversion heads `ألم` / `ألا` were
+  confirmed only when followed by the كان family (`ألم يكن`...), so
+  the most common classical rhetorical inversions — `ألم تروا`,
+  `ألم نشرح`, `ألا ترى` — were silently missed. Any following word
+  now confirms them, while `أما` keeps the stricter verb confirmation
+  because it doubles as the emphasis particle (`أما أنت` is not a
+  question). The shadda form `كنّ` is also matched in its cleaned form
+  `كن` — diacritics are stripped before the comparison, so the old
+  literal entry could never match.
+
 ## [1.39.0] — 2026-12-17
 
 "كم كلمة أجنبية في هذا النص؟ وكم ثراء اشتقاقه؟ وكم حشوه؟ وكم عمق كلماته؟"

@@ -335,6 +335,20 @@ from aranorm.lexis import (
     loans,
     roots,
 )
+from aranorm.discourse import (
+    AnaphoraMention,
+    AnaphoraResult,
+    CoherenceBreakdown,
+    CoherenceScore,
+    QuotationResult,
+    QuotationSpan,
+    RhetoricalQuestion,
+    RhetoricalQuestionsResult,
+    anaphora,
+    coherence,
+    quotation,
+    rquestions,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -353,7 +367,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.39.0"
+__version__ = "1.40.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -576,6 +590,19 @@ __all__ = [
     "RepetitionSpan",
     "complexity",
     "ComplexityResult",
+    # One-call discourse (since 1.40.0)
+    "anaphora",
+    "AnaphoraResult",
+    "AnaphoraMention",
+    "coherence",
+    "CoherenceScore",
+    "CoherenceBreakdown",
+    "rquestions",
+    "RhetoricalQuestionsResult",
+    "RhetoricalQuestion",
+    "quotation",
+    "QuotationResult",
+    "QuotationSpan",
     # Version
     "__version__",
 ]
