@@ -2006,7 +2006,7 @@ def _cmd_figurate(args: argparse.Namespace) -> int:
 
 def _cmd_numbers(args: argparse.Namespace) -> int:
     """Handle the ``numbers`` sub-command — Arabic number extraction and classification."""
-    from aranorm.analysis.numeric_analyzer import analyze_numeric
+    from aranorm.signals import numbers
 
     text = args.text
     if args.file:
@@ -2018,7 +2018,7 @@ def _cmd_numbers(args: argparse.Namespace) -> int:
             return 1
     if not text:
         text = sys.stdin.read()
-    result = analyze_numeric(text)
+    result = numbers(text)
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     else:
@@ -2035,7 +2035,7 @@ def _cmd_numbers(args: argparse.Namespace) -> int:
 
 def _cmd_dates(args: argparse.Namespace) -> int:
     """Handle the ``dates`` sub-command — Arabic calendar-date extraction and conversion."""
-    from aranorm.analysis.date_analyzer import analyze_dates
+    from aranorm.signals import dates
 
     text = args.text
     if args.file:
@@ -2047,7 +2047,7 @@ def _cmd_dates(args: argparse.Namespace) -> int:
             return 1
     if not text:
         text = sys.stdin.read()
-    result = analyze_dates(text)
+    result = dates(text)
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     else:
@@ -2317,7 +2317,7 @@ def _cmd_coherence(args: argparse.Namespace) -> int:
 
 def _cmd_spelling(args: argparse.Namespace) -> int:
     """Handle the ``spelling`` sub-command — spelling report for text."""
-    from aranorm.analysis.spelling_report import analyze_spelling
+    from aranorm.signals import spelling
 
     text = args.text
     if args.file:
@@ -2328,7 +2328,7 @@ def _cmd_spelling(args: argparse.Namespace) -> int:
             print(f"Error: file not found: {args.file}", file=sys.stderr)
             return 1
 
-    report = analyze_spelling(text)
+    report = spelling(text)
 
     if args.json:
         print(

@@ -162,6 +162,14 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `RhetoricalQuestionsResult` / `RhetoricalQuestion` | dataclass | [One-call discourse](#one-call-discourse) |
 | `quotation` | function | [One-call discourse](#one-call-discourse) |
 | `QuotationResult` / `QuotationSpan` | dataclass | [One-call discourse](#one-call-discourse) |
+| `dates` | function | [One-call signals](#one-call-signals) |
+| `DateResult` / `DateSpan` | dataclass | [One-call signals](#one-call-signals) |
+| `numbers` | function | [One-call signals](#one-call-signals) |
+| `NumericResult` / `NumericSpan` | dataclass | [One-call signals](#one-call-signals) |
+| `pronouns` | function | [One-call signals](#one-call-signals) |
+| `PronounTextResult` / `PronounMention` / `PronounAnalysisResult` / `CliticSegment` | dataclass | [One-call signals](#one-call-signals) |
+| `spelling` | function | [One-call signals](#one-call-signals) |
+| `SpellingReport` / `SpellingCorrection` | dataclass | [One-call signals](#one-call-signals) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -240,22 +248,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 15. [One-call rhetoric](#one-call-rhetoric)
 16. [One-call lexis](#one-call-lexis)
 17. [One-call discourse](#one-call-discourse)
-18. [PipelineConfig](#pipelineconfig)
-19. [StopWordsConfig](#stopwordsconfig)
-20. [Batch contracts](#batch-contracts)
-21. [Analysis entry points](#analysis-entry-points)
-22. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-23. [Runtime & specs](#runtime--specs)
-24. [Capability manifest](#capability-manifest)
-25. [Explain surface](#explain-surface)
-26. [Buckwalter transliteration](#buckwalter-transliteration)
-27. [Metrics & registry](#metrics--registry)
-28. [Public constants](#public-constants)
-29. [Streaming](#streaming)
-30. [Utils](#utils)
-31. [Lemmatization & stemming](#lemmatization--stemming)
-32. [Exceptions](#exceptions-1)
-33. [Models](#models-1)
+18. [One-call signals](#one-call-signals)
+19. [PipelineConfig](#pipelineconfig)
+20. [StopWordsConfig](#stopwordsconfig)
+21. [Batch contracts](#batch-contracts)
+22. [Analysis entry points](#analysis-entry-points)
+23. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+24. [Runtime & specs](#runtime--specs)
+25. [Capability manifest](#capability-manifest)
+26. [Explain surface](#explain-surface)
+27. [Buckwalter transliteration](#buckwalter-transliteration)
+28. [Metrics & registry](#metrics--registry)
+29. [Public constants](#public-constants)
+30. [Streaming](#streaming)
+31. [Utils](#utils)
+32. [Lemmatization & stemming](#lemmatization--stemming)
+33. [Exceptions](#exceptions-1)
+34. [Models](#models-1)
 
 ---
 
@@ -992,6 +1001,36 @@ form `كن` — diacritics are stripped before the comparison, so the old
 literal entry could never match.
 
 Full guide: [discourse.md](discourse.md).
+
+---
+
+## One-call signals
+
+Since 1.41.0. One-call concrete-signal extraction over four engines:
+calendar dates (`DateAnalyzer` — Hijri/Gregorian/numeric with deterministic
+tabular conversion), numeric expressions (`NumericAnalyzer` — seven
+classes), text-level attached-pronoun mining (the clitic engine, now with
+a whole-text view) and the rule-corrected spelling report
+(`SpellingAnalyzer`).
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `dates(text)` | function | One-call calendar-date extraction. Returns `DateResult` with offset-addressable `dates` (`DateSpan`: `raw`, `kind` `hijri`/`gregorian`/`numeric`, `day`/`month`/`year`, `month_name`, `gregorian_iso`, `hijri_iso`, `note`, `start`, `end`), `date_count`, `hijri_count`, `gregorian_count`, `numeric_count`, `calendars`, `years`, `iso_dates`, `word_count` (plus `to_dict()`/`to_json()`). Hijri↔Gregorian conversion uses the deterministic tabular (Kuwaiti-algorithm) civil calendar with a ±1 day caveat in the span note; ranges 1300–1500 AH / 1900–2100 CE. Non-`str` raises `InvalidTextError`; empty text is valid → no dates |
+| `numbers(text)` | function | One-call numeric-expression extraction. Returns `NumericResult` with offset-addressable `spans` (`NumericSpan`: `text`, `category` `western_digits`/`arabic_indic_digits`/`written_numbers`/`percentage`/`currency`/`time_expression`/`ordinal`, `start`, `end`), per-category counts, `digit_system_mix` (western + Arabic-Indic side by side), `numeric_density`, `word_count` (plus `to_dict()`/`to_json()`). Non-`str` raises `InvalidTextError`; empty text is valid → no activity |
+| `pronouns(text)` | function | One-call text-level attached-pronoun mining (1.41.0). Tokenizes and decomposes each Arabic word with the clitic engine; returns `PronounTextResult` with offset-addressable `attached_pronouns` (`PronounMention`: `text`, `pronoun`, `role`, `stem`, `prefixes`, `suffixes`, `start`, `end`), per-word `tokens` (`PronounAnalysisResult` with `CliticSegment` segments), `token_count`, `pronoun_count`, `pronoun_ratio` (0.0-1.0), `by_role` and `label` (`pronoun-rich` ≥ 0.15 / `moderate` ≥ 0.05 / `sparse`). Since 1.41.0 fully-vocalized tokens decompose like plain text (the Arabic check runs on the diacritic-stripped form). Non-`str` raises `InvalidTextError`; empty text is valid → `sparse` |
+| `spelling(text)` | function | One-call spelling report. Returns `SpellingReport` with `original_text`, `corrected_text`, `total_words`, `spelling_issues_found`, `unique_issues`, `correct_ratio` (0.0-1.0), `corrections` (`SpellingCorrection`: `word`, `replacement`, `count`, `category` `hamza`/`waw`/`alef`/`typo`, `suggestions`), `category_distribution` and `confidence`. Non-`str` raises `InvalidTextError`; empty text is valid → no issues |
+| `DateResult` / `DateSpan` / `NumericResult` / `NumericSpan` / `PronounTextResult` / `PronounMention` / `PronounAnalysisResult` / `CliticSegment` / `SpellingReport` / `SpellingCorrection` | dataclass | Frozen result records (`PronounTextResult` carries the source text in `text`) |
+| CLI `aranorm dates` / `aranorm numbers` / `aranorm spelling` | commands | `[text?] [-f FILE] [--json]` (text → file → stdin; since 1.41.0 route through the one-call surfaces); `--json` keys match the Python payloads exactly |
+| CLI `aranorm pronouns` | command | `[token?] [-f FILE] [--json]` — one token per line (per-token decomposition view on the same fixed engine); the one-call `pronouns()` surface is the whole-text counterpart |
+
+1.41.0 recall fix: the clitic decomposer checked the Arabic character
+class on the raw token, so any fully-vocalized token (`كتابُهم`،
+`صفحاتِه`) failed `^[\u0621-\u064A...]+$` and was silently treated as
+non-Arabic — vocalized text produced zero decompositions. The check now
+runs on the diacritic-stripped form, the exact form the segmentation
+already works on.
+
+Full guide: [signals.md](signals.md).
 
 ---
 

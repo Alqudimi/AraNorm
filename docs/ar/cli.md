@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [CLI Reference](../cli.md)
 
-**الإصدار 1.40.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
+**الإصدار 1.41.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
 
 تكشف واجهة سطر الأوامر (CLI) الخاصة بالأمر `aranorm` خط المعالجة (pipeline)
 الكامل لأرَنورم (AraNorm) — التطبيع، ومعالجة كلمات الوقف (stop words)، وأكثر
@@ -776,7 +776,9 @@ Score         : 1.4
 #### `numbers`
 
 استخراج التعبيرات الرقمية وتصنيفها — الأرقام الغربية والعربية الهندية،
-والأعداد المكتوبة نصاً، والنسب المئوية، والعملات.
+والأعداد المكتوبة نصاً، والنسب المئوية، والعملات. منذ 1.41.0 تمر هذه المعالجة
+عبر سطح النداء الواحد `numbers()` — مخرجات السطر والسطح لا يختلفان أبداً
+(الدليل الكامل: [signals.md](signals.md)).
 
 ```text
 aranorm numbers [text?] [-f FILE] [--json]
@@ -804,7 +806,9 @@ Density     : 0.5000
 
 استخراج التواريخ التقويمية العربية — التواريخ الهجرية والميلادية المكتوبة
 بالعربية، والمجموعات الرقمية الثلاثية، مع تحويل كل تاريخ إلى صيغة ISO
-للتقويم الآخر عبر التقويم الهجري الجدولي الحتمي (خوارزمية الكويت).
+للتقويم الآخر عبر التقويم الهجري الجدولي الحتمي (خوارزمية الكويت). منذ 1.41.0
+تمر هذه المعالجة عبر سطح النداء الواحد `dates()` — مخرجات السطر والسطح لا
+يختلفان أبداً (الدليل الكامل: [signals.md](signals.md)).
 
 ```text
 aranorm dates [text?] [-f FILE] [--json]
@@ -934,7 +938,11 @@ Replacements:
 
 #### `pronouns`
 
-تفكيك اللواصق (clitics) والضمائر المتصلة.
+تفكيك اللواصق (clitics) والضمائر المتصلة. منذ 1.41.0 يتعامل المحرك مع
+الكلمات المشكولة بالكامل بشكل صحيح (الفحص العربي يجري على الصورة المنقّاة
+من التشكيل، فتفكك `كتابُهم` بدل أن تُبلَّغ كنص غير عربي)؛ وسطح النداء
+الواحد `pronouns()` هو المقابل للنص الكامل بإشارات قابلة للعنونة بالإزاحات
+(الدليل الكامل: [signals.md](signals.md)).
 
 ```text
 aranorm pronouns [text?] [-f FILE] [--json]
@@ -1406,7 +1414,9 @@ Suggestions:
 
 #### `spelling`
 
-تقرير إملائي عربي مع تصحيحات مقترحة.
+تقرير إملائي عربي مع تصحيحات مقترحة. منذ 1.41.0 تمر هذه المعالجة عبر سطح
+النداء الواحد `spelling()` — مخرجات السطر والسطح لا يختلفان أبداً (الدليل
+الكامل: [signals.md](signals.md)).
 
 ```text
 aranorm spelling [text?] [-f FILE] [--json]
@@ -2116,16 +2126,16 @@ aranorm capabilities [--json]
 **المخرجات.** يطبع الوضع البشري كتلة ملخصة (الإصدار، الرخصة، رابط PyPI،
 الأعداد) تليها كل أوامر CLI وكل دالة تحليل فورية مع وصف من سطر واحد. ويطبع
 وضع JSON البيان الكامل: `library` (الإصدار، الرخصة، الروابط)، `counts`،
-`cli` (53 ملخصاً منقّياً للأوامر)، `one_shot_analysis` (33 مدخلاً)،
+`cli` (57 ملخصاً منقّياً للأوامر)، `one_shot_analysis` (33 مدخلاً)،
 `pipeline_stages` (6)، `presets` (4)، `lemmatization` / `stemming` /
 `transliteration` (توافر الـ backends وحجم مخطط Buckwalter)، `exceptions`،
 و`ai` (مؤشرات إلى `llms.txt` و`llms-full.txt` ودليل الذكاء الاصطناعي).
 
 ```console
 $ aranorm capabilities
-AraNorm 1.35.0 — capability manifest (schema 1.0)
+AraNorm 1.41.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
-Counts : 162 public exports, 57 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+Counts : 218 public exports, 57 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 
 CLI commands (57):
   analyze        — Text statistics and readability

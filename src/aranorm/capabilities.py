@@ -197,6 +197,7 @@ class CapabilitiesManifest:
     rhetoric: Dict[str, Any]
     lexis: Dict[str, Any]
     discourse: Dict[str, Any]
+    signals: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -227,6 +228,7 @@ class CapabilitiesManifest:
             "rhetoric": dict(self.rhetoric),
             "lexis": dict(self.lexis),
             "discourse": dict(self.discourse),
+            "signals": dict(self.signals),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -418,6 +420,24 @@ def capabilities() -> CapabilitiesManifest:
             "rquestions_labels": ["interrogative-rich", "moderate", "plain"],
             "quotation_labels": ["quoted", "partially_quoted", "plain"],
             "method": "rule_reference_chain_and_cross_sentence_discourse_analysis",
+            "offset_addressable": True,
+            "deterministic": True,
+        },
+        signals={
+            "functions": ["dates", "numbers", "pronouns", "spelling"],
+            "date_kinds": ["hijri", "gregorian", "numeric"],
+            "numeric_categories": [
+                "western_digits",
+                "arabic_indic_digits",
+                "written_numbers",
+                "percentage",
+                "currency",
+                "time_expression",
+                "ordinal",
+            ],
+            "pronouns_labels": ["pronoun-rich", "moderate", "sparse"],
+            "spelling_categories": ["hamza", "waw", "alef", "typo"],
+            "method": "rule_and_dictionary_concrete_signal_extraction_with_offset_spans",
             "offset_addressable": True,
             "deterministic": True,
         },

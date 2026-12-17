@@ -173,12 +173,19 @@ class PronounAnalyzer:
         token = token.strip()
         result = PronounAnalysisResult(original_token=token)
 
-        if not token or not _ARABIC.match(token):
+        # 1.41.0 recall fix: the Arabic check used to run on the raw token, so
+        # any fully-vocalized token (harakat: كتابُهم، صفحاتِه) failed the
+        # ``^[\u0621-\u064A...]+$`` class and was silently treated as
+        # non-Arabic.  The check now runs on the diacritic-stripped form —
+        # the exact form the segmentation below already works on — so
+        # vocalized text decomposes like plain text.
+        clean_probe = _strip(token)
+        if not clean_probe or not _ARABIC.match(clean_probe):
             result.segments = [CliticSegment(text=token, role="stem", grammar="نص غير عربي أو فارغ")]
             result.stem = token
             return result
 
-        clean = _strip(token)
+        clean = clean_probe
 
         # --- prefixes (left to right, greedy longest) ---
         prefixes: List[CliticSegment] = []
@@ -262,3 +269,142 @@ def analyze_pronoun(token: str) -> PronounAnalysisResult:
     'كتاب'
     """
     return PronounAnalyzer().analyze(token)
+
+
+# ── Text-level attached-pronoun mining (since 1.41.0) ────────────────────────
+
+# One contiguous Arabic word (letters + diacritics + tatweel) inside a token;
+# punctuation that the tokenizer keeps attached is excluded from the core.
+_WORD_CORE = re.compile(r"[\u0621-\u064A\u0671-\u06D3\u064B-\u0652\u0670\u0640]+")
+
+
+@dataclass
+class PronounMention:
+    """One attached-pronoun occurrence, addressable in the source text.
+
+    ``text`` is the exact word substring the mention was mined from
+    (``source[start:end] == text`` always holds); ``pronoun`` is the
+    attached suffix the engine resolved for the word.
+    """
+
+    text: str
+    pronoun: str
+    role: str
+    stem: str
+    prefixes: List[str]
+    suffixes: List[str]
+    start: int
+    end: int
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "text": self.text,
+            "pronoun": self.pronoun,
+            "role": self.role,
+            "stem": self.stem,
+            "prefixes": self.prefixes,
+            "suffixes": self.suffixes,
+            "start": self.start,
+            "end": self.end,
+        }
+
+
+@dataclass
+class PronounTextResult:
+    """Text-level attached-pronoun profile over a whole Arabic text."""
+
+    text: str
+    attached_pronouns: List[PronounMention] = field(default_factory=list)
+    tokens: List[PronounAnalysisResult] = field(default_factory=list)
+    token_count: int = 0
+    pronoun_count: int = 0
+    pronoun_ratio: float = 0.0
+    by_role: Dict[str, int] = field(default_factory=dict)
+    label: str = "sparse"
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "text": self.text,
+            "token_count": self.token_count,
+            "pronoun_count": self.pronoun_count,
+            "pronoun_ratio": round(self.pronoun_ratio, 4),
+            "label": self.label,
+            "by_role": dict(self.by_role),
+            "attached_pronouns": [m.to_dict() for m in self.attached_pronouns],
+            "tokens": [t.to_dict() for t in self.tokens],
+        }
+
+    def to_json(self, *, indent: Optional[int] = 2) -> str:
+        import json
+
+        return json.dumps(self.to_dict(), ensure_ascii=False, indent=indent)
+
+
+def analyze_pronouns(text: str) -> PronounTextResult:
+    """Mine every attached pronoun in a whole text with source offsets.
+
+    Tokenizes *text*, decomposes each Arabic word with
+    :class:`PronounAnalyzer`, and returns the offset-addressable mentions,
+    per-word decompositions, role statistics and a density label
+    (``"pronoun-rich"`` / ``"moderate"`` / ``"sparse"``).
+
+    Example
+    -------
+    >>> result = analyze_pronouns("كتب الطالب مقالته وذكر كتابهم")
+    >>> result.attached_pronouns[0].text
+    'مقالته'
+    >>> result.attached_pronouns[0].pronoun
+    'ه'
+    >>> result.pronoun_ratio
+    0.4
+    """
+    from aranorm.utils.tokenizer import ArabicTokenizer
+
+    tokenizer = ArabicTokenizer()
+    analyzer = PronounAnalyzer()
+    tokens: List[PronounAnalysisResult] = []
+    mentions: List[PronounMention] = []
+    by_role: Dict[str, int] = {}
+    for token in tokenizer.tokenize_detailed(text):
+        core_match = _WORD_CORE.search(token.text)
+        if core_match is None:
+            continue
+        core = core_match.group()
+        start = token.start + core_match.start()
+        end = token.start + core_match.end()
+        analysis = analyzer.analyze(core)
+        tokens.append(analysis)
+        if analysis.has_pronoun and analysis._suffix_clitics:
+            role = analysis._suffix_clitics[-1].grammar
+            mentions.append(
+                PronounMention(
+                    text=core,
+                    pronoun=analysis.suffixes[-1],
+                    role=role,
+                    stem=analysis.stem,
+                    prefixes=analysis.prefixes,
+                    suffixes=analysis.suffixes,
+                    start=start,
+                    end=end,
+                )
+            )
+            by_role[role] = by_role.get(role, 0) + 1
+    token_count = len(tokens)
+    pronoun_count = len(mentions)
+    ratio = (pronoun_count / token_count) if token_count else 0.0
+    if ratio >= 0.15:
+        label = "pronoun-rich"
+    elif ratio >= 0.05:
+        label = "moderate"
+    else:
+        label = "sparse"
+    return PronounTextResult(
+        text=text,
+        attached_pronouns=mentions,
+        tokens=tokens,
+        token_count=token_count,
+        pronoun_count=pronoun_count,
+        pronoun_ratio=ratio,
+        by_role=by_role,
+        label=label,
+    )

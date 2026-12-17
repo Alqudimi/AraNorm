@@ -1,6 +1,6 @@
 # AraNorm CLI Reference
 
-**Version 1.40.0** · Arabic text normalization & analysis toolkit
+**Version 1.41.0** · Arabic text normalization & analysis toolkit
 
 The `aranorm` command-line interface exposes the complete AraNorm pipeline —
 normalization, stop-word handling, and more than 40 Arabic text analyzers — to
@@ -778,7 +778,9 @@ Score         : 1.4
 #### `numbers`
 
 Numeric expression extraction & classification — Western and Arabic-Indic
-digits, written-out numbers, percentages, and currencies.
+digits, written-out numbers, percentages, and currencies. Since 1.41.0 this
+handler routes through the one-call `numbers()` surface — CLI output and
+the surface never disagree (full guide: [signals.md](signals.md)).
 
 ```text
 aranorm numbers [text?] [-f FILE] [--json]
@@ -805,7 +807,9 @@ Density     : 0.5000
 
 Arabic calendar-date extraction — Hijri and Gregorian dates written in
 Arabic plus numeric triplets, each converted to the other calendar's ISO
-form via the deterministic tabular (Kuwaiti) civil calendar.
+form via the deterministic tabular (Kuwaiti) civil calendar. Since 1.41.0
+this handler routes through the one-call `dates()` surface — CLI output and
+the surface never disagree (full guide: [signals.md](signals.md)).
 
 ```text
 aranorm dates [text?] [-f FILE] [--json]
@@ -938,7 +942,12 @@ override knobs and FAQ.
 
 #### `pronouns`
 
-Clitic & attached-pronoun decomposition.
+Clitic & attached-pronoun decomposition. Since 1.41.0 the engine handles
+fully-vocalized tokens correctly (the Arabic check runs on the
+diacritic-stripped form, so `كتابُهم` decomposes instead of being reported
+as non-Arabic); the one-call `pronouns()` surface is the whole-text
+counterpart with offset-addressable mentions (full guide:
+[signals.md](signals.md)).
 
 ```text
 aranorm pronouns [text?] [-f FILE] [--json]
@@ -1412,7 +1421,9 @@ Suggestions:
 
 #### `spelling`
 
-Arabic spelling report with suggested corrections.
+Arabic spelling report with suggested corrections. Since 1.41.0 this
+handler routes through the one-call `spelling()` surface — CLI output and
+the surface never disagree (full guide: [signals.md](signals.md)).
 
 ```text
 aranorm spelling [text?] [-f FILE] [--json]
@@ -2136,7 +2147,7 @@ aranorm capabilities [--json]
 **Output.** Human mode prints a summary block (version, license, PyPI URL,
 counts) followed by every CLI command and every one-shot analyzer with a
 one-line description. JSON mode prints the full manifest: `library` (version,
-license, URLs), `counts`, `cli` (53 curated command summaries),
+license, URLs), `counts`, `cli` (57 curated command summaries),
 `one_shot_analysis` (33 entries), `pipeline_stages` (6), `presets` (4),
 `lemmatization` / `stemming` / `transliteration` (backend availability and
 the Buckwalter scheme size), `exceptions`, and `ai`
@@ -2144,9 +2155,9 @@ the Buckwalter scheme size), `exceptions`, and `ai`
 
 ```console
 $ aranorm capabilities
-AraNorm 1.35.0 — capability manifest (schema 1.0)
+AraNorm 1.41.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
-Counts : 162 public exports, 57 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+Counts : 218 public exports, 57 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 
 CLI commands (57):
   analyze        — Text statistics and readability

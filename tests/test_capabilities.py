@@ -62,6 +62,7 @@ def test_manifest_top_level_keys() -> None:
         "rhetoric",
         "lexis",
         "discourse",
+        "signals",
         "exceptions",
         "ai",
     }

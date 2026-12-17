@@ -164,6 +164,14 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `RhetoricalQuestionsResult` / `RhetoricalQuestion` | فئتا بيانات | [التحليل الخطابي من نداء واحد](#التحليل-الخطابي-من-نداء-واحد) |
 | `quotation` | دالة | [التحليل الخطابي من نداء واحد](#التحليل-الخطابي-من-نداء-واحد) |
 | `QuotationResult` / `QuotationSpan` | فئتا بيانات | [التحليل الخطابي من نداء واحد](#التحليل-الخطابي-من-نداء-واحد) |
+| `dates` | دالة | [الإشارات الملموسة من نداء واحد](#الإشارات-الملموسة-من-نداء-واحد) |
+| `DateResult` / `DateSpan` | فئتا بيانات | [الإشارات الملموسة من نداء واحد](#الإشارات-الملموسة-من-نداء-واحد) |
+| `numbers` | دالة | [الإشارات الملموسة من نداء واحد](#الإشارات-الملموسة-من-نداء-واحد) |
+| `NumericResult` / `NumericSpan` | فئتا بيانات | [الإشارات الملموسة من نداء واحد](#الإشارات-الملموسة-من-نداء-واحد) |
+| `pronouns` | دالة | [الإشارات الملموسة من نداء واحد](#الإشارات-الملموسة-من-نداء-واحد) |
+| `PronounTextResult` / `PronounMention` / `PronounAnalysisResult` / `CliticSegment` | فئات بيانات | [الإشارات الملموسة من نداء واحد](#الإشارات-الملموسة-من-نداء-واحد) |
+| `spelling` | دالة | [الإشارات الملموسة من نداء واحد](#الإشارات-الملموسة-من-نداء-واحد) |
+| `SpellingReport` / `SpellingCorrection` | فئتا بيانات | [الإشارات الملموسة من نداء واحد](#الإشارات-الملموسة-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -242,22 +250,23 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 15. [البلاغة من نداء واحد](#البلاغة-من-نداء-واحد)
 16. [الملمس المعجمي من نداء واحد](#الملمس-المعجمي-من-نداء-واحد)
 17. [التحليل الخطابي من نداء واحد](#التحليل-الخطابي-من-نداء-واحد)
-18. [PipelineConfig](#pipelineconfig)
-19. [StopWordsConfig](#stopwordsconfig)
-20. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-21. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-22. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-23. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-24. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-25. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-26. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-27. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-28. [الثوابت العامة](#الثوابت-العامة)
-29. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-30. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-31. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-32. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-33. [النماذج (Models)](#النماذج-models)
+18. [الإشارات الملموسة من نداء واحد](#الإشارات-الملموسة-من-نداء-واحد)
+19. [PipelineConfig](#pipelineconfig)
+20. [StopWordsConfig](#stopwordsconfig)
+21. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+22. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+23. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+24. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+25. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+26. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+27. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+28. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+29. [الثوابت العامة](#الثوابت-العامة)
+30. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+31. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+32. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+33. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+34. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -938,6 +947,34 @@ sport 1.0 ['المنتخب']
 يكن قادراً على المطابقة أبداً.
 
 الدليل الكامل: [discourse.md](discourse.md).
+
+---
+
+## الإشارات الملموسة من نداء واحد
+
+منذ 1.41.0. سحب الإشارات الملموسة باستدعاء واحد عبر أربعة محركات: التواريخ
+التقويمية (`DateAnalyzer` — هجري/ميلادي/رقمي مع تحويل جدولي حتمي)،
+التعبيرات العددية (`NumericAnalyzer` — سبع فئات)، تعدين الضمائر المتصلة
+على مستوى النص الكامل (محرك الزوائد، بنظرة جديدة للنص الكامل) والتقرير
+الإملائي المُصحَّح (`SpellingAnalyzer`).
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `dates(text)` | دالة | سحب التواريخ التقويمية باستدعاء واحد. تُعيد `DateResult` مع `dates` قابلة للعنونة بالإزاحة (`DateSpan`: `raw`، `kind` `hijri`/`gregorian`/`numeric`، `day`/`month`/`year`، `month_name`، `gregorian_iso`، `hijri_iso`، `note`، `start`، `end`)، و`date_count`، و`hijri_count`، و`gregorian_count`، و`numeric_count`، و`calendars`، و`years`، و`iso_dates`، و`word_count` (مع `to_dict()`/`to_json()`). التحويل هجري↔ميلادي يستخدم التقويم الهجري المدني الجدولي الحتمي (خوارزمية الكويتي) بتحفظ ±1 يوم في حقل الملاحظة؛ النطاقات 1300–1500هـ / 1900–2100م. الدخل غير `str` يرفع `InvalidTextError`؛ النص الفارغ صالح → لا تواريخ |
+| `numbers(text)` | دالة | سحب التعبيرات العددية باستدعاء واحد. تُعيد `NumericResult` مع `spans` قابلة للعنونة بالإزاحة (`NumericSpan`: `text`، `category` `western_digits`/`arabic_indic_digits`/`written_numbers`/`percentage`/`currency`/`time_expression`/`ordinal`، `start`، `end`)، وعدّ كل فئة، و`digit_system_mix` (غربي + هندي بالتزامن)، و`numeric_density`، و`word_count` (مع `to_dict()`/`to_json()`). الدخل غير `str` يرفع `InvalidTextError`؛ النص الفارغ صالح → لا نشاط |
+| `pronouns(text)` | دالة | تعدين الضمائر المتصلة على مستوى النص الكامل باستدعاء واحد (1.41.0). تُقطِّع النص وتفكك كل كلمة عربية بمحرك الزوائد؛ تُعيد `PronounTextResult` مع `attached_pronouns` قابلة للعنونة بالإزاحة (`PronounMention`: `text`، `pronoun`، `role`، `stem`، `prefixes`، `suffixes`، `start`، `end`)، و`tokens` لكل كلمة (`PronounAnalysisResult` بمقاطع `CliticSegment`)، و`token_count`، و`pronoun_count`، و`pronoun_ratio` (0.0-1.0)، و`by_role` و`label` (`pronoun-rich` ≥ 0.15 / `moderate` ≥ 0.05 / `sparse`). منذ 1.41.0 الكلمات المشكولة بالكامل تفكك كالنص العادي (الفحص العربي يجري على الصورة المنقّاة من التشكيل). الدخل غير `str` يرفع `InvalidTextError`؛ النص الفارغ صالح → `sparse` |
+| `spelling(text)` | دالة | التقرير الإملائي باستدعاء واحد. تُعيد `SpellingReport` مع `original_text`، و`corrected_text`، و`total_words`، و`spelling_issues_found`، و`unique_issues`، و`correct_ratio` (0.0-1.0)، و`corrections` (`SpellingCorrection`: `word`، `replacement`، `count`، `category` `hamza`/`waw`/`alef`/`typo`، `suggestions`)، و`category_distribution` و`confidence`. الدخل غير `str` يرفع `InvalidTextError`؛ النص الفارغ صالح → لا مشاكل |
+| `DateResult` / `DateSpan` / `NumericResult` / `NumericSpan` / `PronounTextResult` / `PronounMention` / `PronounAnalysisResult` / `CliticSegment` / `SpellingReport` / `SpellingCorrection` | فئة بيانات | سجلات نتائج ثابتة (`PronounTextResult` يحمل النص المصدر في `text`) |
+| أمر السطر `aranorm dates` / `aranorm numbers` / `aranorm spelling` | أوامر | `[text?] [-f FILE] [--json]` (نص → ملف → stdin؛ منذ 1.41.0 تمر عبر الأسطح ذات النداء الواحد)؛ مفاتيح `--json` مطابقة تماماً لحمولات بايثون |
+| أمر السطر `aranorm pronouns` | أمر | `[token?] [-f FILE] [--json]` — كلمة واحدة لكل سطر (نظرة التفكيك لكل كلمة على نفس المحرك المُصلَح)؛ سطح النداء الواحد `pronouns()` هو المقابل للنص الكامل |
+
+إصلاح استرجاع في 1.41.0: كان مفكك الزوائد يفحص فئة الحروف العربية على
+الكلمة الخام، فأي كلمة مشكولة بالكامل (`كتابُهم`، `صفحاتِه`) كانت تُخفق
+في النمط `^[\u0621-\u064A...]+$` وتُعامَل بصمت كنص غير عربي — فتنتج صفر
+تفكيك للنص المشكول. الآن الفحص يجري على الصورة المنقّاة من التشكيل، وهي
+الصورة نفسها التي يعمل عليها التفكيك.
+
+الدليل الكامل: [signals.md](signals.md).
 
 ---
 

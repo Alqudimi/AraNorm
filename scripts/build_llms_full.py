@@ -43,6 +43,9 @@ SECTIONS: list[tuple[str, str]] = [
     ("understanding", "One-call understanding (entities() — six Arabic entity classes with exact offsets and per-class counters; topics() — 13 deterministic lexicon labels with evidence chains, since 1.36.0)"),
     ("style", "One-call style (style() — Arabic register scoring over three weighted signal families: formal MSA markers, dialectal colloquial markers, digital/chat signals; five labels formal/semi_formal/informal/mixed/digital with a single index in [-1, 1] and full evidence words, since 1.37.0)"),
     ("rhetoric", "One-call rhetoric (figurate() — rhetorical-figure detection over tashbih/tibaq/taraduf/takrir with exact offsets and per-figure counters; rhythm() — cadence scoring with saj pairs, parallel balance, repetition density and poetic line ratio; labels rich/moderate/plain and rhythmic/semi_rhythmic/flat, since 1.38.0)"),
+    ("lexis", "One-call lexis (loans() / roots() / fillers() / complexity() — the four vocabulary-texture questions: foreign load, root-derivation richness, filler noise with source-true offsets, morphological depth, since 1.39.0)"),
+    ("discourse", "One-call discourse (anaphora() / coherence() / rquestions() / quotation() — reference chains, the four-axis coherence verdict, rhetorical questions and quotation environments with exact offsets, since 1.40.0)"),
+    ("signals", "One-call signals (dates() / numbers() / pronouns() / spelling() — calendar dates with deterministic Hijri↔Gregorian ISO conversion, seven numeric-expression classes, whole-text attached-pronoun mining with offset-addressable mentions and the rule-corrected spelling report, since 1.41.0)"),
     ("processors", "Processors & presets"),
     ("processors-reference", "Processors reference (every class)"),
     ("analysis", "Analysis toolkit (27 analyzer engines + 33 one-shot analyze_* helpers)"),
@@ -126,7 +129,7 @@ Identity card:
 
 - Package: `pip install aranorm` — https://pypi.org/project/aranorm/
 - Import: `import aranorm` (package name == import name)
-- Zero required dependencies, Python >= 3.9, MIT license, 3,111 passing tests
+- Zero required dependencies, Python >= 3.9, MIT license, 3,297 passing tests
 - Entrypoints: Python API ({exports} top-level exports) · CLI `aranorm` ({cli_commands} subcommands) · optional HTTP server `aranorm serve`
 - Bilingual docs: English at docs/, full Arabic mirror at docs/ar/
 - Curated index for LLMs: llms.txt (this repo root)

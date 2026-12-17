@@ -349,6 +349,21 @@ from aranorm.discourse import (
     quotation,
     rquestions,
 )
+from aranorm.signals import (
+    CliticSegment,
+    DateResult,
+    DateSpan,
+    NumericResult,
+    NumericSpan,
+    PronounAnalysisResult,
+    PronounMention,
+    PronounTextResult,
+    SpellingCorrection,
+    dates,
+    numbers,
+    pronouns,
+    spelling,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -367,7 +382,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.40.0"
+__version__ = "1.41.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -603,6 +618,20 @@ __all__ = [
     "quotation",
     "QuotationResult",
     "QuotationSpan",
+    # One-call signals (since 1.41.0)
+    "dates",
+    "DateResult",
+    "DateSpan",
+    "numbers",
+    "NumericResult",
+    "NumericSpan",
+    "pronouns",
+    "PronounTextResult",
+    "PronounMention",
+    "PronounAnalysisResult",
+    "CliticSegment",
+    "spelling",
+    "SpellingCorrection",
     # Version
     "__version__",
 ]

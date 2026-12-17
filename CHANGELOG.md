@@ -9,6 +9,103 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.41.0] — 2026-12-17
+
+"ما التواريخ المذكورة؟ وكم عدداً ونسبة ومبلغاً يحويه النص؟ ولمن تشير
+الضمائر المتصلة؟ وما الأخطاء الإملائية وكيف تُصحَّح؟" — the four
+concrete-signal questions — are now one call each. **A new top-level
+module — `aranorm.signals` with `dates(text)`, `numbers(text)`,
+`pronouns(text)` and `spelling(text)` — exposes the date analyzer
+(`DateAnalyzer`), the numeric-expression analyzer (`NumericAnalyzer`),
+the clitic engine (`PronounAnalyzer`) and the spelling analyzer
+(`SpellingAnalyzer`) as first-class one-call surfaces**, so concrete
+signal extraction no longer requires reaching into `aranorm.analysis`.
+The `dates`, `numbers` and `spelling` CLI handlers are routed through
+the new surfaces — one implementation, three entry points, zero drift
+(`pronouns` keeps its per-token line semantics on the same fixed
+engine). The release also ships one real recall fix and one real engine
+feature.
+
+### Added
+- `dates(text)` — top-level one-call calendar-date extraction returning
+  the frozen `DateResult`: offset-addressable `dates` (`DateSpan`:
+  `raw`, `kind` `hijri` / `gregorian` / `numeric`, `day` / `month` /
+  `year`, `month_name`, `gregorian_iso`, `hijri_iso`, `note`, `start`,
+  `end`), `date_count`, `hijri_count`, `gregorian_count`,
+  `numeric_count`, `calendars`, `years`, `iso_dates` and `word_count`.
+  Hijri↔Gregorian conversion uses the deterministic tabular
+  (Kuwaiti-algorithm) civil calendar with the ±1-day caveat carried in
+  the span note; conversion ranges 1300–1500 AH / 1900–2100 CE.
+- `numbers(text)` — top-level one-call numeric-expression extraction
+  returning the frozen `NumericResult`: offset-addressable `spans`
+  (`NumericSpan` with `category` `western_digits` /
+  `arabic_indic_digits` / `written_numbers` / `percentage` / `currency`
+  / `time_expression` / `ordinal`), per-category counts,
+  `digit_system_mix` (western + Arabic-Indic digits side by side — a
+  style hint) and `numeric_density`.
+- `pronouns(text)` — **new text-level engine capability (1.41.0)**:
+  tokenizes the input, decomposes every Arabic word with the clitic
+  engine and returns the frozen `PronounTextResult`: offset-addressable
+  `attached_pronouns` (`PronounMention`: `text` (the word), `pronoun`
+  (the attached suffix), `role` (grammatical role), `stem`, `prefixes`,
+  `suffixes`, `start`, `end`), per-word `tokens`
+  (`PronounAnalysisResult` with `CliticSegment` segments),
+  `token_count`, `pronoun_count`, `pronoun_ratio` (0.0-1.0), `by_role`
+  (role → count) and `label` (`pronoun-rich` at ratio >= 0.15,
+  `moderate` at >= 0.05, else `sparse`). The engine previously only
+  decomposed single tokens (`analyze_pronoun`); the `pronouns` CLI
+  command keeps its per-token line semantics on the same fixed engine.
+- `spelling(text)` — top-level one-call spelling report returning the
+  frozen `SpellingReport`: `original_text`, `corrected_text`,
+  `total_words`, `spelling_issues_found`, `unique_issues`,
+  `correct_ratio` (0.0-1.0), `corrections` (`SpellingCorrection`:
+  `word`, `replacement`, `count`, `category` `hamza` / `waw` / `alef` /
+  `typo`, `suggestions` with per-suggestion confidence),
+  `category_distribution` and heuristic `confidence`.
+- `DateResult` / `DateSpan` / `NumericResult` / `NumericSpan` /
+  `PronounTextResult` / `PronounMention` / `PronounAnalysisResult` /
+  `CliticSegment` / `SpellingCorrection` promoted to the top level
+  (`SpellingReport` was already exported) — 218 named public exports.
+- `signals` section in the capability manifest
+  (`aranorm.capabilities()`): the four functions, the three date kinds,
+  the seven numeric categories, the three pronoun labels, the four
+  spelling categories and the offset-addressable + deterministic flags.
+- Bilingual guide `docs/signals.md` + `docs/ar/signals.md` with executed
+  examples (all values captured from real executions on 1.41.0).
+- 35 new tests (`tests/test_signals_surface.py`): captured-output
+  basics across all four functions and labels, the vocalized-text
+  recall fix as a regression test (engine level + CLI level), the
+  text-level mining feature (offset contract, per-word decompositions,
+  role statistics, label bands), surface/engine identity, batch
+  consistency, `to_dict()`/`to_json()` contracts, CLI zero-drift
+  including file + missing-file cases, exports/manifest counts 218 and
+  typed validation; count pins updated in 11 existing test files.
+  3,297 tests total.
+
+### Fixed
+- **Clitic decomposer rejected fully-vocalized tokens (recall fix):**
+  the Arabic character-class check ran on the raw token, so any word
+  carrying harakat (`كتابُهم`، `صفحاتِه`) failed
+  `^[\u0621-\u064A...]+$` and was silently treated as non-Arabic
+  ("نص غير عربي أو فارغ") — vocalized text produced zero
+  decompositions and the `pronouns` CLI misreported every
+  diacritic-bearing word. The check now runs on the diacritic-stripped
+  form, the exact form the segmentation already works on, so
+  `analyze_pronoun("كتابُهم")` returns stem `كتاب` + suffix `هم` and a
+  vocalized sentence mines all its attached pronouns (8 mentions in the
+  guide's dense example, previously 0). Latin/digit tokens are still
+  rejected.
+
+### Changed
+- CLI `dates` / `numbers` / `spelling` handlers route through the
+  one-call surfaces (zero drift — same engine objects, same JSON
+  contract); stale captured `aranorm capabilities` outputs in
+  `docs/cli.md` + `docs/ar/cli.md` refreshed (1.35.0 → 1.41.0, 162 →
+  218 public exports, 53 → 57 curated CLI summaries); README one-call
+  heading, surfaces list and stable-name facts extended with the
+  signals surface; llms.txt header/index/counts updated; llms-full.txt
+  regenerated (53 docs, version 1.41.0, no missing files).
+
 ## [1.40.0] — 2026-12-17
 
 "من يعود إليه الضمير؟ وهل تترابط الجمل؟ وأين الاستفهام البلاغي؟ ومن يقول

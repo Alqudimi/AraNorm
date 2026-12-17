@@ -200,7 +200,7 @@ class TestDialectExportsAndEngine:
         assert len(ALL_DIALECT_LABELS) == 10
 
     def test_public_export_count(self) -> None:
-        assert len(aranorm.__all__) == 205
+        assert len(aranorm.__all__) == 218
 
     def test_new_names_reexported(self) -> None:
         for name in ("dialect", "DialectIdentification", "ALL_DIALECT_LABELS"):
