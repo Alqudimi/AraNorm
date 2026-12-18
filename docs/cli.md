@@ -1,6 +1,6 @@
 # AraNorm CLI Reference
 
-**Version 1.44.0** · Arabic text normalization & analysis toolkit
+**Version 1.45.0** · Arabic text normalization & analysis toolkit
 
 The `aranorm` command-line interface exposes the complete AraNorm pipeline —
 normalization, stop-word handling, and more than 40 Arabic text analyzers — to
@@ -39,7 +39,7 @@ intended for piping into `jq`, logs, or downstream tools.
    - [`normalize`](#normalize)
    - [`buckwalter`](#buckwalter)
 4. [Analysis commands](#analysis-commands)
-   - [Text statistics & structure](#text-statistics--structure) — `analyze`, `readability`, `detect`, `tokenize`, `sentences`
+   - [Text statistics & structure](#text-statistics--structure) — `analyze`, `readability`, `detect`, `tokenize`, `sentences`, `chunk`
    - [Language identification & similarity](#language-identification--similarity) — `dialect`, `compare`, `similar`, `diff`
    - [Sentiment & emotions](#sentiment--emotions) — `sentiment`, `emotions`
    - [Content extraction](#content-extraction) — `keywords`, `summarize`, `entities`, `topics`, `numbers`, `dates`, `extract`, `redact`
@@ -428,6 +428,47 @@ $ aranorm sentences "العلم نور. والجهل ظلام؟" --with-tokens
 
 See the [One-call tokenization guide](tokenization.md) for the API
 records, kind filtering and FAQ.
+
+#### `chunk`
+
+Split a long Arabic document into LLM/RAG-ready pieces — sentence-aware,
+token-budgeted, with an optional sliding-window overlap. Since 1.45.0
+this handler routes through the one-call `chunk()` surface (importable
+from the top level) — zero drift, and every chunk satisfies
+`text[c.char_start:c.char_end] == c.text` (see the
+[chunking guide](chunking.md)).
+
+```text
+aranorm chunk [text?] [-f FILE] [--max-tokens N] [--overlap-tokens N] [--no-sentences] [--json]
+```
+
+Human output: the chunk count, the three parameters in effect, then one
+row per chunk with its index, character span, token count and
+`is_last` flag, followed by the chunk text.
+
+```console
+$ aranorm chunk "العلم نور والجهل ظلام. الكتب جداول الغرباء فإذا قرأتها صارت صديقاً. المعجم خزانة الأمة." --max-tokens 6
+Chunks           : 4
+Max tokens       : 6
+Overlap tokens   : 0
+Respect sentences: True
+[0] chars=[0:21] tokens=4 last=False
+    العلم نور والجهل ظلام
+[1] chars=[23:59] tokens=6 last=False
+    الكتب جداول الغرباء فإذا قرأتها صارت
+[2] chars=[60:66] tokens=1 last=False
+    صديقاً
+[3] chars=[68:86] tokens=3 last=True
+    المعجم خزانة الأمة
+```
+
+With `--json` the payload is the exact list of `TextChunk.to_dict()`
+records (`text`, `index`, `char_start`, `char_end`, `token_count`,
+`is_last`). `--overlap-tokens N` repeats N tail tokens at the start of
+the next chunk (context continuity for RAG), and `--no-sentences`
+hard-splits at word boundaries instead of respecting sentences. A
+missing file exits 1 with `Error: file not found: <path>` on stderr; an
+empty document prints `Chunks           : 0`.
 
 ### Language identification & similarity
 
@@ -2192,7 +2233,7 @@ aranorm capabilities [--json]
 **Output.** Human mode prints a summary block (version, license, PyPI URL,
 counts) followed by every CLI command and every one-shot analyzer with a
 one-line description. JSON mode prints the full manifest: `library` (version,
-license, URLs), `counts`, `cli` (58 curated command summaries),
+license, URLs), `counts`, `cli` (59 curated command summaries),
 `one_shot_analysis` (33 entries), `pipeline_stages` (6), `presets` (4),
 `lemmatization` / `stemming` / `transliteration` (backend availability and
 the Buckwalter scheme size), `exceptions`, and `ai`
@@ -2200,11 +2241,11 @@ the Buckwalter scheme size), `exceptions`, and `ai`
 
 ```console
 $ aranorm capabilities
-AraNorm 1.44.0 — capability manifest (schema 1.0)
+AraNorm 1.45.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
-Counts : 236 public exports, 58 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+Counts : 240 public exports, 59 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 
-CLI commands (58):
+CLI commands (59):
   analyze        — Text statistics and readability
   anaphora       — Arabic anaphora and cross-sentence cohesion analysis
   batch          — Bulk normalize with export (CSV/JSON/JSONL)

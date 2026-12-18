@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [CLI Reference](../cli.md)
 
-**الإصدار 1.44.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
+**الإصدار 1.45.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
 
 تكشف واجهة سطر الأوامر (CLI) الخاصة بالأمر `aranorm` خط المعالجة (pipeline)
 الكامل لأرَنورم (AraNorm) — التطبيع، ومعالجة كلمات الوقف (stop words)، وأكثر
@@ -431,6 +431,47 @@ $ aranorm sentences "العلم نور. والجهل ظلام؟" --with-tokens
 
 انظر [دليل التقطيع من نداء واحد](tokenization.md) لسجلات الواجهة
 وتصفية الأنواع والأسئلة الشائعة.
+
+#### `chunk`
+
+قسم الوثيقة العربية الطويلة إلى قطع جاهزة للنماذج اللغوية وخطوط RAG —
+واعية بحدود الجمل، بميزانية رموز، مع تداخل انزلاقي اختياري. منذ 1.45.0
+يمر هذا المعالج عبر سطح `chunk()` ذي النداء الواحد (قابل للاستيراد من
+المستوى الأعلى) — صفر انحراف، وكل قطعة تحقق
+`text[c.char_start:c.char_end] == c.text` (راجع
+[دليل التقسيم](chunking.md)).
+
+```text
+aranorm chunk [text?] [-f FILE] [--max-tokens N] [--overlap-tokens N] [--no-sentences] [--json]
+```
+
+**المخرجات.** الوضع البشري يطبع عدد القطع والمعاملات الثلاثة المفعولة،
+ثم سطراً لكل قطعة يضم فهرسها ونطاق أحارفها وعدد رموزها وعلمها
+`is_last`، يليه نص القطعة.
+
+```console
+$ aranorm chunk "العلم نور والجهل ظلام. الكتب جداول الغرباء فإذا قرأتها صارت صديقاً. المعجم خزانة الأمة." --max-tokens 6
+Chunks           : 4
+Max tokens       : 6
+Overlap tokens   : 0
+Respect sentences: True
+[0] chars=[0:21] tokens=4 last=False
+    العلم نور والجهل ظلام
+[1] chars=[23:59] tokens=6 last=False
+    الكتب جداول الغرباء فإذا قرأتها صارت
+[2] chars=[60:66] tokens=1 last=False
+    صديقاً
+[3] chars=[68:86] tokens=3 last=True
+    المعجم خزانة الأمة
+```
+
+مع `--json` تكون الحشوة قائمة سجلات `TextChunk.to_dict()` بالضبط
+(`text` و`index` و`char_start` و`char_end` و`token_count` و`is_last`).
+و‏`--overlap-tokens N` تكرر N رمزاً من ذيل القطعة في مطلع التي تليها
+(استمرارية السياق لخطوط RAG)، و`--no-sentences` تقسم بحدود الكلمات بدل
+احترام الجمل. والملف المفقود يخرج برمز 1 مع
+`Error: file not found: <path>` على stderr؛ والوثيقة الفارغة تطبع
+`Chunks           : 0`.
 
 ### تحديد اللغة والتشابه
 
@@ -2178,11 +2219,11 @@ aranorm capabilities [--json]
 
 ```console
 $ aranorm capabilities
-AraNorm 1.44.0 — capability manifest (schema 1.0)
+AraNorm 1.45.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
-Counts : 236 public exports, 58 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+Counts : 240 public exports, 59 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 
-CLI commands (58):
+CLI commands (59):
   analyze        — Text statistics and readability
   anaphora       — Arabic anaphora and cross-sentence cohesion analysis
   batch          — Bulk normalize with export (CSV/JSON/JSONL)

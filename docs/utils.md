@@ -349,6 +349,14 @@ for c in chunks:
 `token_count`, `is_last`. Batch helper: `TextChunker.chunk_texts([...])`
 returns one list of chunks per input text.
 
+Since 1.45.0 every chunk is the **exact source slice** —
+`source[c.char_start:c.char_end] == c.text` holds for every chunk,
+even on blank-line-separated documents (the engine previously rebuilt
+chunk text by joining tokens with single spaces, which corrupted the
+slice whenever the span contained newlines), and each record carries
+`to_dict()`/`to_json()`. For the top-level one-call surface see the
+[chunking guide](chunking.md) — same engine, zero drift.
+
 ### 7.3 How overlap behaves
 
 - **Sentence mode** (`respect_sentences=True`, default): whole sentences

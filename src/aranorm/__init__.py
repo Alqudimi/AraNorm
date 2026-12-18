@@ -388,6 +388,12 @@ from aranorm.reporting import (
     TextReport,
     report,
 )
+from aranorm.chunking import (
+    TextChunk,
+    TextChunker,
+    chunk,
+    chunk_text,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -406,7 +412,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.44.0"
+__version__ = "1.45.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -677,6 +683,11 @@ __all__ = [
     # One-call composite reporting (since 1.44.0)
     "report",
     "TextReport",
+    # One-call chunking (since 1.45.0)
+    "chunk",
+    "chunk_text",
+    "TextChunk",
+    "TextChunker",
     # Version
     "__version__",
 ]

@@ -9,6 +9,78 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.45.0] — 2026-12-19
+
+"كيف أقسّم النص العربي الطويل إلى قطع جاهزة للنموذج؟" — in one call. **A
+new top-level module — `aranorm.chunking` with `chunk(text, *,
+max_tokens=512, overlap_tokens=0, respect_sentences=True)` — exposes the
+utils chunker as a one-call LLM/RAG surface**: sentence-aware pieces of
+at most `max_tokens` whitespace tokens each, an optional sliding-window
+overlap that repeats tail tokens at the start of the next chunk, word
+mode for hard splits, and `TextChunk` records with `to_dict()`/
+`to_json()`. The release also ships one real engine fix and one
+inventory repair, both regression-tested.
+
+### Added
+- `chunk(text, *, max_tokens=512, overlap_tokens=0, respect_sentences=True)`
+  — one-call chunking returning `List[TextChunk]` with `text`, `index`,
+  `char_start`, `char_end`, `token_count`, `is_last`; every record
+  carries `to_dict()`/`to_json()` matching the CLI JSON keys.
+- 4 new top-level exports: `chunk`, `chunk_text`, `TextChunk`,
+  `TextChunker` — 236 → 240 top-level public exports.
+- `TextChunk.to_dict()` / `TextChunk.to_json()` — the chunker's records
+  previously had no serialization contract.
+- New CLI sub-command `chunk` (positional text or `--file/-f`,
+  `--max-tokens`, `--overlap-tokens`, `--no-sentences`, `--json`) —
+  58 → 59 CLI commands; human output prints the per-chunk rows,
+  `--json` emits the exact `to_dict()` list. Zero drift: the handler
+  calls the same surface.
+- New capability-manifest section `chunking` (functions, defaults,
+  method, offset-addressability, determinism flags); the curated CLI
+  summary for `chunk` keeps the drift-prevention test green.
+- Bilingual guide `docs/chunking.md` + `docs/ar/chunking.md` with
+  executed examples (all values captured from real executions on
+  1.45.0), including a chunk → normalize → embed RAG recipe.
+
+### Fixed
+- **TextChunker exact-span invariant (real correctness fix)**: the
+  engine rebuilt each chunk's text by joining tokens with single
+  spaces and fabricated the end offset as `start + len(joined)`, so any
+  document whose chunk span contained newlines or repeated whitespace
+  misaddressed the source — `text[c.char_start:c.char_end] == c.text`
+  failed for every blank-line-separated text (each paragraph boundary
+  `\n\n` sat inside the true span while `.text` held a space-joined
+  reconstruction). Worse, a pre-existing double-offset bug introduced
+  during this rewrite's probe phase is itself what the new span-based
+  engine eliminates entirely: tokens now carry exact
+  `(token, char_start, char_end)` spans and every chunk is the verbatim
+  source slice `text[first_start:last_end]` — the invariant holds by
+  construction and is regression-tested on blank-line, vocalized,
+  overlap and word-mode inputs. Single-spaced plain text produces
+  byte-identical chunks to the old engine (the captured examples in
+  `docs/utils.md` §7 remain exact).
+- **llms-full.txt inventory repair**: `docs/reporting.md` had been
+  absent from the flattened single-file documentation since its 1.44.0
+  release (the same omission family as lexis/discourse in
+  1.39.0/1.40.0) — AI assistants ingesting `llms-full.txt` never saw
+  the composite-reporting guide. `scripts/build_llms_full.py` now
+  flattens `reporting` (and the new `chunking`) in the one-call reading
+  order; `llms.txt` also gains the chunking guide entry and refreshed
+  counts (240 exports / 59 commands / 3,427 tests).
+- Stale `_LIBRARY_SUMMARY` count in `aranorm.capabilities()` — said
+  "57 CLI commands" since 1.43.0 while the parser already exposed 58;
+  now 59. Stale "44-command CLI" in the CITATION.cff abstract →
+  59-command CLI.
+
+### Tests
+- 38 new tests (surface/engine identity, the exact-span invariant as
+  blank-line/vocalized/overlap/word-mode regression tests, the
+  overlap-tail drop contract, serialization contracts, validation
+  errors, empty input, batch consistency, deterministic repeat, CLI
+  zero-drift incl. file + missing-file + stdin + `--no-sentences` +
+  overlap cases, exports/manifest counts 240/59) + count pins updated
+  in 22 existing test files; 3,424 tests total.
+
 ## [1.44.0] — 2026-12-18
 
 "ما الصورة الكاملة لهذا النص؟" — in one call. **A new top-level module —

@@ -1722,6 +1722,28 @@ def _build_parser() -> argparse.ArgumentParser:
     p_wpl.add_argument("--file", "-f", help="Input file (reads full content)")
     p_wpl.add_argument("--json", action="store_true", default=False)
 
+    # ── chunk / LLM-ready pieces ───────────────────────────────────────
+    p_chunk = sub.add_parser(
+        "chunk",
+        help="Split long Arabic text into LLM-ready chunks (sentence-aware, optional overlap)",
+    )
+    p_chunk.add_argument("text", nargs="?", help="Arabic text to chunk (or use --file / stdin)")
+    p_chunk.add_argument("--file", "-f", help="Input file (reads full content)")
+    p_chunk.add_argument("--max-tokens", type=int, default=512, help="Max whitespace tokens per chunk (default: 512)")
+    p_chunk.add_argument(
+        "--overlap-tokens",
+        type=int,
+        default=0,
+        help="Tokens repeated at the start of the next chunk (default: 0)",
+    )
+    p_chunk.add_argument(
+        "--no-sentences",
+        action="store_true",
+        default=False,
+        help="Hard-split at word boundaries instead of respecting sentences",
+    )
+    p_chunk.add_argument("--json", action="store_true", default=False)
+
     # ── diagnose / pre-flight text check ─────────────────────────────
     p_diag = sub.add_parser(
         "diagnose",
@@ -2727,6 +2749,39 @@ def _cmd_wordplay(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_chunk(args: argparse.Namespace) -> int:
+    """Handle the ``chunk`` sub-command — LLM-ready chunking with exact source spans."""
+    from aranorm.chunking import chunk
+
+    text = args.text
+    if args.file:
+        try:
+            with open(args.file, encoding="utf-8") as fh:
+                text = fh.read().rstrip("\n")
+        except FileNotFoundError:
+            print(f"Error: file not found: {args.file}", file=sys.stderr)
+            return 1
+    if not text:
+        text = sys.stdin.read()
+    chunks = chunk(
+        text,
+        max_tokens=args.max_tokens,
+        overlap_tokens=args.overlap_tokens,
+        respect_sentences=not args.no_sentences,
+    )
+    if args.json:
+        print(json.dumps([c.to_dict() for c in chunks], ensure_ascii=False, indent=2))
+    else:
+        print(f"Chunks           : {len(chunks)}")
+        print(f"Max tokens       : {args.max_tokens}")
+        print(f"Overlap tokens   : {args.overlap_tokens}")
+        print(f"Respect sentences: {not args.no_sentences}")
+        for c in chunks:
+            print(f"[{c.index}] chars=[{c.char_start}:{c.char_end}] tokens={c.token_count} last={c.is_last}")
+            print(f"    {c.text}")
+    return 0
+
+
 def _cmd_diagnose(args: argparse.Namespace) -> int:
     """Handle the ``diagnose`` sub-command — pre-flight text check + recommendation."""
     from aranorm.diagnose import diagnose
@@ -3065,6 +3120,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "version": _cmd_version,
         "describe": _cmd_describe,
         "capabilities": _cmd_capabilities,
+        "chunk": _cmd_chunk,
         "plugins": _cmd_plugins,
         "readability": _cmd_readability,
         "summarize": _cmd_summarize,

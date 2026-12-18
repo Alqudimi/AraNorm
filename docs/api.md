@@ -1,6 +1,6 @@
 # API Reference — المرجع البرمجي
 
-The complete public API surface of AraNorm 1.44.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
+The complete public API surface of AraNorm 1.45.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
 
 Import roots:
 
@@ -184,6 +184,9 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `ContrastResult` / `ContrastPair` | dataclass | [One-call text analysis](#one-call-text-analysis) |
 | `report` | function | [One-call composite reporting](#one-call-composite-reporting) |
 | `TextReport` | dataclass | [One-call composite reporting](#one-call-composite-reporting) |
+| `chunk` | function | [One-call chunking](#one-call-chunking) |
+| `chunk_text` | function | [One-call chunking](#one-call-chunking) |
+| `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -266,22 +269,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 19. [One-call text metrics](#one-call-text-metrics)
 20. [One-call text analysis](#one-call-text-analysis)
 21. [One-call composite reporting](#one-call-composite-reporting)
-22. [PipelineConfig](#pipelineconfig)
-23. [StopWordsConfig](#stopwordsconfig)
-24. [Batch contracts](#batch-contracts)
-25. [Analysis entry points](#analysis-entry-points)
-26. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-27. [Runtime & specs](#runtime--specs)
-28. [Capability manifest](#capability-manifest)
-29. [Explain surface](#explain-surface)
-30. [Buckwalter transliteration](#buckwalter-transliteration)
-31. [Metrics & registry](#metrics--registry)
-32. [Public constants](#public-constants)
-33. [Streaming](#streaming)
-34. [Utils](#utils)
-35. [Lemmatization & stemming](#lemmatization--stemming)
-36. [Exceptions](#exceptions-1)
-37. [Models](#models-1)
+22. [One-call chunking](#one-call-chunking)
+23. [PipelineConfig](#pipelineconfig)
+24. [StopWordsConfig](#stopwordsconfig)
+25. [Batch contracts](#batch-contracts)
+26. [Analysis entry points](#analysis-entry-points)
+27. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+28. [Runtime & specs](#runtime--specs)
+29. [Capability manifest](#capability-manifest)
+30. [Explain surface](#explain-surface)
+31. [Buckwalter transliteration](#buckwalter-transliteration)
+32. [Metrics & registry](#metrics--registry)
+33. [Public constants](#public-constants)
+34. [Streaming](#streaming)
+35. [Utils](#utils)
+36. [Lemmatization & stemming](#lemmatization--stemming)
+37. [Exceptions](#exceptions-1)
+38. [Models](#models-1)
 
 ---
 
@@ -1114,6 +1118,25 @@ report you already showed.
 | CLI `aranorm report` | command | `[text?] [-f FILE] [--top-n N] [--max-sentences N] [--json]` (text → file → stdin; since 1.44.0 routes through the `report()` surface — zero drift); `--json` keys match the Python payload exactly |
 
 Full guide: [reporting.md](reporting.md).
+
+---
+
+## One-call chunking
+
+Since 1.45.0. The LLM/RAG chunking surface: one call that splits a long
+Arabic document into sentence-aware, token-budgeted pieces with an
+optional sliding-window overlap — the engine the utils toolbox has
+always exposed, now with the exact-span invariant.
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `chunk(text, *, max_tokens=512, overlap_tokens=0, respect_sentences=True)` | function | One-call chunking. Returns `List[TextChunk]`; every chunk satisfies `text[c.char_start:c.char_end] == c.text` (exact source spans, the 1.45.0 engine fix). Non-`str` raises `InvalidTextError`; `max_tokens < 1` or `overlap_tokens` outside `[0, max_tokens)` raise `ValueError`; empty/whitespace-only text is valid and returns `[]` |
+| `TextChunk` | dataclass | One chunk: `text`, `index`, `char_start`, `char_end`, `token_count`, `is_last`; carries `to_dict()`/`to_json()` matching the CLI JSON keys |
+| `chunk_text(text, max_tokens=512, overlap_tokens=0)` | function | Strings-only convenience wrapper around `TextChunker` |
+| `TextChunker` | class | The underlying engine: `chunk(text)`, `chunk_iter(text)`, `chunk_texts([...])` |
+| CLI `aranorm chunk` | command | `[text?] [-f FILE] [--max-tokens N] [--overlap-tokens N] [--no-sentences] [--json]` (text → file → stdin; since 1.45.0 routes through the `chunk()` surface — zero drift); `--json` emits the exact list of `to_dict()` payloads |
+
+Full guide: [chunking.md](chunking.md).
 
 ---
 

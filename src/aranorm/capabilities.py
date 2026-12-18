@@ -52,7 +52,7 @@ _FAQ_URL = _GITHUB_URL + "/blob/main/docs/FAQ.md"
 _LIBRARY_SUMMARY = (
     "AraNorm: a composable Arabic text normalization, analysis and morphology stack "
     "(normalize, analyze, explain, extract, tokenize, lemmatize, stem, "
-    "transliterate; 57 CLI commands; Python >= 3.9, MIT)."
+    "transliterate; 59 CLI commands; Python >= 3.9, MIT)."
 )
 
 _QUICK_START_CODE = (
@@ -72,6 +72,7 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "batch": "Bulk normalize with export (CSV/JSON/JSONL)",
     "buckwalter": "Arabic to Buckwalter transliteration and back (standard ASCII scheme)",
     "capabilities": "Machine-readable capability manifest for AI agents and integrations",
+    "chunk": "Split long Arabic text into LLM-ready chunks (sentence-aware, optional overlap)",
     "coherence": "Deterministic Arabic text coherence score",
     "compare": "Compare two Arabic texts for similarity",
     "complexity": "Morphological complexity and word-length profile",
@@ -205,6 +206,7 @@ class CapabilitiesManifest:
     textmetrics: Dict[str, Any]
     textanalysis: Dict[str, Any]
     reporting: Dict[str, Any]
+    chunking: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -239,6 +241,7 @@ class CapabilitiesManifest:
             "textmetrics": dict(self.textmetrics),
             "textanalysis": dict(self.textanalysis),
             "reporting": dict(self.reporting),
+            "chunking": dict(self.chunking),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -483,6 +486,14 @@ def capabilities() -> CapabilitiesManifest:
                 "summarize",
             ],
             "method": "rule_and_dictionary_composite_digest_over_established_one_call_surfaces",
+            "deterministic": True,
+        },
+        chunking={
+            "functions": ["chunk"],
+            "defaults": {"max_tokens": 512, "overlap_tokens": 0, "respect_sentences": True},
+            "method": "sentence_boundary_chunking_with_sliding_window_overlap_and_exact_source_spans",
+            "offset_addressable": True,
+            "empty_input": "empty list",
             "deterministic": True,
         },
         exceptions=exception_names,

@@ -48,6 +48,8 @@ SECTIONS: list[tuple[str, str]] = [
     ("signals", "One-call signals (dates() / numbers() / pronouns() / spelling() — calendar dates with deterministic Hijri↔Gregorian ISO conversion, seven numeric-expression classes, whole-text attached-pronoun mining with offset-addressable mentions and the rule-corrected spelling report, since 1.41.0)"),
     ("textmetrics", "One-call text metrics (profile() 22-axis composite profiling / quality() weighted 0-100 score with component breakdown / wordfreq() rank-ordered frequency table with TTR-CTTR-rootTTR-density-Zipf / idioms() offset-addressable fixed-expression spans, since 1.42.0)"),
     ("textanalysis", "One-call text analysis (textanalysis() full statistical anatomy via the composite TextAnalyzer engine — counts, stop/content split, frequency tables, sentence stats, complexity, dialect hint; contrast() offset-addressable تضاد antonym pairs over a 100+-pair lexicon; since 1.43.0)"),
+    ("reporting", "One-call composite reporting (report(text, *, top_n=5, max_sentences=2) composes the nine established one-call surfaces into one frozen TextReport digest with the deterministic one-line overview, every field copied verbatim from the corresponding surface; since 1.44.0)"),
+    ("chunking", "One-call chunking (chunk(text, max_tokens=512, overlap_tokens=0, respect_sentences=True) — sentence-aware LLM/RAG-ready pieces of long Arabic documents with exact source spans text[c.char_start:c.char_end] == c.text and optional sliding-window overlap; since 1.45.0)"),
     ("processors", "Processors & presets"),
     ("processors-reference", "Processors reference (every class)"),
     ("analysis", "Analysis toolkit (27 analyzer engines + 33 one-shot analyze_* helpers)"),

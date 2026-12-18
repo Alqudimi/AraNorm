@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [API Reference](../api.md)
 
-الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.44.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
+الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.45.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
 
 جذور الاستيراد:
 
@@ -186,6 +186,9 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `ContrastResult` / `ContrastPair` | فئة بيانات | [تحليل النص من نداء واحد](#تحليل-النص-من-نداء-واحد) |
 | `report` | دالة | [التقرير التركيبي من نداء واحد](#التقرير-التركيبي-من-نداء-واحد) |
 | `TextReport` | فئة بيانات | [التقرير التركيبي من نداء واحد](#التقرير-التركيبي-من-نداء-واحد) |
+| `chunk` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
+| `chunk_text` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
+| `TextChunk` / `TextChunker` | فئة بيانات/صنف | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -268,22 +271,23 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 19. [مقاييس النص من نداء واحد](#مقاييس-النص-من-نداء-واحد)
 20. [تحليل النص من نداء واحد](#تحليل-النص-من-نداء-واحد)
 21. [التقرير التركيبي من نداء واحد](#التقرير-التركيبي-من-نداء-واحد)
-22. [PipelineConfig](#pipelineconfig)
-23. [StopWordsConfig](#stopwordsconfig)
-24. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-25. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-26. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-27. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-28. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-29. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-30. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-31. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-32. [الثوابت العامة](#الثوابت-العامة)
-33. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-34. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-35. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-36. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-37. [النماذج (Models)](#النماذج-models)
+22. [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد)
+23. [PipelineConfig](#pipelineconfig)
+24. [StopWordsConfig](#stopwordsconfig)
+25. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+26. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+27. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+28. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+29. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+30. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+31. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+32. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+33. [الثوابت العامة](#الثوابت-العامة)
+34. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+35. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+36. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+37. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+38. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -1054,6 +1058,25 @@ sport 1.0 ['المنتخب']
 | أمر `aranorm report` | أمر | `[text?] [-f FILE] [--top-n N] [--max-sentences N] [--json]` (النص → الملف → stdin؛ منذ 1.44.0 يمر عبر سطح `report()` — لا انحراف)؛ ومفاتيح `--json` تطابق الحشوة البرمجية بالضبط |
 
 الدليل الكامل: [reporting.md](reporting.md).
+
+---
+
+## التقسيم من نداء واحد
+
+منذ 1.45.0. سطح التقسيم للنماذج وخطوط RAG: نداء واحد يقسم الوثيقة
+العربية الطويلة إلى قطع واعية بحدود الجمل بميزانية رموز لكل قطعة مع
+تداخل انزلاقي اختياري — المحرك نفسه الذي يوفره صندوق أدوات utils منذ
+زمن، الآن بعقد الإزاحات المصدرية الدقيقة.
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `chunk(text, *, max_tokens=512, overlap_tokens=0, respect_sentences=True)` | دالة | التقسيم بنداء واحد. يعيد `List[TextChunk]`؛ وكل قطعة تحقق `text[c.char_start:c.char_end] == c.text` (إزاحات مصدرية دقيقة — إصلاح المحرك في 1.45.0). غير-`str` يرفع `InvalidTextError`؛ و`max_tokens < 1` أو `overlap_tokens` خارج `[0, max_tokens)` ترفع `ValueError`؛ والنص الفارغ أو المسافات فقط صالح ويعيد `[]` |
+| `TextChunk` | فئة بيانات | قطعة واحدة: `text`، `index`، `char_start`، `char_end`، `token_count`، `is_last`؛ وتحمل `to_dict()`/`to_json()` مطابقة لمفاتيح JSON في سطر الأوامر |
+| `chunk_text(text, max_tokens=512, overlap_tokens=0)` | دالة | غلاف الراحة للسلاسل فقط حول `TextChunker` |
+| `TextChunker` | صنف | المحرك الأساسي: `chunk(text)` و`chunk_iter(text)` و`chunk_texts([...])` |
+| أمر `aranorm chunk` | أمر | `[text?] [-f FILE] [--max-tokens N] [--overlap-tokens N] [--no-sentences] [--json]` (النص → الملف → stdin؛ منذ 1.45.0 يمر عبر سطح `chunk()` — لا انحراف)؛ و`--json` تُصدر قائمة حشوات `to_dict()` بالضبط |
+
+الدليل الكامل: [chunking.md](chunking.md).
 
 ---
 

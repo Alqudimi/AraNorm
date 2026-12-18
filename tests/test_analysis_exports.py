@@ -246,8 +246,10 @@ def test_top_level_surface_unchanged() -> None:
     # textanalysis, TextAnalysisResult, contrast, ContrastResult
     # and ContrastPair (228 -> 233, excluding __version__). 1.44.0
     # adds the composite reporting pair: report and TextReport
-    # (233 -> 235, excluding __version__).
-    assert len(named) == 235
+    # (233 -> 235, excluding __version__). 1.45.0 adds the one-call
+    # chunking quartet: chunk, chunk_text, TextChunk and TextChunker
+    # (235 -> 239, excluding __version__).
+    assert len(named) == 239
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
@@ -272,8 +274,9 @@ def test_top_level_surface_unchanged() -> None:
     # 1.41.0 one-call signals tredecet pushes it from 212 to 225; the
     # 1.42.0 text-metrics undecet pushes it from 225 to 236; the
     # 1.43.0 text-analysis quintet pushes it from 236 to 241; the
-    # 1.44.0 reporting pair pushes it from 241 to 243.
-    assert len(named | submodules) == 243
+    # 1.44.0 reporting pair pushes it from 241 to 243; the 1.45.0
+    # chunking quartet pushes it from 243 to 247.
+    assert len(named | submodules) == 247
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 
