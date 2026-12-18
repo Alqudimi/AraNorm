@@ -388,7 +388,7 @@ sents  = sentences(arabic_text, with_tokens=True)  # SentenceResult, absolute of
   includes a `tokenization` section (`kinds`, `functions`,
   `offset_addressable: true`).
 - `llms.txt` / `llms-full.txt` carry this guide; the capability
-  manifest reports **148 named public exports** and **57 CLI
+  manifest reports **236 named public exports** and **58 CLI
   commands**.
 - Kinds are shared with `extract()`/`redact()` — teach an agent one
   vocabulary and all three surfaces work.

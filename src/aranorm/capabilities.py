@@ -104,6 +104,10 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "quotation": "Analyze Arabic quotation environments (direct speech, reports)",
     "readability": "Compute readability score for text",
     "redact": "Mask urls, emails, html, mentions, hashtags, emojis, arabizi and numbers with AI-friendly tokens",
+    "report": (
+        "One-call composite full-picture digest "
+        "(topic, sentiment, emotion, entities, keywords, readability, style, summary)"
+    ),
     "rhythm": "Arabic rhythmic patterns (saj', balance, repetition)",
     "roots": "Arabic trilateral-root derivation density profile",
     "rquestions": "Detect rhetorical and interrogative questions in Arabic text",
@@ -200,6 +204,7 @@ class CapabilitiesManifest:
     signals: Dict[str, Any]
     textmetrics: Dict[str, Any]
     textanalysis: Dict[str, Any]
+    reporting: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -233,6 +238,7 @@ class CapabilitiesManifest:
             "signals": dict(self.signals),
             "textmetrics": dict(self.textmetrics),
             "textanalysis": dict(self.textanalysis),
+            "reporting": dict(self.reporting),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -461,6 +467,22 @@ def capabilities() -> CapabilitiesManifest:
             "dialect_hints": ["EGY", "GLF", "LEV", "IRQ", "NOR"],
             "method": "rule_and_dictionary_composite_text_statistics_and_antonym_detection",
             "offset_addressable": True,
+            "deterministic": True,
+        },
+        reporting={
+            "functions": ["report"],
+            "composed_surfaces": [
+                "textanalysis",
+                "sentiment",
+                "emotions",
+                "entities",
+                "topics",
+                "keywords",
+                "readability",
+                "style",
+                "summarize",
+            ],
+            "method": "rule_and_dictionary_composite_digest_over_established_one_call_surfaces",
             "deterministic": True,
         },
         exceptions=exception_names,

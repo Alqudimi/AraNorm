@@ -77,7 +77,9 @@ class TestKeywordsBasics:
         result = keywords(NEWS)
         assert result.top_keywords[0] == "الطاقة"
         assert result.keyword_count == 10
-        assert result.content_word_count == 28
+        # 1.44.0: clitic-merged groups (المحطات/محطات are one word) lowered
+        # the distinct-group count from 28 to 26.
+        assert result.content_word_count == 26
         assert result.stop_word_count == 8
         assert result.coverage_ratio == 0.2632
 
@@ -89,17 +91,18 @@ class TestKeywordsBasics:
 
     def test_top_n_parameter(self) -> None:
         result = keywords(NEWS, top_n=3)
-        assert result.top_keywords == ["الطاقة", "أعلنت", "وزارة"]
+        # 1.44.0: محطات (محطات + المحطات merged, freq 2) outranks وزارة.
+        assert result.top_keywords == ["الطاقة", "محطات", "أعلنت"]
         assert result.keyword_count == 3
 
     def test_min_word_length_parameter(self) -> None:
         result = keywords(NEWS, min_word_length=4)
-        assert result.top_keywords[:6] == ["الطاقة", "أعلنت", "وزارة", "وطنية", "لتوسيع", "إنتاج"]
+        assert result.top_keywords[:6] == ["الطاقة", "محطات", "أعلنت", "وزارة", "وطنية", "لتوسيع"]
         assert all(len(w) >= 4 for w in result.top_keywords)
 
     def test_reference_corpus_switches_to_tfidf(self) -> None:
         result = keywords(NEWS, top_n=4, reference_corpus=OTHER_DOCS)
-        assert result.top_keywords == ["الطاقة", "أعلنت", "وزارة", "خطة"]
+        assert result.top_keywords == ["الطاقة", "خطة", "محطات", "أعلنت"]
         assert result.keywords[0] == ("الطاقة", 0.054722)
 
     def test_empty_text_is_valid_and_empty(self) -> None:
@@ -158,7 +161,7 @@ class TestInsightsContracts:
         assert aranorm.keywords is keywords
         assert aranorm.SentimentResult is SentimentResult
         assert aranorm.KeywordResult is KeywordResult
-        assert len(aranorm.__all__) == 234
+        assert len(aranorm.__all__) == 236
 
 
 class TestInsightsValidation:

@@ -149,8 +149,9 @@ class TestAnalyzePronoun:
 class TestAnalyzeKeywords:
     def test_top_keyword(self):
         r = A.analyze_keywords("الطاقة الشمسية مصدر مهم للطاقة النظيفة والطاقة المتجددة")
-        assert r.keywords[0] == ("الطاقة", 0.625)
-        assert r.keyword_count == 8
+        # 1.44.0: والطاقة/للطاقة/الطاقة merge into one keyword, freq 3.
+        assert r.keywords[0] == ("الطاقة", 0.875)
+        assert r.keyword_count == 6
 
     def test_batch_mode_class(self):
         from aranorm.analysis import KeywordExtractor

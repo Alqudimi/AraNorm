@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [API Reference](../api.md)
 
-الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.43.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
+الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.44.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
 
 جذور الاستيراد:
 
@@ -184,6 +184,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `TextAnalysisResult` | فئة بيانات | [تحليل النص من نداء واحد](#تحليل-النص-من-نداء-واحد) |
 | `contrast` | دالة | [تحليل النص من نداء واحد](#تحليل-النص-من-نداء-واحد) |
 | `ContrastResult` / `ContrastPair` | فئة بيانات | [تحليل النص من نداء واحد](#تحليل-النص-من-نداء-واحد) |
+| `report` | دالة | [التقرير التركيبي من نداء واحد](#التقرير-التركيبي-من-نداء-واحد) |
+| `TextReport` | فئة بيانات | [التقرير التركيبي من نداء واحد](#التقرير-التركيبي-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -265,22 +267,23 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 18. [الإشارات الملموسة من نداء واحد](#الإشارات-الملموسة-من-نداء-واحد)
 19. [مقاييس النص من نداء واحد](#مقاييس-النص-من-نداء-واحد)
 20. [تحليل النص من نداء واحد](#تحليل-النص-من-نداء-واحد)
-21. [PipelineConfig](#pipelineconfig)
-22. [StopWordsConfig](#stopwordsconfig)
-23. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-24. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-25. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-26. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-27. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-28. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-29. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-30. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-31. [الثوابت العامة](#الثوابت-العامة)
-32. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-33. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-34. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-35. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-36. [النماذج (Models)](#النماذج-models)
+21. [التقرير التركيبي من نداء واحد](#التقرير-التركيبي-من-نداء-واحد)
+22. [PipelineConfig](#pipelineconfig)
+23. [StopWordsConfig](#stopwordsconfig)
+24. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+25. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+26. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+27. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+28. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+29. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+30. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+31. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+32. [الثوابت العامة](#الثوابت-العامة)
+33. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+34. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+35. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+36. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+37. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -1033,6 +1036,24 @@ sport 1.0 ['المنتخب']
 | أمر السطر `aranorm contrast` | أمر | `[text?] [-f FILE] [--json]` (نص → ملف → stdin؛ منذ 1.43.0 يمر عبر سطح `contrast()` — بلا انحراف)؛ مفاتيح `--json` مطابقة تماماً لحمولات بايثون |
 
 الدليل الكامل: [textanalysis.md](textanalysis.md).
+
+---
+
+## التقرير التركيبي من نداء واحد
+
+منذ 1.44.0. الملخص التركيبي للصورة الكاملة: نداء واحد يُركّب الأسطح
+التسعة القائمة (الإحصاء، المشاعر، العواطف، الكيانات، الموضوع، الكلمات
+المفتاحية، القراءة، الأسلوب، الملخص) في سجل مجمّد واحد — كل حقل منسوخ
+حكماً بحكماً من السطح المقابل، فالتنقيب اللاحق في أي سطح لا يمكن أن
+يخالف التقرير الذي أريته بالفعل.
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `report(text, *, top_n=5, max_sentences=2)` | دالة | الملخص التركيبي للصورة الكاملة بنداء واحد. يعيد `TextReport` بـ`original_text`، `word_count`، `sentence_count`، `avg_sentence_length`، `lexical_diversity`، `estimated_complexity`، `dialect_hint`، `sentiment_label`/`sentiment_score`، `dominant_emotion`/`emotion_confidence`، `primary_topic`/`topic_confidence`/`top_topics`، `entity_count`/`entities_by_type`، `keywords`/`keyword_count`، `readability_score`/`readability_label`، `style_label`، `summary_text`/`summary_sentence_count` وحقل `overview` المُحسوب (ملخص من سطر واحد). كل حقل يساوي نداء السطح المقابل (لا انحراف بالبناء). غير-`str` يرفع `InvalidTextError`؛ و`top_n`/`max_sentences` الأصغر من 1 ترفع `ConfigurationError`؛ والنص الفارغ صالح، فيعود كل حكم جزئي إلى عقده الفارغ الموثَّق |
+| `TextReport` | فئة بيانات | سجل تركيبي مجمّد مع `to_dict()`/`to_json()` (كلاهما يتضمن `overview`) |
+| أمر `aranorm report` | أمر | `[text?] [-f FILE] [--top-n N] [--max-sentences N] [--json]` (النص → الملف → stdin؛ منذ 1.44.0 يمر عبر سطح `report()` — لا انحراف)؛ ومفاتيح `--json` تطابق الحشوة البرمجية بالضبط |
+
+الدليل الكامل: [reporting.md](reporting.md).
 
 ---
 

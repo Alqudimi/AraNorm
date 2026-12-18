@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [CLI Reference](../cli.md)
 
-**الإصدار 1.43.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
+**الإصدار 1.44.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
 
 تكشف واجهة سطر الأوامر (CLI) الخاصة بالأمر `aranorm` خط المعالجة (pipeline)
 الكامل لأرَنورم (AraNorm) — التطبيع، ومعالجة كلمات الوقف (stop words)، وأكثر
@@ -1116,6 +1116,38 @@ Contrast pairs : 2
   - والخير ⬌ والشر @ 41
 ```
 
+#### `report`
+
+الملخص التركيبي للصورة الكاملة في أمر واحد — الإحصاء، والمشاعر، والعاطفة،
+والموضوع، والكيانات، والكلمات المفتاحية، والقراءة، والأسلوب، والملخص
+الاستخلاصي. منذ 1.44.0 يمر هذا المعالج عبر سطح `report()` ذي النداء
+الواحد — مخرجات CLI و`report(text).to_dict()` لا يمكن أن تختلفا أبداً
+(الدليل الكامل: [reporting.md](reporting.md)).
+
+```text
+aranorm report [text?] [-f FILE] [--top-n N] [--max-sentences N] [--json]
+```
+
+المخرجات البشرية: أحد عشر سطراً (الكلمات، الجمل، التعقيد، المشاعر،
+العاطفة السائدة، الموضوع، الكيانات بحسب الفئة، الكلمات المفتاحية،
+القراءة، الأسلوب، الملخص). و`--json` تصدر حشوة `to_dict()` بالضبط بما
+فيها ملخص `overview`.
+
+```console
+$ aranorm report "فاز المنتخب"
+Words            : 2
+Sentences        : 1
+Complexity       : moderate
+Sentiment        : positive (0.9000)
+Dominant emotion : neutral (0.0000)
+Topic            : sport (1.0000)
+Entities         : 0
+Keywords         : ['المنتخب', 'فاز']
+Readability      : easy (70.00)
+Style            : digital
+Summary          : فاز المنتخب
+```
+
 #### `rquestions`
 
 اكتشاف الأسئلة البلاغية والاستفهامية. ومنذ 1.40.0 يمرّ هذا المعالج عبر سطح
@@ -2139,18 +2171,18 @@ aranorm capabilities [--json]
 **المخرجات.** يطبع الوضع البشري كتلة ملخصة (الإصدار، الرخصة، رابط PyPI،
 الأعداد) تليها كل أوامر CLI وكل دالة تحليل فورية مع وصف من سطر واحد. ويطبع
 وضع JSON البيان الكامل: `library` (الإصدار، الرخصة، الروابط)، `counts`،
-`cli` (57 ملخصاً منقّياً للأوامر)، `one_shot_analysis` (33 مدخلاً)،
+`cli` (58 ملخصاً منقّياً للأوامر)، `one_shot_analysis` (33 مدخلاً)،
 `pipeline_stages` (6)، `presets` (4)، `lemmatization` / `stemming` /
 `transliteration` (توافر الـ backends وحجم مخطط Buckwalter)، `exceptions`،
 و`ai` (مؤشرات إلى `llms.txt` و`llms-full.txt` ودليل الذكاء الاصطناعي).
 
 ```console
 $ aranorm capabilities
-AraNorm 1.43.0 — capability manifest (schema 1.0)
+AraNorm 1.44.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
-Counts : 234 public exports, 57 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+Counts : 236 public exports, 58 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 
-CLI commands (57):
+CLI commands (58):
   analyze        — Text statistics and readability
   anaphora       — Arabic anaphora and cross-sentence cohesion analysis
   batch          — Bulk normalize with export (CSV/JSON/JSONL)

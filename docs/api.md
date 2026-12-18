@@ -1,6 +1,6 @@
 # API Reference — المرجع البرمجي
 
-The complete public API surface of AraNorm 1.43.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
+The complete public API surface of AraNorm 1.44.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
 
 Import roots:
 
@@ -182,6 +182,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `TextAnalysisResult` | dataclass | [One-call text analysis](#one-call-text-analysis) |
 | `contrast` | function | [One-call text analysis](#one-call-text-analysis) |
 | `ContrastResult` / `ContrastPair` | dataclass | [One-call text analysis](#one-call-text-analysis) |
+| `report` | function | [One-call composite reporting](#one-call-composite-reporting) |
+| `TextReport` | dataclass | [One-call composite reporting](#one-call-composite-reporting) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -263,22 +265,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 18. [One-call signals](#one-call-signals)
 19. [One-call text metrics](#one-call-text-metrics)
 20. [One-call text analysis](#one-call-text-analysis)
-21. [PipelineConfig](#pipelineconfig)
-22. [StopWordsConfig](#stopwordsconfig)
-23. [Batch contracts](#batch-contracts)
-24. [Analysis entry points](#analysis-entry-points)
-25. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-26. [Runtime & specs](#runtime--specs)
-27. [Capability manifest](#capability-manifest)
-28. [Explain surface](#explain-surface)
-29. [Buckwalter transliteration](#buckwalter-transliteration)
-30. [Metrics & registry](#metrics--registry)
-31. [Public constants](#public-constants)
-32. [Streaming](#streaming)
-33. [Utils](#utils)
-34. [Lemmatization & stemming](#lemmatization--stemming)
-35. [Exceptions](#exceptions-1)
-36. [Models](#models-1)
+21. [One-call composite reporting](#one-call-composite-reporting)
+22. [PipelineConfig](#pipelineconfig)
+23. [StopWordsConfig](#stopwordsconfig)
+24. [Batch contracts](#batch-contracts)
+25. [Analysis entry points](#analysis-entry-points)
+26. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+27. [Runtime & specs](#runtime--specs)
+28. [Capability manifest](#capability-manifest)
+29. [Explain surface](#explain-surface)
+30. [Buckwalter transliteration](#buckwalter-transliteration)
+31. [Metrics & registry](#metrics--registry)
+32. [Public constants](#public-constants)
+33. [Streaming](#streaming)
+34. [Utils](#utils)
+35. [Lemmatization & stemming](#lemmatization--stemming)
+36. [Exceptions](#exceptions-1)
+37. [Models](#models-1)
 
 ---
 
@@ -1092,6 +1095,25 @@ lexicon with proclitic/article handling).
 | CLI `aranorm contrast` | command | `[text?] [-f FILE] [--json]` (text → file → stdin; since 1.43.0 routes through the `contrast()` surface — zero drift); `--json` keys match the Python payloads exactly |
 
 Full guide: [textanalysis.md](textanalysis.md).
+
+---
+
+## One-call composite reporting
+
+Since 1.44.0. The composite full-picture digest: one call that composes
+the nine established one-call surfaces (textanalysis, sentiment,
+emotions, entities, topics, keywords, readability, style, summarize)
+into a single frozen record — every field copied verbatim from the
+corresponding surface, so drill-downs can never disagree with the
+report you already showed.
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `report(text, *, top_n=5, max_sentences=2)` | function | One-call composite full-picture digest. Returns `TextReport` with `original_text`, `word_count`, `sentence_count`, `avg_sentence_length`, `lexical_diversity`, `estimated_complexity`, `dialect_hint`, `sentiment_label`/`sentiment_score`, `dominant_emotion`/`emotion_confidence`, `primary_topic`/`topic_confidence`/`top_topics`, `entity_count`/`entities_by_type`, `keywords`/`keyword_count`, `readability_score`/`readability_label`, `style_label`, `summary_text`/`summary_sentence_count` and the computed `overview` one-line digest. Every field equals the corresponding surface call (zero drift by construction). Non-`str` raises `InvalidTextError`; `top_n`/`max_sentences` below 1 raise `ConfigurationError`; empty text is valid, falling back to each sub-verdict's documented empty contract |
+| `TextReport` | dataclass | Frozen composite record with `to_dict()`/`to_json()` (both including `overview`) |
+| CLI `aranorm report` | command | `[text?] [-f FILE] [--top-n N] [--max-sentences N] [--json]` (text → file → stdin; since 1.44.0 routes through the `report()` surface — zero drift); `--json` keys match the Python payload exactly |
+
+Full guide: [reporting.md](reporting.md).
 
 ---
 

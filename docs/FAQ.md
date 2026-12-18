@@ -5,7 +5,7 @@
 ## General
 
 **Q: What is AraNorm in one line?**
-A: Production-grade Arabic text normalization and analysis: MSA, 7 dialect groups, Arabizi, 41 processors, 60 analysis entry points (27 engines + 33 one-shot helpers), lemmatization & stemming, a 57-command CLI and an HTTP server — with zero mandatory dependencies / تطبيع وتحليل نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و41 معالجاً و60 أداة تحليل وإشتقاق وتجذيع وواجهة سطر من 57 أمراً وخادم HTTP — بصفر تبعيات إلزامية.
+A: Production-grade Arabic text normalization and analysis: MSA, 7 dialect groups, Arabizi, 41 processors, 75 analysis entry points (27 engines + 33 one-shot helpers + 15 one-call surfaces), lemmatization & stemming, a 58-command CLI and an HTTP server — with zero mandatory dependencies / تطبيع وتحليل نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و41 معالجاً و75 أداة تحليل وإشتقاق وتجذيع وواجهة سطر من 58 أمراً وخادم HTTP — بصفر تبعيات إلزامية.
 
 **Q: Is it free? Under what license?**
 A: Yes — MIT License. See [LICENSE](../LICENSE).

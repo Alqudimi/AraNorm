@@ -1682,6 +1682,19 @@ def _build_parser() -> argparse.ArgumentParser:
     p_con.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_con.add_argument("--file", "-f", help="Input file (reads full content)")
     p_con.add_argument("--json", action="store_true", default=False)
+    # ── report ────────────────────────────────────────────────────────────
+    p_rep = sub.add_parser(
+        "report",
+        help=(
+            "One-call composite full-picture digest "
+            "(topic, sentiment, emotion, entities, keywords, readability, style, summary)"
+        ),
+    )
+    p_rep.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
+    p_rep.add_argument("--file", "-f", help="Input file (reads full content)")
+    p_rep.add_argument("--top-n", type=int, default=5, help="Keywords to keep (default 5)")
+    p_rep.add_argument("--max-sentences", type=int, default=2, help="Maximum summary sentences (default 2)")
+    p_rep.add_argument("--json", action="store_true", default=False)
     # ── fillers ───────────────────────────────────────────────────────────
     p_fil = sub.add_parser("fillers", help="Detect filler phrases and word repetition")
     p_fil.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
@@ -2185,6 +2198,39 @@ def _cmd_contrast(args: argparse.Namespace) -> int:
         print(f"Density        : {result.contrast_density:.4f}")
         for pair in result.contrast_pairs:
             print(f"  - {pair.member_a} ⬌ {pair.member_b} @ {pair.second_start}")
+    return 0
+
+
+def _cmd_report(args: argparse.Namespace) -> int:
+    """Handle the ``report`` sub-command — composite full-picture digest."""
+    from aranorm.reporting import report as _surface
+
+    text = args.text
+    if args.file:
+        try:
+            with open(args.file, encoding="utf-8") as fh:
+                text = fh.read().rstrip("\n")
+        except FileNotFoundError:
+            print(f"Error: file not found: {args.file}", file=sys.stderr)
+            return 1
+    if not text:
+        text = sys.stdin.read()
+    result = _surface(text, top_n=args.top_n, max_sentences=args.max_sentences)
+    if args.json:
+        print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
+    else:
+        print(f"Words            : {result.word_count}")
+        print(f"Sentences        : {result.sentence_count}")
+        print(f"Complexity       : {result.estimated_complexity}")
+        print(f"Sentiment        : {result.sentiment_label} ({result.sentiment_score:.4f})")
+        print(f"Dominant emotion : {result.dominant_emotion} ({result.emotion_confidence:.4f})")
+        print(f"Topic            : {result.primary_topic} ({result.topic_confidence:.4f})")
+        entity_bits = ", ".join(f"{kind}:{count}" for kind, count in result.entities_by_type.items())
+        print(f"Entities         : {result.entity_count}" + (f" ({entity_bits})" if entity_bits else ""))
+        print(f"Keywords         : {result.keywords if result.keywords else '-'}")
+        print(f"Readability      : {result.readability_label} ({result.readability_score:.2f})")
+        print(f"Style            : {result.style_label}")
+        print(f"Summary          : {result.summary_text if result.summary_text else '-'}")
     return 0
 
 
@@ -3049,6 +3095,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "loans": _cmd_loans,
         "roots": _cmd_roots,
         "contrast": _cmd_contrast,
+        "report": _cmd_report,
         "fillers": _cmd_fillers,
         "complexity": _cmd_complexity,
         "rquestions": _cmd_rquestions,

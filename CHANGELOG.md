@@ -9,6 +9,73 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.44.0] — 2026-12-18
+
+"ما الصورة الكاملة لهذا النص؟" — in one call. **A new top-level module —
+`aranorm.reporting` with `report(text, *, top_n=5, max_sentences=2)` —
+composes the nine established one-call surfaces (textanalysis,
+sentiment, emotions, entities, topics, keywords, readability, style,
+summarize) into a single `TextReport` digest**: statistics
+(word/sentence counts, complexity, diversity, dialect hint), sentiment
+label + score, dominant emotion, primary topic with confidence,
+entity count by class, top keywords, readability score + band, style
+label and the extractive summary — every field copied verbatim from the
+corresponding surface, so `report(text).sentiment_label ==
+sentiment(text).label` always (one implementation, ten entry points,
+zero drift). A deterministic one-line `overview` digest is included for
+quick inspection and JSON consumers. The new `report` CLI command
+routes through the same surface. The release also ships one real engine
+fix, regression-tested.
+
+### Added
+- `report(text, *, top_n=5, max_sentences=2)` — one-call composite
+  full-picture digest returning `TextReport` (`original_text`,
+  `word_count`, `sentence_count`, `avg_sentence_length`,
+  `lexical_diversity`, `estimated_complexity`, `dialect_hint`,
+  `sentiment_label`/`sentiment_score`, `dominant_emotion`/
+  `emotion_confidence`, `primary_topic`/`topic_confidence`/
+  `top_topics`, `entity_count`/`entities_by_type`, `keywords`/
+  `keyword_count`, `readability_score`/`readability_label`,
+  `style_label`, `summary_text`/`summary_sentence_count` and the
+  computed `overview` digest) with `to_dict()`/`to_json()`.
+- 2 new top-level exports: `report`, `TextReport` — 234 → 236 top-level
+  public exports.
+- New CLI sub-command `report` (positional text or `--file/-f`,
+  `--top-n`, `--max-sentences`, `--json`) — 57 → 58 CLI commands; human
+  output prints the eleven digest rows, `--json` emits the exact
+  `to_dict()` payload. Zero drift: the handler calls the same surface.
+- New capability-manifest section `reporting` (functions, composed
+  surfaces, method, determinism flags); the curated CLI summary for
+  `report` keeps the drift-prevention test green.
+- Bilingual guide `docs/reporting.md` + `docs/ar/reporting.md` with
+  executed examples (all values captured from real executions on
+  1.44.0).
+- 28 new tests (captured-output basics across the digest, field-by-field
+  zero-drift composition against all nine surfaces, the keyword
+  merging fix as canonical-key and end-to-end regression tests,
+  serialization contracts, CLI zero-drift incl. file + missing-file
+  cases, exports/manifest counts 236/58, typed validation).
+
+### Fixed
+- **KeywordExtractor clitic merging (real recall/precision fix)**:
+  clitic-glued surface forms of one word were reported as unrelated
+  keywords — "الطاقة الشمسية مصدر مهم للطاقة النظيفة والطاقة المتجددة"
+  reported `والطاقة` / `للطاقة` / `الطاقة` as three separate keywords
+  with frequency 1 each, splitting the true frequency 3 of `الطاقة`
+  (37.5% of that text) across three entries and burying the real top
+  keyword at score 0.625. Candidates are now grouped by a conservative
+  proclitic-stripped canonical key (up to three layers: `ال` at ≥ 4
+  chars, the merged `لل` at ≥ 5, the conjunction `و`/`ف` at ≥ 5, the
+  prepositions `ب`/`ل`/`ك` at ≥ 6 — so كتاب، لسان، لعبة، كريم، ولد، لكن
+  keep their leading letter), frequencies are merged and the
+  representative surface form (highest frequency, earliest-occurrence
+  tie-break) is kept — the same text now reports `('الطاقة', 0.875)` as
+  the top keyword with 6 keyword groups instead of 8, and on a real
+  news article the merged `محطات`+`المحطات` (true frequency 2) now
+  correctly outranks singletons. The TF-IDF reference corpus is keyed
+  canonically too, so merged keywords still find their document
+  frequency.
+
 ## [1.43.0] — 2026-12-18
 
 "ما التشريح الإحصائي الكامل للنص؟ وأين التضاد (الطباق)؟" — the two

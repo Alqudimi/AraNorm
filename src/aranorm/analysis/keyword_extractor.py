@@ -20,6 +20,46 @@ def _normalise(word: str) -> str:
     return word.strip(".,،؟!؛:()[]{}\"'«»")
 
 
+def _canonical_key(word: str) -> str:
+    """Grouping key for keyword merging: strip up to three proclitic layers.
+
+    Since 1.44.0 the extractor groups clitic-glued surface forms of the
+    same word — ``والطاقة`` / ``للطاقة`` / ``الطاقة`` all carry one word
+    (``طاقة``) — instead of reporting them as three unrelated keywords.
+    Conservative stripping rules (a layer is removed only when the word
+    is long enough that the leading letter is very likely a proclitic,
+    never a root letter):
+
+    - the definite article ``ال`` — needs >= 4 characters overall
+      (``الطاقة`` → ``طاقة``);
+    - the merged preposition-plus-article ``لل`` (لِ + ال drops the
+      alef) — needs >= 5 characters overall (``للطاقة`` → ``طاقة``);
+    - the conjunction ``و`` / ``ف`` — needs >= 5 characters overall
+      (``والطاقة`` → ``الطاقة``), so short and 4-letter words like
+      ولد، ورد، وجد، وفد، وجوه keep their leading letter;
+    - the prepositions ``ب`` / ``ل`` / ``ك`` — need >= 6 characters
+      overall (``بالقلم`` → ``القلم``), so words like كتاب، لسان،
+      لعبة، كريم، كابوس keep their leading letter;
+
+    up to three layers (``والطاقة`` → ``الطاقة`` → ``طاقة``).  The key is
+    used for grouping only — the reported keyword keeps its real surface
+    form.
+    """
+    core = word
+    for _ in range(3):
+        if core.startswith("ال") and len(core) >= 4:
+            core = core[2:]
+        elif core.startswith("لل") and len(core) >= 5:
+            core = core[2:]
+        elif core[0:1] in "وف" and len(core) >= 5:
+            core = core[1:]
+        elif core[0:1] in "بلك" and len(core) >= 6:
+            core = core[1:]
+        else:
+            break
+    return core
+
+
 @dataclass
 class KeywordResult:
     """Result of keyword extraction for one text."""
@@ -118,21 +158,35 @@ class KeywordExtractor:
         sw_result = self.processor.process_detailed(text)
         stop_set = sw_result.stop_words_found
 
-        # Collect candidate content words
-        tf: Dict[str, int] = {}
-        for token in tokens:
+        # Collect candidate content words grouped by canonical key (1.44.0):
+        # clitic-glued surface forms of one word share their frequencies.
+        group_freq: Dict[str, int] = {}
+        surface_freq: Dict[str, Dict[str, int]] = {}
+        surface_first: Dict[str, Dict[str, int]] = {}
+        group_order: Dict[str, int] = {}
+        for position, token in enumerate(tokens):
             w = _normalise(token)
             if w and w not in stop_set and _ARABIC_WORD.match(w) and len(w) >= self.min_word_length:
-                tf[w] = tf.get(w, 0) + 1
+                key = _canonical_key(w)
+                group_freq[key] = group_freq.get(key, 0) + 1
+                group_order.setdefault(key, position)
+                surfaces = surface_freq.setdefault(key, {})
+                firsts = surface_first.setdefault(key, {})
+                surfaces[w] = surfaces.get(w, 0) + 1
+                firsts.setdefault(w, position)
 
         # Score
         scored: List[Tuple[str, float]] = []
-        for word, freq in tf.items():
+        for key in group_order:
+            freq = group_freq[key]
             if freq < self.min_freq:
                 continue
+            # Representative surface form: highest frequency, ties broken
+            # by earliest occurrence in the text.
+            word = max(surface_freq[key], key=lambda s: (surface_freq[key][s], -surface_first[key][s]))
             tf_score = freq / total_words
             if self._idf is not None:
-                idf = self._idf.get(word, math.log(2))
+                idf = self._idf.get(key, math.log(2))
                 score = tf_score * idf
             else:
                 # Plain TF with length bonus (longer Arabic words tend to carry more meaning)
@@ -143,7 +197,7 @@ class KeywordExtractor:
         scored.sort(key=lambda x: x[1], reverse=True)
         top = scored[: self.top_n]
 
-        content_count = len(tf)
+        content_count = len(group_order)
         stop_count = len(stop_set)
         coverage = len(top) / total_words if total_words else 0.0
 
@@ -175,11 +229,11 @@ class KeywordExtractor:
     # ── Private ───────────────────────────────────────────────────────────
 
     def _build_idf(self, corpus: List[str]) -> Dict[str, float]:
-        """Compute IDF weights from a reference corpus."""
+        """Compute IDF weights from a reference corpus (canonical keys, 1.44.0)."""
         n_docs = len(corpus)
         df: Dict[str, int] = {}
         for text in corpus:
-            words = {_normalise(t) for t in text.split() if _normalise(t)}
+            words = {_canonical_key(_normalise(t)) for t in text.split() if _normalise(t)}
             for w in words:
                 df[w] = df.get(w, 0) + 1
         return {w: math.log((n_docs + 1) / (count + 1)) + 1 for w, count in df.items()}
@@ -190,8 +244,13 @@ def analyze_keywords(text: str) -> KeywordResult:
 
     Example
     -------
+    Since 1.44.0 the three clitic-glued forms والطاقة / للطاقة / الطاقة
+    are one merged keyword with their true combined frequency 3:
+
     >>> result = analyze_keywords("الطاقة الشمسية مصدر مهم للطاقة النظيفة والطاقة المتجددة")
     >>> result.keywords[0]
-    ('الطاقة', 0.625)
+    ('الطاقة', 0.875)
+    >>> result.top_keywords[0]
+    'الطاقة'
     """
     return KeywordExtractor().extract(text)

@@ -285,7 +285,7 @@ class TestTextAnalysisExports:
         assert aranorm.textanalysis is _surface_textanalysis
         assert aranorm.contrast is contrast
         assert aranorm.contrast is _surface_contrast
-        assert len(aranorm.__all__) == 234
+        assert len(aranorm.__all__) == 236
 
     def test_capability_manifest_section(self) -> None:
         manifest = aranorm.capabilities().to_dict()
@@ -296,7 +296,7 @@ class TestTextAnalysisExports:
         assert section["dialect_hints"] == ["EGY", "GLF", "LEV", "IRQ", "NOR"]
         assert section["deterministic"] is True
         assert section["offset_addressable"] is True
-        assert manifest["counts"]["public_exports"] == 234
+        assert manifest["counts"]["public_exports"] == 236
 
 
 class TestTextAnalysisValidation:

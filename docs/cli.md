@@ -1,6 +1,6 @@
 # AraNorm CLI Reference
 
-**Version 1.43.0** · Arabic text normalization & analysis toolkit
+**Version 1.44.0** · Arabic text normalization & analysis toolkit
 
 The `aranorm` command-line interface exposes the complete AraNorm pipeline —
 normalization, stop-word handling, and more than 40 Arabic text analyzers — to
@@ -1123,6 +1123,38 @@ Contrast pairs : 2
   - والخير ⬌ والشر @ 41
 ```
 
+#### `report`
+
+The composite full-picture digest in one command — statistics, sentiment,
+emotion, topic, entities, keywords, readability, style and the extractive
+summary. Since 1.44.0 this handler routes through the one-call `report()`
+surface — CLI output and `report(text).to_dict()` can never disagree
+(full guide: [reporting.md](reporting.md)).
+
+```text
+aranorm report [text?] [-f FILE] [--top-n N] [--max-sentences N] [--json]
+```
+
+Human output: eleven digest rows (words, sentences, complexity,
+sentiment, dominant emotion, topic, entities by class, keywords,
+readability, style, summary). `--json` emits the exact `to_dict()`
+payload including the `overview` digest.
+
+```console
+$ aranorm report "فاز المنتخب"
+Words            : 2
+Sentences        : 1
+Complexity       : moderate
+Sentiment        : positive (0.9000)
+Dominant emotion : neutral (0.0000)
+Topic            : sport (1.0000)
+Entities         : 0
+Keywords         : ['المنتخب', 'فاز']
+Readability      : easy (70.00)
+Style            : digital
+Summary          : فاز المنتخب
+```
+
 #### `rquestions`
 
 Rhetorical and interrogative question detection. Since 1.40.0 this handler
@@ -2160,7 +2192,7 @@ aranorm capabilities [--json]
 **Output.** Human mode prints a summary block (version, license, PyPI URL,
 counts) followed by every CLI command and every one-shot analyzer with a
 one-line description. JSON mode prints the full manifest: `library` (version,
-license, URLs), `counts`, `cli` (57 curated command summaries),
+license, URLs), `counts`, `cli` (58 curated command summaries),
 `one_shot_analysis` (33 entries), `pipeline_stages` (6), `presets` (4),
 `lemmatization` / `stemming` / `transliteration` (backend availability and
 the Buckwalter scheme size), `exceptions`, and `ai`
@@ -2168,11 +2200,11 @@ the Buckwalter scheme size), `exceptions`, and `ai`
 
 ```console
 $ aranorm capabilities
-AraNorm 1.43.0 — capability manifest (schema 1.0)
+AraNorm 1.44.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
-Counts : 234 public exports, 57 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+Counts : 236 public exports, 58 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 
-CLI commands (57):
+CLI commands (58):
   analyze        — Text statistics and readability
   anaphora       — Arabic anaphora and cross-sentence cohesion analysis
   batch          — Bulk normalize with export (CSV/JSON/JSONL)

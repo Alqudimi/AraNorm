@@ -384,6 +384,10 @@ from aranorm.textanalysis import (
     contrast,
     textanalysis,
 )
+from aranorm.reporting import (
+    TextReport,
+    report,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -402,7 +406,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.43.0"
+__version__ = "1.44.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -670,6 +674,9 @@ __all__ = [
     "contrast",
     "ContrastResult",
     "ContrastPair",
+    # One-call composite reporting (since 1.44.0)
+    "report",
+    "TextReport",
     # Version
     "__version__",
 ]

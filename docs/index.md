@@ -3,7 +3,7 @@
 **AraNorm** — Production-grade Arabic text normalization for MSA, dialects, Arabizi, and social media.
 **أرَنورم** — مكتبة احترافية لتطبيع النصوص العربية: الفصحى، اللهجات، العربيزي، ووسائل التواصل.
 
-Version 1.43.0 · Python 3.9 – 3.13 · MIT License · 56 deep guides + 6 starter guides, mirrored 1:1 in Arabic
+Version 1.44.0 · Python 3.9 – 3.13 · MIT License · 57 deep guides + 6 starter guides, mirrored 1:1 in Arabic
 
 > **بالعربية؟** التوثيق الكامل بالعربية (59 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
 
@@ -49,10 +49,11 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 | أريد التواريخ والأعداد والضمائر المتصلة والتصحيح الإملائي بنداء واحد | Want dates, numbers, attached pronouns & spelling in one call | **[One-call Signals](signals.md)** | `dates()` Hijri↔Gregorian ISO + `numbers()` 7 numeric classes + `pronouns()` offset-addressable clitic mining + `spelling()` rule-corrected report (since 1.41.0) |
 | أريد الشكل الكمّي للنص: المحاور والجودة والتكرار والتعابير الثابتة بنداء واحد | Want the text's quantitative shape: axes, quality, frequency & fixed expressions in one call | **[One-call Text Metrics](textmetrics.md)** | `profile()` 22-axis composite + `quality()` weighted 0-100 score with component breakdown + `wordfreq()` TTR/CTTR/root-TTR/density/Zipf + `idioms()` offset-addressable spans (since 1.42.0) |
 | أريد التشريح الإحصائي الكامل للنص وأزواج التضاد بنداء واحد | Want the text's full statistical anatomy & antonym pairs in one call | **[One-call Text Analysis](textanalysis.md)** | `textanalysis()` full anatomy — counts, stop/content split, complexity, dialect hint — + `contrast()` offset-addressable تضاد pairs (since 1.43.0) |
+| أريد الصورة الكاملة للنص بنداء واحد | Want the whole picture of a text in one call | **[One-call Composite Reporting](reporting.md)** | `report()` composes nine surfaces — statistics, sentiment, emotion, topic, entities, keywords, readability, style, summary — into one frozen `TextReport` with a one-line `overview` digest (since 1.44.0) |
 | أريد جدول دوال تحليل سريع | Want a one-shot cheat sheet | **[One-shot Functions](one-shots.md)** | All 33 `analyze_*` with verified outputs — callable as `aranorm.analyze_*` since 1.21.0 |
 | أُرجِّع الكلمات (lemma) أو أقطّعها (stem) | Lemmatizing or stemming words | **[Lemmatization & Stemming](lemmatization-stemming.md)** | builtin + 6 optional backends |
 | أريد تتبّع ماذا فعل التطبيع خطوة بخطوة | Want a per-processor before/after audit | **[Explain](explain.md)** | What every processor did — output identical to the pipeline |
-| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 57 commands |
+| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 58 commands |
 | أنشر خدمة HTTP | Serving HTTP | **[Server](server.md)** + **[Deployment](deployment.md)** | Endpoints + production ops |
 | أعالج مليون مستند | Processing a million docs | **[Streaming](streaming.md)** | Resumable sessions |
 | أدمج مع أدواتي | Integrating with my stack | **[Integrations](integrations.md)** | pandas/sklearn/spaCy/NLTK/HF |
@@ -103,6 +104,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 - **[One-call Signals](signals.md)** — ‏`dates()` و`numbers()` و`pronouns()` و`spelling()`: التواريخ الهجرية والميلادية والرقمية بتحويل ISO حتمي، وسبع فئات من التعبيرات العددية بإزاحات دقيقة، وتعدين الضمائر المتصلة على النص الكامل بعد إصلاح استرجاع النص المشكول، والتقرير الإملائي المُصحَّح بفئاته / One-call signals: Hijri, Gregorian and numeric dates with deterministic ISO conversion, seven numeric-expression classes with exact offsets, whole-text attached-pronoun mining after the vocalized-text recall fix, and the rule-corrected spelling report by category (since 1.41.0)
 - **[مقاييس النص من نداء واحد](textmetrics.md)** — ‏`profile()` يوصّف النص بـ22 محوراً مع إحالات متعددة الإشارات، و`quality()` يمنح درجة مركّبة موزونة 0-100 مع تفصيل المكوّنات الثمانية والاقتراحات، و`wordfreq()` يبني جدول التكرار المرتّب مع مقاييس التنوّع (TTR وCTTR وTTR الجذري والكثافة المعجمية وأسّ تسِيب)، و`idioms()` يكشف العبارات الثابتة بإزاحات حرفية / One-call text metrics: 22-axis composite profiling with cross-signal insights, a weighted 0-100 quality score with the eight-component breakdown, rank-ordered frequency tables with TTR/corrected-TTR/root-TTR/lexical-density/Zipf metrics, and offset-addressable fixed-expression detection (since 1.42.0)
 - **[تحليل النص من نداء واحد](textanalysis.md)** — ‏`textanalysis()` يعطي التشريح الإحصائي الكامل (العدّادات، فصل الوقف/المحتوى، جداول التكرار، إحصاء الجمل، التعقيد، تلميح اللهجة) و`contrast()` يكشف أزواج التضاد/الطباق بإزاحات حرفية دقيقة على معجم يتجاوز 100 زوج — مع إصلاحين حقيقيين للمحرك: احتساب رموز التطويل المفردة ككلمات ومطابقة أعضاء التضاد الملتصقة بالأرقام / One-call text analysis: the full statistical anatomy (counts, stop/content split, frequency tables, sentence stats, complexity, dialect hint) and offset-addressable antonym-pair detection over a 100+-pair lexicon — with two real engine fixes: isolated-tatweel word counting and digit-glued antonym matching (since 1.43.0)
+- **[التقرير التركيبي من نداء واحد](reporting.md)** — ‏`report()` تُركّب الأسطح التسعة (الإحصاء، المشاعر، العواطف، الكيانات، الموضوع، الكلمات المفتاحية، القراءة، الأسلوب، الملخص) في سجل `TextReport` مجمّد واحد بحقل `overview` من سطر واحد — كل حقل منسوخ حكماً بحكماً من السطح المقابل — مع إصلاح حقيقي للمحرك: دمج صيغ الكلمات المفتاحية الملصوقة بالسوابق (والطاقة/للطاقة/الطاقة كلمة واحدة بتكرار 3 الآن) / One-call composite reporting: `report()` composes the nine established surfaces (statistics, sentiment, emotions, entities, topics, keywords, readability, style, summary) into one frozen `TextReport` record with a one-line `overview` digest — every field copied verbatim from the corresponding surface — with one real engine fix: clitic-glued keyword surface forms now merge (والطاقة/للطاقة/الطاقة are one word with frequency 3) (since 1.44.0)
 
 ### الواجهات والأدوات | Interfaces & tools
 
@@ -172,7 +174,7 @@ From messy Arabic text           to clean unified text + rich signals
 - **41 معالجاً** | 41 processors — تنظيف وتطبيع لكل جانب من النص / cleaning & normalization for every text aspect
 - **45+ محللاً** | 45+ analyzers — من المشاعر إلى البلاغة العربية / from sentiment to Arabic rhetoric
 - **8 لهجات** | 8 dialects — كلمات وقفية محلية لكل لهجة / per-dialect stop-word lists
-- **57 أمر CLI** | 57 CLI commands — منها `diagnose` لتشخيص النص قبل المعالجة و`explain` لتتبّع التطبيع معالجاً بمعالج و`extract` لسحب الكيانات و`sentences` لتجزئة الجمل بالإزاحات / including `diagnose` for a pre-flight text check, `explain` for a per-processor trace, `extract` for entity pulling and `sentences` for offset-addressable segmentation
+- **58 أمر CLI** | 57 CLI commands — منها `diagnose` لتشخيص النص قبل المعالجة و`explain` لتتبّع التطبيع معالجاً بمعالج و`extract` لسحب الكيانات و`sentences` لتجزئة الجمل بالإزاحات / including `diagnose` for a pre-flight text check, `explain` for a per-processor trace, `extract` for entity pulling and `sentences` for offset-addressable segmentation
 - **بيان القدرات** | Capability manifest — `aranorm.capabilities()` يصف كل شيء بنداء واحد / self-describes the whole toolkit in one call
 - **شرح التطبيع** | Explain — `explain_normalization()` يسرد ما فعله كل معالج بجدول قبل/بعد / narrates what every processor did with before/after strings
 - **تحويل Buckwalter** | Buckwalter — `to_buckwalter()`/`from_buckwalter()` بجدول تقابلي من 47 محرفاً / bijective 47-character Arabic↔ASCII codec
