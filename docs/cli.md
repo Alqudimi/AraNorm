@@ -1,6 +1,6 @@
 # AraNorm CLI Reference
 
-**Version 1.42.0** · Arabic text normalization & analysis toolkit
+**Version 1.43.0** · Arabic text normalization & analysis toolkit
 
 The `aranorm` command-line interface exposes the complete AraNorm pipeline —
 normalization, stop-word handling, and more than 40 Arabic text analyzers — to
@@ -1101,7 +1101,12 @@ Counts      : simile=1 tibaq=1 taraduf=0 takrir=0
 
 #### `contrast`
 
-Antonym pair detection (طباق / تضاد).
+Antonym pair detection (طباق / تضاد). Since 1.43.0 this handler routes
+through the one-call `contrast()` surface — CLI output,
+`contrast(text).to_dict()` and `analyze_contrast(text).to_dict()` can
+never disagree (full guide: [textanalysis.md](textanalysis.md)). 1.43.0
+also fixes the digit-glued member miss: `الخير2020` now matches its
+lexicon entry like `الخير` always did.
 
 ```text
 aranorm contrast [text?] [-f FILE] [--json]
@@ -2163,9 +2168,9 @@ the Buckwalter scheme size), `exceptions`, and `ai`
 
 ```console
 $ aranorm capabilities
-AraNorm 1.42.0 — capability manifest (schema 1.0)
+AraNorm 1.43.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
-Counts : 218 public exports, 57 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+Counts : 234 public exports, 57 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 
 CLI commands (57):
   analyze        — Text statistics and readability

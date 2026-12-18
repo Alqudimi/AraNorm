@@ -2163,7 +2163,7 @@ def _cmd_roots(args: argparse.Namespace) -> int:
 
 def _cmd_contrast(args: argparse.Namespace) -> int:
     """Handle the ``contrast`` sub-command — Arabic antonym (تضاد) detection."""
-    from aranorm.analysis.contrast_analyzer import analyze_contrast
+    from aranorm.textanalysis import contrast as _surface
 
     text = args.text
     if args.file:
@@ -2175,7 +2175,7 @@ def _cmd_contrast(args: argparse.Namespace) -> int:
             return 1
     if not text:
         text = sys.stdin.read()
-    result = analyze_contrast(text)
+    result = _surface(text)
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     else:

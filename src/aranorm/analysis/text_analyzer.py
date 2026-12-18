@@ -140,7 +140,14 @@ class TextAnalyzer:
 
         raw_tokens = text.split()
         total_tokens = len(raw_tokens)
-        arabic_words = [_clean_word(t) for t in raw_tokens if _ARABIC_WORD.search(t)]
+        # Only tokens whose cleaned form is a non-empty Arabic word count as
+        # words: a bare tatweel or diacritic cluster (e.g. the token "ـ")
+        # matches _ARABIC_WORD but cleans to "" and used to be counted as a
+        # word, inflating total_words and deflating lexical_diversity and
+        # avg_word_length for texts containing isolated tatweel tokens.
+        arabic_words = [
+            cleaned for cleaned in (_clean_word(t) for t in raw_tokens if _ARABIC_WORD.search(t)) if cleaned
+        ]
         total_words = len(arabic_words)
         total_chars = sum(len(w) for w in arabic_words)
 

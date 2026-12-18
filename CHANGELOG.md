@@ -9,6 +9,83 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.43.0] — 2026-12-18
+
+"ما التشريح الإحصائي الكامل للنص؟ وأين التضاد (الطباق)؟" — the two
+remaining engines — are now one call each. **A new top-level module —
+`aranorm.textanalysis` with `textanalysis(text, *, top_n=10)` and
+`contrast(text)` — exposes the composite full-text statistics report
+(`TextAnalyzer`: stop-word density via the universal registry,
+content-word mining, frequency tables, sentence statistics, complexity
+heuristic, stop-word dialect hint) and the antonym-pair scan
+(`ContrastAnalyzer`: a curated 100+-pair تضاد lexicon with
+proclitic/article handling) as first-class one-call surfaces**, so the
+full statistical anatomy and classical antithesis no longer require
+reaching into `aranorm.analysis`. The `contrast` CLI handler is routed
+through the new surface — one implementation, multiple entry points,
+zero drift. The release also ships two real engine fixes, both
+regression-tested.
+
+### Added
+- `textanalysis(text, *, top_n=10)` — one-call full statistical anatomy
+  returning `TextAnalysisResult` (`original_text`, `total_tokens`,
+  `total_words` — non-empty Arabic words only, `total_chars`,
+  `unique_words`, `stop_words_count`/`stop_words_ratio` 0.0-1.0,
+  `content_words_count`/`content_words_ratio`, order-preserving
+  `content_words`, `stop_words_found`/`stop_words_by_category`,
+  `word_frequency`/`content_word_frequency`, rank-ordered
+  `top_content_words` capped by `top_n` (default 10),
+  `avg_word_length`, `lexical_diversity` 0.0-1.0, `stop_word_density`,
+  `estimated_complexity` simple/moderate/complex, `sentence_count`,
+  `avg_sentence_length`, `dialect_hint` EGY/GLF/LEV/IRQ/NOR or `None`)
+  with `to_dict()`/`to_json()`.
+- `contrast(text)` — one-call antonym (تضاد/طباق) detection returning
+  `ContrastResult` (offset-addressable `contrast_pairs` — `ContrastPair`
+  records with `member_a`, `member_b`, the `second_start`/`second_end`
+  span of the member completing the opposition and the `normalised_key`
+  for grouping — `contrast_density`, `unique_pairs`, `label`
+  contrastive/moderate/neutral, and the `contrast_pairs_count`
+  property) with `to_dict()`/`to_json()`.
+- 5 new top-level exports: `TextAnalysisResult`, `ContrastResult`,
+  `ContrastPair` — plus the two functions: 229 → 234 top-level public
+  exports.
+- New capability-manifest section `textanalysis` (functions,
+  complexity/contrast labels, dialect hints, determinism flags).
+- Bilingual guide `docs/textanalysis.md` + `docs/ar/textanalysis.md`
+  with executed examples (all values captured from real executions on
+  1.43.0).
+- 25 new tests (captured-output basics across both functions, both
+  engine fixes as regression tests, surface/engine identity, batch
+  consistency, to_dict/to_json contracts, CLI zero-drift incl. file +
+  missing-file cases, exports/manifest counts 234, typed validation) +
+  count pins updated in 12 existing test files; 3,358 tests total.
+
+### Fixed
+- **Isolated tatweel/diacritic tokens counted as words**:
+  `TextAnalyzer.analyze` counted every token matching the Arabic-letter
+  pattern — including tokens whose cleaned form is empty, such as a
+  bare tatweel `"ـ"` — inflating `total_words` and deflating
+  `lexical_diversity` and `avg_word_length` (`"كتاب ـ علم"` reported 3
+  words, 0.6667 diversity and 2.33 average word length instead of 2
+  words, 1.0 and 3.5). Only tokens with a non-empty cleaned form now
+  count as words.
+- **Digit/Latin-glued antonym members never matched**: the contrast
+  engine's word tokenizer keeps digits and Latin letters glued to
+  words, so `"الخير2020"` normalised to `"خير2020"` and never matched
+  its lexicon entry — `"الخير2020 والشر"` reported no pairs and a
+  `"neutral"` verdict. Non-Arabic-letter characters are now stripped
+  before lookup, restoring the pair (`contrastive`, density 1.0)
+  without changing the clean-text behaviour.
+
+### Changed
+- CLI `contrast` routes through the one-call `contrast()` surface (zero
+  drift). Documentation parity fixes: the `One-call text metrics`
+  section (added in 1.42.0) was missing from the api.md EN/AR tables of
+  contents — both TOCs now list it and the new `One-call text analysis`
+  section; the captured `aranorm capabilities` sample in cli.md EN/AR
+  was stale at "218 public exports / 1.42.0" and now reads 234 /
+  1.43.0; a duplicated textmetrics row in docs/ar/index.md was removed.
+
 ## [1.42.0] — 2026-12-18
 
 "ممّ يتكوّن النص؟ وما جودته؟ وأي الكلمات تسوده؟ وأي العبارات الثابتة

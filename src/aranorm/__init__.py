@@ -377,6 +377,13 @@ from aranorm.textmetrics import (
     quality,
     wordfreq,
 )
+from aranorm.textanalysis import (
+    ContrastPair,
+    ContrastResult,
+    TextAnalysisResult,
+    contrast,
+    textanalysis,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -395,7 +402,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.42.0"
+__version__ = "1.43.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -657,6 +664,12 @@ __all__ = [
     "idioms",
     "IdiomAnalysisResult",
     "IdiomSpan",
+    # One-call text analysis (since 1.43.0)
+    "textanalysis",
+    "TextAnalysisResult",
+    "contrast",
+    "ContrastResult",
+    "ContrastPair",
     # Version
     "__version__",
 ]

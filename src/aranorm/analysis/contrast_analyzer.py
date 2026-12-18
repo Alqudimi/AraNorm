@@ -197,6 +197,11 @@ _CONTRAST_PAIRS: List[Tuple[str, str]] = [
 # ── Normalisation helpers ────────────────────────────────────────────────────
 _DIACRITICS = _re.compile(r"[\u064B-\u0652\u0670\u0640\u064E\u064F\u0650\u0651]")
 _ALEF_NORMALISE = str.maketrans("أإآا", "اااا")
+# The word tokenizer keeps Western/Arabic-Indic digits and Latin letters glued
+# to the word ("الخير2020", "والشر15"), so every non-Arabic-letter character
+# must be dropped before lookup — a digit-glued member used to normalise to
+# e.g. "خير2020" and never match its lexicon entry "خير".
+_NON_ARABIC = _re.compile(r"[^\u0621-\u064A]+")
 _PROCLITICS = _re.compile(r"^(و|ف|ب|ك|ل|لل|فال|بل|كل|فال)")
 
 
@@ -205,10 +210,12 @@ def _normalize_word(word: str) -> str:
     Common Arabic proclitics (و / ف / ب / ل / ك) are also removed so that
     ``والنهار`` still matches the antonym partner ``الليل``. The definite
     article ``ال`` is removed last because some lexicon entries are stored
-    with it and others without.
+    with it and others without. Digits and Latin letters glued to a word
+    ("الخير2020") are dropped so glued tokens still match their entry.
     """
     normalised = _DIACRITICS.sub("", word)
     normalised = normalised.translate(_ALEF_NORMALISE)
+    normalised = _NON_ARABIC.sub("", normalised)
     for _ in range(3):
         if len(normalised) <= 2:
             break

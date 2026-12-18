@@ -238,7 +238,14 @@ def test_top_level_surface_unchanged() -> None:
     # PronounTextResult, PronounMention, PronounAnalysisResult,
     # CliticSegment, spelling and SpellingCorrection (204 -> 217,
     # excluding __version__; SpellingReport was already exported).
-    assert len(named) == 228
+    # 1.42.0 adds the one-call text-metrics undecet: profile,
+    # ProfilerResult, ProfilerInsight, quality, ComponentScore,
+    # wordfreq, WordFrequencyResult, FrequencyEntry, idioms,
+    # IdiomAnalysisResult and IdiomSpan (217 -> 228, excluding
+    # __version__). 1.43.0 adds the one-call text-analysis quintet:
+    # textanalysis, TextAnalysisResult, contrast, ContrastResult
+    # and ContrastPair (228 -> 233, excluding __version__).
+    assert len(named) == 233
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
@@ -260,8 +267,10 @@ def test_top_level_surface_unchanged() -> None:
     # 1.38.0 one-call rhetoric sextet pushes it from 183 to 189; the
     # 1.39.0 one-call lexis undecet pushes it from 189 to 200; the
     # 1.40.0 one-call discourse duodecet pushes it from 200 to 212; the
-    # 1.41.0 one-call signals tredecet pushes it from 212 to 225.
-    assert len(named | submodules) == 236
+    # 1.41.0 one-call signals tredecet pushes it from 212 to 225; the
+    # 1.42.0 text-metrics undecet pushes it from 225 to 236; the
+    # 1.43.0 text-analysis quintet pushes it from 236 to 241.
+    assert len(named | submodules) == 241
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

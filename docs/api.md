@@ -1,6 +1,6 @@
 # API Reference — المرجع البرمجي
 
-The complete public API surface of AraNorm 1.42.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
+The complete public API surface of AraNorm 1.43.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
 
 Import roots:
 
@@ -178,6 +178,10 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `WordFrequencyResult` / `FrequencyEntry` | dataclass | [One-call text metrics](#one-call-text-metrics) |
 | `idioms` | function | [One-call text metrics](#one-call-text-metrics) |
 | `IdiomAnalysisResult` / `IdiomSpan` | dataclass | [One-call text metrics](#one-call-text-metrics) |
+| `textanalysis` | function | [One-call text analysis](#one-call-text-analysis) |
+| `TextAnalysisResult` | dataclass | [One-call text analysis](#one-call-text-analysis) |
+| `contrast` | function | [One-call text analysis](#one-call-text-analysis) |
+| `ContrastResult` / `ContrastPair` | dataclass | [One-call text analysis](#one-call-text-analysis) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
 | `ProcessingMetricsSnapshot` | dataclass | [Metrics & registry](#metrics--registry) |
 | `Processor` | ABC | [Metrics & registry](#metrics--registry) |
@@ -257,22 +261,24 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 16. [One-call lexis](#one-call-lexis)
 17. [One-call discourse](#one-call-discourse)
 18. [One-call signals](#one-call-signals)
-19. [PipelineConfig](#pipelineconfig)
-20. [StopWordsConfig](#stopwordsconfig)
-21. [Batch contracts](#batch-contracts)
-22. [Analysis entry points](#analysis-entry-points)
-23. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-24. [Runtime & specs](#runtime--specs)
-25. [Capability manifest](#capability-manifest)
-26. [Explain surface](#explain-surface)
-27. [Buckwalter transliteration](#buckwalter-transliteration)
-28. [Metrics & registry](#metrics--registry)
-29. [Public constants](#public-constants)
-30. [Streaming](#streaming)
-31. [Utils](#utils)
-32. [Lemmatization & stemming](#lemmatization--stemming)
-33. [Exceptions](#exceptions-1)
-34. [Models](#models-1)
+19. [One-call text metrics](#one-call-text-metrics)
+20. [One-call text analysis](#one-call-text-analysis)
+21. [PipelineConfig](#pipelineconfig)
+22. [StopWordsConfig](#stopwordsconfig)
+23. [Batch contracts](#batch-contracts)
+24. [Analysis entry points](#analysis-entry-points)
+25. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+26. [Runtime & specs](#runtime--specs)
+27. [Capability manifest](#capability-manifest)
+28. [Explain surface](#explain-surface)
+29. [Buckwalter transliteration](#buckwalter-transliteration)
+30. [Metrics & registry](#metrics--registry)
+31. [Public constants](#public-constants)
+32. [Streaming](#streaming)
+33. [Utils](#utils)
+34. [Lemmatization & stemming](#lemmatization--stemming)
+35. [Exceptions](#exceptions-1)
+36. [Models](#models-1)
 
 ---
 
@@ -1066,6 +1072,26 @@ different runs. It is now ordered by first occurrence (`dict.fromkeys`),
 restoring the determinism contract.
 
 Full guide: [textmetrics.md](textmetrics.md).
+
+---
+
+## One-call text analysis
+
+Since 1.43.0. One-call coverage of the two remaining engines: the
+composite full-text statistics report (`TextAnalyzer` — stop-word density
+via the universal registry, content-word mining, frequency tables,
+sentence statistics, complexity heuristic, stop-word dialect hint) and
+the antonym-pair scan (`ContrastAnalyzer` — a curated 100+-pair تضاد
+lexicon with proclitic/article handling).
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `textanalysis(text, *, top_n=10)` | function | One-call full statistical anatomy. Returns `TextAnalysisResult` with `original_text`, `total_tokens` (whitespace tokens), `total_words` (non-empty Arabic words only — since 1.43.0 isolated tatweel/diacritic tokens no longer count), `total_chars`, `unique_words`, `stop_words_count`/`stop_words_ratio` (0.0-1.0), `content_words_count`/`content_words_ratio`, order-preserving `content_words`, `stop_words_found`/`stop_words_by_category`, `word_frequency`/`content_word_frequency`, rank-ordered `top_content_words` (capped by `top_n`, default 10), `avg_word_length`, `lexical_diversity` (0.0-1.0), `stop_word_density` (per sentence), `estimated_complexity` (`simple`/`moderate`/`complex`), `sentence_count`, `avg_sentence_length` and `dialect_hint` (`EGY`/`GLF`/`LEV`/`IRQ`/`NOR` or `None`). Carries `to_dict()`/`to_json()`. Non-`str` raises `InvalidTextError`; empty text is valid → zeroed report |
+| `contrast(text)` | function | One-call antonym (تضاد/طباق) detection. Returns `ContrastResult` with offset-addressable `contrast_pairs` (`ContrastPair`: `member_a`, `member_b`, `second_start`/`second_end` — the span of the member completing the opposition — and `normalised_key`), `contrast_density` (contrast-bearing words over all words), `unique_pairs`, `label` (`contrastive` at density ≥ 0.05 / `moderate` at ≥ 0.01 or any pair / `neutral`) and the `contrast_pairs_count` property. Since 1.43.0 digits/Latin letters glued to a member (`الخير2020`) no longer break the match. Carries `to_dict()`/`to_json()`. Non-`str` raises `InvalidTextError`; empty text is valid → `neutral` with no pairs |
+| `TextAnalysisResult` / `ContrastResult` / `ContrastPair` | dataclass | Frozen result records (`TextAnalysisResult` carries the source text in `original_text`) |
+| CLI `aranorm contrast` | command | `[text?] [-f FILE] [--json]` (text → file → stdin; since 1.43.0 routes through the `contrast()` surface — zero drift); `--json` keys match the Python payloads exactly |
+
+Full guide: [textanalysis.md](textanalysis.md).
 
 ---
 

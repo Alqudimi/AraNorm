@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [API Reference](../api.md)
 
-الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.42.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
+الواجهة البرمجية (API) العامة الكاملة لـ AraNorm 1.43.0، منظمة حسب الوحدات. كل رمز مذكور هنا مُصدَّر من الحزمة العليا `aranorm` (أو من إحدى وحداتها العامة الثماني)، وموصوف الأنواع (typed)، ومغطى بالاختبارات. ومنذ 1.21.0 تكشف الحزمة العليا كل دوال `analyze_*` الفورية الـ33 مباشرة — استيراد واحد يكفي لسطح التحليل كله. جميع الأمثلة في هذه الصفحة نُفِّذت فعلياً على الحزمة المنشورة؛ والمخرجات المعروضة حقيقية.
 
 جذور الاستيراد:
 
@@ -180,6 +180,10 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `WordFrequencyResult` / `FrequencyEntry` | فئة بيانات | [مقاييس النص من نداء واحد](#مقاييس-النص-من-نداء-واحد) |
 | `idioms` | دالة | [مقاييس النص من نداء واحد](#مقاييس-النص-من-نداء-واحد) |
 | `IdiomAnalysisResult` / `IdiomSpan` | فئة بيانات | [مقاييس النص من نداء واحد](#مقاييس-النص-من-نداء-واحد) |
+| `textanalysis` | دالة | [تحليل النص من نداء واحد](#تحليل-النص-من-نداء-واحد) |
+| `TextAnalysisResult` | فئة بيانات | [تحليل النص من نداء واحد](#تحليل-النص-من-نداء-واحد) |
+| `contrast` | دالة | [تحليل النص من نداء واحد](#تحليل-النص-من-نداء-واحد) |
+| `ContrastResult` / `ContrastPair` | فئة بيانات | [تحليل النص من نداء واحد](#تحليل-النص-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `ProcessingMetricsSnapshot` | فئة بيانات | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
 | `Processor` | صنف مجرد | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -259,22 +263,24 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 16. [الملمس المعجمي من نداء واحد](#الملمس-المعجمي-من-نداء-واحد)
 17. [التحليل الخطابي من نداء واحد](#التحليل-الخطابي-من-نداء-واحد)
 18. [الإشارات الملموسة من نداء واحد](#الإشارات-الملموسة-من-نداء-واحد)
-19. [PipelineConfig](#pipelineconfig)
-20. [StopWordsConfig](#stopwordsconfig)
-21. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-22. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-23. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-24. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-25. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-26. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-27. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-28. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-29. [الثوابت العامة](#الثوابت-العامة)
-30. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-31. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-32. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-33. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-34. [النماذج (Models)](#النماذج-models)
+19. [مقاييس النص من نداء واحد](#مقاييس-النص-من-نداء-واحد)
+20. [تحليل النص من نداء واحد](#تحليل-النص-من-نداء-واحد)
+21. [PipelineConfig](#pipelineconfig)
+22. [StopWordsConfig](#stopwordsconfig)
+23. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+24. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+25. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+26. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+27. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+28. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+29. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+30. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+31. [الثوابت العامة](#الثوابت-العامة)
+32. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+33. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+34. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+35. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+36. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -1008,6 +1014,25 @@ sport 1.0 ['المنتخب']
 ظهور (`dict.fromkeys`)، ما يعيد عقد الحتمية.
 
 الدليل الكامل: [textmetrics.md](textmetrics.md).
+
+---
+
+## تحليل النص من نداء واحد
+
+منذ 1.43.0. تغطية المحركين المتبقيين بنداء واحد: تقرير الإحصاء التركيبي
+الكامل (`TextAnalyzer` — كثافة كلمات الوقف عبر السجل العالمي، وتعدين
+الكلمات المحتوية، وجداول التكرار، وإحصاء الجمل، ومثال التعقيد، وتلميح
+اللهجة من كلمات الوقف) ومسح أزواج التضاد (`ContrastAnalyzer` — معجم
+مُنتقى يتجاوز 100 زوج تضاد مع معالجة السوابق والتعريف).
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `textanalysis(text, *, top_n=10)` | دالة | التشريح الإحصائي الكامل بنداء واحد. تُعيد `TextAnalysisResult` مع `original_text`، و`total_tokens` (رموز الفواصل البيضاء)، و`total_words` (الكلمات العربية غير الفارغة فقط — منذ 1.43.0 لم تعد رموز التطويل/الحركات المفردة تُحتسب)، و`total_chars`، و`unique_words`، و`stop_words_count`/`stop_words_ratio` (0.0-1.0)، و`content_words_count`/`content_words_ratio`، و`content_words` حافظة الترتيب، و`stop_words_found`/`stop_words_by_category`، و`word_frequency`/`content_word_frequency`، و`top_content_words` المرتّبة بالرتبة (سقفها `top_n`، الافتراضي 10)، و`avg_word_length`، و`lexical_diversity` (0.0-1.0)، و`stop_word_density` (لكل جملة)، و`estimated_complexity` (`simple`/`moderate`/`complex`)، و`sentence_count`، و`avg_sentence_length`، و`dialect_hint` (`EGY`/`GLF`/`LEV`/`IRQ`/`NOR` أو `None`). تحمل `to_dict()`/`to_json()`. الدخل غير `str` يرفع `InvalidTextError`؛ النص الفارغ صالح → تقرير مُصفَّر |
+| `contrast(text)` | دالة | كشف التضاد/الطباق بنداء واحد. تُعيد `ContrastResult` مع `contrast_pairs` قابلة للعنونة بالإزاحة (`ContrastPair`: `member_a` و`member_b` و`second_start`/`second_end` — نطاق العضو الذي يكمل التضاد — و`normalised_key`)، و`contrast_density` (الكلمات الحاملة للتضاد على مجموع الكلمات)، و`unique_pairs`، و`label` (`contrastive` عند الكثافة ≥ 0.05 / `moderate` عند ≥ 0.01 أو وجود أي زوج / `neutral`) والخاصية `contrast_pairs_count`. منذ 1.43.0 لم تعد الأرقام/الحروف اللاتينية الملتصقة بالعضو (`الخير2020`) تكسر المطابقة. تحمل `to_dict()`/`to_json()`. الدخل غير `str` يرفع `InvalidTextError`؛ النص الفارغ صالح → `neutral` بلا أزواج |
+| `TextAnalysisResult` / `ContrastResult` / `ContrastPair` | فئة بيانات | سجلات نتائج ثابتة (`TextAnalysisResult` يحمل النص المصدر في `original_text`) |
+| أمر السطر `aranorm contrast` | أمر | `[text?] [-f FILE] [--json]` (نص → ملف → stdin؛ منذ 1.43.0 يمر عبر سطح `contrast()` — بلا انحراف)؛ مفاتيح `--json` مطابقة تماماً لحمولات بايثون |
+
+الدليل الكامل: [textanalysis.md](textanalysis.md).
 
 ---
 

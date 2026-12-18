@@ -199,6 +199,7 @@ class CapabilitiesManifest:
     discourse: Dict[str, Any]
     signals: Dict[str, Any]
     textmetrics: Dict[str, Any]
+    textanalysis: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -231,6 +232,7 @@ class CapabilitiesManifest:
             "discourse": dict(self.discourse),
             "signals": dict(self.signals),
             "textmetrics": dict(self.textmetrics),
+            "textanalysis": dict(self.textanalysis),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -449,6 +451,15 @@ def capabilities() -> CapabilitiesManifest:
             "quality_labels": ["excellent", "good", "fair", "poor"],
             "diversity_metrics": ["type_token_ratio", "corrected_ttr", "root_ttr", "lexical_density", "zipf_exponent"],
             "method": "rule_and_dictionary_composite_profiling_scoring_and_frequency_analysis",
+            "offset_addressable": True,
+            "deterministic": True,
+        },
+        textanalysis={
+            "functions": ["textanalysis", "contrast"],
+            "complexity_labels": ["simple", "moderate", "complex"],
+            "contrast_labels": ["contrastive", "moderate", "neutral"],
+            "dialect_hints": ["EGY", "GLF", "LEV", "IRQ", "NOR"],
+            "method": "rule_and_dictionary_composite_text_statistics_and_antonym_detection",
             "offset_addressable": True,
             "deterministic": True,
         },

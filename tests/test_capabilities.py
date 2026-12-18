@@ -64,6 +64,7 @@ def test_manifest_top_level_keys() -> None:
         "discourse",
         "signals",
         "textmetrics",
+        "textanalysis",
         "exceptions",
         "ai",
     }

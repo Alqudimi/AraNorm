@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [CLI Reference](../cli.md)
 
-**الإصدار 1.42.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
+**الإصدار 1.43.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
 
 تكشف واجهة سطر الأوامر (CLI) الخاصة بالأمر `aranorm` خط المعالجة (pipeline)
 الكامل لأرَنورم (AraNorm) — التطبيع، ومعالجة كلمات الوقف (stop words)، وأكثر
@@ -1094,7 +1094,12 @@ Counts      : simile=1 tibaq=1 taraduf=0 takrir=0
 
 #### `contrast`
 
-اكتشاف أزواج الأضداد (طباق / تضاد).
+اكتشاف أزواج الأضداد (طباق / تضاد). منذ 1.43.0 يمر هذا المعالج عبر سطح
+`contrast()` ذي النداء الواحد — مخرجات CLI و`contrast(text).to_dict()`
+و`analyze_contrast(text).to_dict()` لا يمكن أن تختلف أبداً (الدليل
+الكامل: [textanalysis.md](textanalysis.md)). كما يصلح 1.43.0 فوات
+العضو الملتصق برقم: `الخير2020` يطابق مدخله المعجمي الآن كما طابق
+`الخير` دوماً.
 
 ```text
 aranorm contrast [text?] [-f FILE] [--json]
@@ -2141,9 +2146,9 @@ aranorm capabilities [--json]
 
 ```console
 $ aranorm capabilities
-AraNorm 1.42.0 — capability manifest (schema 1.0)
+AraNorm 1.43.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
-Counts : 218 public exports, 57 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+Counts : 234 public exports, 57 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 
 CLI commands (57):
   analyze        — Text statistics and readability
