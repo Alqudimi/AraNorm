@@ -78,6 +78,7 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "complexity": "Morphological complexity and word-length profile",
     "contrast": "Detect Arabic antonym pairs (تضاد / طباق)",
     "corpus": "Corpus-level stop-word & keyword analysis",
+    "overlap": "Pairwise lexical overlap & per-document distinctiveness across documents",
     "dates": "Extract Arabic calendar dates (Hijri + Gregorian) and convert to ISO",
     "diagnose": "Diagnose Arabic text: flag issues and recommend a normalization call",
     "describe": "Show versioned pipeline metadata",
@@ -207,6 +208,7 @@ class CapabilitiesManifest:
     textanalysis: Dict[str, Any]
     reporting: Dict[str, Any]
     chunking: Dict[str, Any]
+    corpus: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -242,6 +244,7 @@ class CapabilitiesManifest:
             "textanalysis": dict(self.textanalysis),
             "reporting": dict(self.reporting),
             "chunking": dict(self.chunking),
+            "corpus": dict(self.corpus),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -494,6 +497,33 @@ def capabilities() -> CapabilitiesManifest:
             "method": "sentence_boundary_chunking_with_sliding_window_overlap_and_exact_source_spans",
             "offset_addressable": True,
             "empty_input": "empty list",
+            "deterministic": True,
+        },
+        corpus={
+            "functions": [
+                "corpus",
+                "overlap",
+                "corpus_compare",
+                "corpus_stopwords",
+                "diff",
+                "diff_from_normalization",
+                "matrix",
+            ],
+            "defaults": {
+                "corpus": {"top_n": 20},
+                "corpus_stopwords": {
+                    "min_doc_frequency": 2,
+                    "max_doc_frequency_ratio": 0.85,
+                    "min_word_length": 2,
+                    "top_n": 100,
+                    "exclude_known_stop_words": False,
+                },
+                "matrix": {"score_key": "overall_similarity"},
+            },
+            "engines": ["CorpusAnalyzer", "CorpusStopWordsBuilder", "TextDiffReport", "TextSimilarityMatrix"],
+            "method": "corpus_level_stop_word_statistics_jaccard_overlap_token_level_diff_and_pairwise_similarity",
+            "serialization": "to_dict_and_to_json_with_sorted_set_fields",
+            "empty_input": "empty result with zero document_count",
             "deterministic": True,
         },
         exceptions=exception_names,

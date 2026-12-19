@@ -34,7 +34,7 @@ Concretely, it provides:
 - **41 processors** covering Unicode cleanup, diacritics, tatweel, hamza/alef normalization, Arabic-Indic digits, punctuation, spacing, Arabizi transliteration (2alb → قلب) and dialect-aware rules
 - **60 analysis entry points** over the normalized text — 27 analyzer engines + 33 one-shot `analyze_*` helpers: sentiment, emotions, dialect identification, readability, quality, keywords, entities, topics, jinās/saj'/puns (wordplay), ṭibāq, anaphora, numbers, and more
 - **Lemmatization & stemming** with built-in backends plus optional dictionary backends (Alma via SinaTools, CAMeL Tools, Farasa, Tashaphyne, ARLSTem/ARLSTem2)
-- **Stop-words management** with per-dialect attribution (2,449 universal words + scoped lists)
+- **Stop-words management** with per-dialect attribution (2,295 universal words + scoped lists)
 - **A 57-command CLI** (`aranorm …`) and **a zero-dependency HTTP server** (`aranorm serve`)
 - **3,096 passing tests**, black-formatted, fully typed (py.typed), MIT licensed
 

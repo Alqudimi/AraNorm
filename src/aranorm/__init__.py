@@ -394,6 +394,24 @@ from aranorm.chunking import (
     chunk,
     chunk_text,
 )
+from aranorm.corpus import (
+    ClosestPair,
+    CorpusAnalysisResult,
+    CorpusStopWordsResult,
+    DiffToken,
+    DocumentDistinctiveness,
+    DocumentStats,
+    OverlapAnalysisResult,
+    SimilarityMatrixResult,
+    TextDiffResult,
+    corpus,
+    corpus_compare,
+    corpus_stopwords,
+    diff,
+    diff_from_normalization,
+    matrix,
+    overlap,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -412,7 +430,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.45.0"
+__version__ = "1.46.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -688,6 +706,23 @@ __all__ = [
     "chunk_text",
     "TextChunk",
     "TextChunker",
+    # One-call corpus toolkit (since 1.46.0)
+    "corpus",
+    "overlap",
+    "corpus_compare",
+    "corpus_stopwords",
+    "diff",
+    "diff_from_normalization",
+    "matrix",
+    "CorpusAnalysisResult",
+    "DocumentStats",
+    "DocumentDistinctiveness",
+    "OverlapAnalysisResult",
+    "CorpusStopWordsResult",
+    "TextDiffResult",
+    "DiffToken",
+    "SimilarityMatrixResult",
+    "ClosestPair",
     # Version
     "__version__",
 ]

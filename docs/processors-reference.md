@@ -1292,7 +1292,7 @@ KsaPhoneTidier().process("كلمني على 055 123 4567")
 
 ## 8. Customizing stop words (registry)
 
-Every stop-word processor draws from `StopWordsRegistry`. The default registry bundles **2,449 universal words** plus the scoped lists — MSA 715, filler 98, social_media 58, arabizi 22, internet 131, numbers 10, and dialect lists egy 102, glf 67, lev 51, irq 43, nor 46, tun 48, yem 40.
+Every stop-word processor draws from `StopWordsRegistry`. The default registry bundles **2,295 universal words** plus the scoped lists — MSA 562, filler 98, social_media 58, arabizi 22, internet 131, numbers 10, and dialect lists egy 102, glf 67, lev 51, irq 43, nor 46, tun 48, yem 40. (Before 1.46.0 the list bundled 2,449 words; that release removed 154 high-frequency *content* words — book/place/body/month/number nouns like الكتاب، الصف، الصفحه، السوق، الرياض، الصين — that had been mis-filed as stop words and silently skewed every stop-word statistic.)
 
 ```python
 from aranorm.core.stop_words_registry import StopWordsRegistry
@@ -1300,11 +1300,12 @@ from aranorm.core.stop_words_registry import StopWordsRegistry
 registry = StopWordsRegistry()
 
 registry.get_stats()
-# {'total_universal': 2449, 'msa': 715, 'filler': 98, 'social_media': 58,
+# {'total_universal': 2295, 'msa': 562, 'filler': 98, 'social_media': 58,
 #  'arabizi': 22, 'internet': 131, 'numbers': 10,
 #  'egy': 102, 'glf': 67, 'lev': 51, 'irq': 43, 'nor': 46, 'tun': 48, 'yem': 40}
 
-registry.is_stop("السوق")     # True  — yes, السوق is in the universal list
+registry.is_stop("في")       # True  — function word, still a stop word
+registry.is_stop("السوق")     # False — 1.46.0: السوق is a content word, not a stop word
 registry.is_stop("مصطفى")     # False
 registry.get_all_dialects()   # {'EGY': {...}, 'GLF': {...}, 'LEV': {...}, ...}
 

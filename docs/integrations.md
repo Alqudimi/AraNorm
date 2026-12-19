@@ -207,7 +207,7 @@ Keep the default `n_workers=1` for deterministic runs; raise it for columns in t
 
 **Requires:** `pip install spacy`. `SpacyStopWordsAdapter` has two methods:
 
-- `to_spacy_set(scope="universal")` — AraNorm stop words as a plain `set` (2,449 words for `universal`).
+- `to_spacy_set(scope="universal")` — AraNorm stop words as a plain `set` (2,295 words for `universal`).
 - `enrich_spacy(nlp, scope="universal")` — **mutates a loaded spaCy `Language` in place**: it unions the scope's words into `nlp.Defaults.stop_words` and sets `nlp.vocab[word].is_stop = True` for words already present in the vocabulary. It returns the same `nlp` object for chaining.
 
 If spaCy is missing, or the object you passed is not a spaCy `Language`, `enrich_spacy` raises `IntegrationUnavailableError` with a clear message.
@@ -290,7 +290,7 @@ from aranorm.integrations import NLTKStopWordsAdapter
 adapter = NLTKStopWordsAdapter()
 merged = adapter.merge_with_nltk("universal")
 print(len(merged))
-# 2696      # AraNorm's 2,449 universal words ∪ NLTK's Arabic list
+# 2542      # AraNorm's 2,295 universal words ∪ NLTK's Arabic list
 
 stop_set = set(merged)                                        # use anywhere a custom
 content_words = [t for t in tokens if t not in stop_set]      # collection fits

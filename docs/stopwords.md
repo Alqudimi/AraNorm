@@ -1,6 +1,6 @@
 # Stop Words — محرك الكلمات الوقفية
 
-AraNorm's stop-word engine is one of its most powerful subsystems: a multi-dialect, multi-scope, context-aware system built on a Trie-backed registry with **2,449 universal stop words**, per-dialect lists, domain lists, phrase matching, and morphological expansion — all dependency-free.
+AraNorm's stop-word engine is one of its most powerful subsystems: a multi-dialect, multi-scope, context-aware system built on a Trie-backed registry with **2,295 universal stop words**, per-dialect lists, domain lists, phrase matching, and morphological expansion — all dependency-free.
 
 ```python
 from aranorm import ArabicNormalizationPipeline, PipelineConfig, StopWordsConfig
@@ -44,11 +44,11 @@ pipeline = ArabicNormalizationPipeline(PipelineConfig(
 result = pipeline.process("أنا ذهبت إلى السوق لكي أشتري بعض الفواكه الطازجة")
 
 result.normalized_text      # 'انا ذهبت الي السوق لكي اشتري بعض الفواكه الطازجة'
-result.stop_words_removed   # 'ذهبت اشتري الفواكه الطازجة'
-result.stop_words_found     # {'السوق', 'الي', 'انا', 'بعض', 'لكي'}
-result.stop_words_stats     # {'count': 5, 'total_tokens': 9, 'percentage': 55.56,
-                           #  'by_category': {'other': 4, 'conjunctions': 1}}
-result.stop_words_by_category  # {'other': ['انا', 'الي', 'السوق', 'بعض'],
+result.stop_words_removed   # 'ذهبت السوق اشتري الفواكه الطازجة'
+result.stop_words_found     # {'الي', 'انا', 'لكي', 'بعض'}
+result.stop_words_stats     # {'count': 4, 'total_tokens': 9, 'percentage': 44.44,
+                           #  'by_category': {'other': 3, 'conjunctions': 1}}
+result.stop_words_by_category  # {'other': ['انا', 'الي', 'بعض'],
                               #  'conjunctions': ['لكي']}
 ```
 
@@ -79,7 +79,7 @@ StopWordsConfig(mode="count")       # 'أنا ذهبت إلى السوق' — te
 
 | Scope | Stop-word universe | Use case |
 |---|---|---|
-| `universal` | MSA + all dialects + modern/social (2,449 words) | Default — safest general choice |
+| `universal` | MSA + all dialects + modern/social (2,295 words) | Default — safest general choice |
 | `msa_only` | Classical MSA function words (715 words) | Formal/news text |
 | `dialect_aware` | MSA + the dialect lists you name | Regional corpora |
 | `custom` | **Only** your `custom_stop_words` | Full control |

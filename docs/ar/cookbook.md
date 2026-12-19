@@ -101,15 +101,15 @@ print(ArabicNormalizationPipeline(merged).process("مبروك الفوز 🎉�
 ## 3. كلمات الوقف
 تتفعَّل هذه المرحلة متى ضُبط `PipelineConfig.stop_words_config`. أربعة أوضاع (modes) (`remove`، `extract`، `highlight`، `count`) × أربعة نطاقات (scopes) (`universal`، `msa_only`، `dialect_aware`، `custom`). المحرك الكامل في دليل [كلمات الوقف](stopwords.md).
 ### 3.1 إزالة كلمات الوقف العامة — مع الإحصاءات
-الوصفة الافتراضية لتجهيز سمات تعلم الآلة (ML) — MSA + جميع اللهجات، 2,449 كلمة.
+الوصفة الافتراضية لتجهيز سمات تعلم الآلة (ML) — MSA + جميع اللهجات، 2,295 كلمة.
 ```python
 from aranorm import ArabicNormalizationPipeline, PipelineConfig, StopWordsConfig
 config = PipelineConfig(preset="standard",
                         stop_words_config=StopWordsConfig(mode="remove", scope="universal"))
 result = ArabicNormalizationPipeline(config).process("أنا ذهبت إلى السوق لكي أشتري بعض الفواكه")
-print(result.stop_words_removed)      # → ذهبت اشتري الفواكه
-print(result.stop_words_stats)        # → {'count': 5, 'total_tokens': 8, 'percentage': 62.5, ...}
-print(result.stop_words_by_category)  # → {'other': ['انا', 'الي', 'السوق', 'بعض'], 'conjunctions': ['لكي']}
+print(result.stop_words_removed)      # → ذهبت السوق اشتري الفواكه
+print(result.stop_words_stats)        # → {'count': 4, 'total_tokens': 8, 'percentage': 50.0, ...}
+print(result.stop_words_by_category)  # → {'other': ['انا', 'الي', 'بعض'], 'conjunctions': ['لكي']}
 # MSA only instead? StopWordsConfig(mode="remove", scope="msa_only") — dialect words survive
 ```
 ### 3.2 إزالة مدركة للهجة
@@ -139,8 +139,8 @@ from aranorm import ArabicNormalizationPipeline, PipelineConfig, StopWordsConfig
 def pipeline(preserve: bool):
     cfg = StopWordsConfig(mode="remove", scope="universal", preserve_negation=preserve)
     return ArabicNormalizationPipeline(PipelineConfig(preset="standard", stop_words_config=cfg))
-print(pipeline(True).process("لم يذهب إلى السوق").stop_words_removed)   # → لم يذهب
-print(pipeline(False).process("لم يذهب إلى السوق").stop_words_removed)  # → يذهب
+print(pipeline(True).process("لم يذهب إلى السوق").stop_words_removed)   # → لم يذهب السوق
+print(pipeline(False).process("لم يذهب إلى السوق").stop_words_removed)  # → يذهب السوق
 ```
 ### 3.5 رموز الحشو والإنترنت والعربيزي والأرقام
 مفاتيح إزالة إضافية تُبنى فوق النطاق المختار (`remove_filler=True` هو الافتراضي).
@@ -173,14 +173,14 @@ print(proc.process("وفقاً للمادة الثانية يُعد ذلك با�
 ```python
 from aranorm.processors import ContextAwareProcessor, PhraseStopProcessor
 print(PhraseStopProcessor().process("هذا في الحقيقة رأيي"))  # → هذا رأيي
-print(ContextAwareProcessor().process("لم يذهب إلى السوق لكن لا أستطيع"))  # → لم يذهب لا أستطيع   (true negations kept, idiomatic "لا" dropped)
+print(ContextAwareProcessor().process("لم يذهب إلى السوق لكن لا أستطيع"))  # → لم يذهب السوق لا أستطيع   (true negations kept, idiomatic "لا" dropped)
 ```
 ### 3.9 الاستعلام عن السجل مباشرة
 يكشف `StopWordsRegistry` كل القوائم — الأعداد والفئات ومجموعات اللهجات والإضافات وقت التشغيل.
 ```python
 from aranorm import StopWordsRegistry
 registry = StopWordsRegistry()
-print(registry.get_stats()["total_universal"], sorted(registry.get_all_dialects())[:3])  # → 2449 ['EGY', 'GLF', 'IRQ']
+print(registry.get_stats()["total_universal"], sorted(registry.get_all_dialects())[:3])  # → 2295 ['EGY', 'GLF', 'IRQ']
 registry.add_custom({"كلمة"})  # extend the universal list at runtime
 ```
 ## 4. اللهجات والعربيزي
@@ -941,14 +941,14 @@ if pd is not None:
 ```python
 from aranorm.integrations import SklearnStopWordsAdapter
 stop_words = SklearnStopWordsAdapter().to_sklearn_set("universal")
-print(len(stop_words))  # → 2449
+print(len(stop_words))  # → 2295
 # TfidfVectorizer(stop_words=list(stop_words))  — import sklearn under its own guard
 ```
 ### 13.3 NLTK — قوائم كلمات الوقف
 يعمل دون تثبيت NLTK؛ وتُدمج `merge_with_nltk()` قائمة NLTK العربية الخاصة عند توفرها.
 ```python
 from aranorm.integrations import NLTKStopWordsAdapter
-print(len(NLTKStopWordsAdapter().to_nltk_list("universal")))  # → 2449
+print(len(NLTKStopWordsAdapter().to_nltk_list("universal")))  # → 2295
 ```
 ### 13.4 spaCy — إثراء مجموعة كلمات الوقف لخط معالجة
 اجعل خط معالجة spaCy العربي الفارغ يعامل كلمات الوقف في AraNorm ككلمات وقف.

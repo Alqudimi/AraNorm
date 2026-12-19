@@ -36,8 +36,8 @@
 
 | الملف | المدخلات | الغرض | نطاق السجل |
 |---|---|---|---|
-| `universal.txt` | 2,449 | القائمة الأوسع الافتراضية (فصحى + لهجات + رموز حديثة) | `universal` |
-| `msa.txt` | 715 | كلمات وظيفية للفصحى الحديثة (مجموعة جزئية صارمة من `universal.txt`) | `msa` |
+| `universal.txt` | 2,295 | القائمة الأوسع الافتراضية (فصحى + لهجات + رموز حديثة) | `universal` |
+| `msa.txt` | 562 | كلمات وظيفية للفصحى الحديثة (مجموعة جزئية صارمة من `universal.txt`) | `msa` |
 | `egy.txt` | 107 | كلمات وظيفية مصرية | اللهجة `EGY` |
 | `glf.txt` | 70 | كلمات وظيفية خليجية | اللهجة `GLF` |
 | `lev.txt` | 51 | كلمات وظيفية شامية | اللهجة `LEV` |
@@ -63,7 +63,7 @@
 | `religious.txt` | 78 | كلمات وظيفية للنصوص الدينية (أخرجه، وسلم، يرحمه…) | `DomainStopProcessor(domains=["religious"])` |
 | `academic.txt` | 55 | عبارات أكاديمية نمطية — انظر [الملاحظة](#ملاحظات-على-ملفين-محجوزين) | — (غير موصولة بعد) |
 
-> **تلميح:** أسرع طريق لرؤية الأعداد *غير المكررة* التي تستخدمها مكتبتك فعلاً هي واجهة سطر الأوامر: يطبع `aranorm info` أعداد الكلمات لكل قائمة مباشرة من السجل الحي (مثل `msa: 715`، و `egy: 102` بعد إزالة التكرار عبر المجموعات، و `total_universal: 2449`).
+> **تلميح:** أسرع طريق لرؤية الأعداد *غير المكررة* التي تستخدمها مكتبتك فعلاً هي واجهة سطر الأوامر: يطبع `aranorm info` أعداد الكلمات لكل قائمة مباشرة من السجل الحي (مثل `msa: 562`، و `egy: 102` بعد إزالة التكرار عبر المجموعات، و `total_universal: 2295`).
 
 #### ملاحظات على ملفين محجوزين
 
@@ -155,7 +155,7 @@
 
 كيف تتحد القوائم (متحقق منه من الملفات المشحونة):
 
-- `msa.txt` **مجموعة جزئية صارمة** من `universal.txt` (كل كلمات الفصحى الـ 715 تظهر فيه).
+- `msa.txt` **مجموعة جزئية صارمة** من `universal.txt` (كل كلمات الفصحى الـ 562 تظهر فيه).
 - كل ملف لهجة يحوي كلمات *ليست* في `universal.txt` (EGY: 47، GLF: 35، TUN: 24، NOR: 18، IRQ: 14، LEV: 12، YEM: 16) — ولهذا يستطيع `scope="dialect_aware"` إزالة كلمات يتركها `scope="universal"` خلفها لزوج لهجة بعينه.
 - يحوي `universal.txt` إضافة إلى ذلك 1,636 كلمة لا توجد في أي قائمة أخرى مضمّنة — فهو قائمة عامة منتقاة، لا اتحاداً آلياً.
 - عمليات البحث المقيدة باللهجة تتحقق من **الفصحى + تلك اللهجة** (`is_stop("كده", dialect="EGY")` هي `True`؛ و `is_stop("كده", dialect="GLF")` هي `False`).
@@ -207,7 +207,7 @@ Stop-words registry:
   egy                 :   102
   filler              :    98
   ...
-  total_universal     :  2449
+  total_universal     :  2295
 ```
 
 ### العثور على دليل البيانات على القرص
@@ -235,8 +235,8 @@ from aranorm import StopWordsRegistry
 registry = StopWordsRegistry()
 
 registry.get_stats()                          # per-list counts (dict)
-registry.get_words("universal")               # {'آ', 'أ', ...} — 2,449 words
-registry.get_words("msa")                     # 715 words
+registry.get_words("universal")               # {'آ', 'أ', ...} — 2,295 words
+registry.get_words("msa")                     # 562 words
 registry.get_words("dialect", dialects={"EGY", "GLF"})   # MSA + those dialects
 registry.get_words("filler")
 registry.get_all_dialects()                   # {'EGY': {...}, 'GLF': {...}, ...}

@@ -99,15 +99,15 @@ print(ArabicNormalizationPipeline(merged).process("مبروك الفوز 🎉�
 ## 3. Stop words
 The stage activates whenever `PipelineConfig.stop_words_config` is set. Four modes (`remove`, `extract`, `highlight`, `count`) × four scopes (`universal`, `msa_only`, `dialect_aware`, `custom`). Full engine in [Stop Words](stopwords.md).
 ### 3.1 Remove universal stop words — with stats
-The default recipe for ML feature preparation (MSA + all dialects, 2,449 words).
+The default recipe for ML feature preparation (MSA + all dialects, 2,295 words).
 ```python
 from aranorm import ArabicNormalizationPipeline, PipelineConfig, StopWordsConfig
 config = PipelineConfig(preset="standard",
                         stop_words_config=StopWordsConfig(mode="remove", scope="universal"))
 result = ArabicNormalizationPipeline(config).process("أنا ذهبت إلى السوق لكي أشتري بعض الفواكه")
-print(result.stop_words_removed)      # → ذهبت اشتري الفواكه
-print(result.stop_words_stats)        # → {'count': 5, 'total_tokens': 8, 'percentage': 62.5, ...}
-print(result.stop_words_by_category)  # → {'other': ['انا', 'الي', 'السوق', 'بعض'], 'conjunctions': ['لكي']}
+print(result.stop_words_removed)      # → ذهبت السوق اشتري الفواكه
+print(result.stop_words_stats)        # → {'count': 4, 'total_tokens': 8, 'percentage': 50.0, ...}
+print(result.stop_words_by_category)  # → {'other': ['انا', 'الي', 'بعض'], 'conjunctions': ['لكي']}
 # MSA only instead? StopWordsConfig(mode="remove", scope="msa_only") — dialect words survive
 ```
 ### 3.2 Dialect-aware removal
@@ -137,8 +137,8 @@ from aranorm import ArabicNormalizationPipeline, PipelineConfig, StopWordsConfig
 def pipeline(preserve: bool):
     cfg = StopWordsConfig(mode="remove", scope="universal", preserve_negation=preserve)
     return ArabicNormalizationPipeline(PipelineConfig(preset="standard", stop_words_config=cfg))
-print(pipeline(True).process("لم يذهب إلى السوق").stop_words_removed)   # → لم يذهب
-print(pipeline(False).process("لم يذهب إلى السوق").stop_words_removed)  # → يذهب
+print(pipeline(True).process("لم يذهب إلى السوق").stop_words_removed)   # → لم يذهب السوق
+print(pipeline(False).process("لم يذهب إلى السوق").stop_words_removed)  # → يذهب السوق
 ```
 ### 3.5 Filler, internet, Arabizi, and digit tokens
 Extra removal switches layered on the chosen scope (`remove_filler=True` is the default).
@@ -171,14 +171,14 @@ Multi-word stop expressions (في الحقيقة، بصراحة…) and context-
 ```python
 from aranorm.processors import ContextAwareProcessor, PhraseStopProcessor
 print(PhraseStopProcessor().process("هذا في الحقيقة رأيي"))  # → هذا رأيي
-print(ContextAwareProcessor().process("لم يذهب إلى السوق لكن لا أستطيع"))  # → لم يذهب لا أستطيع   (true negations kept, idiomatic "لا" dropped)
+print(ContextAwareProcessor().process("لم يذهب إلى السوق لكن لا أستطيع"))  # → لم يذهب السوق لا أستطيع   (true negations kept, idiomatic "لا" dropped)
 ```
 ### 3.9 Query the registry directly
 `StopWordsRegistry` exposes every list — counts, categories, dialect sets, and runtime additions.
 ```python
 from aranorm import StopWordsRegistry
 registry = StopWordsRegistry()
-print(registry.get_stats()["total_universal"], sorted(registry.get_all_dialects())[:3])  # → 2449 ['EGY', 'GLF', 'IRQ']
+print(registry.get_stats()["total_universal"], sorted(registry.get_all_dialects())[:3])  # → 2295 ['EGY', 'GLF', 'IRQ']
 registry.add_custom({"كلمة"})  # extend the universal list at runtime
 ```
 ## 4. Dialects & Arabizi
@@ -939,14 +939,14 @@ Feed AraNorm's stop-word lists into `TfidfVectorizer` / `CountVectorizer`.
 ```python
 from aranorm.integrations import SklearnStopWordsAdapter
 stop_words = SklearnStopWordsAdapter().to_sklearn_set("universal")
-print(len(stop_words))  # → 2449
+print(len(stop_words))  # → 2295
 # TfidfVectorizer(stop_words=list(stop_words))  — import sklearn under its own guard
 ```
 ### 13.3 NLTK — stop-word lists
 Works without NLTK installed; `merge_with_nltk()` folds in NLTK's own Arabic list when available.
 ```python
 from aranorm.integrations import NLTKStopWordsAdapter
-print(len(NLTKStopWordsAdapter().to_nltk_list("universal")))  # → 2449
+print(len(NLTKStopWordsAdapter().to_nltk_list("universal")))  # → 2295
 ```
 ### 13.4 spaCy — enrich a pipeline's stop-word set
 Make a blank Arabic spaCy pipeline treat AraNorm's stop words as stop words.

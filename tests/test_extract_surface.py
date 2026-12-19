@@ -343,7 +343,7 @@ class TestCli:
         out = capsys.readouterr().out
         block = re.search(r"\{([^}]+)\}", out)
         assert block is not None
-        assert len(block.group(1).split(",")) == 59
+        assert len(block.group(1).split(",")) == 60
         assert "extract" in block.group(1)
 
     def test_invalid_kind_cli_reports_error(self, capsys) -> None:

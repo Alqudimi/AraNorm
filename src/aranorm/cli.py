@@ -344,7 +344,7 @@ def _cmd_compare(args: argparse.Namespace) -> int:
 
 def _cmd_similar(args: argparse.Namespace) -> int:
     """Handle the ``similar`` sub-command — pairwise similarity matrix."""
-    from aranorm.analysis.similarity_matrix import TextSimilarityMatrix
+    from aranorm.corpus import matrix as _matrix_surface
 
     texts: List[str] = list(args.texts)
     for path in args.files or []:
@@ -359,8 +359,7 @@ def _cmd_similar(args: argparse.Namespace) -> int:
         print(f"Error: need at least 2 texts (got {len(texts)})", file=sys.stderr)
         return 1
 
-    engine = TextSimilarityMatrix(score_key=args.score)
-    result = engine.analyze(texts)
+    result = _matrix_surface(texts, score_key=args.score)
 
     if args.json:
         payload = result.to_dict()
@@ -390,7 +389,7 @@ def _cmd_similar(args: argparse.Namespace) -> int:
 
 def _cmd_diff(args: argparse.Namespace) -> int:
     """Handle the ``diff`` sub-command — token-level diff of two texts."""
-    from aranorm.analysis.text_diff_report import TextDiffReport
+    from aranorm.corpus import diff as _diff_surface
 
     source: Optional[str] = args.source
     target: Optional[str] = args.target
@@ -412,7 +411,7 @@ def _cmd_diff(args: argparse.Namespace) -> int:
         print("Error: diff needs exactly two texts (source and target)", file=sys.stderr)
         return 1
 
-    result = TextDiffReport().diff(source, target)
+    result = _diff_surface(source, target)
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
         return 0
@@ -888,7 +887,7 @@ def _cmd_batch(args: argparse.Namespace) -> int:
 
 def _cmd_corpus(args: argparse.Namespace) -> int:
     """Handle the ``corpus`` sub-command — corpus-level analysis."""
-    from aranorm.analysis.corpus_analyzer import CorpusAnalyzer
+    from aranorm.corpus import corpus as _corpus_surface
 
     try:
         with open(args.file, encoding="utf-8") as fh:
@@ -901,8 +900,7 @@ def _cmd_corpus(args: argparse.Namespace) -> int:
         print("Error: corpus file is empty.", file=sys.stderr)
         return 1
 
-    analyzer = CorpusAnalyzer()
-    r = analyzer.analyze(docs)
+    r = _corpus_surface(docs)
 
     if args.json:
         print(
@@ -928,6 +926,48 @@ def _cmd_corpus(args: argparse.Namespace) -> int:
         print("\nTop stop words:")
         for word, count in r.top_stop_words[:5]:
             print(f"  {word}: {count}")
+    return 0
+
+
+def _cmd_overlap(args: argparse.Namespace) -> int:
+    """Handle the ``overlap`` sub-command — pairwise overlap & distinctiveness."""
+    from aranorm.corpus import overlap
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if len(docs) < 2:
+        print("Error: need at least 2 documents (one per line).", file=sys.stderr)
+        return 1
+
+    result = overlap(docs)
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.document_count}")
+    print(f"Average overlap  : {result.average_similarity:.4f}")
+    if result.most_similar_pair:
+        mi, mj, mscore = result.most_similar_pair
+        print(f"Most similar     : #{mi} ⬌ #{mj} : {mscore:.4f}")
+    if result.least_similar_pair:
+        li, lj, lscore = result.least_similar_pair
+        print(f"Least similar    : #{li} ⬌ #{lj} : {lscore:.4f}")
+    print("Overlap matrix   :")
+    for key in sorted(result.overlap_matrix, key=lambda k: tuple(int(part) for part in k.split(","))):
+        print(f"  {key} : {result.overlap_matrix[key]:.4f}")
+    print("Distinctiveness  :")
+    for doc in result.distinctiveness:
+        unique = ", ".join(doc.only_in_this_document[:8]) or "∅"
+        suffix = " …" if len(doc.only_in_this_document) > 8 else ""
+        print(f"  #{doc.index}: {doc.distinctiveness:.4f} (unique: {unique}{suffix})")
     return 0
 
 
@@ -1567,6 +1607,13 @@ def _build_parser() -> argparse.ArgumentParser:
         "--top-n", type=int, default=10, dest="top_n", help="Number of top content words to show (default: 10)"
     )
     p_corpus.add_argument("--json", action="store_true", default=False)
+
+    # ── overlap ──────────────────────────────────────────────────────────
+    p_overlap = sub.add_parser(
+        "overlap", help="Pairwise lexical overlap & per-document distinctiveness across documents"
+    )
+    p_overlap.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_overlap.add_argument("--json", action="store_true", default=False)
 
     # ── add --workers to normalize ────────────────────────────────────────
     p_norm.add_argument("--workers", type=int, default=1, help="Number of parallel workers (default: 1)")
@@ -3127,6 +3174,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "detect": _cmd_detect,
         "batch": _cmd_batch,
         "corpus": _cmd_corpus,
+        "overlap": _cmd_overlap,
         "spelling": _cmd_spelling,
         "quality": _cmd_quality,
         "profile": _cmd_profile,

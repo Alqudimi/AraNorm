@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [Stop Words — محرك الكلمات الوقفية](../stopwords.md)
 
-محرك كلمات الوقف في AraNorm من أقوى أنظمته الفرعية: نظام متعدد اللهجات ومتعدد النطاقات وواعٍ بالسياق (context-aware)، مبني على سجل (registry) مدعوم ببنية Trie، يضم **أكثر من 2,400 كلمة وقف شاملة**، وقوائم خاصة بكل لهجة، وقوائم للمجالات، ومطابقة عبارات، وتوسيعًا صرفيًا (morphological) — وكل ذلك دون أي تبعيات.
+محرك كلمات الوقف في AraNorm من أقوى أنظمته الفرعية: نظام متعدد اللهجات ومتعدد النطاقات وواعٍ بالسياق (context-aware)، مبني على سجل (registry) مدعوم ببنية Trie، يضم **2,295 كلمة وقف شاملة**، وقوائم خاصة بكل لهجة، وقوائم للمجالات، ومطابقة عبارات، وتوسيعًا صرفيًا (morphological) — وكل ذلك دون أي تبعيات.
 
 ```python
 from aranorm import ArabicNormalizationPipeline, PipelineConfig, StopWordsConfig
@@ -46,11 +46,11 @@ pipeline = ArabicNormalizationPipeline(PipelineConfig(
 result = pipeline.process("أنا ذهبت إلى السوق لكي أشتري بعض الفواكه الطازجة")
 
 result.normalized_text      # 'انا ذهبت الي السوق لكي اشتري بعض الفواكه الطازجة'
-result.stop_words_removed   # 'ذهبت اشتري الفواكه الطازجة'
-result.stop_words_found     # {'السوق', 'الي', 'انا', 'بعض', 'لكي'}
-result.stop_words_stats     # {'count': 5, 'total_tokens': 9, 'percentage': 55.56,
-                           #  'by_category': {'other': 4, 'conjunctions': 1}}
-result.stop_words_by_category  # {'other': ['انا', 'الي', 'السوق', 'بعض'],
+result.stop_words_removed   # 'ذهبت السوق اشتري الفواكه الطازجة'
+result.stop_words_found     # {'الي', 'انا', 'لكي', 'بعض'}
+result.stop_words_stats     # {'count': 4, 'total_tokens': 9, 'percentage': 44.44,
+                           #  'by_category': {'other': 3, 'conjunctions': 1}}
+result.stop_words_by_category  # {'other': ['انا', 'الي', 'بعض'],
                               #  'conjunctions': ['لكي']}
 ```
 
@@ -81,7 +81,7 @@ StopWordsConfig(mode="count")       # 'أنا ذهبت إلى السوق' — te
 
 | النطاق | مجموعة كلمات الوقف | حالة الاستخدام |
 |---|---|---|
-| `universal` | الفصحى + جميع اللهجات + الحديثة/الاجتماعية (2,449 كلمة) | الافتراضي — الخيار العام الأكثر أمانًا |
+| `universal` | الفصحى + جميع اللهجات + الحديثة/الاجتماعية (2,295 كلمة) | الافتراضي — الخيار العام الأكثر أمانًا |
 | `msa_only` | كلمات الوظيفة في الفصحى الكلاسيكية (715 كلمة) | النصوص الرسمية/الإخبارية |
 | `dialect_aware` | الفصحى + قوائم اللهجات التي تسميها بنفسك | المجموعات النصية الإقليمية |
 | `custom` | **فقط** ما تحدده في `custom_stop_words` | تحكم كامل |

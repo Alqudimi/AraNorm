@@ -121,7 +121,7 @@ The stop-word engine is scope-based: which list applies depends on the dialects,
 | Term | Arabic | Definition | In AraNorm |
 |---|---|---|---|
 | Stop words | كلمات الوقف / الأدوات | Function words (أنا، في، على، الذي) usually removed before search or ML. | `StopWordsRegistry`, [Stop words guide](stopwords.md) |
-| Universal scope | النطاق الشامل | The combined set of all stop words — 2,449 entries. | `universal.txt`, `scope="universal"` |
+| Universal scope | النطاق الشامل | The combined set of all stop words — 2,295 entries. | `universal.txt`, `scope="universal"` |
 | MSA stop words | وقف الفصحى | The 715-entry Modern Standard Arabic base list. | `msa.txt`, `scope="msa_only"` |
 | Dialect stop words | وقف اللهجات | Words that are function words in one dialect but content words elsewhere (كده is EGY-only). | `egy/glf/lev/irq/nor/tun/yem.txt`, `scope="dialect_aware"` |
 | Filler words | كلمات الحشو | Discourse padding (يعني، والله، خلاص) removed even when technically content words. | `filler.txt` (98), `remove_filler` |

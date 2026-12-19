@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [CLI Reference](../cli.md)
 
-**الإصدار 1.45.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
+**الإصدار 1.46.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
 
 تكشف واجهة سطر الأوامر (CLI) الخاصة بالأمر `aranorm` خط المعالجة (pipeline)
 الكامل لأرَنورم (AraNorm) — التطبيع، ومعالجة كلمات الوقف (stop words)، وأكثر
@@ -1545,7 +1545,7 @@ aranorm stopwords <text> [--mode {remove,extract,highlight,count}]
 | العلم | الافتراضي | الوصف |
 |------|---------|-------------|
 | `--mode` | `remove` | `remove` — إرجاع النص دون كلمات الوقف؛ `extract` — سرد كلمات الوقف المكتشفة؛ `highlight` — تمييز كلمات الوقف داخل النص؛ `count` — عدّ مرات الظهور. |
-| `--scope` | `universal` | `universal` — جميع القوائم المدمجة (2,449 مصطلحاً)؛ `msa_only` — قوائم الفصحى المعاصرة فقط؛ `dialect_aware` — تضمين كلمات وقف لهجية (خليجية، مصرية، شامية، …)؛ `custom` — قوائم السجل (Registry) التي يعرّفها المستخدم. |
+| `--scope` | `universal` | `universal` — جميع القوائم المدمجة (2,295 مصطلحاً)؛ `msa_only` — قوائم الفصحى المعاصرة فقط؛ `dialect_aware` — تضمين كلمات وقف لهجية (خليجية، مصرية، شامية، …)؛ `custom` — قوائم السجل (Registry) التي يعرّفها المستخدم. |
 
 **الإدخال.** الوسيطة الموضعية `text` إلزامية — لا دعم للملفات أو stdin. لأعمال
 كلمات الوقف بالجملة، مرّر النصوص عبر `normalize --stop-words` أو استخدم
@@ -1650,6 +1650,38 @@ $ aranorm corpus -f news.txt --top-n 15
 Documents          : 420
 Stop-word ratio    : 41.3%
 ...
+```
+
+### `overlap`
+
+التداخل المعجمي الثنائي وتميّز كل مستند (منذ 1.46.0).
+
+```text
+aranorm overlap -f FILE [--json]
+```
+
+**المدخل.** `--file` إلزامية، مستند واحد في كل سطر (العرف نفسه مثل
+`corpus`). تحتاج مستندَين غير فارغَين على الأقل.
+
+**المخرج.** الوضع البشري يطبع عدد المستندات ومتوسط التداخل الثنائي
+والزوجين الأعلى/الأدنى والمصفوفة الثلاثية العلوية وأسطر تميّز كل مستند
+بكلماته الفريدة. ووضع JSON يعيد حمولة `to_dict()` الكاملة زائد مصفوفة
+`texts`. يمر عبر سطح `overlap()` بالاستدعاء الواحد — لا انحراف.
+
+```console
+$ aranorm overlap -f docs.txt
+Documents        : 3
+Average overlap  : 0.0667
+Most similar     : #0 ⬌ #1 : 0.2000
+Least similar    : #0 ⬌ #2 : 0.0000
+Overlap matrix   :
+  0,1 : 0.2000
+  0,2 : 0.0000
+  1,2 : 0.0000
+Distinctiveness  :
+  #0: 0.6667 (unique: المدرسة, يكتب)
+  #1: 0.6667 (unique: الصف, يقرأ)
+  #2: 1.0000 (unique: الجسر, المهندس, يصمم)
 ```
 
 ### `profile`
@@ -2181,7 +2213,7 @@ Stop-words registry:
   arabizi             :    22
   egy                 :   102
   ...
-  total_universal     :  2449
+  total_universal     :  2295
 ```
 
 ### `version`
@@ -2219,7 +2251,7 @@ aranorm capabilities [--json]
 
 ```console
 $ aranorm capabilities
-AraNorm 1.45.0 — capability manifest (schema 1.0)
+AraNorm 1.46.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
 Counts : 240 public exports, 59 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 

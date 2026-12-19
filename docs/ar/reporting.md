@@ -69,7 +69,7 @@ r.primary_topic          # 'sport'
 r.topic_confidence       # 1.0
 r.entity_count           # 2
 r.entities_by_type       # {'person': 1, 'location': 1}
-r.keywords               # ['المنتخب', 'الوطني', 'بالمباراة', 'النهائية', 'كبيرة']
+r.keywords               # ['المنتخب', 'الوطني', 'بالمباراة', 'النهائية', 'الرياض']
 r.readability_label      # 'easy'
 r.style_label            # 'digital'
 r.summary_sentence_count # 2
@@ -98,7 +98,7 @@ r.summary_sentence_count # 2
 | `top_topics` | `topics().top_topics` | `['sport', 'community', 'culture']` |
 | `entity_count` | `entities().entity_count` | `2` |
 | `entities_by_type` | `entities().by_type` (مُعدودة) | `{'person': 1, 'location': 1}` |
-| `keywords` | `keywords(top_n=…).top_keywords` | `['المنتخب', 'الوطني', 'بالمباراة', 'النهائية', 'كبيرة']` |
+| `keywords` | `keywords(top_n=…).top_keywords` | `['المنتخب', 'الوطني', 'بالمباراة', 'النهائية', 'الرياض']` |
 | `keyword_count` | `keywords().keyword_count` | `5` |
 | `readability_score` | `readability().score` | `65.58` |
 | `readability_label` | `readability().readability_label` | `'easy'` |

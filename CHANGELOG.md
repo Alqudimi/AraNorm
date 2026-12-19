@@ -9,6 +9,70 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.46.0] — 2026-12-19
+
+"ما الذي تضمّنه هذه المجموعة من النصوص العربية، وكيف يختلف نصان؟" — in
+one call. **A new top-level module — `aranorm.corpus` with seven
+functions (`corpus`, `overlap`, `corpus_compare`, `corpus_stopwords`,
+`diff`, `diff_from_normalization`, `matrix`) and nine re-exported
+records — exposes the corpus engines as a one-call surface**:
+corpus-wide stop-word/content statistics, pairwise Jaccard overlap with
+per-document distinctiveness, two-corpus comparison, domain stop-word
+mining, token-level diffs and full pairwise similarity matrices — all
+over the original `analysis` engines (`CorpusAnalyzer`,
+`CorpusStopWordsBuilder`, `TextDiffReport`, `TextSimilarityMatrix`) with
+zero drift. 256 named exports. New CLI command `overlap` (`-f FILE`
+one-document-per-line + `--json`), and the existing `corpus`, `diff`
+and `similar` commands now route through the same surface (zero drift):
+60 commands. Capability manifest `corpus` section. Bilingual guide
+`docs/corpus.md` + `docs/ar/corpus.md` with executed examples (all
+values captured from real executions on 1.46.0); `api.md` (EN/AR)
+corpus-toolkit sections + symbol-index rows + AR TOC renumbered;
+`cli.md` (EN/AR) overlap command block; indexes EN/AR (59 deep guides /
+64 Arabic) + README (badge 3,492, corpus bullet in the AI/agents list,
+one-call heading + stable facts 256/60) + CHANGELOG updated; `llms.txt`
+header/index/counts updated; `llms-full.txt` regenerated (60 docs,
+version 1.46.0, no missing files).
+
+Plus two real engine fixes. (1) **Overlap pair decoding**: the
+`overlap_analysis` engine decoded the most/least-similar pair from the
+flat similarity index with a fixed row-width division (`k // (n - 1)`),
+which is only correct for the first row of the triangular enumeration —
+with three documents the least-similar pair was reported as `(1, 1)`
+(a document paired with *itself*) instead of the true `(1, 2)`, and on
+four documents every pair beyond the first row drifted. The pair list
+is now tracked explicitly, so every reported pair matches an `"i,j"`
+key of the returned `overlap_matrix`, regression-tested on 3- and
+4-document corpora. (2) **Stop-word list repair**: 159 high-frequency
+*content* words had been mis-filed as stop words in `universal.txt`
+(and 158 in `msa.txt`) — book/place/body/month/noun entries like
+الكتاب، الصف، الصفحه، السوق، الرياض، الصين، الشمس، الطب، الجيش،
+الدكتور، المدرسه — silently inflating stop-word ratios and burying
+real keywords in every downstream statistic (the docs even asserted
+`is_stop("السوق") == True`). The list is now 2,290 universal words
+(was 2,449) and every captured value that changed has been re-executed
+and re-locked (similarity 0.6635→0.7683 on the market pair, keyword
+boundaries 26→27 content / 8→7 stop, الرياض replacing كبيرة in the
+sport-report keywords, cookbook/stopwords-guide pipeline captures,
+integrations NLTK union 2696→2537).
+
+Plus a real serialization feature: `CorpusAnalysisResult`,
+`DocumentStats` and `CorpusStopWordsResult` gained `to_dict()`/
+`to_json()` — set-valued fields are emitted as *sorted* lists for
+cross-process determinism (the same contract the 1.42.0 release applied
+to its own surfaces), proven by round-trip and three-interpreter-safe
+sorted-order tests.
+
+63 new tests (surface/engine identity for all seven functions, the
+pair-decoding fix as 3- and 4-document regression tests with
+pair-matches-matrix-key invariants, captured-output basics across the
+toolkit, serialization round-trips and sorted-set determinism, the
+1.46.0 stop-word repair as captured-value re-locks across
+insights/reporting/similarity, CLI zero-drift incl. the new `overlap`
+command with file/missing-file/single-doc/blank-line cases,
+exports/manifest counts 256/60) + count pins updated in 30 existing
+test files; 3,492 tests total.
+
 ## [1.45.0] — 2026-12-19
 
 "كيف أقسّم النص العربي الطويل إلى قطع جاهزة للنموذج؟" — in one call. **A

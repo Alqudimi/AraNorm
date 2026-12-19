@@ -209,7 +209,7 @@ print(clean.tolist())
 
 **يتطلب:** `pip install spacy`. يضم `SpacyStopWordsAdapter` دالتين:
 
-- `to_spacy_set(scope="universal")` — كلمات وقف AraNorm كمجموعة `set` عادية (2,449 كلمة للنطاق `universal`).
+- `to_spacy_set(scope="universal")` — كلمات وقف AraNorm كمجموعة `set` عادية (2,295 كلمة للنطاق `universal`).
 - `enrich_spacy(nlp, scope="universal")` — **يعدِّل كائن `Language` محمَّلاً من spaCy في مكانه**: يوحِّد كلمات النطاق داخل `nlp.Defaults.stop_words` ويضبط `nlp.vocab[word].is_stop = True` للكلمات الموجودة أصلاً في المفردات. ويعيد كائن `nlp` نفسه حتى يمكن تسلسل الاستدعاءات عليه.
 
 إذا غاب spaCy، أو لم يكن الكائن الذي مررته كائن `Language` من spaCy، أطلق `enrich_spacy` استثناء `IntegrationUnavailableError` برسالة واضحة.
@@ -292,7 +292,7 @@ from aranorm.integrations import NLTKStopWordsAdapter
 adapter = NLTKStopWordsAdapter()
 merged = adapter.merge_with_nltk("universal")
 print(len(merged))
-# 2696      # AraNorm's 2,449 universal words ∪ NLTK's Arabic list
+# 2542      # AraNorm's 2,295 universal words ∪ NLTK's Arabic list
 
 stop_set = set(merged)                                        # use anywhere a custom
 content_words = [t for t in tokens if t not in stop_set]      # collection fits

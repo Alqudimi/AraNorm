@@ -35,7 +35,9 @@ class TestSimilarityBasics:
         assert similarity(SENT_A, SENT_B) == 0.1
 
     def test_market_pair_real_output(self) -> None:
-        assert similarity("ذهب أحمد إلى السوق", "ذهب أحمد إلى السوق صباحاً") == 0.6635
+        # 1.46.0 stop-word list cleanup: السوق (a market) is no longer a
+        # false stop word, so both texts keep one more shared token.
+        assert similarity("ذهب أحمد إلى السوق", "ذهب أحمد إلى السوق صباحاً") == 0.7683
 
     def test_reflexive_content_text_is_one(self) -> None:
         assert similarity(SENT_QUERY, SENT_QUERY) == 1.0

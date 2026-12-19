@@ -34,8 +34,8 @@ Everything lives under `src/aranorm/data/` in the repository — that is 4 JSON 
 
 | File | Entries | Purpose | Registry scope |
 |---|---|---|---|
-| `universal.txt` | 2,449 | The default broadest list (MSA + dialect + modern tokens) | `universal` |
-| `msa.txt` | 715 | Modern Standard Arabic function words (a strict subset of `universal.txt`) | `msa` |
+| `universal.txt` | 2,295 | The default broadest list (MSA + dialect + modern tokens) | `universal` |
+| `msa.txt` | 562 | Modern Standard Arabic function words (a strict subset of `universal.txt`) | `msa` |
 | `egy.txt` | 107 | Egyptian function words | dialect `EGY` |
 | `glf.txt` | 70 | Gulf function words | dialect `GLF` |
 | `lev.txt` | 51 | Levantine function words | dialect `LEV` |
@@ -61,7 +61,7 @@ Everything lives under `src/aranorm/data/` in the repository — that is 4 JSON 
 | `religious.txt` | 78 | Religious-text function words (أخرجه، وسلم، يرحمه…) | `DomainStopProcessor(domains=["religious"])` |
 | `academic.txt` | 55 | Academic boilerplate — see [note](#notes-on-two-reserved-files) | — (not yet wired) |
 
-> **Tip:** the fastest way to see the *deduplicated* counts your library actually uses is the CLI: `aranorm info` prints the per-list word counts straight from the live registry (e.g. `msa: 715`, `egy: 102` after set-deduplication, `total_universal: 2449`).
+> **Tip:** the fastest way to see the *deduplicated* counts your library actually uses is the CLI: `aranorm info` prints the per-list word counts straight from the live registry (e.g. `msa: 562`, `egy: 102` after set-deduplication, `total_universal: 2295`).
 
 #### Notes on two reserved files
 
@@ -153,7 +153,7 @@ Loaders deduplicate into Python sets, so a few files shrink slightly at load tim
 
 How the lists combine (verified against the shipped files):
 
-- `msa.txt` is a **strict subset** of `universal.txt` (all 715 MSA words appear in it).
+- `msa.txt` is a **strict subset** of `universal.txt` (all 562 MSA words appear in it).
 - Each dialect file contains words *not* in `universal.txt` (EGY: 47, GLF: 35, TUN: 24, NOR: 18, IRQ: 14, LEV: 12, YEM: 16) — that is why `scope="dialect_aware"` can remove words that `scope="universal"` leaves behind for a given dialect pairing.
 - `universal.txt` additionally contains 1,636 words found in no other bundled list — it is a curated broad list, not a mechanical union.
 - Dialect-scoped lookups check **MSA + that dialect** (`is_stop("كده", dialect="EGY")` is `True`; `is_stop("كده", dialect="GLF")` is `False`).
@@ -205,7 +205,7 @@ Stop-words registry:
   egy                 :   102
   filler              :    98
   ...
-  total_universal     :  2449
+  total_universal     :  2295
 ```
 
 ### Finding the data directory on disk
@@ -233,8 +233,8 @@ from aranorm import StopWordsRegistry
 registry = StopWordsRegistry()
 
 registry.get_stats()                          # per-list counts (dict)
-registry.get_words("universal")               # {'آ', 'أ', ...} — 2,449 words
-registry.get_words("msa")                     # 715 words
+registry.get_words("universal")               # {'آ', 'أ', ...} — 2,295 words
+registry.get_words("msa")                     # 562 words
 registry.get_words("dialect", dialects={"EGY", "GLF"})   # MSA + those dialects
 registry.get_words("filler")
 registry.get_all_dialects()                   # {'EGY': {...}, 'GLF': {...}, ...}

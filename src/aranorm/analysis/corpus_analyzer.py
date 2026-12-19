@@ -10,6 +10,7 @@ Provides three public classes:
 
 from __future__ import annotations
 
+import json
 import math
 from collections import Counter
 from dataclasses import dataclass
@@ -42,6 +43,23 @@ class DocumentStats:
     content_words: List[str]
     stop_words_found: Set[str]
 
+    def to_dict(self) -> Dict[str, object]:
+        """Return a plain dictionary representation (deterministic).
+
+        The ``stop_words_found`` set is emitted as a *sorted* list so that
+        JSON/``to_dict`` output is byte-identical across processes (sets
+        iterate in a salted order).
+        """
+        return {
+            "index": self.index,
+            "total_tokens": self.total_tokens,
+            "stop_word_count": self.stop_word_count,
+            "content_word_count": self.content_word_count,
+            "stop_word_ratio": self.stop_word_ratio,
+            "content_words": self.content_words,
+            "stop_words_found": sorted(self.stop_words_found),
+        }
+
 
 @dataclass
 class CorpusAnalysisResult:
@@ -69,6 +87,30 @@ class CorpusAnalysisResult:
     content_word_vocabulary_size: int
     average_stop_word_ratio: float
     lexical_diversity: float  # unique content words / total content tokens
+
+    def to_dict(self) -> Dict[str, object]:
+        """Return a plain dictionary representation."""
+        return {
+            "document_count": self.document_count,
+            "total_tokens": self.total_tokens,
+            "total_stop_words": self.total_stop_words,
+            "total_content_words": self.total_content_words,
+            "corpus_stop_word_ratio": self.corpus_stop_word_ratio,
+            "stop_word_frequency": dict(self.stop_word_frequency),
+            "content_word_frequency": dict(self.content_word_frequency),
+            "document_frequency": dict(self.document_frequency),
+            "top_stop_words": [list(pair) for pair in self.top_stop_words],
+            "top_content_words": [list(pair) for pair in self.top_content_words],
+            "documents": [doc.to_dict() for doc in self.documents],
+            "stop_word_vocabulary_size": self.stop_word_vocabulary_size,
+            "content_word_vocabulary_size": self.content_word_vocabulary_size,
+            "average_stop_word_ratio": self.average_stop_word_ratio,
+            "lexical_diversity": self.lexical_diversity,
+        }
+
+    def to_json(self, *, indent: Optional[int] = 2) -> str:
+        """Return a JSON serialization of the corpus analysis result."""
+        return json.dumps(self.to_dict(), ensure_ascii=False, indent=indent)
 
 
 @dataclass
@@ -157,6 +199,24 @@ class CorpusStopWordsResult:
     corpus_size: int
     vocabulary_size: int
     threshold_used: float
+
+    def to_dict(self) -> Dict[str, object]:
+        """Return a plain dictionary representation (deterministic).
+
+        ``extracted_stop_words`` is a frozenset, so it is emitted as a
+        sorted list for cross-process determinism.
+        """
+        return {
+            "extracted_stop_words": sorted(self.extracted_stop_words),
+            "candidate_scores": [list(pair) for pair in self.candidate_scores],
+            "corpus_size": self.corpus_size,
+            "vocabulary_size": self.vocabulary_size,
+            "threshold_used": self.threshold_used,
+        }
+
+    def to_json(self, *, indent: Optional[int] = 2) -> str:
+        """Return a JSON serialization of the stop-word result."""
+        return json.dumps(self.to_dict(), ensure_ascii=False, indent=indent)
 
 
 # ── CorpusAnalyzer ────────────────────────────────────────────────────────────
@@ -301,6 +361,7 @@ class CorpusAnalyzer:
             vocabularies.append(set(content_words))
 
         overlap_matrix: Dict[str, float] = {}
+        pairs: List[Tuple[int, int]] = []
         similarities: List[float] = []
         for i in range(len(text_list)):
             for j in range(i + 1, len(text_list)):
@@ -308,6 +369,7 @@ class CorpusAnalyzer:
                 union = vocabularies[i] | vocabularies[j]
                 similarity = len(inter) / len(union) if union else 0.0
                 overlap_matrix[f"{i},{j}"] = round(similarity, 4)
+                pairs.append((i, j))
                 similarities.append(similarity)
 
         most = max(enumerate(similarities), key=lambda item: item[1])
@@ -335,15 +397,19 @@ class CorpusAnalyzer:
                 )
             )
 
+        # Decode the flat similarity index back to its (i, j) pair via the
+        # recorded pair list.  Before 1.46.0 the decoding divided by the
+        # fixed row width (n - 1), which is only correct for the first row
+        # of the triangular enumeration — with 3+ documents the reported
+        # most/least pairs drifted onto wrong (even self-) pairs, e.g.
+        # (1, 1) instead of the real (1, 2).
+        most_pair = pairs[most[0]]
+        least_pair = pairs[least[0]]
         return OverlapAnalysisResult(
             document_count=len(text_list),
             overlap_matrix=overlap_matrix,
-            most_similar_pair=(most[0] // (len(text_list) - 1), most[0] % (len(text_list) - 1) + 1, round(most[1], 4)),
-            least_similar_pair=(
-                least[0] // (len(text_list) - 1),
-                least[0] % (len(text_list) - 1) + 1,
-                round(least[1], 4),
-            ),
+            most_similar_pair=(most_pair[0], most_pair[1], round(most[1], 4)),
+            least_similar_pair=(least_pair[0], least_pair[1], round(least[1], 4)),
             average_similarity=average,
             distinctiveness=distinctiveness,
         )

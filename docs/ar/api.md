@@ -187,6 +187,12 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `report` | دالة | [التقرير التركيبي من نداء واحد](#التقرير-التركيبي-من-نداء-واحد) |
 | `TextReport` | فئة بيانات | [التقرير التركيبي من نداء واحد](#التقرير-التركيبي-من-نداء-واحد) |
 | `chunk` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
+| `corpus` | دالة | [أدوات المجموعات النصية من نداء واحد](#أدوات-المجموعات-النصية-من-نداء-واحد) |
+| `overlap` | دالة | [أدوات المجموعات النصية من نداء واحد](#أدوات-المجموعات-النصية-من-نداء-واحد) |
+| `corpus_compare` / `corpus_stopwords` | دالة | [أدوات المجموعات النصية من نداء واحد](#أدوات-المجموعات-النصية-من-نداء-واحد) |
+| `diff` / `diff_from_normalization` | دالة | [أدوات المجموعات النصية من نداء واحد](#أدوات-المجموعات-النصية-من-نداء-واحد) |
+| `matrix` | دالة | [أدوات المجموعات النصية من نداء واحد](#أدوات-المجموعات-النصية-من-نداء-واحد) |
+| `CorpusAnalysisResult` / `DocumentStats` / `DocumentDistinctiveness` / `OverlapAnalysisResult` / `CorpusStopWordsResult` / `TextDiffResult` / `DiffToken` / `SimilarityMatrixResult` / `ClosestPair` | فئة بيانات | [أدوات المجموعات النصية من نداء واحد](#أدوات-المجموعات-النصية-من-نداء-واحد) |
 | `chunk_text` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
 | `TextChunk` / `TextChunker` | فئة بيانات/صنف | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -272,22 +278,23 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 20. [تحليل النص من نداء واحد](#تحليل-النص-من-نداء-واحد)
 21. [التقرير التركيبي من نداء واحد](#التقرير-التركيبي-من-نداء-واحد)
 22. [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد)
-23. [PipelineConfig](#pipelineconfig)
-24. [StopWordsConfig](#stopwordsconfig)
-25. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-26. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-27. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-28. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-29. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-30. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-31. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-32. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-33. [الثوابت العامة](#الثوابت-العامة)
-34. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-35. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-36. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-37. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-38. [النماذج (Models)](#النماذج-models)
+23. [أدوات المجموعات النصية من نداء واحد](#أدوات-المجموعات-النصية-من-نداء-واحد)
+25. [PipelineConfig](#pipelineconfig)
+25. [StopWordsConfig](#stopwordsconfig)
+26. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+27. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+28. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+29. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+30. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+31. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+32. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+33. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+34. [الثوابت العامة](#الثوابت-العامة)
+35. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+36. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+37. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+38. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+39. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -1077,6 +1084,33 @@ sport 1.0 ['المنتخب']
 | أمر `aranorm chunk` | أمر | `[text?] [-f FILE] [--max-tokens N] [--overlap-tokens N] [--no-sentences] [--json]` (النص → الملف → stdin؛ منذ 1.45.0 يمر عبر سطح `chunk()` — لا انحراف)؛ و`--json` تُصدر قائمة حشوات `to_dict()` بالضبط |
 
 الدليل الكامل: [chunking.md](chunking.md).
+
+---
+
+## أدوات المجموعات النصية من نداء واحد
+
+منذ 1.46.0. السطح على مستوى المجموعة: سبع دوال فوق المحركات التي
+توفرها دائماً الحزمة الفرعية `analysis` (`CorpusAnalyzer`،
+`CorpusStopWordsBuilder`، `TextDiffReport`، `TextSimilarityMatrix`) —
+تنفيذ واحد وكل نقاط الدخول دون انحراف. وكسبت `CorpusAnalysisResult`
+و`DocumentStats` و`CorpusStopWordsResult` في 1.46.0
+`to_dict()`/`to_json()` بحقول مجموعات مرتبة؛ وأُصلح فكّ ترميز أزواج
+`overlap_analysis` (الزوجان المبلّغان يطابقان دائماً مفاتيح `"i,j"` في
+المصفوفة — قبل 1.46.0 كانت مجموعة من 3+ مستندات قد تبلّغ عن مستند
+مقارَن بنفسه، مثل `(1, 1)` بدل `(1, 2)`).
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `corpus(texts, top_n=20)` | دالة | إحصاءات الوقف/المحتوى على مستوى المجموعة بنداء واحد. يعيد `CorpusAnalysisResult` (الإجماليات وجداول التكرار وتفصيل `DocumentStats` لكل مستند ومقاييس التنوع). المستندات الفارغة تُتخطى؛ والمدخل الفارغ يعيد نتيجة صفرية المستندات؛ والأعضاء غير النصية أو تمرير `str` وحيد يرفعان `InvalidTextError` |
+| `overlap(texts)` | دالة | التداخل الثنائي بجاكارد + تميّز كل مستند. يعيد `OverlapAnalysisResult` بمصفوفة `overlap_matrix` بمفاتيح `"i,j"` و`most_similar_pair`/`least_similar_pair` مضمونَي المطابقة للمفاتيح و`average_similarity` و`distinctiveness` |
+| `corpus_compare(corpus_a, corpus_b, top_n=20)` | دالة | مقارنة ملفّي وقف لمجمعين؛ يعيد عقد قاموس المحرك دون تغيير (`corpus_a`، `corpus_b`، `shared_stop_words`، `unique_to_a`، `unique_to_b`، `jaccard_similarity`) |
+| `corpus_stopwords(texts, *, min_doc_frequency=2, max_doc_frequency_ratio=0.85, min_word_length=2, top_n=100, exclude_known_stop_words=False)` | دالة | استخراج مرشّحي كلمات وقف للمجال مرتّبة بتواتر المستندات موَطَّناً بالقيمة المحتوى العكسية. يعيد `CorpusStopWordsResult`؛ و`to_dict()`/`to_json()` تصدران الـfrozenset قائمة مرتبة |
+| `diff(source, target)` | دالة | فرق على مستوى الرموز: عمليات equal/insert/delete/replace مرتبة و`similarity_ratio` وأعداد مدرَج/محذوف/مستبدل/ثابت؛ و`TextDiffResult` بـ`is_identical` و`to_dict()`/`to_json()`. غير-`str` يرفع `InvalidTextError` |
+| `diff_from_normalization(source, result)` | دالة | فرق مقابل `NormalizationResult` (يستخرج `normalized_text`)؛ ويرفض غير-`NormalizationResult` بـ`InvalidTextError` |
+| `matrix(texts, score_key="overall_similarity")` | دالة | تشابه ثنائي كامل عبر مجموعة. يعيد `SimilarityMatrixResult` بالمصفوفة المتماثلة و`closest` المرتّبة و`duplicate_pairs` و`find_closest_pairs(threshold, top_n)`؛ و`score_key` غير صالح يرفع `ValueError` |
+| أمر `aranorm overlap` | أمر | `-f FILE [--json]` (مستند واحد في كل سطر)؛ يمر عبر سطح `overlap()` — لا انحراف. و`corpus` و`diff` و`similar` تمر أيضاً عبر السطح نفسه |
+
+الدليل الكامل: [corpus.md](corpus.md).
 
 ---
 

@@ -1292,7 +1292,7 @@ KsaPhoneTidier().process("كلمني على 055 123 4567")
 
 ## 8. تخصيص كلمات التوقف (السجل)
 
-كل معالج توقف يسحب من `StopWordsRegistry`. السجل الافتراضي يضم **2,449 كلمة شاملة** إضافة إلى القوائم المحددة النطاق — الفصحى 715، الحشو 98، وسائل التواصل 58، العربيزي 22، الإنترنت 131، الأرقام 10، وقوائم اللهجات egy 102، glf 67، lev 51، irq 43، nor 46، tun 48، yem 40.
+كل معالج توقف يسحب من `StopWordsRegistry`. السجل الافتراضي يضم **2,295 كلمة شاملة** إضافة إلى القوائم المحددة النطاق — الفصحى 562، الحشو 98، وسائل التواصل 58، العربيزي 22، الإنترنت 131، الأرقام 10، وقوائم اللهجات egy 102، glf 67، lev 51، irq 43، nor 46، tun 48، yem 40. (قبل 1.46.0 كانت القائمة تضم 2,449 كلمة؛ هذا الإصدار أزال 154 كلمة *محتوى* عالية التكرار — أسماء كتب وأماكن وأجزاء جسد وأشهر وأرقام مثل الكتاب، الصف، الصفحه، السوق، الرياض، الصين — كانت مصنّفة خطأً ككلمات وقف وتُحرّف كل إحصاءات التوقف بصمت.)
 
 ```python
 from aranorm.core.stop_words_registry import StopWordsRegistry
@@ -1300,11 +1300,12 @@ from aranorm.core.stop_words_registry import StopWordsRegistry
 registry = StopWordsRegistry()
 
 registry.get_stats()
-# {'total_universal': 2449, 'msa': 715, 'filler': 98, 'social_media': 58,
+# {'total_universal': 2295, 'msa': 562, 'filler': 98, 'social_media': 58,
 #  'arabizi': 22, 'internet': 131, 'numbers': 10,
 #  'egy': 102, 'glf': 67, 'lev': 51, 'irq': 43, 'nor': 46, 'tun': 48, 'yem': 40}
 
-registry.is_stop("السوق")     # True  — نعم، السوق في القائمة الشاملة
+registry.is_stop("في")       # True  — كلمة وظيفية، تظل كلمة وقف
+registry.is_stop("السوق")     # False — 1.46.0: السوق كلمة محتوى، ليست كلمة وقف
 registry.is_stop("مصطفى")     # False
 registry.get_all_dialects()   # {'EGY': {...}, 'GLF': {...}, 'LEV': {...}, ...}
 

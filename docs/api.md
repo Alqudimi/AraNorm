@@ -1,6 +1,6 @@
 # API Reference — المرجع البرمجي
 
-The complete public API surface of AraNorm 1.45.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
+The complete public API surface of AraNorm 1.46.0, organized by module. Every symbol listed here is exported from the top-level `aranorm` package (or from one of its eight public sub-modules), typed, and covered by tests. Since 1.21.0 the top-level package exposes all 33 one-shot `analyze_*` functions directly — one import is enough for the whole analysis surface. All examples in this page were executed against the released package; shown outputs are real.
 
 Import roots:
 
@@ -185,6 +185,12 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `report` | function | [One-call composite reporting](#one-call-composite-reporting) |
 | `TextReport` | dataclass | [One-call composite reporting](#one-call-composite-reporting) |
 | `chunk` | function | [One-call chunking](#one-call-chunking) |
+| `corpus` | function | [One-call corpus toolkit](#one-call-corpus-toolkit) |
+| `overlap` | function | [One-call corpus toolkit](#one-call-corpus-toolkit) |
+| `corpus_compare` / `corpus_stopwords` | function | [One-call corpus toolkit](#one-call-corpus-toolkit) |
+| `diff` / `diff_from_normalization` | function | [One-call corpus toolkit](#one-call-corpus-toolkit) |
+| `matrix` | function | [One-call corpus toolkit](#one-call-corpus-toolkit) |
+| `CorpusAnalysisResult` / `DocumentStats` / `DocumentDistinctiveness` / `OverlapAnalysisResult` / `CorpusStopWordsResult` / `TextDiffResult` / `DiffToken` / `SimilarityMatrixResult` / `ClosestPair` | dataclass | [One-call corpus toolkit](#one-call-corpus-toolkit) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
@@ -1137,6 +1143,33 @@ always exposed, now with the exact-span invariant.
 | CLI `aranorm chunk` | command | `[text?] [-f FILE] [--max-tokens N] [--overlap-tokens N] [--no-sentences] [--json]` (text → file → stdin; since 1.45.0 routes through the `chunk()` surface — zero drift); `--json` emits the exact list of `to_dict()` payloads |
 
 Full guide: [chunking.md](chunking.md).
+
+---
+
+## One-call corpus toolkit
+
+Since 1.46.0. The corpus-level surface: seven functions over the engines
+the `analysis` subpackage has always shipped (`CorpusAnalyzer`,
+`CorpusStopWordsBuilder`, `TextDiffReport`, `TextSimilarityMatrix`) —
+one implementation, every entry point, no drift. `CorpusAnalysisResult`
+and `DocumentStats` and `CorpusStopWordsResult` gained
+`to_dict()`/`to_json()` in 1.46.0 with sorted set fields; and the
+`overlap_analysis` pair decoding is fixed (reported pairs always match
+the `"i,j"` matrix keys — before 1.46.0 a 3+ document corpus could
+report a document paired with itself, e.g. `(1, 1)` instead of `(1, 2)`).
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `corpus(texts, top_n=20)` | function | Corpus-wide stop-word/content statistics. Returns `CorpusAnalysisResult` (totals, frequency tables, per-document `DocumentStats`, diversity metrics). Empty/whitespace documents are skipped; empty input returns a zero-document result; non-`str` members or a bare `str` raise `InvalidTextError` |
+| `overlap(texts)` | function | Pairwise Jaccard overlap + per-document distinctiveness. Returns `OverlapAnalysisResult` with `overlap_matrix` (`"i,j"` keys), `most_similar_pair`/`least_similar_pair` guaranteed to match the matrix keys, `average_similarity` and `distinctiveness` |
+| `corpus_compare(corpus_a, corpus_b, top_n=20)` | function | Two-corpus stop-word profile comparison; returns the engine dict contract (`corpus_a`, `corpus_b`, `shared_stop_words`, `unique_to_a`, `unique_to_b`, `jaccard_similarity`) unchanged |
+| `corpus_stopwords(texts, *, min_doc_frequency=2, max_doc_frequency_ratio=0.85, min_word_length=2, top_n=100, exclude_known_stop_words=False)` | function | Mines domain stop-word candidates ranked by document frequency over inverse content value. Returns `CorpusStopWordsResult`; `to_dict()`/`to_json()` emit the frozenset as a sorted list |
+| `diff(source, target)` | function | Token-level diff: ordered equal/insert/delete/replace ops, `similarity_ratio`, inserted/deleted/replaced/unchanged counts; `TextDiffResult` with `is_identical`, `to_dict()`/`to_json()`. Non-`str` raises `InvalidTextError` |
+| `diff_from_normalization(source, result)` | function | Diff against a `NormalizationResult` (extracts `normalized_text`); rejects non-`NormalizationResult` with `InvalidTextError` |
+| `matrix(texts, score_key="overall_similarity")` | function | Full pairwise similarity over a collection. Returns `SimilarityMatrixResult` with the symmetric `matrix`, ranked `closest`, `duplicate_pairs` and `find_closest_pairs(threshold, top_n)`; invalid `score_key` raises `ValueError` |
+| CLI `aranorm overlap` | command | `-f FILE [--json]` (one document per line); routes through the `overlap()` surface — zero drift. `corpus`, `diff` and `similar` also route through the same surface |
+
+Full guide: [corpus.md](corpus.md).
 
 ---
 
