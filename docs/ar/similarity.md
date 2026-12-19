@@ -94,7 +94,7 @@ compare_texts("أنا سعيد اليوم", "أنا فرحان اليوم").to_d
 #   "verdict": "different",
 #   "token_count_a": 3,
 #   "token_count_b": 3,
-#   "shared_tokens": ["اليوم", "أنا"],
+#   "shared_tokens": ["أنا", "اليوم"],
 #   "shared_content_words": [],
 #   "unique_to_a": ["سعيد"],
 #   "unique_to_b": ["فرحان"],

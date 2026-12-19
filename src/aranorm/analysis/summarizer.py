@@ -250,7 +250,9 @@ class ArabicTextSummarizer:
         # IDF: log(N / df) where df = number of sentences containing the word
         df: Dict[str, int] = {}
         for tokens in doc_tokens:
-            for w in set(tokens):
+            # Sorted iteration pins both the df insertion order and the float
+            # summation order of every TF-IDF score computed from it.
+            for w in sorted(set(tokens)):
                 df[w] = df.get(w, 0) + 1
 
         idf: Dict[str, float] = {w: math.log(n / (df[w] + 1)) + 1 for w in df}
@@ -261,7 +263,7 @@ class ArabicTextSummarizer:
             if not tokens:
                 scores[sent] = 0.0
                 continue
-            tf_idf = sum((tokens.count(w) / len(tokens)) * idf.get(w, 1.0) for w in set(tokens))
+            tf_idf = sum((tokens.count(w) / len(tokens)) * idf.get(w, 1.0) for w in sorted(set(tokens)))
             # Position bonus for leading sentences
             pos_factor = self.position_weight if i < max(1, n // 5) else 1.0
             scores[sent] = tf_idf * pos_factor

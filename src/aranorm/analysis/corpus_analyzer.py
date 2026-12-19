@@ -290,11 +290,14 @@ class CorpusAnalyzer:
             total_stops += len(stop_set)
             total_content += len(content_words)
 
-            for w in stop_set:
+            # Sorted iteration pins the Counter insertion order, so
+            # most_common() tie groups (and therefore top_stop_words and the
+            # emitted frequency dicts) are identical across processes.
+            for w in sorted(stop_set):
                 stop_freq[w] += 1
             for w in content_words:
                 content_freq[w] += 1
-            for w in set(_tokens(text)):
+            for w in sorted(set(_tokens(text))):
                 doc_freq[w] += 1
 
             documents.append(

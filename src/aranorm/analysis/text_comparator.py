@@ -124,6 +124,24 @@ class SimilarityResult:
     content_word_count_a: int
     content_word_count_b: int
 
+    def __repr__(self) -> str:
+        """Deterministic repr — set fields render sorted, so two processes
+        running the same comparison log byte-identical representations."""
+        return (
+            "SimilarityResult("
+            f"overall_similarity={self.overall_similarity}, "
+            f"verdict={self.verdict!r}, "
+            f"jaccard_similarity={self.jaccard_similarity}, "
+            f"cosine_similarity={self.cosine_similarity}, "
+            f"content_jaccard={self.content_jaccard}, "
+            f"content_cosine={self.content_cosine}, "
+            f"stop_word_overlap={self.stop_word_overlap}, "
+            f"shared_tokens={sorted(self.shared_tokens)!r}, "
+            f"shared_content_words={sorted(self.shared_content_words)!r}, "
+            f"unique_to_a={sorted(self.unique_to_a)!r}, "
+            f"unique_to_b={sorted(self.unique_to_b)!r})"
+        )
+
     def to_dict(self) -> Dict[str, object]:
         """Return a plain dictionary representation."""
         return {
@@ -136,10 +154,10 @@ class SimilarityResult:
             "verdict": self.verdict,
             "token_count_a": self.token_count_a,
             "token_count_b": self.token_count_b,
-            "shared_tokens": list(self.shared_tokens),
-            "shared_content_words": list(self.shared_content_words),
-            "unique_to_a": list(self.unique_to_a),
-            "unique_to_b": list(self.unique_to_b),
+            "shared_tokens": sorted(self.shared_tokens),
+            "shared_content_words": sorted(self.shared_content_words),
+            "unique_to_a": sorted(self.unique_to_a),
+            "unique_to_b": sorted(self.unique_to_b),
         }
 
     def to_json(self, indent: int = 2, ensure_ascii: bool = False) -> str:

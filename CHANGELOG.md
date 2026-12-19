@@ -9,6 +9,64 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.47.1] — 2026-12-20
+
+**Determinism hardening: the last three non-deterministic output paths in
+the analysis engines are now fixed and regression-locked.** Found by a
+systematic cross-process fuzz (42 one-call surfaces × 4 `PYTHONHASHSEED`
+values, byte-comparing every `to_json()` payload) that reproduced the
+exact bug family already fixed for idioms in 1.42.0, rhetorical figures
+in 1.38.0 and the corpus sets in 1.46.0 — three engines still serialized
+hash-ordered data:
+
+1. **`SimilarityResult.to_dict()` / `to_json()` (comparison surface,
+   `compare_texts()` / `TextComparator`)** — the four set-valued fields
+   (`shared_tokens`, `shared_content_words`, `unique_to_a`,
+   `unique_to_b`) were emitted as `list(frozenset)`, so the same input
+   produced different JSON in different processes (proven: `unique_to_a`
+   of the school/lab pair came back as `["يكتب", "المدرسة", "الدرس"]`
+   under one hash seed and `["الدرس", "المدرسة", "يكتب"]` under
+   another). All four fields are now emitted as `sorted(...)` lists
+   (the same convention `CorpusAnalysisResult` documented in 1.46.0),
+   and `SimilarityResult` gained a deterministic `__repr__` that renders
+   its set fields sorted — logs and agent transcripts of the same
+   comparison are now byte-identical everywhere. The captured
+   `compare_texts(...).to_dict()` example in `docs/similarity.md` and
+   `docs/ar/similarity.md` was re-executed and re-locked with the new
+   canonical order (`shared_tokens: ["أنا", "اليوم"]`).
+2. **`CorpusAnalyzer.analyze()` (one-call `corpus()`)** — the
+   `stop_freq` and `doc_freq` Counters were fed by iterating a frozenset
+   (`stop_words_found`) and a bare `set(_tokens(text))`, so every *tie
+   group* in `top_stop_words`, `stop_word_frequency` and
+   `document_frequency` was hash-ordered across processes (proven: the
+   count-1 ties of a four-document corpus reordered per seed). Both
+   loops now iterate in sorted order — document order with alphabetical
+   insertion inside each document — pinning `most_common()` tie order
+   deterministically. All captured `docs/corpus.md` values re-verified
+   unchanged after the fix.
+3. **`Summarizer` (one-call `summarize()`)** — the document-frequency
+   dict was accumulated over `set(tokens)` and every sentence's TF-IDF
+   score was summed over `set(tokens)`, so both the dict insertion order
+   and the float summation order varied per process; a near-tie between
+   two sentences could flip selection between runs. Both now iterate
+   `sorted(set(tokens))`, pinning the summation order.
+
+13 new tests in `tests/test_determinism_hardening.py`: the
+three-interpreter regression pattern (the same comparison/corpus/
+summarize snippets run under three different `PYTHONHASHSEED` values and
+byte-compared — to_json, `most_similar` payload and the new repr) plus
+in-process repeat-stability, sorted-set-field emission, canonical
+tie-order and JSON-validity contracts. No public API changed, no
+emitted *value* changed anywhere (only the *order* of set-derived
+emissions became canonical). Test suite: 3,558 passing tests. Version
+pins refreshed: pyproject/CITATION/`__version__`, `docs/index.md` +
+`docs/ar/index.md` headers, both deployment Dockerfile install pins,
+`docs/FAQ.md` (stale 1.27.0!) and `docs/ar/FAQ.md` (stale 1.46.0)
+current-release lines, README tests badge (3,545 → 3,558), `llms.txt`
+header counts (163-name/27-engine → 174-name/28-engine, 54 → 63
+subcommands, 3,545 → 3,558 passing tests); `llms-full.txt` regenerated
+(61 docs, version 1.47.1, no missing files).
+
 ## [1.47.0] — 2026-12-19
 
 "أي العبارات تتكرر، وأي أزواج الكلمات تتلاقى دالة، وأين تظهر كلمة

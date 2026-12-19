@@ -8,7 +8,7 @@
 [![PyPI version](https://img.shields.io/pypi/v/aranorm.svg)](https://pypi.org/project/aranorm/)
 [![Python versions](https://img.shields.io/pypi/pyversions/aranorm.svg)](https://pypi.org/project/aranorm/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-3545%2B-passing.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-3558%2B-passing.svg)](tests/)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
 [التثبيت](#-التثبيت--installation) · [البدء السريع](#-البدء السريع--quick-start) · [التوثيق](docs/) · [CLI](#-واجهة-السطر-الأوامر--command-line) · [المساهمة](CONTRIBUTING.md)

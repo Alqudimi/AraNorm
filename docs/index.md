@@ -3,7 +3,7 @@
 **AraNorm** — Production-grade Arabic text normalization for MSA, dialects, Arabizi, and social media.
 **أرَنورم** — مكتبة احترافية لتطبيع النصوص العربية: الفصحى، اللهجات، العربيزي، ووسائل التواصل.
 
-Version 1.47.0 · Python 3.9 – 3.13 · MIT License · 60 deep guides + 6 starter guides, mirrored 1:1 in Arabic
+Version 1.47.1 · Python 3.9 – 3.13 · MIT License · 60 deep guides + 6 starter guides, mirrored 1:1 in Arabic
 
 > **بالعربية؟** التوثيق الكامل بالعربية (64 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
 

@@ -1,9 +1,9 @@
 # AraNorm — complete documentation for LLMs (single file)
 
-> AraNorm 1.47.0 — production-grade, dependency-free Arabic text
+> AraNorm 1.47.1 — production-grade, dependency-free Arabic text
 > normalization for Python. This file flattens the full English documentation
 > set so an AI assistant can learn the library from one context window.
-> Generated 2026-12-19 from the 1.47.0 release; verify versions with
+> Generated 2026-12-19 from the 1.47.1 release; verify versions with
 > `aranorm version` (subcommand, not --version).
 
 Identity card:
@@ -54,7 +54,7 @@ code and report the discrepancy.
 [![PyPI version](https://img.shields.io/pypi/v/aranorm.svg)](https://pypi.org/project/aranorm/)
 [![Python versions](https://img.shields.io/pypi/pyversions/aranorm.svg)](https://pypi.org/project/aranorm/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-3535%2B-passing.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-3558%2B-passing.svg)](tests/)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
 [التثبيت](#-التثبيت--installation) · [البدء السريع](#-البدء السريع--quick-start) · [التوثيق](docs/) · [CLI](#-واجهة-السطر-الأوامر--command-line) · [المساهمة](CONTRIBUTING.md)
@@ -1802,7 +1802,7 @@ compare_texts("أنا سعيد اليوم", "أنا فرحان اليوم").to_d
 #   "verdict": "different",
 #   "token_count_a": 3,
 #   "token_count_b": 3,
-#   "shared_tokens": ["اليوم", "أنا"],
+#   "shared_tokens": ["أنا", "اليوم"],
 #   "shared_content_words": [],
 #   "unique_to_a": ["سعيد"],
 #   "unique_to_b": ["فرحان"],
@@ -27985,7 +27985,7 @@ RUN useradd --create-home --shell /usr/sbin/nologin aranorm
 WORKDIR /app
 
 # Pin the version you validated
-RUN pip install --no-cache-dir aranorm==1.47.0
+RUN pip install --no-cache-dir aranorm==1.47.1
 
 COPY config.json /app/config.json
 
@@ -30223,7 +30223,7 @@ Everything around the pipeline: batching, caching, exporting, serving, and obser
 **AraNorm** — Production-grade Arabic text normalization for MSA, dialects, Arabizi, and social media.
 **أرَنورم** — مكتبة احترافية لتطبيع النصوص العربية: الفصحى، اللهجات، العربيزي، ووسائل التواصل.
 
-Version 1.47.0 · Python 3.9 – 3.13 · MIT License · 60 deep guides + 6 starter guides, mirrored 1:1 in Arabic
+Version 1.47.1 · Python 3.9 – 3.13 · MIT License · 60 deep guides + 6 starter guides, mirrored 1:1 in Arabic
 
 > **بالعربية؟** التوثيق الكامل بالعربية (64 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
 
