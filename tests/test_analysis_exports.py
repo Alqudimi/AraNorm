@@ -250,7 +250,12 @@ def test_top_level_surface_unchanged() -> None:
     # chunking quartet: chunk, chunk_text, TextChunk and TextChunker
     # (235 -> 239, excluding __version__).
     # 1.46.0 corpus toolkit: 255 named exports.
-    assert len(named) == 255
+    # 1.47.0 n-grams & collocations: the trio ngrams, collocations and
+    # concordance plus the seven result/engine records (NGramResult,
+    # NGramEntry, NGramAnalyzer, CollocationResult, CollocationPair,
+    # ConcordanceResult, ConcordanceLine) (255 -> 265, excluding
+    # __version__).
+    assert len(named) == 265
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
@@ -278,8 +283,10 @@ def test_top_level_surface_unchanged() -> None:
     # 1.44.0 reporting pair pushes it from 241 to 243; the 1.45.0
     # chunking quartet pushes it from 243 to 247; the 1.46.0 corpus
     # toolkit (7 functions + 9 records) pushes it from 247 to 263
-    # (255 named exports + the 8 public sub-modules).
-    assert len(named | submodules) == 263
+    # (255 named exports + the 8 public sub-modules); the 1.47.0
+    # n-grams trio + septet pushes it from 263 to 273
+    # (265 named exports + the 8 public sub-modules).
+    assert len(named | submodules) == 273
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

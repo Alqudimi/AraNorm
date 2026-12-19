@@ -412,6 +412,18 @@ from aranorm.corpus import (
     matrix,
     overlap,
 )
+from aranorm.ngrams import (
+    CollocationPair,
+    CollocationResult,
+    ConcordanceLine,
+    ConcordanceResult,
+    NGramAnalyzer,
+    NGramEntry,
+    NGramResult,
+    collocations,
+    concordance,
+    ngrams,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -430,7 +442,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.46.0"
+__version__ = "1.47.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -723,6 +735,17 @@ __all__ = [
     "DiffToken",
     "SimilarityMatrixResult",
     "ClosestPair",
+    # One-call n-grams & collocations (since 1.47.0)
+    "ngrams",
+    "collocations",
+    "concordance",
+    "NGramResult",
+    "NGramEntry",
+    "NGramAnalyzer",
+    "CollocationResult",
+    "CollocationPair",
+    "ConcordanceResult",
+    "ConcordanceLine",
     # Version
     "__version__",
 ]

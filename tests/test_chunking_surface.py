@@ -172,12 +172,12 @@ class TestSerialization:
 
 class TestExportsAndManifest:
     def test_export_count_240(self) -> None:
-        assert len(aranorm.__all__) == 256
+        assert len(aranorm.__all__) == 266
 
     def test_manifest_counts(self) -> None:
         manifest = aranorm.capabilities().to_dict()
-        assert manifest["counts"]["public_exports"] == 256
-        assert manifest["counts"]["cli_commands"] == 60
+        assert manifest["counts"]["public_exports"] == 266
+        assert manifest["counts"]["cli_commands"] == 63
         assert manifest["counts"]["one_shot_analysis_functions"] == 33
 
     def test_manifest_chunking_section(self) -> None:

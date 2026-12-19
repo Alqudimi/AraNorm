@@ -9,6 +9,75 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.47.0] — 2026-12-19
+
+"أي العبارات تتكرر، وأي أزواج الكلمات تتلاقى دالة، وأين تظهر كلمة
+مفتاحية في سياقها؟" — in one call. **A new top-level module —
+`aranorm.ngrams` with three functions (`ngrams`, `collocations`,
+`concordance`) and seven re-exported records — exposes phrase-structure
+analysis as a one-call surface over a brand-new
+`NGramAnalyzer` engine** (the library's first n-gram/collocation/KWIC
+capability, not a re-exposure): recurring content *n*-grams ranked by
+count over the canonical key, adjacent word pairs scored by natural-log
+PMI with a `min_count` guard, and keyword-in-context (KWIC) lines with
+verbatim `text[offset:...]` char offsets. 266 named exports. Three new
+CLI commands `ngrams`/`collocations`/`concordance` (`--n/--top-n/--raw`,
+`--top-n/--min-count/--keep-stopwords`, `--width/--max-lines`, `-f FILE`
+and `--json` on all): 63 commands. Capability manifest `ngrams`
+section. Bilingual guide `docs/ngrams.md` + `docs/ar/ngrams.md` with
+executed examples (all values captured from real executions on 1.47.0);
+`api.md` (EN/AR) n-grams sections + symbol-index rows + AR TOC
+renumbered (and the AR TOC's pre-existing duplicate-25 numbering bug
+fixed); `cli.md` (EN/AR) three command blocks + the stale captured
+`capabilities` output refreshed (240/59/1.45.0-era → 266/63);
+indexes EN/AR (60 deep guides / 65 Arabic) + README (badge 3,535,
+one-call heading + n-grams bullet in the AI/agents list and stable
+facts 266/63/174) + CHANGELOG updated; `llms.txt` header/index/counts
+updated; `llms-full.txt` regenerated (61 docs, version 1.47.0, no
+missing files).
+
+Engine design notes (all deterministic, no models, no network):
+
+- **Canonical key** — every token is reduced to the same key the
+  word-frequency profiler uses (diacritics removal, hamza-variant
+  folding, alef normalization, taa-marbuta → heh), so `الطاقة`/
+  `الطاقَة`/`الطاقه` count as one word and the emitted `ngram`/
+  `pair`/`matched_keyword` values are canonical keys while KWIC
+  keyword surface forms stay preserved per line.
+- **Punctuation hygiene** — leading/trailing punctuation is stripped
+  from every whitespace token (pure punctuation tokens dropped) with
+  char offsets re-anchored on the stripped surface, so `صاحبه،`
+  never pollutes a phrase.
+- **Stop-word semantics** — `ngrams(..., ignore_stopwords=True)`
+  (default) keeps a window only when *every* token is a content word;
+  the token sequence stays intact, so no cross-boundary phrases are
+  fabricated. `collocations(..., exclude_stopwords=True)` (default)
+  drops pairs containing a stop-word token.
+- **PMI scoring** — natural-log `log(p(pair) / (p(w1) * p(w2)))` over
+  adjacent non-stop pairs, `min_count` guard (default 2) so singletons
+  never rank as collocations; ranking PMI-descending, ties by count
+  then first occurrence.
+- **KWIC contract** — whole-word match on the canonical key
+  (diacritics-insensitive: `العِلْم` finds `العلم`; no stemming:
+  `علماء` is not a match), `match_count` reports all occurrences even
+  when `max_lines` caps the lines, and every `char_offset` is a
+  verbatim `text[offset:...]` address (verified per line in tests).
+- **Determinism** — ordering is count descending, then PMI
+  (collocations), then first occurrence; empty text and absent
+  keywords are valid zero results, never errors; all three results
+  carry `to_dict()`/`to_json()` matching the CLI `--json` keys.
+
+Validation contract: non-`str` input raises `InvalidTextError`
+(`ngrams()` also rejects non-`int`/`bool` `n`); `n < 1` raises
+`ValueError` (same contract as `chunk()`). Python 3.9-compatible
+(no 3.10+ APIs). 43 new tests (captured-output basics across the three
+functions, surface/engine identity, deterministic repeat, canonical-key
+and stop-word filtering contracts, KWIC offset addressing, whole-word
+and diacritics-insensitive matching, serialization round-trips, CLI
+zero-drift incl. file + missing-file + `--width` + `--min-count` cases,
+exports/manifest counts 266/63, typed validation) + count pins updated
+in 26 existing test files; 3,545 tests collected (3,530 passed + 15 optional-backend skips).
+
 ## [1.46.0] — 2026-12-19
 
 "ما الذي تضمّنه هذه المجموعة من النصوص العربية، وكيف يختلف نصان؟" — in

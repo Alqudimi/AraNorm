@@ -128,7 +128,17 @@ def test_all_33_oneshots_present_on_top_level():
     top = {n for n in dir(aranorm) if n.startswith("analyze_")}
     from_analysis = {n for n in dir(analysis) if n.startswith("analyze_")}
     assert top == EXPECTED_ONESHOTS
-    assert from_analysis == EXPECTED_ONESHOTS
+    # 1.47.0 adds three module-level ngram wrappers to the analysis
+    # namespace (analyze_ngrams / analyze_collocations /
+    # analyze_concordance); their public top-level names are the
+    # ngrams()/collocations()/concordance() surfaces, so the 33-name
+    # top-level set is a strict subset.
+    assert EXPECTED_ONESHOTS <= from_analysis
+    assert from_analysis - EXPECTED_ONESHOTS == {
+        "analyze_ngrams",
+        "analyze_collocations",
+        "analyze_concordance",
+    }
     assert len(EXPECTED_ONESHOTS) == 33
 
 

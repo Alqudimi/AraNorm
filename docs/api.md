@@ -191,6 +191,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `diff` / `diff_from_normalization` | function | [One-call corpus toolkit](#one-call-corpus-toolkit) |
 | `matrix` | function | [One-call corpus toolkit](#one-call-corpus-toolkit) |
 | `CorpusAnalysisResult` / `DocumentStats` / `DocumentDistinctiveness` / `OverlapAnalysisResult` / `CorpusStopWordsResult` / `TextDiffResult` / `DiffToken` / `SimilarityMatrixResult` / `ClosestPair` | dataclass | [One-call corpus toolkit](#one-call-corpus-toolkit) |
+| `ngrams` / `collocations` / `concordance` | function | [One-call n-grams & collocations](#one-call-n-grams--collocations) |
+| `NGramResult` / `NGramEntry` / `NGramAnalyzer` / `CollocationResult` / `CollocationPair` / `ConcordanceResult` / `ConcordanceLine` | dataclass/class | [One-call n-grams & collocations](#one-call-n-grams--collocations) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
@@ -276,22 +278,24 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 20. [One-call text analysis](#one-call-text-analysis)
 21. [One-call composite reporting](#one-call-composite-reporting)
 22. [One-call chunking](#one-call-chunking)
-23. [PipelineConfig](#pipelineconfig)
-24. [StopWordsConfig](#stopwordsconfig)
-25. [Batch contracts](#batch-contracts)
-26. [Analysis entry points](#analysis-entry-points)
-27. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-28. [Runtime & specs](#runtime--specs)
-29. [Capability manifest](#capability-manifest)
-30. [Explain surface](#explain-surface)
-31. [Buckwalter transliteration](#buckwalter-transliteration)
-32. [Metrics & registry](#metrics--registry)
-33. [Public constants](#public-constants)
-34. [Streaming](#streaming)
-35. [Utils](#utils)
-36. [Lemmatization & stemming](#lemmatization--stemming)
-37. [Exceptions](#exceptions-1)
-38. [Models](#models-1)
+23. [One-call corpus toolkit](#one-call-corpus-toolkit)
+24. [One-call n-grams & collocations](#one-call-n-grams--collocations)
+25. [PipelineConfig](#pipelineconfig)
+26. [StopWordsConfig](#stopwordsconfig)
+27. [Batch contracts](#batch-contracts)
+28. [Analysis entry points](#analysis-entry-points)
+29. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+30. [Runtime & specs](#runtime--specs)
+31. [Capability manifest](#capability-manifest)
+32. [Explain surface](#explain-surface)
+33. [Buckwalter transliteration](#buckwalter-transliteration)
+34. [Metrics & registry](#metrics--registry)
+35. [Public constants](#public-constants)
+36. [Streaming](#streaming)
+37. [Utils](#utils)
+38. [Lemmatization & stemming](#lemmatization--stemming)
+39. [Exceptions](#exceptions-1)
+40. [Models](#models-1)
 
 ---
 
@@ -1170,6 +1174,32 @@ report a document paired with itself, e.g. `(1, 1)` instead of `(1, 2)`).
 | CLI `aranorm overlap` | command | `-f FILE [--json]` (one document per line); routes through the `overlap()` surface — zero drift. `corpus`, `diff` and `similar` also route through the same surface |
 
 Full guide: [corpus.md](corpus.md).
+
+---
+
+## One-call n-grams & collocations
+
+Since 1.47.0. The phrase-structure surface: `ngrams()` mines recurring
+content *n*-grams, `collocations()` scores statistically significant
+adjacent word pairs (natural-log PMI) and `concordance()` returns
+keyword-in-context (KWIC) lines — all over the same `NGramAnalyzer` engine
+the three CLI commands route through. Tokens are reduced to the canonical
+key the word-frequency profiler uses (diacritics removed, hamza/alef
+normalized, taa-marbuta folded), attached punctuation is stripped and pure
+punctuation tokens dropped. Keyword matching is whole-word on the canonical
+key (diacritics-insensitive, no stemming). Fully deterministic; empty input
+and absent keywords are valid zero results.
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `ngrams(text, n=2, *, top_n=20, ignore_stopwords=True)` | function | Recurring *n*-gram phrases. With `ignore_stopwords=True` a window is kept only when every token is a content word (no cross-boundary phrases). Returns `NGramResult` (totals, `unique_ngrams`, rank-ordered `NGramEntry` records with `ngram`, `count`, `relative_frequency`, `first_positions`). `n < 1` raises `ValueError`; non-`str` raises `InvalidTextError` |
+| `collocations(text, *, top_n=10, min_count=2, exclude_stopwords=True)` | function | Adjacent pairs kept at `min_count` occurrences, PMI-ranked (`log(p(pair)/(p(w1)*p(w2)))`), ties by count then first occurrence. Returns `CollocationResult` (`total_pairs`, `unique_pairs`, `CollocationPair` records). Non-`str` raises `InvalidTextError` |
+| `concordance(text, keyword, *, width=5, max_lines=20)` | function | KWIC lines in text order: `left`/`right` context word lists, `token_index`, `char_offset` — every offset is a verbatim `text[offset:...]` address. `match_count` reports all occurrences even when `max_lines` caps the lines. Non-`str` text/keyword raises `InvalidTextError` |
+| `NGramAnalyzer` | class | The shared engine: `analyze(text, n)`, `collocations(text)`, `concordance(text, keyword)`; module-level `analyze_ngrams`/`analyze_collocations`/`analyze_concordance` wrappers also exported |
+| `NGramResult` / `NGramEntry` / `CollocationResult` / `CollocationPair` / `ConcordanceResult` / `ConcordanceLine` | dataclass | All carry `to_dict()` / `to_json()` matching the CLI `--json` keys |
+| CLI `aranorm ngrams` / `collocations` / `concordance` | commands | `ngrams TEXT [--n N --top-n N --raw --json]`, `collocations TEXT [--top-n N --min-count N --keep-stopwords --json]`, `concordance TEXT KEYWORD [--width N --max-lines N --json]`; all accept `-f FILE`/stdin and route through the same surfaces — zero drift |
+
+Full guide: [ngrams.md](ngrams.md).
 
 ---
 

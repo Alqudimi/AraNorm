@@ -73,6 +73,8 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "buckwalter": "Arabic to Buckwalter transliteration and back (standard ASCII scheme)",
     "capabilities": "Machine-readable capability manifest for AI agents and integrations",
     "chunk": "Split long Arabic text into LLM-ready chunks (sentence-aware, optional overlap)",
+    "collocations": "Statistically significant adjacent word pairs (PMI)",
+    "concordance": "Keyword-in-context (KWIC) lines with char offsets",
     "coherence": "Deterministic Arabic text coherence score",
     "compare": "Compare two Arabic texts for similarity",
     "complexity": "Morphological complexity and word-length profile",
@@ -98,6 +100,7 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "lemmatize": "Lemmatize Arabic words (builtin / alma / camel / farasa backends)",
     "loans": "Detect Arabicised loanwords and Latin-script fragments",
     "normalize": "Normalize Arabic text",
+    "ngrams": "Recurring content n-gram phrases (bigrams, trigrams, ...)",
     "numbers": "Extract and classify Arabic numbers, percentages, currencies",
     "plugins": "Discover processor plugins",
     "profile": "Corpus-level batch analysis report",
@@ -209,6 +212,7 @@ class CapabilitiesManifest:
     reporting: Dict[str, Any]
     chunking: Dict[str, Any]
     corpus: Dict[str, Any]
+    ngrams: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -245,6 +249,7 @@ class CapabilitiesManifest:
             "reporting": dict(self.reporting),
             "chunking": dict(self.chunking),
             "corpus": dict(self.corpus),
+            "ngrams": dict(self.ngrams),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -524,6 +529,21 @@ def capabilities() -> CapabilitiesManifest:
             "method": "corpus_level_stop_word_statistics_jaccard_overlap_token_level_diff_and_pairwise_similarity",
             "serialization": "to_dict_and_to_json_with_sorted_set_fields",
             "empty_input": "empty result with zero document_count",
+            "deterministic": True,
+        },
+        ngrams={
+            "functions": ["ngrams", "collocations", "concordance"],
+            "defaults": {
+                "ngrams": {"n": 2, "top_n": 20, "ignore_stopwords": True},
+                "collocations": {"top_n": 10, "min_count": 2, "exclude_stopwords": True},
+                "concordance": {"width": 5, "max_lines": 20},
+            },
+            "engines": ["NGramAnalyzer"],
+            "method": "canonical_key_ngram_counting_pmi_collocation_scoring_and_kwic_concordance",
+            "canonical_key": "diacritics_removed_hamza_alef_normalized_taa_marbuta_folded",
+            "offset_addressable": True,
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "zero tokens / zero pairs / match_count 0",
             "deterministic": True,
         },
         exceptions=exception_names,

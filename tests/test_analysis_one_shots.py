@@ -53,6 +53,11 @@ class TestOneShotSurface:
             "analyze_similarity",
             "analyze_similarity_matrix",
             "analyze_diff",
+            # new in 1.47.0 (module-level ngram wrappers; top-level
+            # public names are ngrams()/collocations()/concordance())
+            "analyze_ngrams",
+            "analyze_collocations",
+            "analyze_concordance",
         }
         present = {n for n in dir(A) if n.startswith("analyze_")}
         assert present == expected

@@ -193,6 +193,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `diff` / `diff_from_normalization` | دالة | [أدوات المجموعات النصية من نداء واحد](#أدوات-المجموعات-النصية-من-نداء-واحد) |
 | `matrix` | دالة | [أدوات المجموعات النصية من نداء واحد](#أدوات-المجموعات-النصية-من-نداء-واحد) |
 | `CorpusAnalysisResult` / `DocumentStats` / `DocumentDistinctiveness` / `OverlapAnalysisResult` / `CorpusStopWordsResult` / `TextDiffResult` / `DiffToken` / `SimilarityMatrixResult` / `ClosestPair` | فئة بيانات | [أدوات المجموعات النصية من نداء واحد](#أدوات-المجموعات-النصية-من-نداء-واحد) |
+| `ngrams` / `collocations` / `concordance` | دالة | [الثنائيات والمتلازمات من نداء واحد](#الثنائيات-والمتلازمات-من-نداء-واحد) |
+| `NGramResult` / `NGramEntry` / `NGramAnalyzer` / `CollocationResult` / `CollocationPair` / `ConcordanceResult` / `ConcordanceLine` | فئة بيانات/صنف | [الثنائيات والمتلازمات من نداء واحد](#الثنائيات-والمتلازمات-من-نداء-واحد) |
 | `chunk_text` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
 | `TextChunk` / `TextChunker` | فئة بيانات/صنف | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -279,22 +281,23 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 21. [التقرير التركيبي من نداء واحد](#التقرير-التركيبي-من-نداء-واحد)
 22. [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد)
 23. [أدوات المجموعات النصية من نداء واحد](#أدوات-المجموعات-النصية-من-نداء-واحد)
+24. [الثنائيات والمتلازمات من نداء واحد](#الثنائيات-والمتلازمات-من-نداء-واحد)
 25. [PipelineConfig](#pipelineconfig)
-25. [StopWordsConfig](#stopwordsconfig)
-26. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-27. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-28. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-29. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-30. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-31. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-32. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-33. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-34. [الثوابت العامة](#الثوابت-العامة)
-35. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-36. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-37. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-38. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-39. [النماذج (Models)](#النماذج-models)
+26. [StopWordsConfig](#stopwordsconfig)
+27. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+28. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+29. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+30. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+31. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+32. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+33. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+34. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+35. [الثوابت العامة](#الثوابت-العامة)
+36. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+37. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+38. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+39. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+40. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -1111,6 +1114,31 @@ sport 1.0 ['المنتخب']
 | أمر `aranorm overlap` | أمر | `-f FILE [--json]` (مستند واحد في كل سطر)؛ يمر عبر سطح `overlap()` — لا انحراف. و`corpus` و`diff` و`similar` تمر أيضاً عبر السطح نفسه |
 
 الدليل الكامل: [corpus.md](corpus.md).
+
+---
+
+## الثنائيات والمتلازمات من نداء واحد
+
+منذ 1.47.0. سطح البنية العبَرية: ‏`ngrams()` تستخرج الثنائيات المحتوية
+المتكررة، و`collocations()` ترتّب أزواج الكلمات المتجاورة الدالة إحصائياً
+(‏PMI باللوغاريتم الطبيعي)، و`concordance()` تعيد أسطر الكلمة في سياقها
+(‏KWIC) — كلها فوق محرك `NGramAnalyzer` نفسه الذي تمرّ عبره أوامر سطر
+الأوامر الثلاثة. يُختزل كل رمز إلى المفتاح القانوني الذي يستخدمه محلّل
+التكرار اللفظي (إزالة التشكيل وتوحيد الهمزة/الألف وطي التاء المربوطة)،
+ويُجرّد الترقيم الطرفي وتُسقط رموز الترقيم الصرفة. والمطابقة كلمة-كاملة
+على المفتاح القانوني (غير حساسة للتشكيل، بلا اشتقاق). محدَّد تماماً؛
+والمدخل الفارغ والكلمة الغائبة نتائج صفرية صالحة.
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `ngrams(text, n=2, *, top_n=20, ignore_stopwords=True)` | دالة | العبارات المتكررة. مع `ignore_stopwords=True` تُحفظ النافذة فقط إذا كان كل رموزها كلمات محتوية (لا عبارات تعبر الحدود). يعيد `NGramResult` (الإجماليات و`unique_ngrams` وسجلات `NGramEntry` مرتبة بالرتبة مع `ngram` و`count` و`relative_frequency` و`first_positions`). ‏`n < 1` يرفع `ValueError`؛ وغير-`str` يرفع `InvalidTextError` |
+| `collocations(text, *, top_n=10, min_count=2, exclude_stopwords=True)` | دالة | الأزواج المتجاورة عند `min_count` وقوعات مرتّبة بـPMI (‏`log(p(pair)/(p(w1)*p(w2)))`) وتُكسر التعادل بالعدد ثم أول وقوع. يعيد `CollocationResult` (‏`total_pairs` و`unique_pairs` وسجلات `CollocationPair`). غير-`str` يرفع `InvalidTextError` |
+| `concordance(text, keyword, *, width=5, max_lines=20)` | دالة | أسطر KWIC بترتيب النص: قائمتي كلمات السياق `left`/`right` و`token_index` و`char_offset` — كل إزاحة عنوان `text[offset:...]` حرفي. و`match_count` يبلّغ كل الوقوعات حتى مع سقف `max_lines`. غير-`str` للنص/الكلمة يرفع `InvalidTextError` |
+| `NGramAnalyzer` | صنف | المحرك المشترك: ‏`analyze(text, n)` و`collocations(text)` و`concordance(text, keyword)`؛ والأغلفة على مستوى الوحدة `analyze_ngrams`/`analyze_collocations`/`analyze_concordance` مُصدّرة أيضاً |
+| `NGramResult` / `NGramEntry` / `CollocationResult` / `CollocationPair` / `ConcordanceResult` / `ConcordanceLine` | فئة بيانات | كلها تحمل `to_dict()` / `to_json()` بمفاتيح `--json` نفسها في سطر الأوامر |
+| أوامر `aranorm ngrams` / `collocations` / `concordance` | أوامر | ‏`ngrams TEXT [--n N --top-n N --raw --json]` و`collocations TEXT [--top-n N --min-count N --keep-stopwords --json]` و`concordance TEXT KEYWORD [--width N --max-lines N --json]`؛ وكلها تقبل `-f FILE`/stdin وتمر عبر الأسطح نفسها — لا انحراف |
+
+الدليل الكامل: [ngrams.md](ngrams.md).
 
 ---
 

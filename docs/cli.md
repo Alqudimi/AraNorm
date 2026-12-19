@@ -1693,6 +1693,89 @@ Distinctiveness  :
   #2: 1.0000 (unique: الجسر, المهندس, يصمم)
 ```
 
+### `ngrams`
+
+Recurring content n-gram phrases (since 1.47.0).
+
+```text
+aranorm ngrams [text?] [-f FILE] [--n N] [--top-n N] [--raw] [--json]
+```
+
+**Input.** Text argument, `--file`, or stdin.
+
+**Output.** Human mode prints the token count, kept/unique n-gram totals,
+the stop-word filter state and the rank-ordered top-n table. JSON mode
+returns the full `NGramResult.to_dict()` payload. `--raw` keeps stop-word
+windows (raw view). Routes through the `ngrams()` one-call surface — zero
+drift.
+
+```console
+$ aranorm ngrams "تعد الطاقة الشمسية من أهم مصادر الطاقة النظيفة. وتنمو مشاريع الطاقة الشمسية بسرعة. لأن الطاقة الشمسية متوفرة طول العام."
+Tokens           : 19
+N-grams kept     : 13
+Unique n-grams   : 11
+Stop-word filter : on
+
+Top n-grams:
+  #1   الطاقه الشمسيه               x3    (23.08%)
+  #2   تعد الطاقه                   x1    (7.69%)
+  #3   اهم مصادر                    x1    (7.69%)
+  ...
+```
+
+### `collocations`
+
+Statistically significant adjacent word pairs, PMI-scored (since 1.47.0).
+
+```text
+aranorm collocations [text?] [-f FILE] [--top-n N] [--min-count N] [--keep-stopwords] [--json]
+```
+
+**Output.** Human mode prints the token count, pairs considered/unique,
+the min-count and the PMI-ranked table. Default `--min-count 2` — pass
+`--min-count 1` on short texts. `--keep-stopwords` disables the
+stop-word pair filter. Routes through the `collocations()` surface —
+zero drift.
+
+```console
+$ aranorm collocations "تعد الطاقة الشمسية من أهم مصادر الطاقة النظيفة. وتنمو مشاريع الطاقة الشمسية بسرعة. لأن الطاقة الشمسية متوفرة طول العام."
+Tokens           : 19
+Pairs considered : 13
+Unique pairs     : 11
+Min count        : 2
+
+Top collocations (PMI-ranked):
+  #1   الطاقه الشمسيه               x3    pmi=1.9376
+```
+
+### `concordance`
+
+Keyword-in-context (KWIC) lines with char offsets (since 1.47.0).
+
+```text
+aranorm concordance [text?] KEYWORD [-f FILE] [--width N] [--max-lines N] [--json]
+```
+
+**Input.** Text argument (or `--file`/stdin) plus a required keyword.
+Matching is whole-word on the canonical key — diacritics-insensitive
+(`العِلْم` finds `العلم`), no stemming (`علماء` is not a match).
+
+**Output.** Human mode prints the keyword, matched key, match count, token
+total and one `@offset … left ⟦keyword⟧ right …` line per occurrence.
+JSON mode returns the full `ConcordanceResult.to_dict()` payload. Routes
+through the `concordance()` surface — zero drift.
+
+```console
+$ aranorm concordance "تعد الطاقة الشمسية من أهم مصادر الطاقة النظيفة. وتنمو مشاريع الطاقة الشمسية بسرعة كبيرة." الطاقة
+Keyword          : الطاقة
+Matched key      : الطاقه
+Matches          : 3
+Tokens           : 14
+  @4      … تعد ⟦الطاقة⟧ الشمسية من أهم مصادر الطاقة …
+  @32     … الطاقة الشمسية من أهم مصادر ⟦الطاقة⟧ النظيفة وتنمو مشاريع الطاقة الشمسية …
+  @61     … مصادر الطاقة النظيفة وتنمو مشاريع ⟦الطاقة⟧ الشمسية بسرعة كبيرة …
+```
+
 ### `profile`
 
 Corpus-level batch analysis report — the one-command corpus audit.
@@ -2267,7 +2350,7 @@ aranorm capabilities [--json]
 **Output.** Human mode prints a summary block (version, license, PyPI URL,
 counts) followed by every CLI command and every one-shot analyzer with a
 one-line description. JSON mode prints the full manifest: `library` (version,
-license, URLs), `counts`, `cli` (59 curated command summaries),
+license, URLs), `counts`, `cli` (63 curated command summaries),
 `one_shot_analysis` (33 entries), `pipeline_stages` (6), `presets` (4),
 `lemmatization` / `stemming` / `transliteration` (backend availability and
 the Buckwalter scheme size), `exceptions`, and `ai`
@@ -2277,13 +2360,18 @@ the Buckwalter scheme size), `exceptions`, and `ai`
 $ aranorm capabilities
 AraNorm 1.46.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
-Counts : 240 public exports, 59 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+Counts : 266 public exports, 63 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 
-CLI commands (59):
+CLI commands (63):
   analyze        — Text statistics and readability
   anaphora       — Arabic anaphora and cross-sentence cohesion analysis
   batch          — Bulk normalize with export (CSV/JSON/JSONL)
   buckwalter     — Arabic to Buckwalter transliteration and back (standard ASCII scheme)
+  capabilities   — Machine-readable capability manifest for AI agents and integrations
+  chunk          — Split long Arabic text into LLM-ready chunks (sentence-aware, optional overlap)
+  coherence      — Deterministic Arabic text coherence score
+  collocations   — Statistically significant adjacent word pairs (PMI)
+  compare        — Compare two Arabic texts for similarity
   ...
 ```
 

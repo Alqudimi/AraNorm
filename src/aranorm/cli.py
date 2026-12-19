@@ -971,6 +971,99 @@ def _cmd_overlap(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_ngrams(args: argparse.Namespace) -> int:
+    """Handle the ``ngrams`` sub-command — recurring phrase mining."""
+    from aranorm.ngrams import ngrams
+
+    text = args.text
+    if args.file:
+        try:
+            with open(args.file, encoding="utf-8") as fh:
+                text = fh.read().rstrip("\n")
+        except FileNotFoundError:
+            print(f"Error: file not found: {args.file}", file=sys.stderr)
+            return 1
+    if not text:
+        text = sys.stdin.read()
+    result = ngrams(text, n=args.n, top_n=args.top_n, ignore_stopwords=not args.raw)
+    if args.json:
+        print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
+    else:
+        print(f"Text             : {result.original_text[:80]}")
+        print(f"N                : {result.n}")
+        print(f"Tokens           : {result.total_tokens}")
+        print(f"N-grams kept     : {result.total_ngrams}")
+        print(f"Unique n-grams   : {result.unique_ngrams}")
+        print(f"Stop-word filter : {'on' if result.ignore_stopwords else 'off'}")
+        if result.entries:
+            print("\nTop n-grams:")
+            for entry in result.entries:
+                phrase = " ".join(entry.ngram)
+                print(f"  #{entry.rank:<3} {phrase:<28} x{entry.count:<4} ({entry.relative_frequency:.2%})")
+    return 0
+
+
+def _cmd_collocations(args: argparse.Namespace) -> int:
+    """Handle the ``collocations`` sub-command — PMI-scored word pairs."""
+    from aranorm.ngrams import collocations
+
+    text = args.text
+    if args.file:
+        try:
+            with open(args.file, encoding="utf-8") as fh:
+                text = fh.read().rstrip("\n")
+        except FileNotFoundError:
+            print(f"Error: file not found: {args.file}", file=sys.stderr)
+            return 1
+    if not text:
+        text = sys.stdin.read()
+    result = collocations(text, top_n=args.top_n, min_count=args.min_count, exclude_stopwords=not args.keep_stopwords)
+    if args.json:
+        print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
+    else:
+        print(f"Tokens           : {result.total_tokens}")
+        print(f"Pairs considered : {result.total_pairs}")
+        print(f"Unique pairs     : {result.unique_pairs}")
+        print(f"Min count        : {result.min_count}")
+        if result.pairs:
+            print("\nTop collocations (PMI-ranked):")
+            for pair in result.pairs:
+                phrase = " ".join(pair.pair)
+                print(f"  #{pair.rank:<3} {phrase:<28} x{pair.count:<4} pmi={pair.pmi:.4f}")
+        else:
+            print("\nNo pairs met min_count — try --min-count 1 or a longer text.")
+    return 0
+
+
+def _cmd_concordance(args: argparse.Namespace) -> int:
+    """Handle the ``concordance`` sub-command — keyword-in-context lines."""
+    from aranorm.ngrams import concordance
+
+    text = args.text
+    if args.file:
+        try:
+            with open(args.file, encoding="utf-8") as fh:
+                text = fh.read().rstrip("\n")
+        except FileNotFoundError:
+            print(f"Error: file not found: {args.file}", file=sys.stderr)
+            return 1
+    if not text:
+        text = sys.stdin.read()
+    result = concordance(text, args.keyword, width=args.width, max_lines=args.max_lines)
+    if args.json:
+        print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
+    else:
+        print(f"Keyword          : {result.keyword}")
+        print(f"Matched key      : {result.matched_keyword}")
+        print(f"Matches          : {result.match_count}")
+        print(f"Tokens           : {result.total_tokens}")
+        for line in result.lines:
+            left = " ".join(line.left)
+            right = " ".join(line.right)
+            print(f"  @{line.char_offset:<6} … {left} ⟦{line.keyword}⟧ {right} …")
+    return 0
+
+
 def _cmd_spec(args: argparse.Namespace) -> int:
     """Create, validate, or run a portable PipelineSpec JSON document."""
     from aranorm import ArabicNormalizationPipeline, PipelineConfig, PipelineRuntime, PipelineSpec
@@ -1614,6 +1707,32 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_overlap.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_overlap.add_argument("--json", action="store_true", default=False)
+    # ── n-grams ───────────────────────────────────────────────────────
+    p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
+    p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
+    p_ngrams.add_argument("--file", "-f", help="Input file (reads full content)")
+    p_ngrams.add_argument("--n", type=int, default=2, help="N-gram window size (default: 2)")
+    p_ngrams.add_argument("--top-n", type=int, default=20, help="Number of top n-grams (default: 20)")
+    p_ngrams.add_argument("--raw", action="store_true", default=False, help="Keep stop-word n-grams (raw view)")
+    p_ngrams.add_argument("--json", action="store_true", default=False)
+    # ── collocations ──────────────────────────────────────────────────
+    p_colloc = sub.add_parser("collocations", help="Statistically significant adjacent word pairs (PMI)")
+    p_colloc.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
+    p_colloc.add_argument("--file", "-f", help="Input file (reads full content)")
+    p_colloc.add_argument("--top-n", type=int, default=10, help="Number of top pairs (default: 10)")
+    p_colloc.add_argument("--min-count", type=int, default=2, help="Minimum pair occurrences (default: 2)")
+    p_colloc.add_argument(
+        "--keep-stopwords", action="store_true", default=False, help="Keep pairs containing stop words"
+    )
+    p_colloc.add_argument("--json", action="store_true", default=False)
+    # ── concordance ───────────────────────────────────────────────────
+    p_conc = sub.add_parser("concordance", help="Keyword-in-context (KWIC) lines with char offsets")
+    p_conc.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
+    p_conc.add_argument("keyword", help="Keyword to locate (whole-word, diacritics-insensitive)")
+    p_conc.add_argument("--file", "-f", help="Input file (reads full content)")
+    p_conc.add_argument("--width", type=int, default=5, help="Context words on each side (default: 5)")
+    p_conc.add_argument("--max-lines", type=int, default=20, help="Maximum lines (default: 20)")
+    p_conc.add_argument("--json", action="store_true", default=False)
 
     # ── add --workers to normalize ────────────────────────────────────────
     p_norm.add_argument("--workers", type=int, default=1, help="Number of parallel workers (default: 1)")
@@ -3175,6 +3294,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         "batch": _cmd_batch,
         "corpus": _cmd_corpus,
         "overlap": _cmd_overlap,
+        "ngrams": _cmd_ngrams,
+        "collocations": _cmd_collocations,
+        "concordance": _cmd_concordance,
         "spelling": _cmd_spelling,
         "quality": _cmd_quality,
         "profile": _cmd_profile,

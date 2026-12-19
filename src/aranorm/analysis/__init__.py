@@ -1,5 +1,17 @@
 """AraNorm text analysis utilities built on top of the stop-words system."""
 
+from aranorm.analysis.ngram_analyzer import (
+    CollocationPair,
+    CollocationResult,
+    ConcordanceLine,
+    ConcordanceResult,
+    NGramAnalyzer,
+    NGramEntry,
+    NGramResult,
+    analyze_collocations,
+    analyze_concordance,
+    analyze_ngrams,
+)
 from aranorm.analysis.corpus_analyzer import (
     CorpusAnalyzer,
     CorpusAnalysisResult,
@@ -181,6 +193,16 @@ __all__ = [
     "CorpusAnalysisResult",
     "CorpusStopWordsBuilder",
     "analyze_corpus",
+    "NGramAnalyzer",
+    "NGramResult",
+    "NGramEntry",
+    "CollocationResult",
+    "CollocationPair",
+    "ConcordanceResult",
+    "ConcordanceLine",
+    "analyze_ngrams",
+    "analyze_collocations",
+    "analyze_concordance",
     # Readability
     "ArabicReadabilityAnalyzer",
     "ReadabilityResult",
