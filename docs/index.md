@@ -3,9 +3,9 @@
 **AraNorm** — Production-grade Arabic text normalization for MSA, dialects, Arabizi, and social media.
 **أرَنورم** — مكتبة احترافية لتطبيع النصوص العربية: الفصحى، اللهجات، العربيزي، ووسائل التواصل.
 
-Version 1.47.1 · Python 3.9 – 3.13 · MIT License · 60 deep guides + 6 starter guides, mirrored 1:1 in Arabic
+Version 1.48.0 · Python 3.9 – 3.13 · MIT License · 61 deep guides + 6 starter guides, mirrored 1:1 in Arabic
 
-> **بالعربية؟** التوثيق الكامل بالعربية (64 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
+> **بالعربية؟** التوثيق الكامل بالعربية (66 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
 
 ---
 
@@ -53,10 +53,11 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 | أريد تقسيم نص عربي طويل إلى قطع جاهزة لنموذج تمثيل | Want a long Arabic text split into LLM-ready pieces | **[One-call Chunking](chunking.md)** | `chunk()` — sentence-aware pieces with a token budget, optional sliding-window overlap and exact source spans `text[c.char_start:c.char_end] == c.text` (since 1.45.0) |
 | أريد تحليل مجموعة نصوص عربية كاملة أو مقارنة نصين | Want a whole Arabic text collection analyzed or two texts compared | **[One-call Corpus Toolkit](corpus.md)** | `corpus()`, `overlap()`, `corpus_compare()`, `corpus_stopwords()`, `diff()`, `matrix()` — corpus statistics, pairwise overlap + distinctiveness, domain stop-word mining, token-level diffs and full similarity matrices (since 1.46.0) |
 | أريد العبارات المتكررة والمتلازمات الدالة وسياق أي كلمة مفتاحية بنداء واحد | Want recurring phrases, significant collocations and KWIC context in one call | **[One-call N-grams & Collocations](ngrams.md)** | `ngrams()` rank-ordered content phrases + `collocations()` PMI-scored adjacent pairs + `concordance()` offset-addressable KWIC lines over the canonical key (since 1.47.0) |
+| أريد حكماً على جودة مجموعة نصوص كاملة بنداء واحد | Want a quality verdict on a whole text collection in one call | **[One-call Batch Analysis](batch.md)** | `batch()` — size, composite quality bands, script/detector distributions, spelling aggregates with top corrections, vocabulary/diversity and actionable recommendations (since 1.48.0) |
 | أريد جدول دوال تحليل سريع | Want a one-shot cheat sheet | **[One-shot Functions](one-shots.md)** | All 33 `analyze_*` with verified outputs — callable as `aranorm.analyze_*` since 1.21.0 |
 | أُرجِّع الكلمات (lemma) أو أقطّعها (stem) | Lemmatizing or stemming words | **[Lemmatization & Stemming](lemmatization-stemming.md)** | builtin + 6 optional backends |
 | أريد تتبّع ماذا فعل التطبيع خطوة بخطوة | Want a per-processor before/after audit | **[Explain](explain.md)** | What every processor did — output identical to the pipeline |
-| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 63 commands |
+| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 64 commands |
 | أنشر خدمة HTTP | Serving HTTP | **[Server](server.md)** + **[Deployment](deployment.md)** | Endpoints + production ops |
 | أعالج مليون مستند | Processing a million docs | **[Streaming](streaming.md)** | Resumable sessions |
 | أدمج مع أدواتي | Integrating with my stack | **[Integrations](integrations.md)** | pandas/sklearn/spaCy/NLTK/HF |
@@ -111,6 +112,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 - **[One-call chunking](chunking.md)** — `chunk(text, *, max_tokens=512, overlap_tokens=0, respect_sentences=True)` splits a long Arabic document into sentence-aware, token-budgeted pieces with an optional sliding-window overlap — every chunk a `TextChunk` record with exact source spans `text[c.char_start:c.char_end] == c.text` after the real 1.45.0 engine fix (the old engine rebuilt chunk text by joining tokens with single spaces, so blank-line documents misaddressed every chunk after the first) — deterministic, no models, no network; empty input returns `[]` (since 1.45.0)
 - **[One-call corpus toolkit](corpus.md)** — seven functions over the original engines with zero drift: `corpus()` aggregates stop-word/content statistics across a collection, `overlap()` adds pairwise Jaccard overlap with per-document distinctiveness (pairs now guaranteed to match the matrix keys after the real 1.46.0 pair-decoding fix), `corpus_compare()` profiles two corpora, `corpus_stopwords()` mines domain stop-word lists, `diff()`/`diff_from_normalization()` describe token-level edits and `matrix()` computes the full pairwise similarity surface — every record with `to_dict()`/`to_json()` and sorted set fields (since 1.46.0)
 - **[One-call n-grams & collocations](ngrams.md)** — `ngrams(text, n=2)` mines recurring content phrases over the word-frequency canonical key (diacritics/hamza folded, punctuation stripped, stop-word windows dropped by default), `collocations(text)` ranks adjacent pairs by natural-log PMI with a `min_count` guard, and `concordance(text, keyword)` returns text-order KWIC lines with verbatim `text[offset:...]` addresses and diacritics-insensitive whole-word matching — every record with `to_dict()`/`to_json()`, deterministic count→PMI→first-occurrence ordering, empty input and absent keywords as valid zero results (since 1.47.0)
+- **[One-call batch analysis](batch.md)** — `batch(texts)` turns the whole collection into one corpus verdict: size (texts/words/chars), composite quality with the four bands (excellent ≥ 90 / good ≥ 75 / fair ≥ 55 / poor < 55), script-level vs detector-level distributions (an Arabizi text is `latin` at script level, `arabizi` at detector level), spelling totals with the most frequent corrections, vocabulary size and lexical diversity, plus actionable recommendations (bulk normalization / spelling cleanup / readability simplification) — deterministic with byte-identical JSON per corpus, empty corpus a valid zero report; the `batchreport` CLI command routes through the same surface (since 1.48.0)
 
 ### الواجهات والأدوات | Interfaces & tools
 
@@ -155,7 +157,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 جميع الأدلة أعلاه مترجمة بالكامل إلى العربية بنفس البنية والأمثلة:
 Every guide above has a complete Arabic mirror with identical structure and code samples:
 
-**[الفهرس العربي الكامل — docs/ar/](ar/index.md)** (51 دليلاً + الفهرس)
+**[الفهرس العربي الكامل — docs/ar/](ar/index.md)** (66 دليلاً + الفهرس)
 
 ---
 

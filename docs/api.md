@@ -193,6 +193,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `CorpusAnalysisResult` / `DocumentStats` / `DocumentDistinctiveness` / `OverlapAnalysisResult` / `CorpusStopWordsResult` / `TextDiffResult` / `DiffToken` / `SimilarityMatrixResult` / `ClosestPair` | dataclass | [One-call corpus toolkit](#one-call-corpus-toolkit) |
 | `ngrams` / `collocations` / `concordance` | function | [One-call n-grams & collocations](#one-call-n-grams--collocations) |
 | `NGramResult` / `NGramEntry` / `NGramAnalyzer` / `CollocationResult` / `CollocationPair` / `ConcordanceResult` / `ConcordanceLine` | dataclass/class | [One-call n-grams & collocations](#one-call-n-grams--collocations) |
+| `batch` | function | [One-call batch analysis](#one-call-batch-analysis) |
+| `BatchAnalysisReport` / `BatchAnalyzer` / `QualityDistribution` | dataclass/class | [One-call batch analysis](#one-call-batch-analysis) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
@@ -280,22 +282,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 22. [One-call chunking](#one-call-chunking)
 23. [One-call corpus toolkit](#one-call-corpus-toolkit)
 24. [One-call n-grams & collocations](#one-call-n-grams--collocations)
-25. [PipelineConfig](#pipelineconfig)
-26. [StopWordsConfig](#stopwordsconfig)
-27. [Batch contracts](#batch-contracts)
-28. [Analysis entry points](#analysis-entry-points)
-29. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-30. [Runtime & specs](#runtime--specs)
-31. [Capability manifest](#capability-manifest)
-32. [Explain surface](#explain-surface)
-33. [Buckwalter transliteration](#buckwalter-transliteration)
-34. [Metrics & registry](#metrics--registry)
-35. [Public constants](#public-constants)
-36. [Streaming](#streaming)
-37. [Utils](#utils)
-38. [Lemmatization & stemming](#lemmatization--stemming)
-39. [Exceptions](#exceptions-1)
-40. [Models](#models-1)
+25. [One-call batch analysis](#one-call-batch-analysis)
+26. [PipelineConfig](#pipelineconfig)
+27. [StopWordsConfig](#stopwordsconfig)
+28. [Batch contracts](#batch-contracts)
+29. [Analysis entry points](#analysis-entry-points)
+30. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+31. [Runtime & specs](#runtime--specs)
+32. [Capability manifest](#capability-manifest)
+33. [Explain surface](#explain-surface)
+34. [Buckwalter transliteration](#buckwalter-transliteration)
+35. [Metrics & registry](#metrics--registry)
+36. [Public constants](#public-constants)
+37. [Streaming](#streaming)
+38. [Utils](#utils)
+39. [Lemmatization & stemming](#lemmatization--stemming)
+40. [Exceptions](#exceptions-1)
+41. [Models](#models-1)
 
 ---
 
@@ -1200,6 +1203,30 @@ and absent keywords are valid zero results.
 | CLI `aranorm ngrams` / `collocations` / `concordance` | commands | `ngrams TEXT [--n N --top-n N --raw --json]`, `collocations TEXT [--top-n N --min-count N --keep-stopwords --json]`, `concordance TEXT KEYWORD [--width N --max-lines N --json]`; all accept `-f FILE`/stdin and route through the same surfaces — zero drift |
 
 Full guide: [ngrams.md](ngrams.md).
+
+---
+
+## One-call batch analysis
+
+Since 1.48.0. The corpus-verdict surface: `batch(texts)` aggregates the
+`CorpusAnalyzer` + `QualityScoreAnalyzer` + `SpellingAnalyzer` +
+`LanguageDetector` engines through `BatchAnalyzer` into one
+`BatchAnalysisReport` — size, composite quality with band counts, script
+and detector-label distributions, readability average, spelling totals with
+the most frequent corrections, vocabulary size, lexical diversity and
+actionable recommendations. Deterministic: distribution keys follow
+first-occurrence text order, `top_issues` sorts by descending count then
+alphabetically, and the same corpus yields byte-identical `to_json()` in
+every process. Empty iterable is a valid empty report (`texts_count == 0`).
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `batch(texts)` | function | One call over any iterable of `str` documents. Returns `BatchAnalysisReport` (`texts_count`, `total_tokens`, `total_chars`, `avg_quality_score` 0–100, `quality_distribution` bands `excellent` ≥ 90 / `good` ≥ 75 / `fair` ≥ 55 / `poor` < 55, `language_distribution`, `dialect_distribution`, `avg_readability`, `spelling_issues_total`, `unique_words`, `top_issues`, `corpus_lexical_diversity`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError` |
+| `BatchAnalyzer` | class | The shared engine: `analyze(texts)`; also the legacy `analyze_batch(texts)` shortcut — `batch(texts).to_dict() == analyze_batch(texts).to_dict()` always |
+| `BatchAnalysisReport` / `QualityDistribution` | dataclass | `to_dict()` / `to_json()` / `summary()`; quality bands `excellent` ≥ 90 / `good` ≥ 75 / `fair` ≥ 55 / `poor` < 55 |
+| CLI `aranorm batchreport -f FILE [--json]` | command | One document per line; same payload as `batch()` plus a `"texts"` echo in JSON — zero drift. (The pre-existing `aranorm batch` command is the bulk normalizer and keeps its meaning) |
+
+Full guide: [batch.md](batch.md).
 
 ---
 

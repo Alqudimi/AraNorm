@@ -971,6 +971,53 @@ def _cmd_overlap(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_batchreport(args: argparse.Namespace) -> int:
+    """Handle the ``batchreport`` sub-command — corpus-wide batch analysis."""
+    from aranorm.batch import batch
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    result = batch(docs)
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(f"Words / chars    : {result.total_tokens} / {result.total_chars}")
+    print(f"Avg quality      : {result.avg_quality_score:.2f}/100")
+    bands = result.quality_distribution
+    print(
+        f"Quality bands    : excellent {bands.excellent} · good {bands.good} · "
+        f"fair {bands.fair} · poor {bands.poor}"
+    )
+    print(f"Languages        : {result.language_distribution}")
+    print(f"Dialect labels   : {result.dialect_distribution}")
+    print(f"Avg readability  : {result.avg_readability:.2f}")
+    print(f"Spelling issues  : {result.spelling_issues_total} (unique words: {result.unique_words})")
+    if result.top_issues:
+        print("Top issues       :")
+        for issue in result.top_issues[:10]:
+            print(f"  {issue['correction']} : {issue['count']}")
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_ngrams(args: argparse.Namespace) -> int:
     """Handle the ``ngrams`` sub-command — recurring phrase mining."""
     from aranorm.ngrams import ngrams
@@ -1707,6 +1754,13 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_overlap.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_overlap.add_argument("--json", action="store_true", default=False)
+
+    # ── batch report ─────────────────────────────────────────────────────
+    p_batch = sub.add_parser(
+        "batchreport", help="Corpus-wide batch report: quality bands, language/dialect mix, spelling issues"
+    )
+    p_batch.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_batch.add_argument("--json", action="store_true", default=False)
     # ── n-grams ───────────────────────────────────────────────────────
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
@@ -3294,6 +3348,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "batch": _cmd_batch,
         "corpus": _cmd_corpus,
         "overlap": _cmd_overlap,
+        "batchreport": _cmd_batchreport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

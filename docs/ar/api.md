@@ -195,6 +195,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `CorpusAnalysisResult` / `DocumentStats` / `DocumentDistinctiveness` / `OverlapAnalysisResult` / `CorpusStopWordsResult` / `TextDiffResult` / `DiffToken` / `SimilarityMatrixResult` / `ClosestPair` | فئة بيانات | [أدوات المجموعات النصية من نداء واحد](#أدوات-المجموعات-النصية-من-نداء-واحد) |
 | `ngrams` / `collocations` / `concordance` | دالة | [الثنائيات والمتلازمات من نداء واحد](#الثنائيات-والمتلازمات-من-نداء-واحد) |
 | `NGramResult` / `NGramEntry` / `NGramAnalyzer` / `CollocationResult` / `CollocationPair` / `ConcordanceResult` / `ConcordanceLine` | فئة بيانات/صنف | [الثنائيات والمتلازمات من نداء واحد](#الثنائيات-والمتلازمات-من-نداء-واحد) |
+| `batch` | دالة | [تحليل الدفعات من نداء واحد](#تحليل-الدفعات-من-نداء-واحد) |
+| `BatchAnalysisReport` / `BatchAnalyzer` / `QualityDistribution` | فئة بيانات/صنف | [تحليل الدفعات من نداء واحد](#تحليل-الدفعات-من-نداء-واحد) |
 | `chunk_text` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
 | `TextChunk` / `TextChunker` | فئة بيانات/صنف | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -282,22 +284,23 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 22. [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد)
 23. [أدوات المجموعات النصية من نداء واحد](#أدوات-المجموعات-النصية-من-نداء-واحد)
 24. [الثنائيات والمتلازمات من نداء واحد](#الثنائيات-والمتلازمات-من-نداء-واحد)
-25. [PipelineConfig](#pipelineconfig)
-26. [StopWordsConfig](#stopwordsconfig)
-27. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-28. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-29. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-30. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-31. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-32. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-33. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-34. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-35. [الثوابت العامة](#الثوابت-العامة)
-36. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-37. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-38. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-39. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-40. [النماذج (Models)](#النماذج-models)
+25. [تحليل الدفعات من نداء واحد](#تحليل-الدفعات-من-نداء-واحد)
+26. [PipelineConfig](#pipelineconfig)
+27. [StopWordsConfig](#stopwordsconfig)
+28. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+29. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+30. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+31. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+32. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+33. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+34. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+35. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+36. [الثوابت العامة](#الثوابت-العامة)
+37. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+38. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+39. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+40. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+41. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -1139,6 +1142,29 @@ sport 1.0 ['المنتخب']
 | أوامر `aranorm ngrams` / `collocations` / `concordance` | أوامر | ‏`ngrams TEXT [--n N --top-n N --raw --json]` و`collocations TEXT [--top-n N --min-count N --keep-stopwords --json]` و`concordance TEXT KEYWORD [--width N --max-lines N --json]`؛ وكلها تقبل `-f FILE`/stdin وتمر عبر الأسطح نفسها — لا انحراف |
 
 الدليل الكامل: [ngrams.md](ngrams.md).
+
+---
+
+## تحليل الدفعات من نداء واحد
+
+منذ 1.48.0. سطح الحكم على المجموعة: ‏`batch(texts)` تُجمِّع محركات
+`CorpusAnalyzer` + `QualityScoreAnalyzer` + `SpellingAnalyzer` +
+`LanguageDetector` عبر `BatchAnalyzer` في `BatchAnalysisReport` واحد —
+الحجم، والجودة المركّبة مع عدّ الفئات، وتوزيعا السكربت ووسم الكاشف، ومتوسط
+القراءة، وإجماليات الإملاء مع التصحيحات الأكثر شيوعاً، وحجم المفردات،
+والتنوع اللغوي، وتوصيات عملية. محدَّد تماماً: مفاتيح التوزيع تتبع ترتيب
+أول ظهور في النصوص، و`top_issues` تُفرز بالنزول في العدد ثم أبجدياً،
+ونفس المجموعة تعطي `to_json()` متطابقاً بايت-بايت في كل العمليات.
+والمكرر الفارغ تقرير فارغ صالح (`texts_count == 0`).
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `batch(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `BatchAnalysisReport` (`texts_count` و`total_tokens` و`total_chars` و`avg_quality_score` من 0–100، و`quality_distribution` بفئات `excellent` ‏≥ 90 / `good` ‏≥ 75 / `fair` ‏≥ 55 / `poor` < 55، و`language_distribution` و`dialect_distribution` و`avg_readability` و`spelling_issues_total` و`unique_words` و`top_issues` و`corpus_lexical_diversity` و`recommendations` و`summary()`). النص المفرد أو الأعضاء غير النصية ترفع `InvalidTextError` |
+| `BatchAnalyzer` | صنف | المحرك المشترك: ‏`analyze(texts)`؛ وكذلك الاختصار التحليلي القديم `analyze_batch(texts)` — ‏`batch(texts).to_dict() == analyze_batch(texts).to_dict()` دائماً |
+| `BatchAnalysisReport` / `QualityDistribution` | فئة بيانات | ‏`to_dict()` / `to_json()` / `summary()`؛ فئات الجودة `excellent` ‏≥ 90 / `good` ‏≥ 75 / `fair` ‏≥ 55 / `poor` < 55 |
+| أمر `aranorm batchreport -f FILE [--json]` | أمر | مستند واحد لكل سطر؛ نفس حمولة `batch()` مع صدى `"texts"` في JSON — لا انحراف. (أمر `aranorm batch` القائم مسبقاً هو المطبّع الجماعي ويحتفظ بمعناه) |
+
+الدليل الكامل: [batch.md](batch.md).
 
 ---
 

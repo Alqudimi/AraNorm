@@ -9,6 +9,72 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.48.0] — 2026-12-20
+
+**One-call batch analysis: the last engine without a top-level surface is
+now one call away.** `batch(texts)` turns the whole collection into a single
+corpus verdict — size, composite quality with band counts, script and
+detector-label distributions, spelling totals with the most frequent
+corrections, vocabulary size, lexical diversity and actionable
+recommendations — over the exact `BatchAnalyzer` engine the analysis
+toolkit has always exposed, with zero drift.
+
+- **New module `aranorm.batch`** — `batch(texts)` re-exported at the top
+  level together with `BatchAnalysisReport` / `BatchAnalyzer` /
+  `QualityDistribution` (which were already public): 267 named exports.
+  Engine identity holds exactly: `batch(texts).to_dict() ==
+  analyze_batch(texts).to_dict()`. A bare `str` or non-`str` members raise
+  `InvalidTextError` (same contract as `corpus()`); an empty iterable is a
+  valid empty report (`texts_count == 0`, `summary() == "Empty corpus."`);
+  any iterable (list, tuple, generator) is accepted.
+- **One real engine improvement** — `BatchAnalyzer.analyze()` used to call
+  `LanguageDetector.detect_detailed()` **twice** per text (once inside
+  `_classify_language()` for the script label and once again for the
+  dialect label); the detection now runs once per text and the same
+  `DetectionResult` feeds both distributions — identical emitted values,
+  roughly half the detection cost per corpus.
+- **Determinism documented, not changed** — distribution keys follow
+  first-occurrence text order and `top_issues` sorts by descending count
+  then alphabetically (already the engine's behavior); the same corpus now
+  produces byte-identical `to_json()` output in every process, covered by
+  regression tests.
+- **New CLI command `batchreport`** — `aranorm batchreport -f FILE
+  [--json]` (one document per line) routes through the same surface: human
+  mode prints size, quality average, the four bands, both distributions,
+  readability, spelling issues with vocabulary size, the top corrections
+  and the recommendations; JSON mode emits the full `to_dict()` payload
+  plus a `"texts"` echo. 64 commands. The pre-existing `batch` command is
+  the bulk normalizer (CSV/JSON/JSONL) and keeps its meaning.
+- **Capability manifest `batch` section** — functions, engine list, quality
+  band thresholds, the two-distribution semantics, method and
+  serialization keys; deterministic and JSON-serializable as before.
+- **Bilingual guide** — `docs/batch.md` + `docs/ar/batch.md` with executed
+  examples (all values captured from real executions on 1.48.0): quick
+  start, field-by-field report anatomy, the language-vs-detector
+  distribution distinction with a real Arabizi/mixed capture, spelling
+  aggregates with the recommendation rules, validation and empty input,
+  JSON round-trip, the CLI session, RAG-ingest/crawl-monitoring recipes,
+  AI-agent notes and FAQ. Guides now 61 deep (EN) / 66 (AR).
+- **Docs wired** — api.md (EN/AR) batch sections + symbol-index rows + AR
+  TOC renumbered; cli.md (EN/AR) batchreport command block + the captured
+  capabilities output refreshed (267 exports / 64 commands / 1.48.0) and
+  the bash completion list brought in sync with the authoritative 64
+  commands; indexes EN/AR (+ batch row and deep-guide bullet, 60 → 61 deep
+  guides); README (one-call heading + batch bullet in the AI/agents list +
+  stable facts 267/64); CHANGELOG updated; llms.txt header/index/counts
+  updated; llms-full.txt regenerated (62 docs, version 1.48.0, no missing
+  files); stale install pins refreshed (deployment Dockerfiles EN/AR
+  1.47.1 → 1.48.0).
+- **Tests** — new `tests/test_batch.py`: captured-output basics across the
+  5-text corpus and the misspelled corpus, engine/surface identity
+  (`batch` ↔ `analyze_batch` ↔ `BatchAnalyzer`), serialization round-trip
+  and `summary()` contract, determinism (repeat call byte-identical,
+  `top_issues` ordering contract, distribution first-occurrence order),
+  empty-corpus and generator-input contracts, typed validation errors, CLI
+  zero-drift (human + JSON + file echo + missing-file exit code), and
+  exports/manifest count pins (267 exports, 64 commands, `batch` section
+  present). Existing count pins updated where they referenced 266/63.
+
 ## [1.47.1] — 2026-12-20
 
 **Determinism hardening: the last three non-deterministic output paths in

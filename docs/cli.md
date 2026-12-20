@@ -1693,6 +1693,43 @@ Distinctiveness  :
   #2: 1.0000 (unique: الجسر, المهندس, يصمم)
 ```
 
+### `batchreport`
+
+Corpus-wide batch analysis report: quality bands, language/dialect mix,
+spelling issues (since 1.48.0).
+
+```text
+aranorm batchreport -f FILE [--json]
+```
+
+**Input.** Required `--file`, one document per line (same convention as
+`corpus`/`overlap`). Needs at least one non-blank document.
+
+**Output.** Human mode prints the document count, word/char totals, the
+average composite quality, the four quality bands, the script-level and
+detector-level distributions, the readability average, the spelling issue
+total with the vocabulary size, the corpus-wide top spelling corrections
+(when any) and the recommendation list, then the one-line summary. JSON
+mode returns the full `to_dict()` payload plus the `texts` array. Routes
+through the `batch()` one-call surface — zero drift. Note: the pre-existing
+`aranorm batch` command is the bulk normalizer (CSV/JSON/JSONL) and keeps
+its meaning.
+
+```console
+$ aranorm batchreport -f corpus.txt
+Documents        : 5
+Words / chars    : 57 / 342
+Avg quality      : 85.22/100
+Quality bands    : excellent 0 · good 5 · fair 0 · poor 0
+Languages        : {'arabic': 5}
+Dialect labels   : {'arabic': 5}
+Avg readability  : 68.29
+Spelling issues  : 0 (unique words: 55)
+Recommendations  :
+  - A significant share of texts is hard to read — shorten sentences and simplify vocabulary.
+Summary          : Corpus: 5 text(s), 57 words, avg quality 85.2/100 (0 spelling issue(s)).
+```
+
 ### `ngrams`
 
 Recurring content n-gram phrases (since 1.47.0).
@@ -2358,14 +2395,15 @@ the Buckwalter scheme size), `exceptions`, and `ai`
 
 ```console
 $ aranorm capabilities
-AraNorm 1.46.0 — capability manifest (schema 1.0)
+AraNorm 1.48.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
-Counts : 266 public exports, 63 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+Counts : 267 public exports, 64 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 
-CLI commands (63):
+CLI commands (64):
   analyze        — Text statistics and readability
   anaphora       — Arabic anaphora and cross-sentence cohesion analysis
   batch          — Bulk normalize with export (CSV/JSON/JSONL)
+  batchreport    — Corpus-wide batch report: quality bands, language/dialect mix, spelling issues
   buckwalter     — Arabic to Buckwalter transliteration and back (standard ASCII scheme)
   capabilities   — Machine-readable capability manifest for AI agents and integrations
   chunk          — Split long Arabic text into LLM-ready chunks (sentence-aware, optional overlap)
@@ -2460,12 +2498,7 @@ your `~/.bashrc`:
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch coherence compare complexity contrast \
-corpus describe detect dialect diff emotions entities figurate fillers \
-freqprofile idioms info keywords lemmatize loans normalize numbers plugins \
-profile pronouns quotation readability rquestions roots sentiment serve \
-similar snapshot spec spelling stopwords stem stream style summarize \
-textprofile tokenize topics version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk coherence collocations compare complexity contrast concordance corpus dates describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile tokenize topics version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

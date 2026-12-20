@@ -1684,6 +1684,42 @@ Distinctiveness  :
   #2: 1.0000 (unique: الجسر, المهندس, يصمم)
 ```
 
+### `batchreport`
+
+تقرير التحليل الشامل للمجموعة: فئات الجودة ومزيج اللغة/اللهجة ومشكلات
+الإملاء (منذ 1.48.0).
+
+```text
+aranorm batchreport -f FILE [--json]
+```
+
+**المدخل.** `--file` إلزامية، مستند واحد في كل سطر (العرف نفسه مثل
+`corpus`/`overlap`). تحتاج مستنداً غير فارغ واحد على الأقل.
+
+**المخرج.** الوضع البشري يطبع عدد المستندات وإجمالي الكلمات/الأحرف ومتوسط
+الجودة المركّبة وفئات الجودة الأربع وتوزيعي مستوى السكربت ووسم الكاشف
+ومتوسط القراءة وإجمالي مشكلات الإملاء مع حجم المفردات وقائمة التصحيحات
+الإملائية الأكثر شيوعاً على مستوى المجموعة (إن وُجدت) وقائمة التوصيات ثم
+السطر المختصر. ووضع JSON يعيد حمولة `to_dict()` الكاملة زائد مصفوفة
+`texts`. يمر عبر سطح `batch()` بالاستدعاء الواحد — لا انحراف. ملاحظة:
+أمر `aranorm batch` القائم مسبقاً هو المطبّع الجماعي (CSV/JSON/JSONL)
+ويحتفظ بمعناه.
+
+```console
+$ aranorm batchreport -f corpus.txt
+Documents        : 5
+Words / chars    : 57 / 342
+Avg quality      : 85.22/100
+Quality bands    : excellent 0 · good 5 · fair 0 · poor 0
+Languages        : {'arabic': 5}
+Dialect labels   : {'arabic': 5}
+Avg readability  : 68.29
+Spelling issues  : 0 (unique words: 55)
+Recommendations  :
+  - A significant share of texts is hard to read — shorten sentences and simplify vocabulary.
+Summary          : Corpus: 5 text(s), 57 words, avg quality 85.2/100 (0 spelling issue(s)).
+```
+
 ### `ngrams`
 
 العبارات المحتوية المتكررة (منذ 1.47.0).
@@ -2332,14 +2368,15 @@ aranorm capabilities [--json]
 
 ```console
 $ aranorm capabilities
-AraNorm 1.46.0 — capability manifest (schema 1.0)
+AraNorm 1.48.0 — capability manifest (schema 1.0)
 License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
-Counts : 266 public exports, 63 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
+Counts : 267 public exports, 64 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 
-CLI commands (63):
+CLI commands (64):
   analyze        — Text statistics and readability
   anaphora       — Arabic anaphora and cross-sentence cohesion analysis
   batch          — Bulk normalize with export (CSV/JSON/JSONL)
+  batchreport    — Corpus-wide batch report: quality bands, language/dialect mix, spelling issues
   buckwalter     — Arabic to Buckwalter transliteration and back (standard ASCII scheme)
   capabilities   — Machine-readable capability manifest for AI agents and integrations
   chunk          — Split long Arabic text into LLM-ready chunks (sentence-aware, optional overlap)
@@ -2433,12 +2470,7 @@ $ aranorm serve --spec spec.json --port 8765
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch coherence compare complexity contrast \
-corpus describe detect dialect diff emotions entities figurate fillers \
-freqprofile idioms info keywords lemmatize loans normalize numbers plugins \
-profile pronouns quotation readability rquestions roots sentiment serve \
-similar snapshot spec spelling stopwords stem stream style summarize \
-textprofile tokenize topics version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk coherence collocations compare complexity contrast concordance corpus dates describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile tokenize topics version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

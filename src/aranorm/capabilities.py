@@ -70,6 +70,7 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "analyze": "Text statistics and readability",
     "anaphora": "Arabic anaphora and cross-sentence cohesion analysis",
     "batch": "Bulk normalize with export (CSV/JSON/JSONL)",
+    "batchreport": "Corpus-wide batch report: quality bands, language/dialect mix, spelling issues",
     "buckwalter": "Arabic to Buckwalter transliteration and back (standard ASCII scheme)",
     "capabilities": "Machine-readable capability manifest for AI agents and integrations",
     "chunk": "Split long Arabic text into LLM-ready chunks (sentence-aware, optional overlap)",
@@ -213,6 +214,7 @@ class CapabilitiesManifest:
     chunking: Dict[str, Any]
     corpus: Dict[str, Any]
     ngrams: Dict[str, Any]
+    batch: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -250,6 +252,7 @@ class CapabilitiesManifest:
             "chunking": dict(self.chunking),
             "corpus": dict(self.corpus),
             "ngrams": dict(self.ngrams),
+            "batch": dict(self.batch),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -544,6 +547,25 @@ def capabilities() -> CapabilitiesManifest:
             "offset_addressable": True,
             "serialization": "to_dict_and_to_json",
             "empty_input": "zero tokens / zero pairs / match_count 0",
+            "deterministic": True,
+        },
+        batch={
+            "functions": ["batch"],
+            "engines": [
+                "BatchAnalyzer",
+                "CorpusAnalyzer",
+                "QualityScoreAnalyzer",
+                "SpellingAnalyzer",
+                "LanguageDetector",
+            ],
+            "quality_bands": {"excellent": ">= 90", "good": ">= 75", "fair": ">= 55", "poor": "< 55"},
+            "distributions": {
+                "language": "script-level labels (arabic / latin / mixed)",
+                "dialect": "raw detector labels (arabic / arabizi / latin / mixed / numeric / unknown)",
+            },
+            "method": "corpus_level_aggregate_quality_language_dialect_spelling_and_lexical_diversity_profiling",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0",
             "deterministic": True,
         },
         exceptions=exception_names,

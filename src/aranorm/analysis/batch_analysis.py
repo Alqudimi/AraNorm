@@ -21,7 +21,10 @@ from __future__ import annotations
 import json
 import statistics
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Sequence
+
+if TYPE_CHECKING:
+    from aranorm.utils.language_detector import DetectionResult
 
 # ── Data classes ─────────────────────────────────────────────────────────────
 
@@ -168,8 +171,11 @@ class BatchAnalyzer:
         self._detector = LanguageDetector()
 
     def _classify_language(self, text: str) -> str:
-        """Map :class:`DetectionResult` to a stable language label."""
-        result = self._detector.detect_detailed(text)
+        """Map the text's :class:`DetectionResult` to a stable language label."""
+        return self._language_label(self._detector.detect_detailed(text))
+
+    def _language_label(self, result: DetectionResult) -> str:
+        """Map a :class:`DetectionResult` to a stable language label."""
         if result.arabic_ratio > 0.5:
             return "arabic"
         if result.latin_ratio > 0.5:
@@ -201,12 +207,14 @@ class BatchAnalyzer:
         corpus_result = self._corpus.analyze(texts)
 
         for text in texts:
-            # Language + dialect profiling
-            language_distribution[self._classify_language(text)] = (
-                language_distribution.get(self._classify_language(text), 0) + 1
+            # Language + dialect profiling — one detection pass per text
+            # (the same DetectionResult feeds both the script classification
+            # and the dialect label; previously detect_detailed ran twice).
+            detection = self._detector.detect_detailed(text)
+            language_distribution[self._language_label(detection)] = (
+                language_distribution.get(self._language_label(detection), 0) + 1
             )
-            dialect_result = self._detector.detect_detailed(text)
-            label = dialect_result.label if dialect_result.label != "unknown" else "unknown"
+            label = detection.label if detection.label != "unknown" else "unknown"
             dialect_distribution[label] = dialect_distribution.get(label, 0) + 1
 
             # Quality

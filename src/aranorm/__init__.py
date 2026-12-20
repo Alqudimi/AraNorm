@@ -424,6 +424,9 @@ from aranorm.ngrams import (
     concordance,
     ngrams,
 )
+from aranorm.batch import (
+    batch,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -442,7 +445,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.47.1"
+__version__ = "1.48.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -542,9 +545,6 @@ __all__ = [
     "SpellingReport",
     "QualityScoreAnalyzer",
     "TextQualityScore",
-    "BatchAnalyzer",
-    "BatchAnalysisReport",
-    "QualityDistribution",
     # Lemmatization (builtin / Alma-SinaTools / CAMeL Tools / Farasa)
     "LemmaResult",
     "AraNormLemmatizer",
@@ -746,6 +746,11 @@ __all__ = [
     "CollocationPair",
     "ConcordanceResult",
     "ConcordanceLine",
+    # One-call batch analysis (since 1.48.0)
+    "batch",
+    "BatchAnalysisReport",
+    "BatchAnalyzer",
+    "QualityDistribution",
     # Version
     "__version__",
 ]
