@@ -448,7 +448,7 @@ class TestSignalsExports:
         assert aranorm.pronouns is _surface_pronouns
         assert aranorm.spelling is spelling
         assert aranorm.spelling is _surface_spelling
-        assert len(aranorm.__all__) == 272
+        assert len(aranorm.__all__) == 276
 
     def test_capability_manifest_section(self) -> None:
         manifest = aranorm.capabilities().to_dict()
@@ -468,7 +468,7 @@ class TestSignalsExports:
         assert section["spelling_categories"] == ["hamza", "waw", "alef", "typo"]
         assert section["deterministic"] is True
         assert section["offset_addressable"] is True
-        assert manifest["counts"]["public_exports"] == 272
+        assert manifest["counts"]["public_exports"] == 276
 
 
 class TestSignalsValidation:

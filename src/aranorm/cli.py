@@ -1019,6 +1019,61 @@ def _cmd_dedupe(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_search(args: argparse.Namespace) -> int:
+    """Handle the ``search`` sub-command — BM25 ranking of a corpus against a query."""
+    from aranorm.search import search
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = search(
+            docs,
+            args.query,
+            top_n=args.top_n,
+            k1=args.k1,
+            b=args.b,
+            include_stopwords=args.keep_stopwords,
+        )
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(f"Query            : {result.query}")
+    terms = ", ".join(result.query_terms) if result.query_terms else "(none)"
+    print(f"Query terms      : {terms}")
+    print(f"Parameters       : top_n {result.top_n}, k1 {result.k1}, b {result.b}")
+    print(f"Matched documents: {result.matched_docs} of {result.texts_count}")
+    if result.hits:
+        print("Hits             :")
+        for hit in result.hits:
+            print(f"  #{hit.index} : score {hit.score:.4f} ({hit.term_count} term(s))")
+            print(f"      matched: {', '.join(hit.matched_terms)}")
+            snippet = hit.snippet
+            print(f"      snippet: {snippet}")
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_batchreport(args: argparse.Namespace) -> int:
     """Handle the ``batchreport`` sub-command — corpus-wide batch analysis."""
     from aranorm.batch import batch
@@ -1827,7 +1882,35 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Word-shingle size for the comparison (default 3)",
     )
     p_dedupe.add_argument("--json", action="store_true", default=False)
-    # ── n-grams ───────────────────────────────────────────────────────
+    # ── search ────────────────────────────────────────────────────────
+    p_search = sub.add_parser("search", help="BM25 search: rank a corpus of documents against a query")
+    p_search.add_argument("query", help="Search query (Arabic or any text)")
+    p_search.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_search.add_argument(
+        "--top-n",
+        type=int,
+        default=5,
+        help="Maximum number of reported hits (default 5)",
+    )
+    p_search.add_argument(
+        "--k1",
+        type=float,
+        default=1.5,
+        help="BM25 term-frequency saturation (default 1.5)",
+    )
+    p_search.add_argument(
+        "--b",
+        type=float,
+        default=0.75,
+        help="BM25 length normalization (default 0.75)",
+    )
+    p_search.add_argument(
+        "--keep-stopwords",
+        action="store_true",
+        default=False,
+        help="Keep stop-word query terms",
+    )
+    p_search.add_argument("--json", action="store_true", default=False)
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_ngrams.add_argument("--file", "-f", help="Input file (reads full content)")
@@ -3416,6 +3499,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "overlap": _cmd_overlap,
         "batchreport": _cmd_batchreport,
         "dedupe": _cmd_dedupe,
+        "search": _cmd_search,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

@@ -6,7 +6,7 @@ serialization and ``summary()`` contracts, determinism (repeat-call
 byte-identity, ``top_issues`` ordering, first-occurrence distribution
 order), empty-corpus and generator-input contracts, typed validation,
 CLI zero-drift (human, JSON, file echo, missing file) and the
-exports/manifest count pins (272 exports, 64 commands).
+exports/manifest count pins (276 exports, 66 commands).
 """
 
 from __future__ import annotations
@@ -195,12 +195,12 @@ class TestValidationAndEmpty:
 
 class TestExportsAndManifest:
     def test_export_count(self) -> None:
-        assert len(aranorm.__all__) == 272
+        assert len(aranorm.__all__) == 276
         assert "batch" in aranorm.__all__
         assert "BatchAnalysisReport" in aranorm.__all__
         assert "BatchAnalyzer" in aranorm.__all__
         assert "QualityDistribution" in aranorm.__all__
-        assert len(set(aranorm.__all__)) == 272
+        assert len(set(aranorm.__all__)) == 276
 
     def test_top_level_is_module_function(self) -> None:
         assert callable(aranorm.batch)
@@ -208,8 +208,8 @@ class TestExportsAndManifest:
     def test_manifest_counts(self) -> None:
         manifest = aranorm.capabilities()
         payload = manifest.to_dict()
-        assert payload["counts"]["public_exports"] == 272
-        assert payload["counts"]["cli_commands"] == 65
+        assert payload["counts"]["public_exports"] == 276
+        assert payload["counts"]["cli_commands"] == 66
         assert payload["batch"]["functions"] == ["batch"]
         assert payload["batch"]["engines"][0] == "BatchAnalyzer"
         assert payload["batch"]["deterministic"] is True
@@ -218,7 +218,7 @@ class TestExportsAndManifest:
         from aranorm.cli import _build_parser
 
         choices = _build_parser()._subparsers._group_actions[0].choices
-        assert len(choices) == 65
+        assert len(choices) == 66
         assert "batchreport" in choices
         assert "batch" in choices  # the bulk normalizer keeps its command
 

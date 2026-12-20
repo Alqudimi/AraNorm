@@ -197,6 +197,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `BatchAnalysisReport` / `BatchAnalyzer` / `QualityDistribution` | dataclass/class | [One-call batch analysis](#one-call-batch-analysis) |
 | `dedupe` | function | [One-call duplicate detection](#one-call-duplicate-detection) |
 | `DedupeReport` / `DedupeAnalyzer` / `DuplicatePair` / `DedupeCluster` | dataclass/class | [One-call duplicate detection](#one-call-duplicate-detection) |
+| `search` | function | [One-call BM25 corpus search](#one-call-bm25-corpus-search) |
+| `SearchResult` / `SearchAnalyzer` / `SearchHit` | dataclass/class | [One-call BM25 corpus search](#one-call-bm25-corpus-search) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
@@ -286,6 +288,7 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 24. [One-call n-grams & collocations](#one-call-n-grams--collocations)
 25. [One-call batch analysis](#one-call-batch-analysis)
 26. [One-call duplicate detection](#one-call-duplicate-detection)
+27. [One-call BM25 corpus search](#one-call-bm25-corpus-search)
 27. [PipelineConfig](#pipelineconfig)
 28. [StopWordsConfig](#stopwordsconfig)
 29. [Batch contracts](#batch-contracts)
@@ -1260,6 +1263,23 @@ sequential first-occurrence-wins cleaning filter returning kept + dropped
 texts.
 
 Full guide: [dedupe.md](dedupe.md).
+
+---
+
+## One-call BM25 corpus search
+
+Since 1.50.0. The query-side retrieval surface: `search(texts, query)` reduces the query and every document to the same canonical tokens (diacritics, hamza variants, alef and taa-marbuta folded, punctuation stripped), drops stop-word query terms by default (deduplicated, each unique term votes once), and scores every document with classic Okapi BM25 — `idf(t) = ln(1 + (N - df + 0.5)/(df + 0.5))` (the always-positive Lucene variant), `k1 = 1.5` term-frequency saturation, `b = 0.75` length normalization. Hits sort best-first with ascending-index tie order and truncate to `top_n` (default 5) while `matched_docs` always reports the full match count; every hit carries sorted `matched_terms`, `term_count` and a `snippet` cut from the original text around its best-matching term. Deterministic: the same corpus and query yield byte-identical `to_json()` in every process. Empty iterable is a valid empty result; punct-only documents never match yet still count toward the corpus statistics; a stop-word-only query is valid and matches nothing with an actionable recommendation.
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `search(texts, query, *, top_n=5, k1=1.5, b=0.75, include_stopwords=False)` | function | One call over any iterable of `str` documents plus a non-empty `str` query. Returns `SearchResult` (`query`, `query_terms` sorted canonical searched terms, `texts_count`, `matched_docs`, `hits`, `top_n`, `k1`, `b`, `include_stopwords`, `recommendations`, `summary()`). A bare `str`, non-`str` members, an empty query, `top_n < 1`, `k1 <= 0` or `b` outside `[0, 1]` raise `InvalidTextError` |
+| `SearchAnalyzer` | class | The engine: `analyze(texts, query, *, top_n=5, k1=1.5, b=0.75, include_stopwords=False)` — `search(texts, q).to_dict() == SearchAnalyzer().analyze(texts, q).to_dict()` always |
+| `SearchHit` | dataclass | `index`, `score` (BM25, > 0), sorted `matched_terms`, `term_count`, `snippet` (original-text window). Carries `to_dict()` |
+| CLI `aranorm search QUERY -f FILE [--top-n N] [--k1 X] [--b Y] [--keep-stopwords] [--json]` | command | One document per line; same payload as `search()` plus a `"texts"` echo in JSON — zero drift |
+
+Distinct from `corpus()` / `matrix()` / `compare_texts()` (document-vs-document comparison): `search()` is the query-side retrieval half. A typical RAG ingest chains `dedupe()` first, then `search()` on the survivors at answer time.
+
+Full guide: [search.md](search.md).
 
 ---
 

@@ -258,7 +258,12 @@ def test_top_level_surface_unchanged() -> None:
     # 1.48.0 batch analysis: the one-call batch() function (the
     # BatchAnalysisReport/BatchAnalyzer/QualityDistribution records were
     # already public) (265 -> 266, excluding __version__).
-    assert len(named) == 271
+    # 1.49.0 duplicate detection: the quintet dedupe, DedupeAnalyzer,
+    # DedupeCluster, DedupeReport and DuplicatePair (266 -> 271,
+    # excluding __version__).
+    # 1.50.0 BM25 corpus search: the quartet search, SearchAnalyzer,
+    # SearchHit and SearchResult (271 -> 275, excluding __version__).
+    assert len(named) == 275
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
@@ -290,8 +295,13 @@ def test_top_level_surface_unchanged() -> None:
     # n-grams trio + septet pushes it from 263 to 273
     # (265 named exports + the 8 public sub-modules); the 1.48.0
     # batch() function pushes it from 273 to 274
-    # (266 named exports + the 8 public sub-modules).
-    assert len(named | submodules) == 279
+    # (266 named exports + the 8 public sub-modules); the 1.49.0
+    # dedupe quintet (dedupe, DedupeAnalyzer, DedupeCluster, DedupeReport,
+    # DuplicatePair) pushes it from 274 to 279; the 1.50.0
+    # search quartet (search, SearchAnalyzer, SearchHit, SearchResult)
+    # pushes it from 279 to 283
+    # (275 named exports + the 8 public sub-modules).
+    assert len(named | submodules) == 283
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

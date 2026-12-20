@@ -52,7 +52,7 @@ _FAQ_URL = _GITHUB_URL + "/blob/main/docs/FAQ.md"
 _LIBRARY_SUMMARY = (
     "AraNorm: a composable Arabic text normalization, analysis and morphology stack "
     "(normalize, analyze, explain, extract, tokenize, lemmatize, stem, "
-    "transliterate; 59 CLI commands; Python >= 3.9, MIT)."
+    "transliterate; 66 CLI commands; Python >= 3.9, MIT)."
 )
 
 _QUICK_START_CODE = (
@@ -72,6 +72,7 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "batch": "Bulk normalize with export (CSV/JSON/JSONL)",
     "batchreport": "Corpus-wide batch report: quality bands, language/dialect mix, spelling issues",
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
+    "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "buckwalter": "Arabic to Buckwalter transliteration and back (standard ASCII scheme)",
     "capabilities": "Machine-readable capability manifest for AI agents and integrations",
     "chunk": "Split long Arabic text into LLM-ready chunks (sentence-aware, optional overlap)",
@@ -217,6 +218,7 @@ class CapabilitiesManifest:
     ngrams: Dict[str, Any]
     batch: Dict[str, Any]
     dedupe: Dict[str, Any]
+    search: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -256,6 +258,7 @@ class CapabilitiesManifest:
             "ngrams": dict(self.ngrams),
             "batch": dict(self.batch),
             "dedupe": dict(self.dedupe),
+            "search": dict(self.search),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -584,6 +587,21 @@ def capabilities() -> CapabilitiesManifest:
             "pruning": "loss_free (Jaccard <= min/max, identical results to brute-force all-pairs)",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0",
+            "deterministic": True,
+        },
+        search={
+            "functions": ["search"],
+            "engines": ["SearchAnalyzer"],
+            "defaults": {"top_n": 5, "k1": 1.5, "b": 0.75, "include_stopwords": False},
+            "method": (
+                "okapi_bm25_over_canonical_tokens_lucene_idf_variant"
+                "_deduplicated_stop_filtered_query_terms_best_first_ranking"
+            ),
+            "canonical_key": "diacritics_removed_hamza_alef_normalized_taa_marbuta_folded",
+            "ranking": "descending_score_ascending_index_tie_order_top_n_truncation_with_full_matched_docs_count",
+            "snippets": "original_text_window_around_best_matched_term_re_anchored_offsets",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty result with texts_count 0",
             "deterministic": True,
         },
         exceptions=exception_names,

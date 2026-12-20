@@ -434,6 +434,12 @@ from aranorm.dedupe import (
     DuplicatePair,
     dedupe,
 )
+from aranorm.search import (
+    SearchAnalyzer,
+    SearchHit,
+    SearchResult,
+    search,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -452,7 +458,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.49.0"
+__version__ = "1.50.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -764,6 +770,11 @@ __all__ = [
     "DedupeCluster",
     "DedupeReport",
     "DuplicatePair",
+    # One-call BM25 corpus search (since 1.50.0)
+    "search",
+    "SearchAnalyzer",
+    "SearchHit",
+    "SearchResult",
     # Version
     "__version__",
 ]

@@ -1764,6 +1764,55 @@ Recommendations  :
 Summary          : Dedupe: 3 text(s), 1 exact + 0 near duplicate pair(s) at threshold 0.85, 1 cluster(s), 2 redundant text(s).
 ```
 
+### `search`
+
+البحث في المجموعة: ترتيب مستندات ضد استعلام بـBM25 (منذ 1.50.0).
+
+```text
+aranorm search QUERY -f FILE [--top-n N] [--k1 X] [--b Y] [--keep-stopwords] [--json]
+```
+
+**الإدخال.** ‏`QUERY` موضعي إلزامي و`--file` إلزامي، مستند واحد لكل سطر
+(الاتفاق نفسه في `dedupe`/`batchreport`). الأسطر الفارغة تُتخطى؛ ويجب
+وجود مستند واحد غير فارغ على الأقل.
+
+**الخيارات.** ‏`--top-n` يحدد أقصى عدد نتائج معروضة (الافتراضي 5؛
+و`matched_docs` يُبلغ الإجمالي الكامل دائماً). و`--k1` و`--b` يضبطان
+إشباع تكرار المصطلح وتطبيع الطول في BM25 (الافتراضيان 1.5 و0.75).
+و`--keep-stopwords` يُبقي كلمات توقف الاستعلام (تُسقَط افتراضياً).
+و`--json` يطبع حمولة `to_dict()` كاملة مع مصفوفة `texts` حتى تكون كل
+جلسة قابلة لإعادة الإنتاج.
+
+**المخرج.** الوضع البشري يطبع عدد المستندات، والاستعلام كما هو،
+والمصطلحات الكانونية، والمعاملات منعكاسة، وإجمالي المطابقات، وقائمة
+النتائج الأفضل أولاً مع الدرجات والمصطلحات المتطابقة ومقتطفات النص
+الأصلي، وقائمة التوصيات، والملخص السطري. يمر عبر سطح `search()` من نداء
+واحد — لا انحراف. والملف المفقود أو الاستعلام الفارغ أو معامل خارج
+النطاق يخرج برمز 1 والسبب على stderr.
+
+```console
+$ cat docs.txt
+العلم نور والجهل ظلام في المدرسة يتعلم الطلاب كل يوم أشياء جديدة مفيدة
+ذهب الطفل إلى السوق لشراء الفاكهة الطازجة صباح اليوم مع والدته
+احتفلت المدينة بعيدها الوطني بحضور آلاف الزوار وفعاليات ثقافية متنوعة
+يتعلم الطلاب في المدرسة كل يوم دروسا جديدة مفيدة مع معلميهم
+
+$ aranorm search "المدرسة يتعلم الطلاب" -f docs.txt
+Documents        : 4
+Query            : المدرسة يتعلم الطلاب
+Query terms      : الطلاب, المدرسه, يتعلم
+Parameters       : top_n 5, k1 1.5, b 0.75
+Matched documents: 2 of 4
+Hits             :
+  #3 : score 2.1004 (3 term(s))
+      matched: الطلاب, المدرسه, يتعلم
+      snippet: يتعلم الطلاب في المدرسة كل يوم دروسا جديدة مفيدة مع 
+  #0 : score 1.9434 (3 term(s))
+      matched: الطلاب, المدرسه, يتعلم
+      snippet: العلم نور والجهل ظلام في المدرسة يتعلم الطلاب كل يوم أشياء جديدة مفيدة
+Summary          : Search: 4 document(s), 2 matched 3 query term(s), top hit #3 score 2.1004.
+```
+
 ### `ngrams`
 
 العبارات المحتوية المتكررة (منذ 1.47.0).
@@ -2497,7 +2546,7 @@ $ aranorm serve --spec spec.json --port 8765
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk coherence collocations compare complexity contrast concordance corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile tokenize topics version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk coherence collocations compare complexity contrast concordance corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile tokenize topics version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )
