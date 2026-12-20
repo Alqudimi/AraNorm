@@ -197,6 +197,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `NGramResult` / `NGramEntry` / `NGramAnalyzer` / `CollocationResult` / `CollocationPair` / `ConcordanceResult` / `ConcordanceLine` | فئة بيانات/صنف | [الثنائيات والمتلازمات من نداء واحد](#الثنائيات-والمتلازمات-من-نداء-واحد) |
 | `batch` | دالة | [تحليل الدفعات من نداء واحد](#تحليل-الدفعات-من-نداء-واحد) |
 | `BatchAnalysisReport` / `BatchAnalyzer` / `QualityDistribution` | فئة بيانات/صنف | [تحليل الدفعات من نداء واحد](#تحليل-الدفعات-من-نداء-واحد) |
+| `dedupe` | دالة | [كشف التكرار من نداء واحد](#كشف-التكرار-من-نداء-واحد) |
+| `DedupeReport` / `DedupeAnalyzer` / `DuplicatePair` / `DedupeCluster` | فئة بيانات/صنف | [كشف التكرار من نداء واحد](#كشف-التكرار-من-نداء-واحد) |
 | `chunk_text` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
 | `TextChunk` / `TextChunker` | فئة بيانات/صنف | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
 | `ProcessingMetrics` | فئة | [المقاييس والسجل](#المقاييس-والسجل-metrics--registry) |
@@ -285,22 +287,23 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 23. [أدوات المجموعات النصية من نداء واحد](#أدوات-المجموعات-النصية-من-نداء-واحد)
 24. [الثنائيات والمتلازمات من نداء واحد](#الثنائيات-والمتلازمات-من-نداء-واحد)
 25. [تحليل الدفعات من نداء واحد](#تحليل-الدفعات-من-نداء-واحد)
-26. [PipelineConfig](#pipelineconfig)
-27. [StopWordsConfig](#stopwordsconfig)
-28. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-29. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-30. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-31. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-32. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-33. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-34. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-35. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-36. [الثوابت العامة](#الثوابت-العامة)
-37. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-38. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-39. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-40. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-41. [النماذج (Models)](#النماذج-models)
+26. [كشف التكرار من نداء واحد](#كشف-التكرار-من-نداء-واحد)
+27. [PipelineConfig](#pipelineconfig)
+28. [StopWordsConfig](#stopwordsconfig)
+29. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+30. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+31. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+32. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+33. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+34. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+35. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+36. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+37. [الثوابت العامة](#الثوابت-العامة)
+38. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+39. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+40. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+41. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+42. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -1165,6 +1168,34 @@ sport 1.0 ['المنتخب']
 | أمر `aranorm batchreport -f FILE [--json]` | أمر | مستند واحد لكل سطر؛ نفس حمولة `batch()` مع صدى `"texts"` في JSON — لا انحراف. (أمر `aranorm batch` القائم مسبقاً هو المطبّع الجماعي ويحتفظ بمعناه) |
 
 الدليل الكامل: [batch.md](batch.md).
+
+## كشف التكرار من نداء واحد
+
+منذ 1.49.0. سطح الحكم على التكرار: ‏`dedupe(texts)` يختزل كل نص إلى
+مفاتيح كانونية (طي التشكيل وأشكال الهمزة والألف والتاء المربوطة، وإسقاط
+الترقيم)، ويسجل التسلسلات الكانونية المتطابقة 1.0 (`exact`)، وكل ما عداها
+بمشابهة Jaccard الدقيقة فوق شينغلز الكلمات الكانونية (الافتراضي
+`ngram_size=3`؛ والنصوص الأقصر تُقارن عبر تسلسلها الكانوني الكامل)، مع
+قصّ طولي بلا خسارة لا يتخطى إلا الأزواج التي لا يمكنها إثباتاً بلوغ
+العتبة — نتائج مطابقة للقوة الغاشمة — ويجمع الإصابات في عناقيد union-find
+بممثل `representative` (أصغر فهرس عضو). محدَّد تماماً: الأزواج تُفرز
+الأقوى أولاً مع ترتيب `(i, j)` تصاعدياً عند التعادل، والعناقيد تُفرز
+بالممثل، ونفس المجموعة تعطي `to_json()` متطابقاً بايت-بايت في كل
+العمليات. المكرر الفارغ تقرير فارغ صالح؛ والنصوص بلا كانون (ترقيم ومسافات
+فقط) لا تطابق شيئاً أبداً.
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `dedupe(texts, *, threshold=0.85, ngram_size=3)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `DedupeReport` (`texts_count` و`threshold` و`shingle_size` و`pairs` و`clusters` و`exact_duplicate_pairs` و`near_duplicate_pairs` و`duplicate_texts` و`unique_texts` و`recommendations` و`deterministic`). النص المفرد أو الأعضاء غير النصية أو `threshold` خارج `(0, 1]` أو `ngram_size < 1` ترفع `InvalidTextError` |
+| `DedupeAnalyzer` | صنف | المحرك: ‏`analyze(texts, *, threshold=0.85, ngram_size=3)` — ‏`dedupe(texts).to_dict() == DedupeAnalyzer().analyze(texts).to_dict()` دائماً |
+| `DuplicatePair` / `DedupeCluster` | فئة بيانات | الزوج: ‏`i` و`j` و`score` و`kind` (`exact`/`near`) و`shared_shingles`. العنقود: ‏`representative` و`members` مرتبة و`size`. كلاهما يحمل `to_dict()` |
+| أمر `aranorm dedupe -f FILE [-t T] [-n N] [--json]` | أمر | مستند واحد لكل سطر؛ نفس حمولة `dedupe()` مع صدى `"texts"` في JSON — لا انحراف |
+
+متميّز عن `deduplicate()` (منذ 1.26.0): ‏`dedupe()` هو تقرير التدقيق
+الكامل (أزواج، عناقيد، توصيات)؛ و`deduplicate()` هو مرشّح التنظيف
+التدفقي «الأول يفوز» الذي يعيد المحفوظ والمسقوط.
+
+الدليل الكامل: [dedupe.md](dedupe.md).
 
 ---
 

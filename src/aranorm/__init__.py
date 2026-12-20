@@ -427,6 +427,13 @@ from aranorm.ngrams import (
 from aranorm.batch import (
     batch,
 )
+from aranorm.dedupe import (
+    DedupeAnalyzer,
+    DedupeCluster,
+    DedupeReport,
+    DuplicatePair,
+    dedupe,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -445,7 +452,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.48.0"
+__version__ = "1.49.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -751,6 +758,12 @@ __all__ = [
     "BatchAnalysisReport",
     "BatchAnalyzer",
     "QualityDistribution",
+    # One-call duplicate detection (since 1.49.0)
+    "dedupe",
+    "DedupeAnalyzer",
+    "DedupeCluster",
+    "DedupeReport",
+    "DuplicatePair",
     # Version
     "__version__",
 ]

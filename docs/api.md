@@ -195,6 +195,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `NGramResult` / `NGramEntry` / `NGramAnalyzer` / `CollocationResult` / `CollocationPair` / `ConcordanceResult` / `ConcordanceLine` | dataclass/class | [One-call n-grams & collocations](#one-call-n-grams--collocations) |
 | `batch` | function | [One-call batch analysis](#one-call-batch-analysis) |
 | `BatchAnalysisReport` / `BatchAnalyzer` / `QualityDistribution` | dataclass/class | [One-call batch analysis](#one-call-batch-analysis) |
+| `dedupe` | function | [One-call duplicate detection](#one-call-duplicate-detection) |
+| `DedupeReport` / `DedupeAnalyzer` / `DuplicatePair` / `DedupeCluster` | dataclass/class | [One-call duplicate detection](#one-call-duplicate-detection) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
@@ -283,22 +285,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 23. [One-call corpus toolkit](#one-call-corpus-toolkit)
 24. [One-call n-grams & collocations](#one-call-n-grams--collocations)
 25. [One-call batch analysis](#one-call-batch-analysis)
-26. [PipelineConfig](#pipelineconfig)
-27. [StopWordsConfig](#stopwordsconfig)
-28. [Batch contracts](#batch-contracts)
-29. [Analysis entry points](#analysis-entry-points)
-30. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-31. [Runtime & specs](#runtime--specs)
-32. [Capability manifest](#capability-manifest)
-33. [Explain surface](#explain-surface)
-34. [Buckwalter transliteration](#buckwalter-transliteration)
-35. [Metrics & registry](#metrics--registry)
-36. [Public constants](#public-constants)
-37. [Streaming](#streaming)
-38. [Utils](#utils)
-39. [Lemmatization & stemming](#lemmatization--stemming)
-40. [Exceptions](#exceptions-1)
-41. [Models](#models-1)
+26. [One-call duplicate detection](#one-call-duplicate-detection)
+27. [PipelineConfig](#pipelineconfig)
+28. [StopWordsConfig](#stopwordsconfig)
+29. [Batch contracts](#batch-contracts)
+30. [Analysis entry points](#analysis-entry-points)
+31. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
+32. [Runtime & specs](#runtime--specs)
+33. [Capability manifest](#capability-manifest)
+34. [Explain surface](#explain-surface)
+35. [Buckwalter transliteration](#buckwalter-transliteration)
+36. [Metrics & registry](#metrics--registry)
+37. [Public constants](#public-constants)
+38. [Streaming](#streaming)
+39. [Utils](#utils)
+40. [Lemmatization & stemming](#lemmatization--stemming)
+41. [Exceptions](#exceptions-1)
+42. [Models](#models-1)
 
 ---
 
@@ -1224,9 +1227,39 @@ every process. Empty iterable is a valid empty report (`texts_count == 0`).
 | `batch(texts)` | function | One call over any iterable of `str` documents. Returns `BatchAnalysisReport` (`texts_count`, `total_tokens`, `total_chars`, `avg_quality_score` 0–100, `quality_distribution` bands `excellent` ≥ 90 / `good` ≥ 75 / `fair` ≥ 55 / `poor` < 55, `language_distribution`, `dialect_distribution`, `avg_readability`, `spelling_issues_total`, `unique_words`, `top_issues`, `corpus_lexical_diversity`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError` |
 | `BatchAnalyzer` | class | The shared engine: `analyze(texts)`; also the legacy `analyze_batch(texts)` shortcut — `batch(texts).to_dict() == analyze_batch(texts).to_dict()` always |
 | `BatchAnalysisReport` / `QualityDistribution` | dataclass | `to_dict()` / `to_json()` / `summary()`; quality bands `excellent` ≥ 90 / `good` ≥ 75 / `fair` ≥ 55 / `poor` < 55 |
+| `DedupeReport` / `DuplicatePair` / `DedupeCluster` | dataclass | `to_dict()` / `to_json()` / `summary()`; pairs sort best-first with `(i, j)` tie order; clusters carry a `representative` (smallest member index) |
 | CLI `aranorm batchreport -f FILE [--json]` | command | One document per line; same payload as `batch()` plus a `"texts"` echo in JSON — zero drift. (The pre-existing `aranorm batch` command is the bulk normalizer and keeps its meaning) |
 
 Full guide: [batch.md](batch.md).
+
+## One-call duplicate detection
+
+Since 1.49.0. The duplicate-verdict surface: `dedupe(texts)` reduces every
+text to canonical tokens (diacritics, hamza variants, alef and taa-marbuta
+folded, punctuation stripped), scores identical canonical sequences as
+1.0 (`exact`), everything else by exact Jaccard similarity over canonical
+word shingles (default `ngram_size=3`; shorter texts compare through their
+whole canonical sequence), with a loss-free length prune that only skips
+pairs provably below the threshold — identical to brute force — and groups
+hits into union-find clusters with a `representative` (smallest member
+index). Deterministic: pairs sort best-first with `(i, j)` ascending tie
+order, clusters sort by representative, the same corpus yields
+byte-identical `to_json()` in every process. Empty iterable is a valid
+empty report; punct-only texts never match anything.
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `dedupe(texts, *, threshold=0.85, ngram_size=3)` | function | One call over any iterable of `str` documents. Returns `DedupeReport` (`texts_count`, `threshold`, `shingle_size`, `pairs`, `clusters`, `exact_duplicate_pairs`, `near_duplicate_pairs`, `duplicate_texts`, `unique_texts`, `recommendations`, `deterministic`). A bare `str`, non-`str` members, `threshold` outside `(0, 1]` or `ngram_size < 1` raise `InvalidTextError` |
+| `DedupeAnalyzer` | class | The engine: `analyze(texts, *, threshold=0.85, ngram_size=3)` — `dedupe(texts).to_dict() == DedupeAnalyzer().analyze(texts).to_dict()` always |
+| `DuplicatePair` / `DedupeCluster` | dataclass | Pair: `i`, `j`, `score`, `kind` (`exact`/`near`), `shared_shingles`. Cluster: `representative`, sorted `members`, `size`. All carry `to_dict()` |
+| CLI `aranorm dedupe -f FILE [-t T] [-n N] [--json]` | command | One document per line; same payload as `dedupe()` plus a `"texts"` echo in JSON — zero drift |
+
+Distinct from `deduplicate()` (since 1.26.0): `dedupe()` is the full
+audit report (pairs, clusters, recommendations); `deduplicate()` is the
+sequential first-occurrence-wins cleaning filter returning kept + dropped
+texts.
+
+Full guide: [dedupe.md](dedupe.md).
 
 ---
 

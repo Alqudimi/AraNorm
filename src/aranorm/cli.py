@@ -971,6 +971,54 @@ def _cmd_overlap(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_dedupe(args: argparse.Namespace) -> int:
+    """Handle the ``dedupe`` sub-command — exact & near-duplicate detection."""
+    from aranorm.dedupe import dedupe
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = dedupe(docs, threshold=args.threshold, ngram_size=args.shingles)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(f"Threshold        : {result.threshold} (word {result.shingle_size}-shingles)")
+    print(f"Duplicate pairs  : {result.exact_duplicate_pairs} exact + " f"{result.near_duplicate_pairs} near")
+    if result.pairs:
+        print("Pairs            :")
+        for pair in result.pairs[:10]:
+            print(f"  #{pair.i} <-> #{pair.j} : score {pair.score:.4f} ({pair.kind})")
+    if result.clusters:
+        print("Clusters         :")
+        for cluster in result.clusters[:10]:
+            members = ", ".join(f"#{m}" for m in cluster.members)
+            print(f"  keep #{cluster.representative} — members: {members}")
+    print(f"Redundant texts  : {result.duplicate_texts} of {result.texts_count}")
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_batchreport(args: argparse.Namespace) -> int:
     """Handle the ``batchreport`` sub-command — corpus-wide batch analysis."""
     from aranorm.batch import batch
@@ -1761,6 +1809,24 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_batch.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_batch.add_argument("--json", action="store_true", default=False)
+    # ── dedupe ────────────────────────────────────────────────────────
+    p_dedupe = sub.add_parser("dedupe", help="Find exact & near-duplicate documents across a collection")
+    p_dedupe.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_dedupe.add_argument(
+        "--threshold",
+        "-t",
+        type=float,
+        default=0.85,
+        help="Jaccard similarity threshold (0 < t <= 1, default 0.85)",
+    )
+    p_dedupe.add_argument(
+        "--shingles",
+        "-n",
+        type=int,
+        default=3,
+        help="Word-shingle size for the comparison (default 3)",
+    )
+    p_dedupe.add_argument("--json", action="store_true", default=False)
     # ── n-grams ───────────────────────────────────────────────────────
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
@@ -3349,6 +3415,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "corpus": _cmd_corpus,
         "overlap": _cmd_overlap,
         "batchreport": _cmd_batchreport,
+        "dedupe": _cmd_dedupe,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

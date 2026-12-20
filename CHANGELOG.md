@@ -9,6 +9,80 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - (nothing yet)
 
+## [1.49.0] — 2026-12-20
+
+**One-call duplicate detection: the RAG/crawl question "which documents
+are duplicates and which copy survives?" is now one call.**
+`dedupe(texts)` returns a full duplicate verdict — every exact & near
+pair, every union-find cluster with a keep-representative, redundancy
+aggregates and actionable cleanup recommendations — over a brand-new
+`DedupeAnalyzer` engine (the library's first built-in duplicate detector,
+not a re-exposure): every text is reduced to the same canonical key the
+word-frequency profiler and the n-gram engine use (diacritics removed,
+hamza variants folded, alef normalized, taa-marbuta folded, punctuation
+stripped), identical canonical token sequences score 1.0 as `exact`
+duplicates without any shingle work — so a vocalization-only copy of a
+document is honestly reported as an exact duplicate — and every other
+candidate pair is scored by exact Jaccard similarity over word shingles
+(default `ngram_size=3`; texts with fewer canonical tokens than *n* use
+their whole canonical sequence as a single shingle, so short headlines
+are still comparable). A loss-free length prune (`Jaccard <= min/max`)
+skips only pairs provably below the threshold, so the reported pairs are
+identical to a brute-force all-pairs comparison — just cheaper on skewed
+corpora. Pairs at/above the threshold (`threshold=0.85` default, `1.0`
+hunts only true copies) group into union-find clusters whose
+`representative` is the smallest member index; recommendations derive
+fixed-order cleanup advice from the aggregates. Deterministic
+throughout: pairs sort best-first with `(i, j)` ascending tie order,
+clusters sort by representative, members are sorted — the same corpus
+produces byte-identical JSON in every process. Empty iterable is a valid
+empty report; punct-only texts never match anything; a bare `str`,
+non-`str` members, `threshold` outside `(0, 1]` or `ngram_size < 1` raise
+`InvalidTextError`. Distinct from the pre-existing sequential
+`deduplicate()` cleaner (1.26.0): `dedupe()` is the audit report,
+`deduplicate()` is the first-occurrence-wins cleaning filter.
+
+New surface `aranorm.dedupe` re-exported top-level (`dedupe` +
+`DedupeReport`/`DedupeAnalyzer`/`DuplicatePair`/`DedupeCluster`) — 272
+named exports; new CLI command `dedupe`
+(`-f FILE` one document per line, `--threshold/-t`, `--shingles/-n`,
+`--json` with a `texts` echo) routing through the same surface —
+65 commands; capability manifest `dedupe` section (functions, engines,
+defaults, method, pair kinds, pruning, serialization, empty input,
+deterministic); bilingual guide `docs/dedupe.md` + `docs/ar/dedupe.md`
+with executed examples (all values captured from real executions on
+1.49.0) covering report anatomy, the canonical-key exact contract with a
+real vocalization-only capture, near-duplicate scoring on an 18-word
+document, threshold semantics, `ngram_size=1` bag-of-words behavior, the
+`dedupe()` vs `deduplicate()` boundary, validation/empty/punct-only
+contracts, JSON round-trips, the CLI session, RAG-ingest and crawl
+re-encoding recipes, AI-agent notes and FAQ; `api.md` (EN/AR) duplicate
+detection sections + symbol-index rows + TOC renumbered (pre-existing
+duplicate-33 numbering bug in the English TOC fixed); `cli.md` (EN/AR)
+`dedupe` command block + stale captured capabilities output refreshed
+(267/64/1.48.0-era -> 272/65/1.49.0) + bash completion list synced to the
+authoritative 65 commands; indexes EN/AR (62 deep guides / 67 Arabic) +
+README (one-call heading + dedupe bullet in the AI/agents list + stable
+facts 272 exports/65 commands + tests badge 3,571 -> 3,617) + CHANGELOG
+updated; `llms.txt` header/index/counts updated; `llms-full.txt`
+regenerated (63 docs, version 1.49.0, no missing files); stale install
+pins refreshed (deployment Dockerfiles EN/AR 1.47.1-era -> 1.49.0 if
+present, FAQ/ai-assistants export and command counts); 46 new tests in
+`tests/test_dedupe.py` (captured-output basics across the exact, variant
+and near corpora, engine/surface identity, vocalization-folding exact
+contract, threshold semantics, chain transitivity through union-find,
+canonical pair/cluster ordering, cross-process byte-identity under three
+PYTHONHASHSEED values, brute-force pruning-correctness reference over a
+seeded 30-document corpus, empty/generator/single/short/punct-only
+contracts, serialization round-trips, typed validation errors, CLI
+zero-drift incl. human/JSON/texts-echo/flags/missing-file/blank-line/
+bad-threshold cases, exports/manifest count pins 272/65) + count pins
+updated in 30 existing test files (`267 -> 272` exports, `64 -> 65`
+commands, union `274 -> 279`); test suite 3,617 collected (3,602 passed
++ 15 optional-backend skips); version pins refreshed
+(pyproject/CITATION/__version__ 1.48.0 -> 1.49.0, docs/index.md +
+docs/ar/index.md headers).
+
 ## [1.48.0] — 2026-12-20
 
 **One-call batch analysis: the last engine without a top-level surface is

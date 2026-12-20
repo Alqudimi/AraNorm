@@ -258,7 +258,7 @@ def test_top_level_surface_unchanged() -> None:
     # 1.48.0 batch analysis: the one-call batch() function (the
     # BatchAnalysisReport/BatchAnalyzer/QualityDistribution records were
     # already public) (265 -> 266, excluding __version__).
-    assert len(named) == 266
+    assert len(named) == 271
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
@@ -291,7 +291,7 @@ def test_top_level_surface_unchanged() -> None:
     # (265 named exports + the 8 public sub-modules); the 1.48.0
     # batch() function pushes it from 273 to 274
     # (266 named exports + the 8 public sub-modules).
-    assert len(named | submodules) == 274
+    assert len(named | submodules) == 279
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

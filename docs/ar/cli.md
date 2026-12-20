@@ -1720,6 +1720,50 @@ Recommendations  :
 Summary          : Corpus: 5 text(s), 57 words, avg quality 85.2/100 (0 spelling issue(s)).
 ```
 
+### `dedupe`
+
+كشف المستندات المكررة حرفياً وشبه حرفياً عبر المجموعة (منذ 1.49.0).
+
+```text
+aranorm dedupe -f FILE [-t THRESHOLD] [-n SHINGLES] [--json]
+```
+
+**الإدخال.** ‏`--file` إلزامي، مستند واحد لكل سطر (الاتفاق نفسه في
+`batchreport`/`overlap`). الأسطر الفارغة تُتخطى؛ ويجب وجود مستند واحد
+غير فارغ على الأقل.
+
+**الخيارات.** ‏`--threshold/-t` تضبط مشابهة Jaccard التي يحتاجها الزوج
+ليُبلَّغ (الافتراضي 0.85؛ و`1.0` يبلّغ الحرفي فقط). و`--shingles/-n`
+تضبط حجم شينغلز الكلمات (الافتراضي 3). و`--json` يطبع حمولة `to_dict()`
+كاملة مع مصفوفة `texts` حتى تكون كل جلسة قابلة لإعادة الإنتاج.
+
+**المخرج.** الوضع البشري يطبع عدد المستندات، والعتبة مع حجم الشينغلز،
+إجمالي الأزواج حرفي + شبه حرفي، قائمة الأزواج (الأقوى أولاً، أعلى 10)،
+قائمة العناقيد مع ممثل الإبقاء، عدد النصوص الزائدة، قائمة التوصيات،
+والملخص السطري. يمر عبر سطح `dedupe()` من نداء واحد — لا انحراف. والملف
+المفقود أو العتبة خارج النطاق يخرجان برمز 1 والسبب على stderr.
+
+```console
+$ cat docs.txt
+العلم نور والجهل ظلام في المدرسة يتعلم الطلاب كل يوم أشياء جديدة مفيدة
+العلم نور والجهل ظلام في المدرسة يتعلم الطلاب كل يوم أشياء جديدة مفيدة
+ذهب الطفل إلى السوق لشراء الفاكهة الطازجة صباح اليوم مع والدته
+
+$ aranorm dedupe -f docs.txt
+Documents        : 3
+Threshold        : 0.85 (word 3-shingles)
+Duplicate pairs  : 1 exact + 0 near
+Pairs            :
+  #0 <-> #1 : score 1.0000 (exact)
+Clusters         :
+  keep #0 — members: #0, #1
+Redundant texts  : 2 of 3
+Recommendations  :
+  - Remove 1 exact duplicate pair(s) — keep one copy of each identical text.
+  - 1 cluster(s) hold 2 of 3 texts — deduplicate before indexing to save embedding cost and retrieval noise.
+Summary          : Dedupe: 3 text(s), 1 exact + 0 near duplicate pair(s) at threshold 0.85, 1 cluster(s), 2 redundant text(s).
+```
+
 ### `ngrams`
 
 العبارات المحتوية المتكررة (منذ 1.47.0).
@@ -2366,24 +2410,7 @@ aranorm capabilities [--json]
 `transliteration` (توافر الـ backends وحجم مخطط Buckwalter)، `exceptions`،
 و`ai` (مؤشرات إلى `llms.txt` و`llms-full.txt` ودليل الذكاء الاصطناعي).
 
-```console
-$ aranorm capabilities
-AraNorm 1.48.0 — capability manifest (schema 1.0)
-License: MIT | Python >=3.9 | PyPI: https://pypi.org/project/aranorm/
-Counts : 267 public exports, 64 CLI commands, 33 one-shot analyzers, 6 pipeline stages, 4 presets, 1 lemmatization backend(s), 1 stemming backend(s)
 
-CLI commands (64):
-  analyze        — Text statistics and readability
-  anaphora       — Arabic anaphora and cross-sentence cohesion analysis
-  batch          — Bulk normalize with export (CSV/JSON/JSONL)
-  batchreport    — Corpus-wide batch report: quality bands, language/dialect mix, spelling issues
-  buckwalter     — Arabic to Buckwalter transliteration and back (standard ASCII scheme)
-  capabilities   — Machine-readable capability manifest for AI agents and integrations
-  chunk          — Split long Arabic text into LLM-ready chunks (sentence-aware, optional overlap)
-  coherence      — Deterministic Arabic text coherence score
-  collocations   — Statistically significant adjacent word pairs (PMI)
-  compare        — Compare two Arabic texts for similarity
-  ...
 ```
 
 البيان حتمي (بلا طوابع زمنية) ومُصدَّر عبر `manifest_schema_version`؛ وعلى
@@ -2470,7 +2497,7 @@ $ aranorm serve --spec spec.json --port 8765
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk coherence collocations compare complexity contrast concordance corpus dates describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile tokenize topics version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk coherence collocations compare complexity contrast concordance corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile tokenize topics version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

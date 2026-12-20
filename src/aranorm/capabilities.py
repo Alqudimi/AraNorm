@@ -71,6 +71,7 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "anaphora": "Arabic anaphora and cross-sentence cohesion analysis",
     "batch": "Bulk normalize with export (CSV/JSON/JSONL)",
     "batchreport": "Corpus-wide batch report: quality bands, language/dialect mix, spelling issues",
+    "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "buckwalter": "Arabic to Buckwalter transliteration and back (standard ASCII scheme)",
     "capabilities": "Machine-readable capability manifest for AI agents and integrations",
     "chunk": "Split long Arabic text into LLM-ready chunks (sentence-aware, optional overlap)",
@@ -215,6 +216,7 @@ class CapabilitiesManifest:
     corpus: Dict[str, Any]
     ngrams: Dict[str, Any]
     batch: Dict[str, Any]
+    dedupe: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -253,6 +255,7 @@ class CapabilitiesManifest:
             "corpus": dict(self.corpus),
             "ngrams": dict(self.ngrams),
             "batch": dict(self.batch),
+            "dedupe": dict(self.dedupe),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -564,6 +567,21 @@ def capabilities() -> CapabilitiesManifest:
                 "dialect": "raw detector labels (arabic / arabizi / latin / mixed / numeric / unknown)",
             },
             "method": "corpus_level_aggregate_quality_language_dialect_spelling_and_lexical_diversity_profiling",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0",
+            "deterministic": True,
+        },
+        dedupe={
+            "functions": ["dedupe"],
+            "engines": ["DedupeAnalyzer"],
+            "defaults": {"threshold": 0.85, "ngram_size": 3},
+            "method": (
+                "exact_sequence_shortcut_plus_exact_jaccard_over_canonical_word_shingles"
+                "_with_loss_free_length_pruning_and_union_find_clustering"
+            ),
+            "canonical_key": "diacritics_removed_hamza_alef_normalized_taa_marbuta_folded",
+            "pair_kinds": {"exact": "score == 1.0 (identical canonical sequences)", "near": "threshold <= score < 1.0"},
+            "pruning": "loss_free (Jaccard <= min/max, identical results to brute-force all-pairs)",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0",
             "deterministic": True,
