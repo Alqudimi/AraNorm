@@ -1124,6 +1124,54 @@ def _cmd_cluster(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_topicsreport(args: argparse.Namespace) -> int:
+    """Handle the ``topicsreport`` sub-command — corpus-wide topic classification."""
+    from aranorm.corpus_topics import corpus_topics
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_topics(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(f"Dominant topic   : {result.dominant_topic} ({result.dominant_count} doc(s))")
+    print(f"Classified       : {result.classified} + {result.unclassified} without topic evidence")
+    print("Distribution     :")
+    for topic, count in result.distribution.items():
+        print(f"  {topic:<12}: {count}")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        top = ", ".join(doc.top_topics)
+        print(
+            f"  #{doc.index} — {doc.primary_topic:<12} score {doc.primary_score:.2f} "
+            f"confidence {doc.confidence:.2f} top: {top}"
+        )
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_batchreport(args: argparse.Namespace) -> int:
     """Handle the ``batchreport`` sub-command — corpus-wide batch analysis."""
     from aranorm.batch import batch
@@ -1977,6 +2025,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Keep stop words in the vocabulary comparison",
     )
     p_cluster.add_argument("--json", action="store_true", default=False)
+    p_topicsreport = sub.add_parser(
+        "topicsreport",
+        help="Classify every document in a corpus by topic and aggregate the verdicts",
+    )
+    p_topicsreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_topicsreport.add_argument("--json", action="store_true", default=False)
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_ngrams.add_argument("--file", "-f", help="Input file (reads full content)")
@@ -3567,6 +3621,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "dedupe": _cmd_dedupe,
         "search": _cmd_search,
         "cluster": _cmd_cluster,
+        "topicsreport": _cmd_topicsreport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

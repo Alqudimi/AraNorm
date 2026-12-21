@@ -202,6 +202,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `search` | دالة | [البحث في المجموعة من نداء واحد](#البحث-في-المجموعة-من-نداء-واحد) |
 | `cluster` | دالة | [تجميع المجموعة من نداء واحد](#تجميع-المجموعة-من-نداء-واحد) |
 | `ClusterReport` / `ClusterAnalyzer` / `ClusterLink` / `TextCluster` | صنف/فئة بيانات | [تجميع المجموعة من نداء واحد](#تجميع-المجموعة-من-نداء-واحد) |
+| `corpus_topics(texts)` | دالة | [تصنيف المجموعة موضوعياً من نداء واحد](#تصنيف-المجموعة-موضوعياً-من-نداء-واحد) |
+| `TopicCorpusReport` / `TopicCorpusAnalyzer` / `TopicDoc` | صنف/فئة بيانات | [تصنيف المجموعة موضوعياً من نداء واحد](#تصنيف-المجموعة-موضوعياً-من-نداء-واحد) |
 | `SearchResult` / `SearchAnalyzer` / `SearchHit` | فئة بيانات/صنف | [البحث في المجموعة من نداء واحد](#البحث-في-المجموعة-من-نداء-واحد) |
 | `chunk_text` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
 | `TextChunk` / `TextChunker` | فئة بيانات/صنف | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
@@ -294,20 +296,21 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 26. [كشف التكرار من نداء واحد](#كشف-التكرار-من-نداء-واحد)
 27. [البحث في المجموعة من نداء واحد](#البحث-في-المجموعة-من-نداء-واحد)
 28. [تجميع المجموعة من نداء واحد](#تجميع-المجموعة-من-نداء-واحد)
-29. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-30. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-31. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-32. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-33. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-34. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-35. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-36. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-37. [الثوابت العامة](#الثوابت-العامة)
-38. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-39. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-40. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-41. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-42. [النماذج (Models)](#النماذج-models)
+29. [تصنيف المجموعة موضوعياً من نداء واحد](#تصنيف-المجموعة-موضوعياً-من-نداء-واحد)
+30. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+31. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+32. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+33. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+34. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+35. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+36. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+37. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+38. [الثوابت العامة](#الثوابت-العامة)
+39. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+40. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+41. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+42. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+43. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -1233,6 +1236,23 @@ sport 1.0 ['المنتخب']
 خط أنابيب RAG النموذجي يربط `dedupe()` (إسقاط النسخ) ← `cluster()` (تنظيم الناجين) ← `search()` داخل كل مجموعة (استرجاع داخل موضوع).
 
 الدليل الكامل: [cluster.md](cluster.md).
+
+---
+
+## تصنيف المجموعة موضوعياً من نداء واحد
+
+منذ 1.52.0. سطح التوجيه الموضوعي: ‏`corpus_topics(texts)` يصنّف كل مستند في المجموعة موضوعياً ويجمع الأحكام بنداء واحد، فوق محرك `TopicClassifier` الافتراضي الدقيق الذي يعرضه صندوق أدوات المواضيع دائماً — صفر انحراف: أحكام المستندات مطابقة حقل-بحقل لـ`analyze_topics(text)`. يحمل التقرير الطبقتين: أحكام `TopicDoc` لكل مستند بترتيب الإدخال (`index` و`primary_topic` و`primary_score` كدليل معجمي خام و`confidence` كفجوة مُعايَرة بين أفضل موضوعين وترتيب أعلى ثلاثة `top_topics` وعدد المعجم المطابق `topic_word_count`)، وتجميعات المجموعة — توزيع `distribution` بترتيب أول ظهور للمفاتيح، و`dominant_topic` مع `dominant_count` (التعادل يُحل بأول ظهور)، والتقسيم الصادق `classified`/`unclassified` (بطاقة `general` بدرجة صفر تعني *بلا دليل موضوعي*، لا حكماً واثقاً) مع توصيات حتمية. حتمي بالكامل: المجموعة نفسها تعيد `to_json()` متطابقاً بايت-بايت في كل العمليات (مقفل بالاختبارات تحت ثلاث قيم `PYTHONHASHSEED`).
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `corpus_topics(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `TopicCorpusReport` (`texts_count` و`documents` و`distribution` و`dominant_topic` و`dominant_count` و`classified` و`unclassified` و`recommendations` و`summary()`). النص المفرد أو الأعضاء غير النصية يرفعون `InvalidTextError`؛ والمتكرر الفارغ تقرير صفري صالح |
+| `TopicCorpusAnalyzer` | صنف | المحرك: ‏`analyze(texts)` — ‏`corpus_topics(texts).to_dict() == TopicCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `TopicDoc` | فئة بيانات | ‏`index` و`primary_topic` و`primary_score` و`confidence` و`top_topics` و`topic_word_count`. يحمل `to_dict()` |
+| أمر `aranorm topicsreport -f FILE [--json]` | أمر | مستند واحد لكل سطر؛ نفس حمولة `corpus_topics()` مع صدى `"texts"` في JSON — لا انحراف |
+
+توجيه RAG النموذجي يربط `batch()` (بوابة الجودة) ← `corpus_topics()` (التوجيه حسب الموضوع) ← `cluster()` (تجميع المستندات المتشابهة الموضوع) ← `search()` داخل كل موضوع (الاسترجاع).
+
+الدليل الكامل: [corpus_topics.md](corpus_topics.md).
 
 ---
 

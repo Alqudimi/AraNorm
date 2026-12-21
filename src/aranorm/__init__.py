@@ -447,6 +447,12 @@ from aranorm.cluster import (
     TextCluster,
     cluster,
 )
+from aranorm.corpus_topics import (
+    TopicCorpusAnalyzer,
+    TopicCorpusReport,
+    TopicDoc,
+    corpus_topics,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -465,7 +471,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.51.0"
+__version__ = "1.52.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -788,6 +794,11 @@ __all__ = [
     "ClusterLink",
     "ClusterReport",
     "TextCluster",
+    # One-call corpus topic classification (since 1.52.0)
+    "corpus_topics",
+    "TopicCorpusAnalyzer",
+    "TopicCorpusReport",
+    "TopicDoc",
     # Version
     "__version__",
 ]

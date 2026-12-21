@@ -71,6 +71,7 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "anaphora": "Arabic anaphora and cross-sentence cohesion analysis",
     "batch": "Bulk normalize with export (CSV/JSON/JSONL)",
     "batchreport": "Corpus-wide batch report: quality bands, language/dialect mix, spelling issues",
+    "topicsreport": "Corpus-wide topic classification: per-document verdicts, distribution, dominant topic",
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -224,6 +225,7 @@ class CapabilitiesManifest:
     dedupe: Dict[str, Any]
     search: Dict[str, Any]
     cluster: Dict[str, Any]
+    topics: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -265,6 +267,7 @@ class CapabilitiesManifest:
             "dedupe": dict(self.dedupe),
             "search": dict(self.search),
             "cluster": dict(self.cluster),
+            "topics": dict(self.topics),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -624,6 +627,21 @@ def capabilities() -> CapabilitiesManifest:
             "terms": "shared_content_vocabulary_ranked_by_frequency_then_alphabetical_top_five",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0",
+            "deterministic": True,
+        },
+        topics={
+            "functions": ["corpus_topics"],
+            "engines": ["TopicCorpusAnalyzer", "TopicClassifier"],
+            "defaults": {"topics": "all 13 built-in lexicons", "min_word_length": 3},
+            "method": (
+                "lexicon_evidence_scoring_per_document_zero_drift_with_analyze_topics"
+                "_first_occurrence_distribution_and_dominant_topic"
+            ),
+            "per_document": "primary_topic_primary_score_confidence_top3_matched_lexicon_count",
+            "aggregates": "distribution_dominant_topic_classified_unclassified_recommendations",
+            "unclassified": "primary_topic_general_with_zero_evidence_honestly_reported",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and dominant_topic None",
             "deterministic": True,
         },
         exceptions=exception_names,

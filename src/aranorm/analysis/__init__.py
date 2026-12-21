@@ -32,7 +32,16 @@ from aranorm.analysis.similarity_matrix import (
 from aranorm.analysis.text_comparator import TextComparator, SimilarityResult, analyze_similarity
 from aranorm.analysis.text_diff_report import DiffToken, TextDiffReport, TextDiffResult, analyze_diff
 from aranorm.analysis.entity_analyzer import EntityAnalyzer, EntityAnalysisResult, EntitySpan, analyze_entities
-from aranorm.analysis.topic_classifier import TopicClassifier, TopicClassificationResult, TopicScore, analyze_topics
+from aranorm.analysis.topic_classifier import (
+    TopicClassifier,
+    TopicClassificationResult,
+    TopicCorpusAnalyzer,
+    TopicCorpusReport,
+    TopicDoc,
+    TopicScore,
+    analyze_corpus_topics,
+    analyze_topics,
+)
 from aranorm.analysis.pronoun_analyzer import CliticSegment, PronounAnalyzer, PronounAnalysisResult, analyze_pronoun
 from aranorm.analysis.idiom_analyzer import IdiomAnalyzer, IdiomAnalysisResult, IdiomSpan, analyze_idioms
 from aranorm.analysis.word_frequency import (
@@ -219,7 +228,11 @@ __all__ = [
     # Topic classification
     "TopicClassifier",
     "TopicClassificationResult",
+    "TopicCorpusAnalyzer",
+    "TopicCorpusReport",
+    "TopicDoc",
     "TopicScore",
+    "analyze_corpus_topics",
     "analyze_topics",
     # Pronoun / clitic decomposition
     "PronounAnalyzer",

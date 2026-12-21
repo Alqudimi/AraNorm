@@ -201,6 +201,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `SearchResult` / `SearchAnalyzer` / `SearchHit` | dataclass/class | [One-call BM25 corpus search](#one-call-bm25-corpus-search) |
 | `cluster` | function | [One-call corpus clustering](#one-call-corpus-clustering) |
 | `ClusterReport` / `ClusterAnalyzer` / `ClusterLink` / `TextCluster` | dataclass/class | [One-call corpus clustering](#one-call-corpus-clustering) |
+| `corpus_topics(texts)` | function | [One-call corpus topics](#one-call-corpus-topics) |
+| `TopicCorpusReport` / `TopicCorpusAnalyzer` / `TopicDoc` | dataclass/class | [One-call corpus topics](#one-call-corpus-topics) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
@@ -292,22 +294,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 26. [One-call duplicate detection](#one-call-duplicate-detection)
 27. [One-call BM25 corpus search](#one-call-bm25-corpus-search)
 28. [One-call corpus clustering](#one-call-corpus-clustering)
-29. [PipelineConfig]
-30. [StopWordsConfig]
-31. [Batch contracts]
-32. [Analysis entry points]
-33. [The `aranorm.analysis` namespace]
-34. [Runtime & specs]
-35. [Capability manifest]
-36. [Explain surface]
-37. [Buckwalter transliteration]
-38. [Metrics & registry]
-39. [Public constants]
-40. [Streaming]
-41. [Utils]
-42. [Lemmatization & stemming]
-43. [Exceptions]
-44. [Models]
+29. [One-call corpus topics](#one-call-corpus-topics)
+30. [PipelineConfig]
+31. [StopWordsConfig]
+32. [Batch contracts]
+33. [Analysis entry points]
+34. [The `aranorm.analysis` namespace]
+35. [Runtime & specs]
+36. [Capability manifest]
+37. [Explain surface]
+38. [Buckwalter transliteration]
+39. [Metrics & registry]
+40. [Public constants]
+41. [Streaming]
+42. [Utils]
+43. [Lemmatization & stemming]
+44. [Exceptions]
+45. [Models]
 
 ---
 
@@ -1299,6 +1302,23 @@ Since 1.51.0. The organization-side grouping surface: `cluster(texts)` partition
 A typical RAG ingest chains `dedupe()` (drop copies) → `cluster()` (organize survivors) → `search()` per cluster (retrieve within a theme).
 
 Full guide: [cluster.md](cluster.md).
+
+---
+
+## One-call corpus topics
+
+Since 1.52.0. The topic-side routing surface: `corpus_topics(texts)` classifies every document in a collection by topic and aggregates the verdicts in one call, over the exact default `TopicClassifier` engine the topic toolkit has always exposed — zero drift: the per-document verdicts are field-identical to `analyze_topics(text)`. The report carries both layers: per-document `TopicDoc` verdicts in input order (`index`, `primary_topic`, raw-lexicon-evidence `primary_score`, normalised top-2-gap `confidence`, the `top_topics` top-3 ranking, matched-lexicon `topic_word_count`) and the corpus aggregates — the primary-topic `distribution` with first-occurrence key order, the `dominant_topic` with `dominant_count` (ties resolve to the earlier first occurrence), and the honest `classified` / `unclassified` split (a `general` primary with a zero score is *without topic evidence*, not a confident verdict) plus deterministic `recommendations`. Fully deterministic: the same corpus yields byte-identical `to_json()` in every process (regression-locked under three `PYTHONHASHSEED` values).
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `corpus_topics(texts)` | function | One call over any iterable of `str` documents. Returns `TopicCorpusReport` (`texts_count`, `documents`, `distribution`, `dominant_topic`, `dominant_count`, `classified`, `unclassified`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `TopicCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_topics(texts).to_dict() == TopicCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `TopicDoc` | dataclass | `index`, `primary_topic`, `primary_score`, `confidence`, `top_topics`, `topic_word_count`. Carries `to_dict()` |
+| CLI `aranorm topicsreport -f FILE [--json]` | command | One document per line; same payload as `corpus_topics()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical RAG routing chains `batch()` (quality gate) → `corpus_topics()` (route by topic) → `cluster()` (group same-subject documents) → `search()` per topic (retrieve within a theme).
+
+Full guide: [corpus_topics.md](corpus_topics.md).
 
 ---
 

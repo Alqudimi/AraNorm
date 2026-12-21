@@ -9,7 +9,7 @@ byte-identity, canonical link/cluster ordering, cross-process
 byte-identity under three PYTHONHASHSEED values), empty/punct-only
 contracts, typed validation, CLI zero-drift (human, JSON, texts echo,
 missing file, blank lines, bad threshold, flags forwarded) and the
-exports/manifest count pins (281 exports, 67 commands).
+exports/manifest count pins (285 exports, 68 commands).
 """
 
 from __future__ import annotations
@@ -289,7 +289,7 @@ class TestClusterCli:
     def test_command_registered(self) -> None:
         with pytest.raises(SystemExit):
             main(["--help"])
-        assert len(aranorm.__all__) == 281
+        assert len(aranorm.__all__) == 285
 
     def test_help_lists_cluster(self, capsys: pytest.CaptureFixture) -> None:
         with pytest.raises(SystemExit):
@@ -393,7 +393,7 @@ class TestClusterCli:
 
 class TestClusterCountPins:
     def test_exports_pin_281(self) -> None:
-        assert len(aranorm.__all__) == 281
+        assert len(aranorm.__all__) == 285
         for name in ("cluster", "ClusterReport", "ClusterAnalyzer", "ClusterLink", "TextCluster"):
             assert name in aranorm.__all__
 
@@ -401,8 +401,8 @@ class TestClusterCountPins:
         from aranorm.capabilities import capabilities
 
         manifest = capabilities()
-        assert manifest.counts["cli_commands"] == 67
-        assert manifest.counts["public_exports"] == 281
+        assert manifest.counts["cli_commands"] == 68
+        assert manifest.counts["public_exports"] == 285
         assert manifest.cluster["functions"] == ["cluster"]
         assert manifest.cluster["deterministic"] is True
         assert manifest.cluster["defaults"] == {"threshold": 0.2, "keep_stopwords": False}
@@ -411,4 +411,4 @@ class TestClusterCountPins:
         assert main(["capabilities", "--json"]) == 0
         payload = json.loads(capsys.readouterr().out)
         assert "cluster" in payload
-        assert payload["counts"]["cli_commands"] == 67
+        assert payload["counts"]["cli_commands"] == 68

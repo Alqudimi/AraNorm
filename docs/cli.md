@@ -1868,6 +1868,47 @@ Recommendations  :
 Summary          : Cluster: 4 text(s) into 2 group(s) at threshold 0.2 — 4 grouped + 0 singleton(s), largest 2.
 ```
 
+### `topicsreport`
+
+Corpus-wide topic classification (since 1.52.0).
+
+```text
+aranorm topicsreport -f FILE [--json]
+```
+
+**Input.** `--file/-f` with one document per line (required).
+
+**Output.** Human mode prints the document count, the dominant topic with its document count, the classified/unclassified split, the primary-topic distribution, the per-document verdict table (topic, score, confidence, top-3), the recommendation list and the one-line summary. JSON mode echoes the input texts alongside the full report payload. Routes through the `corpus_topics()` one-call surface — zero drift. A missing file exits 1 with the reason on stderr; blank lines are skipped.
+
+```console
+$ cat feed.txt
+سجل اللاعب الهدف الحاسم في مباراة الأمس وفاز الفريق
+تأهل النادي إلى نهائي الدوري بعد فوز مهم أمام الجمهور
+ارتفعت أسهم البورصة هذا الأسبوع وأعلنت الشركات أرباحاً قياسية
+المحكمة أصدرت حكماً بالبراءة بعد الاستماع لشهادة الشاهد
+شكراً لكم على المتابعة
+
+$ aranorm topicsreport -f feed.txt
+Documents        : 5
+Dominant topic   : sport (2 doc(s))
+Classified       : 4 + 1 without topic evidence
+Distribution     :
+  sport       : 2
+  economy     : 1
+  legal       : 1
+  general     : 1
+Documents        :
+  #0 — sport        score 2.55 confidence 1.00 top: sport, community, culture
+  #1 — sport        score 3.95 confidence 1.00 top: sport, community, culture
+  #2 — economy      score 2.70 confidence 1.00 top: economy, community, culture
+  #3 — legal        score 1.35 confidence 1.00 top: legal, community, culture
+  #4 — general      score 0.00 confidence 0.00 top: community, culture, economy
+Recommendations  :
+  - 1 document(s) showed no topic evidence — review them individually with analyze_topics() or seed domain terms via TopicClassifier.add_terms().
+  - Mixed-topic corpus — route documents by their primary_topic, or group same-subject documents with cluster() and rank matches with search().
+Summary          : Topics: 5 text(s) — dominant "sport" (2 doc(s), 40%), 4 classified + 1 without topic evidence.
+```
+
 ### `ngrams`
 
 Recurring content n-gram phrases (since 1.47.0).
@@ -2619,7 +2660,7 @@ your `~/.bashrc`:
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity contrast concordance corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile tokenize topics version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

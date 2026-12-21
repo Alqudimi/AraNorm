@@ -58,6 +58,9 @@ class TestOneShotSurface:
             "analyze_ngrams",
             "analyze_collocations",
             "analyze_concordance",
+            # new in 1.52.0 (corpus topic classification; the top-level
+            # public name is corpus_topics())
+            "analyze_corpus_topics",
         }
         present = {n for n in dir(A) if n.startswith("analyze_")}
         assert present == expected

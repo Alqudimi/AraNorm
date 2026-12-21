@@ -114,5 +114,5 @@ class TestWordplayMain:
         out = capsys.readouterr().out
         block = re.search(r"\{([^}]+)\}", out)
         assert block is not None
-        assert len(block.group(1).split(",")) == 67
+        assert len(block.group(1).split(",")) == 68
         assert "wordplay" in block.group(1)
