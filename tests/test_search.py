@@ -12,7 +12,7 @@ contracts, determinism (repeat-call byte-identity, canonical ordering,
 cross-process byte-identity under three PYTHONHASHSEED values),
 empty/no-match/punct-only contracts, typed validation, CLI zero-drift
 (human, JSON, texts echo, flags, missing file, blank lines, bad
-parameters) and the exports/manifest count pins (276 exports, 66
+parameters) and the exports/manifest count pins (281 exports, 67
 commands).
 """
 
@@ -98,15 +98,24 @@ class TestSearchBasics:
 
     def test_vocalized_document_matches_plain_query(self) -> None:
         # the fold works in both directions: vocalized doc, plain query.
-        # Note the waw-prefix stays attached (no clitic splitting) and
-        # العلم alone is a registered stop word, so والجهل carries the hit
+        # Note the waw-prefix stays attached (no clitic splitting), and
+        # العلم is a content word (no longer a stop word since 1.51.0), so
+        # both query terms carry the hit.
         result = search(VARIANT_CORPUS, "العلم والجهل")
-        assert result.query_terms == ["والجهل"]
+        assert result.query_terms == ["العلم", "والجهل"]
         assert result.matched_docs == 2
         assert [hit.index for hit in result.hits] == [0, 1]
         for hit in result.hits:
-            assert hit.term_count == 1
-            assert hit.matched_terms == ["والجهل"]
+            assert hit.term_count == 2
+            assert hit.matched_terms == ["العلم", "والجهل"]
+
+    def test_content_word_query_not_dropped(self) -> None:
+        # 1.51.0 stop-word dictionary fix: العلم (and the science family)
+        # are content words and survive the query-term filter.
+        result = search(VARIANT_CORPUS, "العلم")
+        assert result.query_terms == ["العلم"]
+        assert result.matched_docs == 2
+        assert [hit.index for hit in result.hits] == [0, 1]
 
     def test_b_zero_ties_break_by_index(self) -> None:
         # with b = 0.0 there is no length normalization and the two school
@@ -391,7 +400,7 @@ class TestSearchCli:
         from aranorm.cli import _build_parser
 
         parser = _build_parser()
-        # Registered in the dispatch table (66 commands since 1.50.0).
+        # Registered in the dispatch table (67 commands since 1.51.0).
         assert "search" in parser._subparsers._group_actions[0].choices  # type: ignore[attr-defined]
 
     def test_human_output_captured(self, tmp_path: Path) -> None:
@@ -468,8 +477,8 @@ class TestSearchCli:
 
 
 class TestSearchCountPins:
-    def test_exports_pin_276(self) -> None:
-        assert len(aranorm.__all__) == 276
+    def test_exports_pin_281(self) -> None:
+        assert len(aranorm.__all__) == 281
         assert len(set(aranorm.__all__)) == len(aranorm.__all__)
         assert "search" in aranorm.__all__
         assert "SearchAnalyzer" in aranorm.__all__
@@ -478,8 +487,8 @@ class TestSearchCountPins:
         from aranorm.capabilities import capabilities
 
         manifest = capabilities()
-        assert manifest.counts["public_exports"] == 276
-        assert manifest.counts["cli_commands"] == 66
+        assert manifest.counts["public_exports"] == 281
+        assert manifest.counts["cli_commands"] == 67
         assert manifest.search["functions"] == ["search"]
         assert manifest.search["engines"] == ["SearchAnalyzer"]
         assert manifest.search["defaults"] == {
@@ -493,8 +502,8 @@ class TestSearchCountPins:
     def test_capabilities_json_has_search(self, capsys: pytest.CaptureFixture) -> None:
         assert main(["capabilities", "--json"]) == 0
         payload = json.loads(capsys.readouterr().out)
-        assert payload["counts"]["cli_commands"] == 66
-        assert payload["counts"]["public_exports"] == 276
+        assert payload["counts"]["cli_commands"] == 67
+        assert payload["counts"]["public_exports"] == 281
         assert "search" in payload
         assert payload["search"]["functions"] == ["search"]
 

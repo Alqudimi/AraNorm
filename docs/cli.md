@@ -1826,6 +1826,48 @@ Hits             :
 Summary          : Search: 4 document(s), 2 matched 3 query term(s), top hit #3 score 2.1004.
 ```
 
+### `cluster`
+
+Group a corpus of documents into deterministic vocabulary clusters (since 1.51.0).
+
+```text
+aranorm cluster -f FILE [--threshold T] [--keep-stopwords] [--json]
+```
+
+**Input.** `--file/-f` with one document per line (required).
+
+**Output.** Human mode prints the document count, the threshold, the
+cluster count with the grouped/singleton split and the largest group,
+the above-threshold links with their Jaccard scores, the partition with
+a representative, members and the characteristic-term label per group,
+the recommendation list and the one-line summary. JSON mode echoes the
+input texts alongside the full report payload. Routes through the
+`cluster()` one-call surface — zero drift. A missing file or an
+out-of-range threshold exits 1 with the reason on stderr.
+
+```console
+$ cat docs.txt
+فاز الفريق بالمباراة النهائية بعد هدف رائع في الشوط الأخير
+سجل الفريق هدفاً ثم حسم المباراة النهائية بالفوز المستحق
+ارتفعت أسعار النفط في الأسواق العالمية هذا الأسبوع بشكل ملحوظ
+شهدت أسواق النفط ارتفاعاً في الأسعار خلال هذا الأسبوع
+
+$ aranorm cluster -f docs.txt
+Documents        : 4
+Threshold        : 0.2
+Clusters         : 2 (4 grouped + 0 singleton(s), largest 2)
+Links            :
+  #2 <-> #3 : score 0.4444
+  #0 <-> #1 : score 0.2308
+Groups           :
+  keep #0 — members: #0, #1 — فريق, مباراه, نهاييه
+  keep #2 — members: #2, #3 — اسبوع, اسعار, اسواق, نفط
+Recommendations  :
+  - 2 multi-member cluster(s) cover 4 of 4 text(s) — route or index them by cluster for coherent retrieval.
+  - Largest cluster (#2, 2 texts) is about: اسبوع, اسعار, اسواق, نفط.
+Summary          : Cluster: 4 text(s) into 2 group(s) at threshold 0.2 — 4 grouped + 0 singleton(s), largest 2.
+```
+
 ### `ngrams`
 
 Recurring content n-gram phrases (since 1.47.0).
@@ -2577,7 +2619,7 @@ your `~/.bashrc`:
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk coherence collocations compare complexity contrast concordance corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile tokenize topics version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity contrast concordance corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile tokenize topics version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

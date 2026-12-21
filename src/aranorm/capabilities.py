@@ -73,6 +73,10 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "batchreport": "Corpus-wide batch report: quality bands, language/dialect mix, spelling issues",
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
+    "cluster": (
+        "Group a corpus into deterministic vocabulary clusters "
+        "(Jaccard over canonical content-word sets, singletons included)"
+    ),
     "buckwalter": "Arabic to Buckwalter transliteration and back (standard ASCII scheme)",
     "capabilities": "Machine-readable capability manifest for AI agents and integrations",
     "chunk": "Split long Arabic text into LLM-ready chunks (sentence-aware, optional overlap)",
@@ -219,6 +223,7 @@ class CapabilitiesManifest:
     batch: Dict[str, Any]
     dedupe: Dict[str, Any]
     search: Dict[str, Any]
+    cluster: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -259,6 +264,7 @@ class CapabilitiesManifest:
             "batch": dict(self.batch),
             "dedupe": dict(self.dedupe),
             "search": dict(self.search),
+            "cluster": dict(self.cluster),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -602,6 +608,22 @@ def capabilities() -> CapabilitiesManifest:
             "snippets": "original_text_window_around_best_matched_term_re_anchored_offsets",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty result with texts_count 0",
+            "deterministic": True,
+        },
+        cluster={
+            "functions": ["cluster"],
+            "engines": ["ClusterAnalyzer"],
+            "defaults": {"threshold": 0.2, "keep_stopwords": False},
+            "method": (
+                "exact_jaccard_over_canonical_content_word_sets"
+                "_stop_words_dropped_definite_article_prefixes_folded"
+                "_union_find_full_partition_singletons_included"
+            ),
+            "canonical_key": "diacritics_removed_hamza_alef_normalized_taa_marbuta_folded",
+            "clustering": "every_text_assigned_size_descending_representative_ascending_order",
+            "terms": "shared_content_vocabulary_ranked_by_frequency_then_alphabetical_top_five",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0",
             "deterministic": True,
         },
         exceptions=exception_names,

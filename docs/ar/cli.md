@@ -1813,6 +1813,46 @@ Hits             :
 Summary          : Search: 4 document(s), 2 matched 3 query term(s), top hit #3 score 2.1004.
 ```
 
+### `cluster`
+
+تجميع مجموعة مستندات في عناقيد مفرداتية حتمية (منذ 1.51.0).
+
+```text
+aranorm cluster -f FILE [--threshold T] [--keep-stopwords] [--json]
+```
+
+**المدخل.** ‏`--file/-f` بمستند واحد لكل سطر (إلزامي).
+
+**المخرج.** يطبع الوضع البشري عدد المستندات والعتبة وعدد المجموعات مع
+تفريق المُجمَّع/الأحادي وأكبر مجموعة، والروابط فوق العتبة بدرجات جاكار،
+والتقسيم بممثل وأعضاء وعنوان المصطلحات المميزة لكل مجموعة، وقائمة
+التوصيات والملخص السطري. وضع JSON يضيف صدى النصوص المُدخلة إلى حمولة
+التقرير الكاملة. يمر عبر سطح `cluster()` الاستدعائي — لا انحراف. ملف
+مفقود أو عتبة خارج المدى تعني خروج 1 مع السبب على stderr.
+
+```console
+$ cat docs.txt
+فاز الفريق بالمباراة النهائية بعد هدف رائع في الشوط الأخير
+سجل الفريق هدفاً ثم حسم المباراة النهائية بالفوز المستحق
+ارتفعت أسعار النفط في الأسواق العالمية هذا الأسبوع بشكل ملحوظ
+شهدت أسواق النفط ارتفاعاً في الأسعار خلال هذا الأسبوع
+
+$ aranorm cluster -f docs.txt
+Documents        : 4
+Threshold        : 0.2
+Clusters         : 2 (4 grouped + 0 singleton(s), largest 2)
+Links            :
+  #2 <-> #3 : score 0.4444
+  #0 <-> #1 : score 0.2308
+Groups           :
+  keep #0 — members: #0, #1 — فريق, مباراه, نهاييه
+  keep #2 — members: #2, #3 — اسبوع, اسعار, اسواق, نفط
+Recommendations  :
+  - 2 multi-member cluster(s) cover 4 of 4 text(s) — route or index them by cluster for coherent retrieval.
+  - Largest cluster (#2, 2 texts) is about: اسبوع, اسعار, اسواق, نفط.
+Summary          : Cluster: 4 text(s) into 2 group(s) at threshold 0.2 — 4 grouped + 0 singleton(s), largest 2.
+```
+
 ### `ngrams`
 
 العبارات المحتوية المتكررة (منذ 1.47.0).
@@ -2546,7 +2586,7 @@ $ aranorm serve --spec spec.json --port 8765
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk coherence collocations compare complexity contrast concordance corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile tokenize topics version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity contrast concordance corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile tokenize topics version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

@@ -143,3 +143,44 @@ def test_trie_membership_non_stop(registry: StopWordsRegistry) -> None:
         registry.is_stop("برلمان")
     elapsed = time.perf_counter() - start
     assert elapsed < 0.2
+
+
+# ── 1.51.0 dictionary fix: content words are not stop words ──────────────────
+
+
+def test_content_words_not_stops(registry: StopWordsRegistry) -> None:
+    """The science/knowledge family and other content words were wrongly
+    listed as stop words before 1.51.0 (a news-corpus frequency dump
+    polluted msa.txt/universal.txt).  A search query mentioning them used
+    to lose the term silently.  They are content words now."""
+    for word in ("العلم", "العلماء", "العلمي", "العلميه", "العلوم", "العمل"):
+        assert registry.is_stop(word) is False, word
+
+
+def test_concrete_nouns_not_stops(registry: StopWordsRegistry) -> None:
+    """Concrete nouns and proper nouns that a frequency dump had added."""
+    for word in ("اسرائيل", "ابراهيم", "الكمبيوتر", "القلب", "اطفال", "اخبار", "البرلمان"):
+        assert registry.is_stop(word) is False, word
+
+
+def test_function_words_still_stops(registry: StopWordsRegistry) -> None:
+    """The cleanup removed only content words; function words stay."""
+    for word in ("من", "أنا", "لكن", "الذي", "التي", "في", "على", "كان", "اكثر", "اكبر", "افضل"):
+        assert registry.is_stop(word) is True, word
+
+
+def test_universal_and_msa_scopes_agree(registry: StopWordsRegistry) -> None:
+    """The same content word is a non-stop in both scopes."""
+    for word in ("العلم", "العمل", "الكمبيوتر"):
+        assert registry.is_stop(word) is False
+        assert registry.is_stop(word, dialect="EGY") is False
+
+
+def test_search_finds_sciences_query() -> None:
+    """End-to-end: the BM25 engine must search for العلم, not drop it."""
+    from aranorm.search import search
+
+    result = search(["العلم يبني صاحبه والعمل يرفع صاحبه", "مرت السنون ورد ثم جاءت الاخبار وسرد"], "العلم والعمل")
+    assert result.query_terms == ["العلم", "والعمل"]
+    assert result.matched_docs == 1
+    assert result.hits[0].matched_terms == ["العلم", "والعمل"]

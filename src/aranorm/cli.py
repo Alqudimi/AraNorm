@@ -1074,6 +1074,56 @@ def _cmd_search(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_cluster(args: argparse.Namespace) -> int:
+    """Handle the ``cluster`` sub-command — vocabulary-based corpus clustering."""
+    from aranorm.cluster import cluster
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = cluster(docs, threshold=args.threshold, keep_stopwords=args.keep_stopwords)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(f"Threshold        : {result.threshold}")
+    print(
+        f"Clusters         : {result.clusters_count} ({result.clustered_texts} grouped + "
+        f"{result.singleton_texts} singleton(s), largest {result.largest_cluster_size})"
+    )
+    if result.links:
+        print("Links            :")
+        for link in result.links[:10]:
+            print(f"  #{link.i} <-> #{link.j} : score {link.score:.4f}")
+    print("Groups           :")
+    for cluster_item in result.clusters[:10]:
+        members = ", ".join(f"#{m}" for m in cluster_item.members)
+        label = cluster_item.label if cluster_item.label else "(no content words)"
+        print(f"  keep #{cluster_item.representative} — members: {members} — {label}")
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_batchreport(args: argparse.Namespace) -> int:
     """Handle the ``batchreport`` sub-command — corpus-wide batch analysis."""
     from aranorm.batch import batch
@@ -1911,6 +1961,22 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Keep stop-word query terms",
     )
     p_search.add_argument("--json", action="store_true", default=False)
+    p_cluster = sub.add_parser("cluster", help="Group a corpus of documents into deterministic vocabulary clusters")
+    p_cluster.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_cluster.add_argument(
+        "--threshold",
+        "-t",
+        type=float,
+        default=0.2,
+        help="Jaccard similarity a pair needs to link (default 0.2)",
+    )
+    p_cluster.add_argument(
+        "--keep-stopwords",
+        action="store_true",
+        default=False,
+        help="Keep stop words in the vocabulary comparison",
+    )
+    p_cluster.add_argument("--json", action="store_true", default=False)
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_ngrams.add_argument("--file", "-f", help="Input file (reads full content)")
@@ -3500,6 +3566,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "batchreport": _cmd_batchreport,
         "dedupe": _cmd_dedupe,
         "search": _cmd_search,
+        "cluster": _cmd_cluster,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

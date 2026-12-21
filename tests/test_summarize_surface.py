@@ -58,7 +58,9 @@ class TestSummarizeBasics:
     def test_ratio_half_keeps_half(self) -> None:
         result = summarize(CLASSIC, ratio=0.5)
         assert result.summary_sentence_count == 4
-        assert result.summary_text == "العلم نور. يفتح العقل أبواب الفهم. والعمل ثمرة العلم. من جد وجد."
+        # 1.51.0 stop-word dictionary fix: العمل ثمرة العلم scores as content and
+        # the TF-IDF selection shifts by one sentence.
+        assert result.summary_text == "العلم نور. يفتح العقل أبواب الفهم. من جد وجد. ومن زرع حصد."
 
     def test_max_sentences_one(self) -> None:
         result = summarize(CLASSIC, max_sentences=1)

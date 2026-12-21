@@ -17,7 +17,7 @@ A: [Abdulaziz Mohammed Alqudimi](https://github.com/Alqudimi) (Alqudimi Technolo
 A: Yes — the MIT license permits commercial use, modification, and distribution; keep the license notice.
 
 **Q: Where do I get it?**
-A: [PyPI](https://pypi.org/project/aranorm/) — `pip install aranorm` (current release: 1.50.0).
+A: [PyPI](https://pypi.org/project/aranorm/) — `pip install aranorm` (current release: 1.51.0).
 
 ## Installation & Setup
 

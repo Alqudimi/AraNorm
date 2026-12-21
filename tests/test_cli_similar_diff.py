@@ -35,7 +35,9 @@ def _diff_namespace(**overrides):
 # Executed against the real analyzer before being locked here: text #0 and #1
 # are the same string (duplicate pair), #2 is unrelated (0.0).
 DUPLICATE_TEXTS = ["العلم يبني صاحبه", "العلم يبني صاحبه", "الذهب يلمع بثمنه"]
-# Executed: pair #0-#1 scores 0.5286 (similar band), #2 is different.
+# Executed: pair #0-#1 scores 0.5833 (similar band; 0.5286 before the
+# 1.51.0 stop-word dictionary fix re-counted the science words), #2 is
+# different.
 PARTIAL_TEXTS = [
     "الاقتصاد العالمي يشهد تحولات جذرية كبيرة",
     "الاقتصاد العالمي يشهد تحولات رقمية هائلة",
@@ -61,8 +63,8 @@ class TestSimilarHandler:
         assert _cmd_similar(_similar_namespace(texts=PARTIAL_TEXTS)) == 0
         output = capsys.readouterr().out
         assert "Duplicate pairs  : 0" in output
-        assert "Closest pair     : #0 ⬌ #1 — 53% (similar)" in output
-        assert "1. #0 ⬌ #1 : 0.5286 (similar)" in output
+        assert "Closest pair     : #0 ⬌ #1 — 58% (similar)" in output
+        assert "1. #0 ⬌ #1 : 0.5833 (similar)" in output
 
     def test_json_output(self, capsys) -> None:
         assert _cmd_similar(_similar_namespace(texts=DUPLICATE_TEXTS, json=True)) == 0
@@ -199,7 +201,7 @@ class TestMainIntegration:
         file_path = tmp_path / "corpus.txt"
         file_path.write_text("\n".join(PARTIAL_TEXTS), encoding="utf-8")
         assert main(["similar", "--file", str(file_path)]) == 0
-        assert "0.5286 (similar)" in capsys.readouterr().out
+        assert "0.5833 (similar)" in capsys.readouterr().out
 
     def test_main_similar_bad_score_exits(self) -> None:
         try:
@@ -243,6 +245,6 @@ class TestMainIntegration:
         out = capsys.readouterr().out
         block = re.search(r"\{([^}]+)\}", out)
         assert block is not None
-        assert len(block.group(1).split(",")) == 66
+        assert len(block.group(1).split(",")) == 67
         assert "similar" in block.group(1)
         assert "diff" in block.group(1)

@@ -80,9 +80,11 @@ class TestKeywordsBasics:
         # 1.44.0: clitic-merged groups (المحطات/محطات are one word) lowered
         # the distinct-group count from 28 to 26; 1.46.0 stop-word list
         # cleanup (السوق/الكتاب/الصف-class false stops removed) moved the
-        # boundary to 27 content / 7 stop.
-        assert result.content_word_count == 27
-        assert result.stop_word_count == 7
+        # boundary to 27 content / 7 stop; the 1.51.0 dictionary fix
+        # (الطاقة-family content words unmarked) moved it to 28 content /
+        # 6 stop.
+        assert result.content_word_count == 28
+        assert result.stop_word_count == 6
         assert result.coverage_ratio == 0.2632
 
     def test_scores_sorted_descending(self) -> None:
@@ -163,7 +165,7 @@ class TestInsightsContracts:
         assert aranorm.keywords is keywords
         assert aranorm.SentimentResult is SentimentResult
         assert aranorm.KeywordResult is KeywordResult
-        assert len(aranorm.__all__) == 276
+        assert len(aranorm.__all__) == 281
 
 
 class TestInsightsValidation:

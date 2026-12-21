@@ -440,6 +440,13 @@ from aranorm.search import (
     SearchResult,
     search,
 )
+from aranorm.cluster import (
+    ClusterAnalyzer,
+    ClusterLink,
+    ClusterReport,
+    TextCluster,
+    cluster,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -458,7 +465,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.50.0"
+__version__ = "1.51.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -775,6 +782,12 @@ __all__ = [
     "SearchAnalyzer",
     "SearchHit",
     "SearchResult",
+    # One-call corpus clustering (since 1.51.0)
+    "cluster",
+    "ClusterAnalyzer",
+    "ClusterLink",
+    "ClusterReport",
+    "TextCluster",
     # Version
     "__version__",
 ]

@@ -7,9 +7,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Alqudimi/AraNorm/blob/main/LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
 
-**تطبيع نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و45+ محللاً وواجهة سطر من 53 أمراً**
+**تطبيع نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و90+ محللاً وواجهة سطر من 67 أمراً**
 
-Production-grade Arabic text normalization: MSA, dialects, Arabizi, 45+ analyzers & a 50-command CLI
+Production-grade Arabic text normalization: MSA, dialects, Arabizi, 90+ analyzers & a 67-command CLI
 
 > بناء وصيانة [Abdulaziz Mohammed Alqudimi](https://github.com/Alqudimi) — Alqudimi Technology · [صفحة PyPI](https://pypi.org/project/aranorm/)
 
@@ -30,7 +30,7 @@ Production-grade Arabic text normalization: MSA, dialects, Arabizi, 45+ analyzer
 
 ## نظرة عامة
 
-**AraNorm** مكتبة بايثون بجودة إنتاجية لتوحيد النصوص العربية وتحليلها — صفر تبعيات إلزامية في وقت التشغيل، ومدعومة بـ 2,698 اختباراً ناجحاً، ومنشورة على [PyPI](https://pypi.org/project/aranorm/).
+**AraNorm** مكتبة بايثون بجودة إنتاجية لتوحيد النصوص العربية وتحليلها — صفر تبعيات إلزامية في وقت التشغيل، ومدعومة بـ 3,722 اختباراً ناجحاً، ومنشورة على [PyPI](https://pypi.org/project/aranorm/).
 
 **AraNorm** أحد مشاريع مجموعة [Alqudimi](https://github.com/Alqudimi?tab=repositories) — ذكاء اصطناعي، معالجة لغة عربية، أدوات مطورين. هذا المستودع مكتبة (library) في مجال **arabic-nlp**.
 
@@ -39,11 +39,11 @@ Production-grade Arabic text normalization: MSA, dialects, Arabizi, 45+ analyzer
 ## الميزات الرئيسية
 
 - **41 معالجاً** للتطبيع: تشكيل، تطويل، همزات، أرقام عربية/هندية، ترقيم وترميز يونيكود، عربيزي، كلمات وقف
-- **45+ محللاً**: مشاعر، عواطف، لهجات، قراءة، جودة، كلمات مفتاحية، كيانات، مواضيع، جناس وسجع وتورية، طباق، إحالة، وترميز للتحليلات
+- **90+ محللاً**: مشاعر، عواطف، لهجات، قراءة، جودة، كلمات مفتاحية، كيانات، مواضيع، جناس وسجع وتورية، طباق، إحالة، وترميز للتحليلات
 - **تحويل العربيزي** (2alb → قلب) وتحديد اللهجة (EGY/GLF/LEV/IRQ/NOR/TUN/YEM/MSA) والتحويل إلى CODA أو فصحى
 - **الإشتقاق والتجذيع**: وحدتا `lemmatization` و`stemming` مع ظهورات مدمجة وظرفية (Alma، CAMeL Tools، Farasa، Tashaphyne، ARLSTem)
-- **واجهة سطر من 53 أمراً** + خادم HTTP مدمج (`aranorm serve`)
-- **2,698 اختباراً ناجحاً** · مصفوفة CI على بايثون 3.9 حتى 3.13 · ترخيص MIT
+- **واجهة سطر من 67 أمراً** + خادم HTTP مدمج (`aranorm serve`)
+- **3,722 اختباراً ناجحاً** · مصفوفة CI على بايثون 3.9 حتى 3.13 · ترخيص MIT
 
 ## كيف يعمل
 
@@ -113,7 +113,7 @@ aranorm serve --port 8765
 | المسار | الغرض |
 |---|---|
 | `src/aranorm/` | المكتبة: خط المعالجة، المعالجات، المحللات، الإشتقاق والتجذيع، الخادم |
-| `tests/` | 2,698 اختباراً ناجحاً |
+| `tests/` | 3,722 اختباراً ناجحاً |
 | `docs/` | التوثيق الكامل ثنائي اللغة (40 دليلاً إنجليزياً + 40 عربياً بمرآة 1:1) |
 | `llms.txt` / `llms-full.txt` | فهرس ونص كامل مخصصان لأدوات الذكاء الاصطناعي |
 
@@ -139,7 +139,7 @@ aranorm serve --port 8765
 |---|---|
 | [docs/getting-started.md](docs/getting-started.md) | البدء التفصيلي |
 | [docs/api.md](docs/api.md) | المرجع البرمجي الكامل (90 تصديراً + 163 اسماً في analysis) |
-| [docs/cli.md](docs/cli.md) | مرجع 53 أمراً بكل الخيارات |
+| [docs/cli.md](docs/cli.md) | مرجع 67 أمراً بكل الخيارات |
 | [docs/processors-reference.md](docs/processors-reference.md) | مرجع 43 فئة معالج |
 | [docs/analysis.md](docs/analysis.md) | دليل أدوات التحليل (27 محركاً + 33 دالة فورية) |
 | [docs/one-shots.md](docs/one-shots.md) | المرجع السريع لدوال `analyze_*` الـ 33 بمخرجات متحقَّق منها |

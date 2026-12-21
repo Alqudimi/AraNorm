@@ -26,7 +26,9 @@ class TestSummarizeRatioMode:
         assert main(["summarize", "--ratio", "0.5", TEXT]) == 0
         out = capsys.readouterr().out
         assert "4 sentences" in out
-        assert "العلم نور. يفتح العقل أبواب الفهم. والعمل ثمرة العلم. من جد وجد." in out
+        # 1.51.0 stop-word dictionary fix: العمل ثمرة العلم now scores as
+        # content and the selection shifts by one sentence.
+        assert "العلم نور. يفتح العقل أبواب الفهم. من جد وجد. ومن زرع حصد." in out
 
     def test_default_stays_three_sentences(self, capsys) -> None:
         assert main(["summarize", TEXT]) == 0

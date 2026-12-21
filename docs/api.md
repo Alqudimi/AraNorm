@@ -199,6 +199,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `DedupeReport` / `DedupeAnalyzer` / `DuplicatePair` / `DedupeCluster` | dataclass/class | [One-call duplicate detection](#one-call-duplicate-detection) |
 | `search` | function | [One-call BM25 corpus search](#one-call-bm25-corpus-search) |
 | `SearchResult` / `SearchAnalyzer` / `SearchHit` | dataclass/class | [One-call BM25 corpus search](#one-call-bm25-corpus-search) |
+| `cluster` | function | [One-call corpus clustering](#one-call-corpus-clustering) |
+| `ClusterReport` / `ClusterAnalyzer` / `ClusterLink` / `TextCluster` | dataclass/class | [One-call corpus clustering](#one-call-corpus-clustering) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
@@ -289,22 +291,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 25. [One-call batch analysis](#one-call-batch-analysis)
 26. [One-call duplicate detection](#one-call-duplicate-detection)
 27. [One-call BM25 corpus search](#one-call-bm25-corpus-search)
-27. [PipelineConfig](#pipelineconfig)
-28. [StopWordsConfig](#stopwordsconfig)
-29. [Batch contracts](#batch-contracts)
-30. [Analysis entry points](#analysis-entry-points)
-31. [The `aranorm.analysis` namespace](#the-aranormanalysis-namespace)
-32. [Runtime & specs](#runtime--specs)
-33. [Capability manifest](#capability-manifest)
-34. [Explain surface](#explain-surface)
-35. [Buckwalter transliteration](#buckwalter-transliteration)
-36. [Metrics & registry](#metrics--registry)
-37. [Public constants](#public-constants)
-38. [Streaming](#streaming)
-39. [Utils](#utils)
-40. [Lemmatization & stemming](#lemmatization--stemming)
-41. [Exceptions](#exceptions-1)
-42. [Models](#models-1)
+28. [One-call corpus clustering](#one-call-corpus-clustering)
+29. [PipelineConfig]
+30. [StopWordsConfig]
+31. [Batch contracts]
+32. [Analysis entry points]
+33. [The `aranorm.analysis` namespace]
+34. [Runtime & specs]
+35. [Capability manifest]
+36. [Explain surface]
+37. [Buckwalter transliteration]
+38. [Metrics & registry]
+39. [Public constants]
+40. [Streaming]
+41. [Utils]
+42. [Lemmatization & stemming]
+43. [Exceptions]
+44. [Models]
 
 ---
 
@@ -1280,6 +1283,22 @@ Since 1.50.0. The query-side retrieval surface: `search(texts, query)` reduces t
 Distinct from `corpus()` / `matrix()` / `compare_texts()` (document-vs-document comparison): `search()` is the query-side retrieval half. A typical RAG ingest chains `dedupe()` first, then `search()` on the survivors at answer time.
 
 Full guide: [search.md](search.md).
+
+## One-call corpus clustering
+
+Since 1.51.0. The organization-side grouping surface: `cluster(texts)` partitions a whole collection into deterministic vocabulary groups in one call. Every text is reduced to its canonical content-word set — the shared canonical key (diacritics, hamza variants, alef and taa-marbuta folded, punctuation stripped) with stop words dropped by default (the same registry the search engine consults) and the definite-article family `وال فال بال كال لل ال` folded off the vocabulary view so `بالمباراة` and `المباراة` share one entry while `فريق` and `هدف` keep their identity. Every pair is scored by exact Jaccard similarity between the unordered word sets; links at or above `threshold` (default `0.2`) are grouped with a union-find into a **full partition** where every text is assigned — a text that links to nothing is honestly reported as its own one-member cluster (its own top terms as the label), and texts with no canonical content words become singletons with an empty label. Each cluster carries up to five characteristic `terms` (shared vocabulary ranked by total frequency, alphabetical ties) and a ready-made `label`; `links` keeps the evidence — pair, Jaccard score and sorted `shared_terms` — best first. Deterministic: the same corpus yields byte-identical `to_json()` in every process. Distinct from `dedupe()` (ordered word shingles = phrasing copies, only size ≥ 2 clusters) and `search()` (query-side ranking).
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `cluster(texts, *, threshold=0.2, keep_stopwords=False)` | function | One call over any iterable of `str` documents. Returns `ClusterReport` (`clusters`, `links`, `texts_count`, `threshold`, `keep_stopwords`, `clusters_count`, `clustered_texts`, `singleton_texts`, `largest_cluster_size`, `recommendations`, `summary()`). A bare `str`, non-`str` members or `threshold` outside `(0, 1]` raise `InvalidTextError` |
+| `ClusterAnalyzer` | class | The engine: `analyze(texts, *, threshold=0.2, keep_stopwords=False)` — `cluster(texts).to_dict() == ClusterAnalyzer().analyze(texts).to_dict()` always |
+| `TextCluster` | dataclass | `representative` (smallest member index), sorted `members`, `size`, up to five characteristic `terms`, `label` (`", ".join(terms)`, empty for content-free texts). Carries `to_dict()` |
+| `ClusterLink` | dataclass | `i` < `j`, exact Jaccard `score`, sorted `shared_terms`. Carries `to_dict()` |
+| CLI `aranorm cluster -f FILE [--threshold T] [--keep-stopwords] [--json]` | command | One document per line; same payload as `cluster()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical RAG ingest chains `dedupe()` (drop copies) → `cluster()` (organize survivors) → `search()` per cluster (retrieve within a theme).
+
+Full guide: [cluster.md](cluster.md).
 
 ---
 

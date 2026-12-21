@@ -266,8 +266,9 @@ class TestKeywordProcliticMergeFix:
         result = keywords(NEWS_TEXT)
         assert result.top_keywords[:3] == ["الطاقة", "محطات", "أعلنت"]
         assert result.keywords[0] == ("الطاقة", 0.578947)
-        # 1.46.0 stop-word list cleanup moved the boundary to 27 content / 7 stop.
-        assert result.content_word_count == 27
+        # 1.46.0 stop-word list cleanup moved the boundary to 27 content / 7 stop;
+        # the 1.51.0 dictionary fix moved it to 28 content / 6 stop.
+        assert result.content_word_count == 28
         assert result.coverage_ratio == 0.2632
 
     def test_engine_identity(self) -> None:
@@ -333,7 +334,7 @@ class TestReportingExports:
             assert name in aranorm.__all__
         assert aranorm.report is report
         assert aranorm.report is _surface_report
-        assert len(aranorm.__all__) == 276
+        assert len(aranorm.__all__) == 281
 
     def test_capability_manifest_section(self) -> None:
         manifest = aranorm.capabilities().to_dict()
@@ -351,5 +352,5 @@ class TestReportingExports:
             "summarize",
         ]
         assert section["deterministic"] is True
-        assert manifest["counts"]["public_exports"] == 276
-        assert manifest["counts"]["cli_commands"] == 66
+        assert manifest["counts"]["public_exports"] == 281
+        assert manifest["counts"]["cli_commands"] == 67

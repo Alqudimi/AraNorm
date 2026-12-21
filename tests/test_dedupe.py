@@ -10,7 +10,7 @@ byte-identity, canonical pair/cluster ordering, cross-process
 byte-identity under three PYTHONHASHSEED values), empty/short/punct-only
 contracts, typed validation, CLI zero-drift (human, JSON, texts echo,
 missing file, blank lines, bad threshold) and the exports/manifest
-count pins (276 exports, 66 commands).
+count pins (281 exports, 67 commands).
 """
 
 from __future__ import annotations
@@ -342,8 +342,8 @@ class TestDedupeCli:
     def test_command_registered(self) -> None:
         with pytest.raises(SystemExit):
             main(["--help"])
-        # Registered in the dispatch table (66 commands since 1.50.0).
-        assert len(aranorm.__all__) == 276
+        # Registered in the dispatch table (67 commands since 1.51.0).
+        assert len(aranorm.__all__) == 281
 
     def test_human_output_captured(self, tmp_path: Path) -> None:
         corpus = tmp_path / "docs.txt"
@@ -446,7 +446,7 @@ class TestDedupeCli:
 
 class TestDedupeCountPins:
     def test_exports_pin_272(self) -> None:
-        assert len(aranorm.__all__) == 276
+        assert len(aranorm.__all__) == 281
         for name in ("dedupe", "DedupeReport", "DedupeAnalyzer", "DuplicatePair", "DedupeCluster"):
             assert name in aranorm.__all__
 
@@ -454,8 +454,8 @@ class TestDedupeCountPins:
         from aranorm.capabilities import capabilities
 
         manifest = capabilities()
-        assert manifest.counts["cli_commands"] == 66
-        assert manifest.counts["public_exports"] == 276
+        assert manifest.counts["cli_commands"] == 67
+        assert manifest.counts["public_exports"] == 281
         assert manifest.dedupe["functions"] == ["dedupe"]
         assert manifest.dedupe["deterministic"] is True
         assert manifest.dedupe["defaults"] == {"threshold": 0.85, "ngram_size": 3}
@@ -464,4 +464,4 @@ class TestDedupeCountPins:
         assert main(["capabilities", "--json"]) == 0
         payload = json.loads(capsys.readouterr().out)
         assert "dedupe" in payload
-        assert payload["counts"]["cli_commands"] == 66
+        assert payload["counts"]["cli_commands"] == 67

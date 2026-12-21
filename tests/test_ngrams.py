@@ -35,11 +35,11 @@ SCIENCE_TEXT = "العلم يبني صاحبه، والعمل يرفع صاحب�
 class TestNGramsBasics:
     def test_captured_bigrams(self) -> None:
         result = ngrams(ENERGY_TEXT, n=2)
-        assert (result.total_tokens, result.total_ngrams, result.unique_ngrams) == (38, 19, 17)
+        assert (result.total_tokens, result.total_ngrams, result.unique_ngrams) == (38, 22, 20)
         assert result.entries[0].ngram == ["الطاقه", "الشمسيه"]
         assert result.entries[0].count == 3
         assert result.entries[0].rank == 1
-        assert round(result.entries[0].relative_frequency, 6) == 0.157895
+        assert round(result.entries[0].relative_frequency, 6) == 0.136364
         assert result.entries[0].first_positions == [1, 12, 20]
         assert [e.ngram for e in result.entries[1:4]] == [
             ["تعد", "الطاقه"],
@@ -51,7 +51,7 @@ class TestNGramsBasics:
         result = ngrams(ENERGY_TEXT, n=3)
         assert result.entries[0].ngram == ["تعد", "الطاقه", "الشمسيه"]
         assert result.entries[0].count == 1
-        assert round(result.entries[0].relative_frequency, 6) == 0.071429
+        assert round(result.entries[0].relative_frequency, 6) == 0.0625
 
     def test_unigrams_match_content_words(self) -> None:
         result = ngrams(ENERGY_TEXT, n=1)
@@ -87,10 +87,10 @@ class TestNGramsBasics:
 class TestCollocationsBasics:
     def test_captured_pmi_top_pair(self) -> None:
         result = collocations(ENERGY_TEXT)
-        assert (result.total_tokens, result.total_pairs, result.unique_pairs) == (38, 19, 17)
+        assert (result.total_tokens, result.total_pairs, result.unique_pairs) == (38, 22, 20)
         assert result.pairs[0].pair == ["الطاقه", "الشمسيه"]
         assert result.pairs[0].count == 3
-        assert round(result.pairs[0].pmi, 6) == 2.721295
+        assert round(result.pairs[0].pmi, 6) == 2.574692
         assert result.pairs[0].rank == 1
 
     def test_min_count_filters_singletons(self) -> None:
@@ -217,7 +217,7 @@ class TestSerialization:
         result = collocations(ENERGY_TEXT)
         payload = result.to_dict()
         assert payload["pairs"][0]["pair"] == ["الطاقه", "الشمسيه"]
-        assert round(payload["pairs"][0]["pmi"], 6) == 2.721295
+        assert round(payload["pairs"][0]["pmi"], 6) == 2.574692
         assert json.loads(result.to_json()) == payload
 
     def test_concordance_result_roundtrip(self) -> None:
@@ -238,10 +238,11 @@ class TestCLI:
         assert main(["ngrams", self.ENERGY_ARG]) == 0
         out = capsys.readouterr().out
         assert "Tokens           : 19" in out
-        assert "N-grams kept     : 13" in out
+        # 1.51.0 stop-word dictionary fix: fewer false stops keep one more window
+        assert "N-grams kept     : 14" in out
         assert "الطاقه الشمسيه" in out
         assert "x3" in out
-        assert "(23.08%)" in out
+        assert "(21.43%)" in out
 
     def test_ngrams_json(self, capsys) -> None:
         assert main(["ngrams", self.ENERGY_ARG, "--json"]) == 0
@@ -298,14 +299,14 @@ class TestCLI:
         parser = _build_parser()
         for action in parser._actions:
             if hasattr(action, "choices") and action.choices and "ngrams" in str(action.choices):
-                assert len(action.choices) == 66
+                assert len(action.choices) == 67
                 break
 
 
 class TestExportsAndManifest:
     def test_export_count_266(self) -> None:
-        assert len(aranorm.__all__) == 276
-        assert len(set(aranorm.__all__)) == 276
+        assert len(aranorm.__all__) == 281
+        assert len(set(aranorm.__all__)) == 281
         assert "ngrams" in aranorm.__all__
         assert "collocations" in aranorm.__all__
         assert "concordance" in aranorm.__all__
@@ -315,8 +316,8 @@ class TestExportsAndManifest:
 
     def test_manifest_counts(self) -> None:
         manifest = aranorm.capabilities().to_dict()
-        assert manifest["counts"]["public_exports"] == 276
-        assert manifest["counts"]["cli_commands"] == 66
+        assert manifest["counts"]["public_exports"] == 281
+        assert manifest["counts"]["cli_commands"] == 67
 
     def test_manifest_ngrams_section(self) -> None:
         manifest = aranorm.capabilities().to_dict()
