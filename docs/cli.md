@@ -1909,6 +1909,56 @@ Recommendations  :
 Summary          : Topics: 5 text(s) — dominant "sport" (2 doc(s), 40%), 4 classified + 1 without topic evidence.
 ```
 
+### `timeline`
+
+Corpus-wide temporal timeline (since 1.53.0).
+
+```text
+aranorm timeline -f FILE [--json]
+```
+
+**Input.** `--file/-f` with one document per line (required).
+
+**Output.** Human mode prints the document count, the total date count with the dated/undated split, the earliest-to-latest Gregorian ISO span, the peak year with its date count, the ascending year distribution, the ascending month distribution, the per-document evidence table (date count, years, ISO dates), the recommendation list and the one-line summary. JSON mode echoes the input texts alongside the full report payload. Routes through the `timeline()` one-call surface — zero drift. A missing file exits 1 with the reason on stderr; blank lines are skipped.
+
+```console
+$ cat corpus.txt
+أعلنت الوزارة في 15 مارس 2024 عن خطة جديدة للطاقة المتجددة
+وصل الحجاج في 10 محرم 1446هـ إلى المدينة المنورة
+أقيم المؤتمر في 2023/11/02 بحضور رسمي واسع
+انطلقت البطولة يوم 5 يناير 2025 على الملاعب المحلية
+نشر التقرير السنوي في 2024/06/18 بعد مراجعة شاملة
+شكراً لكم على المتابعة
+
+$ aranorm timeline -f corpus.txt
+Documents        : 6
+Total dates      : 5 (5 dated + 1 without date evidence)
+Span             : 2023-11-02 to 2025-01-05
+Peak year        : 2024 (2 date(s))
+Year counts      :
+  1446: 1
+  2023: 1
+  2024: 2
+  2025: 1
+Month counts     :
+  2023-11: 1
+  2024-03: 1
+  2024-06: 1
+  2024-07: 1
+  2025-01: 1
+Documents        :
+  #0 — 1 date(s) years: [2024] iso: [2024-03-15]
+  #1 — 1 date(s) years: [1446] iso: [2024-07-17]
+  #2 — 1 date(s) years: [2023] iso: [2023-11-02]
+  #3 — 1 date(s) years: [2025] iso: [2025-01-05]
+  #4 — 1 date(s) years: [2024] iso: [2024-06-18]
+  #5 — 0 date(s) years: - iso: [no date evidence]
+Recommendations  :
+  - 1 document(s) carry no date evidence — review them individually with analyze_dates().
+  - Wide temporal span (1446-2025) — bucket documents by year from year_counts, drill into months with month_counts, or group same-period documents with cluster().
+Summary          : Timeline: 6 text(s) — 5 date(s) across 4 year(s), spanning 2023-11-02 to 2025-01-05; peak year 2024 (2); 5 dated + 1 without date evidence.
+```
+
 ### `ngrams`
 
 Recurring content n-gram phrases (since 1.47.0).
@@ -2660,7 +2710,7 @@ your `~/.bashrc`:
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

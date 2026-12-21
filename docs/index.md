@@ -3,9 +3,9 @@
 **AraNorm** — Production-grade Arabic text normalization for MSA, dialects, Arabizi, and social media.
 **أرَنورم** — مكتبة احترافية لتطبيع النصوص العربية: الفصحى، اللهجات، العربيزي، ووسائل التواصل.
 
-Version 1.52.0 · Python 3.9 – 3.13 · MIT License · 65 deep guides + 6 starter guides, mirrored 1:1 in Arabic
+Version 1.53.0 · Python 3.9 – 3.13 · MIT License · 66 deep guides + 6 starter guides, mirrored 1:1 in Arabic
 
-> **بالعربية؟** التوثيق الكامل بالعربية (68 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
+> **بالعربية؟** التوثيق الكامل بالعربية (69 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
 
 ---
 
@@ -58,10 +58,11 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 | أريد ترتيب مجموعة مستندات ضد استعلام بنداء واحد | Want BM25-ranked hits for a query over a document collection in one call | **[One-call BM25 Search](search.md)** | `search()` — Okapi BM25 over the shared canonical key (diacritics/hamza/alef folded), best-first hits with scores, matched terms and real-text snippets, honest `matched_docs` totals (since 1.50.0) |
 | أريد تقسيم مجموعة مستندات إلى مجموعات موضوعية بنداء واحد | Want a corpus partitioned into deterministic vocabulary groups in one call | **[One-call Corpus Clustering](cluster.md)** | `cluster()` — exact Jaccard over canonical content-word sets (stop words dropped, definite-article prefixes folded), union-find full partition with labels, links and honest singletons (since 1.51.0) |
 | عن ماذا يتحدث كل مستند، وما الموضوع المهيمن؟ | What is every document about, and what is the dominant topic? | **[One-call Corpus Topics](corpus_topics.md)** | `corpus_topics()` — per-document topic verdicts with zero drift from `analyze_topics()`, first-occurrence distribution, dominant topic with tie rule, honest classified/unclassified split (since 1.52.0) |
+| متى كُتب كل مستند، وما المدى الزمني للمجموعة؟ | When was each document written, and what period does the corpus span? | **[One-call Corpus Timeline](timeline.md)** | `timeline()` — per-document date evidence with zero drift from `analyze_dates()`, ascending year/month distributions, earliest/latest Gregorian ISO span, peak year with earlier-year tie rule, honest dated/undated split (since 1.53.0) |
 | أريد جدول دوال تحليل سريع | Want a one-shot cheat sheet | **[One-shot Functions](one-shots.md)** | All 33 `analyze_*` with verified outputs — callable as `aranorm.analyze_*` since 1.21.0 |
 | أُرجِّع الكلمات (lemma) أو أقطّعها (stem) | Lemmatizing or stemming words | **[Lemmatization & Stemming](lemmatization-stemming.md)** | builtin + 6 optional backends |
 | أريد تتبّع ماذا فعل التطبيع خطوة بخطوة | Want a per-processor before/after audit | **[Explain](explain.md)** | What every processor did — output identical to the pipeline |
-| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 68 commands |
+| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 69 commands |
 | أنشر خدمة HTTP | Serving HTTP | **[Server](server.md)** + **[Deployment](deployment.md)** | Endpoints + production ops |
 | أعالج مليون مستند | Processing a million docs | **[Streaming](streaming.md)** | Resumable sessions |
 | أدمج مع أدواتي | Integrating with my stack | **[Integrations](integrations.md)** | pandas/sklearn/spaCy/NLTK/HF |
@@ -122,6 +123,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 - **[One-call corpus clustering](cluster.md)** — `cluster(texts)` partitions a whole collection into deterministic vocabulary groups in one call: every text reduced to its canonical content-word set (the shared canonical key with stop words dropped by default and the definite-article family `وال فال بال كال لل ال` folded off the vocabulary view so `بالمباراة` and `المباراة` share one entry while `فريق` and `هدف` keep their identity), every pair scored by exact Jaccard between the unordered word sets, links at/above `threshold` (default `0.2`) grouped with union-find into a **full partition** where every text is assigned — singletons honestly reported with their own top terms or an empty label for content-free texts, each cluster carrying up to five characteristic `terms` and a ready-made `label`, `links` keeping the evidence (score + `shared_terms`) best-first — deterministic, byte-identical JSON per corpus, empty corpus a valid zero report, distinct from order-sensitive `dedupe()` (shingles = phrasing copies) and query-side `search()` (since 1.51.0); the `cluster` CLI command routes through the same surface
 
 - **[One-call corpus topics](corpus_topics.md)** — `corpus_topics(texts)` classifies every document in a collection by topic and aggregates the verdicts in one call over the exact default `TopicClassifier` engine (zero drift with `analyze_topics()`): per-document `TopicDoc` verdicts in input order (topic, raw-lexicon-evidence score, normalised top-2-gap confidence, top-3 ranking, matched-lexicon count), the primary-topic `distribution` with first-occurrence key order, the `dominant_topic` with `dominant_count` and first-occurrence tie resolution, and the honest `classified`/`unclassified` split — a `general` primary with a zero score is *without topic evidence*, not a confident verdict — deterministic, byte-identical JSON per corpus, empty corpus a valid zero report, `InvalidTextError` for a bare string/non-`str` members; distinct from the single-text `topics()` (one text) and the vocabulary-overlap `cluster()` (since 1.52.0); the `topicsreport` CLI command routes through the same surface
+- **[One-call corpus timeline](timeline.md)** — `timeline(texts)` builds the corpus-wide temporal timeline in one call over the exact default `DateAnalyzer` engine (zero drift with `analyze_dates()`): per-document `TimelineDoc` evidence in input order (date counts by calendar, distinct years, Gregorian ISO dates), the chronological `year_counts`/`month_counts` counting date instances with ascending key order, the `earliest`/`latest` Gregorian ISO span, the `peak_year` with `peak_count` and earlier-year tie resolution, and the honest `dated`/`undated` split — a document with zero detected dates is *without date evidence*, never invented — deterministic, byte-identical JSON per corpus, empty corpus a valid zero report, `InvalidTextError` for a bare string/non-`str` members; distinct from the single-text `dates()` (one text) and the subject-axis `corpus_topics()` (since 1.53.0); the `timeline` CLI command routes through the same surface
 
 ### الواجهات والأدوات | Interfaces & tools
 

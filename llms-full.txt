@@ -1,9 +1,9 @@
 # AraNorm — complete documentation for LLMs (single file)
 
-> AraNorm 1.52.0 — production-grade, dependency-free Arabic text
+> AraNorm 1.53.0 — production-grade, dependency-free Arabic text
 > normalization for Python. This file flattens the full English documentation
 > set so an AI assistant can learn the library from one context window.
-> Generated 2026-12-21 from the 1.52.0 release; verify versions with
+> Generated 2026-12-21 from the 1.53.0 release; verify versions with
 > `aranorm version` (subcommand, not --version).
 
 Identity card:
@@ -11,7 +11,7 @@ Identity card:
 - Package: `pip install aranorm` — https://pypi.org/project/aranorm/
 - Import: `import aranorm` (package name == import name)
 - Zero required dependencies, Python >= 3.9, MIT license, 3,297 passing tests
-- Entrypoints: Python API (285 top-level exports) · CLI `aranorm` (68 subcommands) · optional HTTP server `aranorm serve`
+- Entrypoints: Python API (289 top-level exports) · CLI `aranorm` (69 subcommands) · optional HTTP server `aranorm serve`
 - Bilingual docs: English at docs/, full Arabic mirror at docs/ar/
 - Curated index for LLMs: llms.txt (this repo root)
 
@@ -11912,6 +11912,310 @@ exactly — write documents with the standard lexicon spellings
 **Is it deterministic?** Yes — same corpus, byte-identical JSON in
 every process, locked by tests under three `PYTHONHASHSEED` values.
 
+=== One-call corpus temporal timeline (timeline(texts) — which period each document comes from, what Gregorian span the corpus covers, and which documents carry no date evidence: per-document TimelineDoc evidence in input order over the exact default DateAnalyzer engine with zero drift from analyze_dates(), chronological year_counts and month_counts counting date instances in ascending key order with Hijri dates voting their own calendar year while the Gregorian ISO feeds the months and the span, the earliest/latest Gregorian ISO span, the peak year with the earlier-year tie rule, and the honest dated/undated split; byte-identical JSON per corpus, empty corpus a valid zero report, distinct from the single-text dates() and the subject-axis corpus_topics(); since 1.53.0) (docs/timeline.md) ===
+
+# One-call corpus temporal timeline — `timeline()`
+
+> **Since 1.53.0.** One call that answers the temporal question every news archive, ticketing queue and RAG-routing pipeline asks about an incoming collection: **which time period does each document come from, what span does the corpus cover, and which documents carry no date evidence at all?**
+
+The surface reuses the exact engine the date toolkit has always exposed — `DateAnalyzer` with its Hijri, Gregorian and numeric patterns — with **zero drift**: the per-document evidence inside the report is field-identical to `analyze_dates(text)` for every document. On top of that evidence it adds the corpus aggregates the toolkit never computed as one report: the chronological year and month distributions, the earliest / latest Gregorian ISO span, the peak year, and the honest dated / undated split.
+
+## Contents
+
+- [1. Why a corpus timeline surface](#1-why-a-corpus-timeline-surface)
+- [2. Quick start](#2-quick-start)
+- [3. Reading the report](#3-reading-the-report)
+- [4. Zero drift with the date toolkit](#4-zero-drift-with-the-date-toolkit)
+- [5. Peak year, ties and the undated honesty rule](#5-peak-year-ties-and-the-undated-honesty-rule)
+- [6. timeline() vs dates() vs corpus_topics() vs cluster()](#6-timeline-vs-dates-vs-corpus_topics-vs-cluster)
+- [7. Validation and empty input](#7-validation-and-empty-input)
+- [8. JSON serialization](#8-json-serialization)
+- [9. CLI session](#9-cli-session)
+- [10. Recipes](#10-recipes)
+- [11. Notes for AI agents](#11-notes-for-ai-agents)
+- [12. FAQ](#12-faq)
+
+## 1. Why a corpus timeline surface
+
+The date toolkit (`dates()`, `analyze_dates()`, `DateAnalyzer.analyze_batch()`) answers one question per **single text**: *which calendar dates does this text contain?* It never computed anything about the **collection**. Yet every archive-ingestion pipeline needs the corpus-level answer in one deterministic report:
+
+- What time period does this collection cover (earliest → latest)?
+- Which years and months carry the most dated content (where should retrieval focus)?
+- Which documents carry **no date evidence at all** (the honest split)?
+
+`timeline(texts)` computes all three layers in one call — per-document evidence, corpus distributions and a deterministic routing recommendation list — with no models, no network and no randomness.
+
+## 2. Quick start
+
+```python
+from aranorm import timeline
+
+corpus = [
+    "أعلنت الوزارة في 15 مارس 2024 عن خطة جديدة للطاقة المتجددة",
+    "وصل الحجاج في 10 محرم 1446هـ إلى المدينة المنورة",
+    "أقيم المؤتمر في 2023/11/02 بحضور رسمي واسع",
+    "انطلقت البطولة يوم 5 يناير 2025 على الملاعب المحلية",
+    "نشر التقرير السنوي في 2024/06/18 بعد مراجعة شاملة",
+    "شكراً لكم على المتابعة",
+]
+
+report = timeline(corpus)
+report.texts_count          # 6
+report.total_dates          # 5
+report.year_counts          # {'1446': 1, '2023': 1, '2024': 2, '2025': 1}
+report.month_counts         # {'2023-11': 1, '2024-03': 1, '2024-06': 1, '2024-07': 1, '2025-01': 1}
+report.earliest             # '2023-11-02'
+report.latest               # '2025-01-05'
+report.peak_year            # '2024'
+report.peak_count           # 2
+report.dated, report.undated  # (5, 1)
+report.summary()
+# 'Timeline: 6 text(s) — 5 date(s) across 4 year(s), spanning 2023-11-02 to 2025-01-05; peak year 2024 (2); 5 dated + 1 without date evidence.'
+```
+
+Every value above is captured from a real execution on 1.53.0.
+
+## 3. Reading the report
+
+| Attribute | Meaning |
+| --- | --- |
+| `texts_count` | Number of documents in the input |
+| `documents` | One `TimelineDoc` per document, in input order |
+| `total_dates` | Calendar-date **instances** found across the corpus (a document mentioning two dates contributes two) |
+| `year_counts` | `"YYYY" -> date-instance count`, keys in **ascending chronological order** |
+| `month_counts` | `"YYYY-MM" -> date-instance count` from Gregorian ISO dates, keys ascending |
+| `earliest` / `latest` | Earliest / latest Gregorian ISO date found (`None` when none resolves) |
+| `peak_year` / `peak_count` | The year carrying the most date instances; ties resolve to the **earlier year** |
+| `dated` / `undated` | Documents with ≥1 detected date vs documents with zero date evidence |
+| `recommendations` | Deterministic, actionable next steps |
+
+Each `TimelineDoc` carries: `index`, `date_count`, `hijri_count`, `gregorian_count`, `numeric_count`, `calendars` (sorted distinct kinds), `years` (sorted distinct resolvable years) and `iso_dates` (Gregorian ISO strings in found order).
+
+**One calendar, two views.** The Hijri date in document #1 votes its **own calendar year** (`1446`) in `year_counts`, while its Gregorian ISO conversion (`2024-07-17`) feeds `month_counts`, `earliest`/`latest` and the span. The report never silently converts a Hijri year into a Gregorian one — each layer states its own basis.
+
+```python
+report.year_counts["1446"]      # 1 — the Hijri year itself
+report.month_counts["2024-07"]  # 1 — the Gregorian ISO conversion
+report.documents[1].years       # [1446]
+report.documents[1].iso_dates   # ['2024-07-17']
+```
+
+## 4. Zero drift with the date toolkit
+
+The surface routes every document through the exact default `DateAnalyzer` engine — the same engine behind `analyze_dates()` and the `dates` CLI command. The per-document fields are **field-identical** to the toolkit's output:
+
+```python
+from aranorm import timeline, analyze_dates
+
+text = corpus[1]
+doc = timeline(corpus).documents[1]
+engine = analyze_dates(text)
+doc.date_count == engine.date_count      # True
+doc.years == engine.years                # True
+doc.iso_dates == engine.iso_dates        # True
+doc.calendars == engine.calendars        # True
+```
+
+Zero drift is regression-locked in the test suite (`tests/test_timeline.py::TestTimelineZeroDrift`).
+
+## 5. Peak year, ties and the undated honesty rule
+
+**Tie rule.** When two years carry the same instance count, `peak_year` resolves to the **earlier year** — the distributions are built in ascending chronological order and the scan keeps the first maximum:
+
+```python
+tie = timeline([
+    "بدأ العمل في 2024/01/05",
+    "أُغلق المشروع في 2024/12/20",
+    "اجتمع الفريق في 2023/06/01",
+    "عاد المسار في 2023/07/15",
+])
+tie.year_counts   # {'2023': 2, '2024': 2}
+tie.peak_year     # '2023'
+tie.peak_count    # 2
+```
+
+**Instance counting.** `year_counts` counts date *instances*, not documents. One document that mentions 2024 twice votes twice:
+
+```python
+one = timeline(["بدأ في 2024/01/05 وأنتهى في 2024/12/20"])
+one.year_counts     # {'2024': 2}
+one.total_dates     # 2
+one.documents[0].years  # [2024] — distinct per document
+```
+
+**Honest undated split.** A document with zero detected dates is reported as *without date evidence* — never invented, never defaulted to the corpus mean:
+
+```python
+report.undated  # 1 — document #5 ("شكراً لكم على المتابعة") carries no date evidence
+```
+
+The recommendations route the next step deterministically:
+
+```python
+timeline(corpus).recommendations
+# ['1 document(s) carry no date evidence — review them individually with analyze_dates().',
+#  'Wide temporal span (1446-2025) — bucket documents by year from year_counts, drill into months with month_counts, or group same-period documents with cluster().']
+```
+
+A single-period corpus gets the opposite routing:
+
+```python
+sp = timeline([corpus[0], corpus[4], corpus[5]])
+sp.summary()
+# 'Timeline: 3 text(s) — 2 date(s) across 1 year(s), spanning 2024-03-15 to 2024-06-18; peak year 2024 (2); 2 dated + 1 without date evidence.'
+sp.recommendations
+# ['1 document(s) carry no date evidence — review them individually with analyze_dates().',
+#  'The whole corpus sits in one year (2024) — route it as a single-period collection or diversify the corpus.']
+```
+
+And a corpus whose dates carry no resolvable year (month-name only) is reported as such, not dropped:
+
+```python
+m = timeline(["الاجتماع يوم 15 مارس"])
+m.total_dates   # 1
+m.year_counts   # {}
+m.summary()
+# 'Timeline: 1 text(s) — 1 date(s) found but no resolvable year; 1 dated + 0 without date evidence.'
+```
+
+## 6. timeline() vs dates() vs corpus_topics() vs cluster()
+
+| Surface | Question | Scope |
+| --- | --- | --- |
+| `dates()` / `analyze_dates()` | Which calendar dates does this text contain? | one text |
+| **`timeline()`** | Which period does each document come from, what does the corpus span, who is undated? | whole collection |
+| `corpus_topics()` | What is every document about, what does the corpus lean towards? | whole collection |
+| `cluster()` | Which distinct groups does this collection fall into? | whole collection |
+| `search()` | Which documents match this query, best first? | collection + query |
+
+The surfaces compose: `corpus_topics()` routes by **subject**, `timeline()` routes by **time**, `cluster()` routes by **vocabulary**, `search()` ranks inside the route.
+
+## 7. Validation and empty input
+
+The validation contract is identical to `batch()`, `dedupe()`, `search()`, `cluster()` and `corpus_topics()`:
+
+```python
+timeline([])            # valid — empty report, summary() == 'Empty corpus.'
+timeline(iter([]))      # generators accepted
+timeline("نص واحد")     # InvalidTextError: timeline() expects an iterable of str documents, got a single str
+timeline(["نص", 5])     # InvalidTextError: document at index 1 is int, expected str
+```
+
+```python
+empty = timeline([])
+empty.texts_count       # 0
+empty.year_counts       # {}
+empty.peak_year         # None
+empty.recommendations   # []
+empty.summary()         # 'Empty corpus.'
+```
+
+## 8. JSON serialization
+
+`to_dict()` returns a plain JSON-serializable mapping; `to_json()` is byte-identical per corpus across processes (regression-locked under three `PYTHONHASHSEED` values):
+
+```python
+import json
+payload = json.loads(timeline(corpus).to_json())
+sorted(payload)
+# ['dated', 'documents', 'earliest', 'latest', 'month_counts', 'peak_count',
+#  'peak_year', 'recommendations', 'texts_count', 'total_dates', 'undated', 'year_counts']
+payload["peak_year"] == timeline(corpus).peak_year   # True
+```
+
+## 9. CLI session
+
+```console
+$ cat corpus.txt
+أعلنت الوزارة في 15 مارس 2024 عن خطة جديدة للطاقة المتجددة
+وصل الحجاج في 10 محرم 1446هـ إلى المدينة المنورة
+أقيم المؤتمر في 2023/11/02 بحضور رسمي واسع
+انطلقت البطولة يوم 5 يناير 2025 على الملاعب المحلية
+نشر التقرير السنوي في 2024/06/18 بعد مراجعة شاملة
+شكراً لكم على المتابعة
+
+$ aranorm timeline -f corpus.txt
+Documents        : 6
+Total dates      : 5 (5 dated + 1 without date evidence)
+Span             : 2023-11-02 to 2025-01-05
+Peak year        : 2024 (2 date(s))
+Year counts      :
+  1446: 1
+  2023: 1
+  2024: 2
+  2025: 1
+Month counts     :
+  2023-11: 1
+  2024-03: 1
+  2024-06: 1
+  2024-07: 1
+  2025-01: 1
+Documents        :
+  #0 — 1 date(s) years: [2024] iso: [2024-03-15]
+  #1 — 1 date(s) years: [1446] iso: [2024-07-17]
+  #2 — 1 date(s) years: [2023] iso: [2023-11-02]
+  #3 — 1 date(s) years: [2025] iso: [2025-01-05]
+  #4 — 1 date(s) years: [2024] iso: [2024-06-18]
+  #5 — 0 date(s) years: - iso: [no date evidence]
+Recommendations  :
+  - 1 document(s) carry no date evidence — review them individually with analyze_dates().
+  - Wide temporal span (1446-2025) — bucket documents by year from year_counts, drill into months with month_counts, or group same-period documents with cluster().
+Summary          : Timeline: 6 text(s) — 5 date(s) across 4 year(s), spanning 2023-11-02 to 2025-01-05; peak year 2024 (2); 5 dated + 1 without date evidence.
+```
+
+`--json` prints the full payload plus a `"texts"` echo of the input documents (zero drift with the API). A missing file exits 1 with the reason on stderr; blank lines are skipped.
+
+## 10. Recipes
+
+**Time-routed RAG.** Bucket the corpus by year from the timeline, then rank inside each period with `search()`:
+
+```python
+from aranorm import timeline, search
+
+report = timeline(corpus)
+by_year = {}
+for doc, text in zip(report.documents, corpus):
+    for iso in doc.iso_dates:
+        by_year.setdefault(iso[:4], []).append(text)
+sorted(by_year)                      # ['2023', '2024', '2025']
+
+hits = search(by_year["2024"], "خطة الطاقة")
+[(h.index, round(h.score, 4)) for h in hits.hits]   # [(0, 0.9079)]
+hits.matched_docs                    # 1
+```
+
+**Quality gate before ingestion.** A high `undated` share signals metadata-poor documents — review them with `analyze_dates()` or enrich them before indexing.
+
+**Subject × time matrix.** Combine `corpus_topics()` and `timeline()` to answer "what was written about *sport* in *2024*?" without any external model.
+
+## 11. Notes for AI agents
+
+- Import once: `from aranorm import timeline` — one call over any iterable of `str` documents (list, generator, file lines).
+- Zero drift: the per-document fields equal `analyze_dates(doc)` field-for-field; do not re-implement aggregation on top of `analyze_dates` loops — the corpus aggregates (`year_counts`, `month_counts`, `earliest`/`latest`, `peak_year`, `dated`/`undated`) are already computed deterministically.
+- Distributions are dictionaries in ascending chronological order; JSON keys are strings (`"2024"`), and Hijri dates vote their own year in `year_counts` while `month_counts`/`earliest`/`latest` use the Gregorian ISO.
+- `peak_year is None` means either an empty corpus or no resolvable year — check `texts_count` and `total_dates` before interpreting.
+- `InvalidTextError` for a bare `str` (pass a one-element list) or non-`str` members (the error names the index).
+- Empty iterables are valid and produce the honest zero report; there is no exception to catch around empty input.
+- `report.summary()` is a one-line deterministic description safe for logs and agent traces.
+- The CLI command `aranorm timeline -f FILE [--json]` routes through the same surface — JSON output equals `to_dict()` plus the `"texts"` echo.
+
+## 12. FAQ
+
+**Does timeline() convert Hijri years to Gregorian in the distributions?**
+No. `year_counts` counts each date's own calendar year (a Hijri date contributes its Hijri year, e.g. `1446`); `month_counts`, `earliest` and `latest` use the Gregorian ISO conversions. Both layers are reported side by side.
+
+**What counts toward peak_year — documents or dates?**
+Date instances. A document mentioning two dates in 2024 votes twice in `year_counts`, while its `TimelineDoc.years` lists each year once.
+
+**Why is a date with no year (like "15 مارس") missing from the distributions?**
+It is still counted in `total_dates` and shown as date evidence for its document; it simply has no year bucket. The summary reports it via the "no resolvable year" variant instead of dropping it.
+
+**Is the report deterministic?**
+Yes — no models, no randomness; the same corpus yields byte-identical `to_json()` in every process (regression-locked under three `PYTHONHASHSEED` values).
+
+**How does it differ from batch()?**
+`batch()` normalizes and profiles each document (quality, readability, language mix) with no temporal layer; `timeline()` is the corpus-wide temporal view over the exact date engine.
+
 === Processors & presets (docs/processors.md) ===
 
 # Processors — دليل المعالجات الكامل
@@ -18955,6 +19259,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `ClusterReport` / `ClusterAnalyzer` / `ClusterLink` / `TextCluster` | dataclass/class | [One-call corpus clustering](#one-call-corpus-clustering) |
 | `corpus_topics(texts)` | function | [One-call corpus topics](#one-call-corpus-topics) |
 | `TopicCorpusReport` / `TopicCorpusAnalyzer` / `TopicDoc` | dataclass/class | [One-call corpus topics](#one-call-corpus-topics) |
+| `timeline(texts)` | function | [One-call corpus temporal timeline](#one-call-corpus-temporal-timeline) |
+| `TimelineReport` / `TimelineAnalyzer` / `TimelineDoc` | dataclass/class | [One-call corpus temporal timeline](#one-call-corpus-temporal-timeline) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
@@ -20071,6 +20377,23 @@ Since 1.52.0. The topic-side routing surface: `corpus_topics(texts)` classifies 
 A typical RAG routing chains `batch()` (quality gate) → `corpus_topics()` (route by topic) → `cluster()` (group same-subject documents) → `search()` per topic (retrieve within a theme).
 
 Full guide: [corpus_topics.md](corpus_topics.md).
+
+---
+
+## One-call corpus temporal timeline
+
+Since 1.53.0. The time-side routing surface: `timeline(texts)` builds the corpus-wide temporal timeline in one call over the exact default `DateAnalyzer` engine the date toolkit has always exposed — zero drift: the per-document evidence is field-identical to `analyze_dates(text)`. The report carries both layers: per-document `TimelineDoc` evidence in input order (`index`, `date_count`, `hijri_count`, `gregorian_count`, `numeric_count`, `calendars`, `years`, `iso_dates`) and the corpus aggregates — `year_counts` / `month_counts` counting date instances in ascending chronological order (a Hijri date votes its own calendar year while the Gregorian ISO feeds the months and the span), the `earliest` / `latest` Gregorian ISO span, the `peak_year` with `peak_count` (ties resolve to the earlier year), and the honest `dated` / `undated` split (a document with zero detected dates is *without date evidence*, never invented) plus deterministic `recommendations`. Fully deterministic: the same corpus yields byte-identical `to_json()` in every process (regression-locked under three `PYTHONHASHSEED` values).
+
+| Symbol | Kind | Contract |
+| --- | --- | --- |
+| `timeline(texts)` | function | One call over any iterable of `str` documents. Returns `TimelineReport` (`texts_count`, `documents`, `total_dates`, `year_counts`, `month_counts`, `earliest`, `latest`, `peak_year`, `peak_count`, `dated`, `undated`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `TimelineAnalyzer` | class | The engine: `analyze(texts)` — `timeline(texts).to_dict() == TimelineAnalyzer().analyze(texts).to_dict()` always |
+| `TimelineReport` / `TimelineDoc` | dataclass | Frozen records with `to_dict()` / `to_json()` / `summary()` |
+| CLI `aranorm timeline -f FILE [--json]` | command | One document per line; same payload as `timeline()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical RAG routing chains `batch()` (quality gate) → `timeline()` (route by period) → `search()` per year (retrieve within a time window), composing with `corpus_topics()` for the subject axis.
+
+Full guide: [timeline.md](timeline.md).
 
 ---
 
@@ -22735,6 +23058,56 @@ Recommendations  :
 Summary          : Topics: 5 text(s) — dominant "sport" (2 doc(s), 40%), 4 classified + 1 without topic evidence.
 ```
 
+### `timeline`
+
+Corpus-wide temporal timeline (since 1.53.0).
+
+```text
+aranorm timeline -f FILE [--json]
+```
+
+**Input.** `--file/-f` with one document per line (required).
+
+**Output.** Human mode prints the document count, the total date count with the dated/undated split, the earliest-to-latest Gregorian ISO span, the peak year with its date count, the ascending year distribution, the ascending month distribution, the per-document evidence table (date count, years, ISO dates), the recommendation list and the one-line summary. JSON mode echoes the input texts alongside the full report payload. Routes through the `timeline()` one-call surface — zero drift. A missing file exits 1 with the reason on stderr; blank lines are skipped.
+
+```console
+$ cat corpus.txt
+أعلنت الوزارة في 15 مارس 2024 عن خطة جديدة للطاقة المتجددة
+وصل الحجاج في 10 محرم 1446هـ إلى المدينة المنورة
+أقيم المؤتمر في 2023/11/02 بحضور رسمي واسع
+انطلقت البطولة يوم 5 يناير 2025 على الملاعب المحلية
+نشر التقرير السنوي في 2024/06/18 بعد مراجعة شاملة
+شكراً لكم على المتابعة
+
+$ aranorm timeline -f corpus.txt
+Documents        : 6
+Total dates      : 5 (5 dated + 1 without date evidence)
+Span             : 2023-11-02 to 2025-01-05
+Peak year        : 2024 (2 date(s))
+Year counts      :
+  1446: 1
+  2023: 1
+  2024: 2
+  2025: 1
+Month counts     :
+  2023-11: 1
+  2024-03: 1
+  2024-06: 1
+  2024-07: 1
+  2025-01: 1
+Documents        :
+  #0 — 1 date(s) years: [2024] iso: [2024-03-15]
+  #1 — 1 date(s) years: [1446] iso: [2024-07-17]
+  #2 — 1 date(s) years: [2023] iso: [2023-11-02]
+  #3 — 1 date(s) years: [2025] iso: [2025-01-05]
+  #4 — 1 date(s) years: [2024] iso: [2024-06-18]
+  #5 — 0 date(s) years: - iso: [no date evidence]
+Recommendations  :
+  - 1 document(s) carry no date evidence — review them individually with analyze_dates().
+  - Wide temporal span (1446-2025) — bucket documents by year from year_counts, drill into months with month_counts, or group same-period documents with cluster().
+Summary          : Timeline: 6 text(s) — 5 date(s) across 4 year(s), spanning 2023-11-02 to 2025-01-05; peak year 2024 (2); 5 dated + 1 without date evidence.
+```
+
 ### `ngrams`
 
 Recurring content n-gram phrases (since 1.47.0).
@@ -23486,7 +23859,7 @@ your `~/.bashrc`:
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )
@@ -25107,7 +25480,7 @@ Everything an AI tool needs to trust and use AraNorm:
 | Package | `pip install aranorm` — PyPI project [`aranorm`](https://pypi.org/project/aranorm/), zero required dependencies (Python ≥ 3.9) |
 | Import name | `import aranorm` (package name == import name) |
 | Entry points | Python API, CLI `aranorm`, optional HTTP server `aranorm serve` |
-| Stability | Public API documented in the [API reference](api.md) — all 285 public exports (including the 33 top-level one-shot `analyze_*` functions, the capability manifest, the explain surface, the Buckwalter codec and every one-call surface from `normalize()` through `textanalysis()`/`contrast()`, the composite `report()`, the chunking `chunk()`, the duplicate detector `dedupe()`, the BM25 corpus search `search()`, the corpus clustering `cluster()` and the corpus topic classification `corpus_topics()`); SemVer; changelog for every release |
+| Stability | Public API documented in the [API reference](api.md) — all 289 public exports (including the 33 top-level one-shot `analyze_*` functions, the capability manifest, the explain surface, the Buckwalter codec and every one-call surface from `normalize()` through `textanalysis()`/`contrast()`, the composite `report()`, the chunking `chunk()`, the duplicate detector `dedupe()`, the BM25 corpus search `search()`, the corpus clustering `cluster()` and the corpus topic classification `corpus_topics()` and the corpus temporal timeline `timeline()`); SemVer; changelog for every release |
 | Determinism | Same input + same config ⇒ byte-identical output; configs are content-addressable (`configuration_fingerprint()`) |
 | Specs | `PipelineSpec` JSON pins a pipeline version + config; portable across machines (`spec export` → `spec validate` → `spec run` via the CLI, `PipelineRuntime.reload_from_spec_file()` in Python) |
 | Self-discovery | `aranorm.capabilities()` / `aranorm capabilities --json` — versioned manifest of every command, analyzer, stage, preset and backend (since 1.22.0) |
@@ -30138,7 +30511,7 @@ RUN useradd --create-home --shell /usr/sbin/nologin aranorm
 WORKDIR /app
 
 # Pin the version you validated
-RUN pip install --no-cache-dir aranorm==1.52.0
+RUN pip install --no-cache-dir aranorm==1.53.0
 
 COPY config.json /app/config.json
 
@@ -32376,9 +32749,9 @@ Everything around the pipeline: batching, caching, exporting, serving, and obser
 **AraNorm** — Production-grade Arabic text normalization for MSA, dialects, Arabizi, and social media.
 **أرَنورم** — مكتبة احترافية لتطبيع النصوص العربية: الفصحى، اللهجات، العربيزي، ووسائل التواصل.
 
-Version 1.52.0 · Python 3.9 – 3.13 · MIT License · 65 deep guides + 6 starter guides, mirrored 1:1 in Arabic
+Version 1.53.0 · Python 3.9 – 3.13 · MIT License · 66 deep guides + 6 starter guides, mirrored 1:1 in Arabic
 
-> **بالعربية؟** التوثيق الكامل بالعربية (68 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
+> **بالعربية؟** التوثيق الكامل بالعربية (69 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
 
 ---
 
@@ -32431,10 +32804,11 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 | أريد ترتيب مجموعة مستندات ضد استعلام بنداء واحد | Want BM25-ranked hits for a query over a document collection in one call | **[One-call BM25 Search](search.md)** | `search()` — Okapi BM25 over the shared canonical key (diacritics/hamza/alef folded), best-first hits with scores, matched terms and real-text snippets, honest `matched_docs` totals (since 1.50.0) |
 | أريد تقسيم مجموعة مستندات إلى مجموعات موضوعية بنداء واحد | Want a corpus partitioned into deterministic vocabulary groups in one call | **[One-call Corpus Clustering](cluster.md)** | `cluster()` — exact Jaccard over canonical content-word sets (stop words dropped, definite-article prefixes folded), union-find full partition with labels, links and honest singletons (since 1.51.0) |
 | عن ماذا يتحدث كل مستند، وما الموضوع المهيمن؟ | What is every document about, and what is the dominant topic? | **[One-call Corpus Topics](corpus_topics.md)** | `corpus_topics()` — per-document topic verdicts with zero drift from `analyze_topics()`, first-occurrence distribution, dominant topic with tie rule, honest classified/unclassified split (since 1.52.0) |
+| متى كُتب كل مستند، وما المدى الزمني للمجموعة؟ | When was each document written, and what period does the corpus span? | **[One-call Corpus Timeline](timeline.md)** | `timeline()` — per-document date evidence with zero drift from `analyze_dates()`, ascending year/month distributions, earliest/latest Gregorian ISO span, peak year with earlier-year tie rule, honest dated/undated split (since 1.53.0) |
 | أريد جدول دوال تحليل سريع | Want a one-shot cheat sheet | **[One-shot Functions](one-shots.md)** | All 33 `analyze_*` with verified outputs — callable as `aranorm.analyze_*` since 1.21.0 |
 | أُرجِّع الكلمات (lemma) أو أقطّعها (stem) | Lemmatizing or stemming words | **[Lemmatization & Stemming](lemmatization-stemming.md)** | builtin + 6 optional backends |
 | أريد تتبّع ماذا فعل التطبيع خطوة بخطوة | Want a per-processor before/after audit | **[Explain](explain.md)** | What every processor did — output identical to the pipeline |
-| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 68 commands |
+| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 69 commands |
 | أنشر خدمة HTTP | Serving HTTP | **[Server](server.md)** + **[Deployment](deployment.md)** | Endpoints + production ops |
 | أعالج مليون مستند | Processing a million docs | **[Streaming](streaming.md)** | Resumable sessions |
 | أدمج مع أدواتي | Integrating with my stack | **[Integrations](integrations.md)** | pandas/sklearn/spaCy/NLTK/HF |
@@ -32495,6 +32869,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 - **[One-call corpus clustering](cluster.md)** — `cluster(texts)` partitions a whole collection into deterministic vocabulary groups in one call: every text reduced to its canonical content-word set (the shared canonical key with stop words dropped by default and the definite-article family `وال فال بال كال لل ال` folded off the vocabulary view so `بالمباراة` and `المباراة` share one entry while `فريق` and `هدف` keep their identity), every pair scored by exact Jaccard between the unordered word sets, links at/above `threshold` (default `0.2`) grouped with union-find into a **full partition** where every text is assigned — singletons honestly reported with their own top terms or an empty label for content-free texts, each cluster carrying up to five characteristic `terms` and a ready-made `label`, `links` keeping the evidence (score + `shared_terms`) best-first — deterministic, byte-identical JSON per corpus, empty corpus a valid zero report, distinct from order-sensitive `dedupe()` (shingles = phrasing copies) and query-side `search()` (since 1.51.0); the `cluster` CLI command routes through the same surface
 
 - **[One-call corpus topics](corpus_topics.md)** — `corpus_topics(texts)` classifies every document in a collection by topic and aggregates the verdicts in one call over the exact default `TopicClassifier` engine (zero drift with `analyze_topics()`): per-document `TopicDoc` verdicts in input order (topic, raw-lexicon-evidence score, normalised top-2-gap confidence, top-3 ranking, matched-lexicon count), the primary-topic `distribution` with first-occurrence key order, the `dominant_topic` with `dominant_count` and first-occurrence tie resolution, and the honest `classified`/`unclassified` split — a `general` primary with a zero score is *without topic evidence*, not a confident verdict — deterministic, byte-identical JSON per corpus, empty corpus a valid zero report, `InvalidTextError` for a bare string/non-`str` members; distinct from the single-text `topics()` (one text) and the vocabulary-overlap `cluster()` (since 1.52.0); the `topicsreport` CLI command routes through the same surface
+- **[One-call corpus timeline](timeline.md)** — `timeline(texts)` builds the corpus-wide temporal timeline in one call over the exact default `DateAnalyzer` engine (zero drift with `analyze_dates()`): per-document `TimelineDoc` evidence in input order (date counts by calendar, distinct years, Gregorian ISO dates), the chronological `year_counts`/`month_counts` counting date instances with ascending key order, the `earliest`/`latest` Gregorian ISO span, the `peak_year` with `peak_count` and earlier-year tie resolution, and the honest `dated`/`undated` split — a document with zero detected dates is *without date evidence*, never invented — deterministic, byte-identical JSON per corpus, empty corpus a valid zero report, `InvalidTextError` for a bare string/non-`str` members; distinct from the single-text `dates()` (one text) and the subject-axis `corpus_topics()` (since 1.53.0); the `timeline` CLI command routes through the same surface
 
 ### الواجهات والأدوات | Interfaces & tools
 

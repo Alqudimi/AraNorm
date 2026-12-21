@@ -12,7 +12,7 @@ contracts, determinism (repeat-call byte-identity, canonical ordering,
 cross-process byte-identity under three PYTHONHASHSEED values),
 empty/no-match/punct-only contracts, typed validation, CLI zero-drift
 (human, JSON, texts echo, flags, missing file, blank lines, bad
-parameters) and the exports/manifest count pins (285 exports, 67
+parameters) and the exports/manifest count pins (289 exports, 67
 commands).
 """
 
@@ -400,7 +400,7 @@ class TestSearchCli:
         from aranorm.cli import _build_parser
 
         parser = _build_parser()
-        # Registered in the dispatch table (68 commands since 1.52.0).
+        # Registered in the dispatch table (69 commands since 1.52.0).
         assert "search" in parser._subparsers._group_actions[0].choices  # type: ignore[attr-defined]
 
     def test_human_output_captured(self, tmp_path: Path) -> None:
@@ -478,7 +478,7 @@ class TestSearchCli:
 
 class TestSearchCountPins:
     def test_exports_pin_281(self) -> None:
-        assert len(aranorm.__all__) == 285
+        assert len(aranorm.__all__) == 289
         assert len(set(aranorm.__all__)) == len(aranorm.__all__)
         assert "search" in aranorm.__all__
         assert "SearchAnalyzer" in aranorm.__all__
@@ -487,8 +487,8 @@ class TestSearchCountPins:
         from aranorm.capabilities import capabilities
 
         manifest = capabilities()
-        assert manifest.counts["public_exports"] == 285
-        assert manifest.counts["cli_commands"] == 68
+        assert manifest.counts["public_exports"] == 289
+        assert manifest.counts["cli_commands"] == 69
         assert manifest.search["functions"] == ["search"]
         assert manifest.search["engines"] == ["SearchAnalyzer"]
         assert manifest.search["defaults"] == {
@@ -502,8 +502,8 @@ class TestSearchCountPins:
     def test_capabilities_json_has_search(self, capsys: pytest.CaptureFixture) -> None:
         assert main(["capabilities", "--json"]) == 0
         payload = json.loads(capsys.readouterr().out)
-        assert payload["counts"]["cli_commands"] == 68
-        assert payload["counts"]["public_exports"] == 285
+        assert payload["counts"]["cli_commands"] == 69
+        assert payload["counts"]["public_exports"] == 289
         assert "search" in payload
         assert payload["search"]["functions"] == ["search"]
 

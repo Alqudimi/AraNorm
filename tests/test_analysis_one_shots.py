@@ -61,6 +61,9 @@ class TestOneShotSurface:
             # new in 1.52.0 (corpus topic classification; the top-level
             # public name is corpus_topics())
             "analyze_corpus_topics",
+            # new in 1.53.0 (corpus temporal timeline; the top-level
+            # public name is timeline())
+            "analyze_timeline",
         }
         present = {n for n in dir(A) if n.startswith("analyze_")}
         assert present == expected

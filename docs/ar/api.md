@@ -204,6 +204,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `ClusterReport` / `ClusterAnalyzer` / `ClusterLink` / `TextCluster` | صنف/فئة بيانات | [تجميع المجموعة من نداء واحد](#تجميع-المجموعة-من-نداء-واحد) |
 | `corpus_topics(texts)` | دالة | [تصنيف المجموعة موضوعياً من نداء واحد](#تصنيف-المجموعة-موضوعياً-من-نداء-واحد) |
 | `TopicCorpusReport` / `TopicCorpusAnalyzer` / `TopicDoc` | صنف/فئة بيانات | [تصنيف المجموعة موضوعياً من نداء واحد](#تصنيف-المجموعة-موضوعياً-من-نداء-واحد) |
+| `timeline(texts)` | دالة | [الخط الزمني للمجموعة من نداء واحد](#الخط-الزمني-للمجموعة-من-نداء-واحد) |
+| `TimelineReport` / `TimelineAnalyzer` / `TimelineDoc` | صنف/فئة بيانات | [الخط الزمني للمجموعة من نداء واحد](#الخط-الزمني-للمجموعة-من-نداء-واحد) |
 | `SearchResult` / `SearchAnalyzer` / `SearchHit` | فئة بيانات/صنف | [البحث في المجموعة من نداء واحد](#البحث-في-المجموعة-من-نداء-واحد) |
 | `chunk_text` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
 | `TextChunk` / `TextChunker` | فئة بيانات/صنف | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
@@ -1253,6 +1255,23 @@ sport 1.0 ['المنتخب']
 توجيه RAG النموذجي يربط `batch()` (بوابة الجودة) ← `corpus_topics()` (التوجيه حسب الموضوع) ← `cluster()` (تجميع المستندات المتشابهة الموضوع) ← `search()` داخل كل موضوع (الاسترجاع).
 
 الدليل الكامل: [corpus_topics.md](corpus_topics.md).
+
+---
+
+## الخط الزمني للمجموعة من نداء واحد
+
+منذ 1.53.0. سطح التوجيه الزمني: ‏`timeline(texts)` يبني الخط الزمني الكامل للمجموعة بنداء واحد فوق محرك `DateAnalyzer` الافتراضي الدقيق الذي تعرضه حزمة التواريخ دائماً — صفر انحراف: أدلة كل مستند مطابقة حقلاً بحقل لـ`analyze_dates(text)`. يحمل التقرير الطبقتين: أدلة `TimelineDoc` لكل مستند بترتيب الإدخال (`index` و`date_count` و`hijri_count` و`gregorian_count` و`numeric_count` و`calendars` و`years` و`iso_dates`)، وتجميعات المجموعة — توزيعا `year_counts`/`month_counts` يعدّان وقعات التواريخ بترتيب زمني تصاعدي (التاريخ الهجري يصوّت بسنته بينما ISO الميلادي يغذي الشهور والمدى)، ومدى `earliest`/`latest` الميلادي، و`peak_year` مع `peak_count` (التعادل يُحسم للسنة الأسبق)، والتقسيم الصادق `dated`/`undated` (المستند بلا تاريخ مكتشف *بلا دليل تاريخي*، لا يُخترع له شيء) مع توصيات حتمية. حتمي بالكامل: المجموعة نفسها تعيد `to_json()` متطابقاً بايت-بايت في كل العمليات (مقفل بالاختبارات تحت ثلاث قيم `PYTHONHASHSEED`).
+
+| الرمز | النوع | العقد |
+| --- | --- | --- |
+| `timeline(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `TimelineReport` (`texts_count` و`documents` و`total_dates` و`year_counts` و`month_counts` و`earliest` و`latest` و`peak_year` و`peak_count` و`dated` و`undated` و`recommendations` و`summary()`). النص المفرد أو الأعضاء غير النصية يرفعون `InvalidTextError`؛ والمتكرر الفارغ تقرير صفري صالح |
+| `TimelineAnalyzer` | صنف | المحرك: ‏`analyze(texts)` — ‏`timeline(texts).to_dict() == TimelineAnalyzer().analyze(texts).to_dict()` دائماً |
+| `TimelineReport` / `TimelineDoc` | فئة بيانات | سجلات مجمّدة مع `to_dict()` / `to_json()` / `summary()` |
+| أمر `aranorm timeline -f FILE [--json]` | أمر | مستند واحد لكل سطر؛ نفس حمولة `timeline()` مع صدى `"texts"` في JSON — لا انحراف |
+
+توجيه RAG النموذجي يربط `batch()` (بوابة الجودة) ← `timeline()` (التوجيه بالفترة) ← `search()` لكل سنة (الاسترجاع داخل نافذة زمنية)، بالتكامل مع `corpus_topics()` لمحور الموضوع.
+
+الدليل الكامل: [timeline.md](timeline.md).
 
 ---
 

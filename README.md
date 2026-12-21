@@ -21,7 +21,7 @@
 
 **English** — AraNorm is a production-grade, dependency-free Arabic text normalization library for Python. It unifies orthographic normalization, dialect handling, Arabizi transliteration, stop-word processing, and 45+ linguistic analyzers behind one clean, typed, thoroughly tested API — replacing the usual pile of incompatible tools (PyArabic + CAMeL Tools + tnkeeh + custom regexes) with a single import.
 
-**العربية** — AraNorm مكتبة بايثون احترافية لتطبيع النصوص العربية بلا أي تبعيات إلزامية. توحّد المكتبة التطبيع الإملائي، ومعالجة اللهجات، وتحويل العربيزي، ومعالجة الكلمات الوقفية، وأكثر من 60 أداة تحليل لغوياً (منها 33 دالة تحليل فورية على المستوى الأعلى) — خلف واجهة برمجية واحدة نظيفة ومُوثّقة الأنواع ومختبَرة بـ 3,752 اختباراً ناجحاً، لتستغني عن عدة مكتبات متفرقة وغير متوافقة.
+**العربية** — AraNorm مكتبة بايثون احترافية لتطبيع النصوص العربية بلا أي تبعيات إلزامية. توحّد المكتبة التطبيع الإملائي، ومعالجة اللهجات، وتحويل العربيزي، ومعالجة الكلمات الوقفية، وأكثر من 60 أداة تحليل لغوياً (منها 33 دالة تحليل فورية على المستوى الأعلى) — خلف واجهة برمجية واحدة نظيفة ومُوثّقة الأنواع ومختبَرة بـ 3,787 اختباراً ناجحاً، لتستغني عن عدة مكتبات متفرقة وغير متوافقة.
 
 ```
 ┌────────────────────────────────────────────────────────────────┐

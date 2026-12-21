@@ -42,6 +42,12 @@ from aranorm.analysis.topic_classifier import (
     analyze_corpus_topics,
     analyze_topics,
 )
+from aranorm.analysis.timeline_analyzer import (
+    TimelineAnalyzer,
+    TimelineDoc,
+    TimelineReport,
+    analyze_timeline,
+)
 from aranorm.analysis.pronoun_analyzer import CliticSegment, PronounAnalyzer, PronounAnalysisResult, analyze_pronoun
 from aranorm.analysis.idiom_analyzer import IdiomAnalyzer, IdiomAnalysisResult, IdiomSpan, analyze_idioms
 from aranorm.analysis.word_frequency import (
@@ -234,6 +240,11 @@ __all__ = [
     "TopicScore",
     "analyze_corpus_topics",
     "analyze_topics",
+    # Corpus temporal timeline (since 1.53.0)
+    "TimelineAnalyzer",
+    "TimelineDoc",
+    "TimelineReport",
+    "analyze_timeline",
     # Pronoun / clitic decomposition
     "PronounAnalyzer",
     "PronounAnalysisResult",

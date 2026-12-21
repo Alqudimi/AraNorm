@@ -139,6 +139,7 @@ def test_all_33_oneshots_present_on_top_level():
         "analyze_collocations",
         "analyze_concordance",
         "analyze_corpus_topics",
+        "analyze_timeline",
     }
     assert len(EXPECTED_ONESHOTS) == 33
 

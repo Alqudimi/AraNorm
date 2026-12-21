@@ -203,6 +203,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `ClusterReport` / `ClusterAnalyzer` / `ClusterLink` / `TextCluster` | dataclass/class | [One-call corpus clustering](#one-call-corpus-clustering) |
 | `corpus_topics(texts)` | function | [One-call corpus topics](#one-call-corpus-topics) |
 | `TopicCorpusReport` / `TopicCorpusAnalyzer` / `TopicDoc` | dataclass/class | [One-call corpus topics](#one-call-corpus-topics) |
+| `timeline(texts)` | function | [One-call corpus temporal timeline](#one-call-corpus-temporal-timeline) |
+| `TimelineReport` / `TimelineAnalyzer` / `TimelineDoc` | dataclass/class | [One-call corpus temporal timeline](#one-call-corpus-temporal-timeline) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
@@ -1319,6 +1321,23 @@ Since 1.52.0. The topic-side routing surface: `corpus_topics(texts)` classifies 
 A typical RAG routing chains `batch()` (quality gate) → `corpus_topics()` (route by topic) → `cluster()` (group same-subject documents) → `search()` per topic (retrieve within a theme).
 
 Full guide: [corpus_topics.md](corpus_topics.md).
+
+---
+
+## One-call corpus temporal timeline
+
+Since 1.53.0. The time-side routing surface: `timeline(texts)` builds the corpus-wide temporal timeline in one call over the exact default `DateAnalyzer` engine the date toolkit has always exposed — zero drift: the per-document evidence is field-identical to `analyze_dates(text)`. The report carries both layers: per-document `TimelineDoc` evidence in input order (`index`, `date_count`, `hijri_count`, `gregorian_count`, `numeric_count`, `calendars`, `years`, `iso_dates`) and the corpus aggregates — `year_counts` / `month_counts` counting date instances in ascending chronological order (a Hijri date votes its own calendar year while the Gregorian ISO feeds the months and the span), the `earliest` / `latest` Gregorian ISO span, the `peak_year` with `peak_count` (ties resolve to the earlier year), and the honest `dated` / `undated` split (a document with zero detected dates is *without date evidence*, never invented) plus deterministic `recommendations`. Fully deterministic: the same corpus yields byte-identical `to_json()` in every process (regression-locked under three `PYTHONHASHSEED` values).
+
+| Symbol | Kind | Contract |
+| --- | --- | --- |
+| `timeline(texts)` | function | One call over any iterable of `str` documents. Returns `TimelineReport` (`texts_count`, `documents`, `total_dates`, `year_counts`, `month_counts`, `earliest`, `latest`, `peak_year`, `peak_count`, `dated`, `undated`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `TimelineAnalyzer` | class | The engine: `analyze(texts)` — `timeline(texts).to_dict() == TimelineAnalyzer().analyze(texts).to_dict()` always |
+| `TimelineReport` / `TimelineDoc` | dataclass | Frozen records with `to_dict()` / `to_json()` / `summary()` |
+| CLI `aranorm timeline -f FILE [--json]` | command | One document per line; same payload as `timeline()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical RAG routing chains `batch()` (quality gate) → `timeline()` (route by period) → `search()` per year (retrieve within a time window), composing with `corpus_topics()` for the subject axis.
+
+Full guide: [timeline.md](timeline.md).
 
 ---
 

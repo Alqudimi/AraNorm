@@ -1894,6 +1894,56 @@ Recommendations  :
 Summary          : Topics: 5 text(s) — dominant "sport" (2 doc(s), 40%), 4 classified + 1 without topic evidence.
 ```
 
+### `timeline`
+
+الخط الزمني الزمني الكامل للمجموعة النصية (منذ 1.53.0).
+
+```text
+aranorm timeline -f FILE [--json]
+```
+
+**المدخل.** `--file/-f` بمستند واحد لكل سطر (إلزامي).
+
+**المخرج.** يطبع الوضع البشري عدد المستندات، وعدد التواريخ الكلي مع تقسيم الموثَّق/بلا دليل تاريخي، ومدى ISO الميلادي من الأقدم إلى الأحدث، وسنة الذروة مع عدد تواريخها، وتوزيع السنوات تصاعدياً، وتوزيع الشهور تصاعدياً، وجدول أدلة كل مستند (عدد التواريخ والسنوات وتواريخ ISO)، وقائمة التوصيات، والسطر الختامي. ويطبع وضع JSON الحمولة الكاملة مع صدى نصوص المدخل. يمر عبر سطح `timeline()` للنداء الواحد — لا انحراف. الملف المفقود يخرج برمز 1 والسبب على stderr، والأسطر الفارغة تُتخطى.
+
+```console
+$ cat corpus.txt
+أعلنت الوزارة في 15 مارس 2024 عن خطة جديدة للطاقة المتجددة
+وصل الحجاج في 10 محرم 1446هـ إلى المدينة المنورة
+أقيم المؤتمر في 2023/11/02 بحضور رسمي واسع
+انطلقت البطولة يوم 5 يناير 2025 على الملاعب المحلية
+نشر التقرير السنوي في 2024/06/18 بعد مراجعة شاملة
+شكراً لكم على المتابعة
+
+$ aranorm timeline -f corpus.txt
+Documents        : 6
+Total dates      : 5 (5 dated + 1 without date evidence)
+Span             : 2023-11-02 to 2025-01-05
+Peak year        : 2024 (2 date(s))
+Year counts      :
+  1446: 1
+  2023: 1
+  2024: 2
+  2025: 1
+Month counts     :
+  2023-11: 1
+  2024-03: 1
+  2024-06: 1
+  2024-07: 1
+  2025-01: 1
+Documents        :
+  #0 — 1 date(s) years: [2024] iso: [2024-03-15]
+  #1 — 1 date(s) years: [1446] iso: [2024-07-17]
+  #2 — 1 date(s) years: [2023] iso: [2023-11-02]
+  #3 — 1 date(s) years: [2025] iso: [2025-01-05]
+  #4 — 1 date(s) years: [2024] iso: [2024-06-18]
+  #5 — 0 date(s) years: - iso: [no date evidence]
+Recommendations  :
+  - 1 document(s) carry no date evidence — review them individually with analyze_dates().
+  - Wide temporal span (1446-2025) — bucket documents by year from year_counts, drill into months with month_counts, or group same-period documents with cluster().
+Summary          : Timeline: 6 text(s) — 5 date(s) across 4 year(s), spanning 2023-11-02 to 2025-01-05; peak year 2024 (2); 5 dated + 1 without date evidence.
+```
+
 ### `ngrams`
 
 العبارات المحتوية المتكررة (منذ 1.47.0).
@@ -2627,7 +2677,7 @@ $ aranorm serve --spec spec.json --port 8765
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

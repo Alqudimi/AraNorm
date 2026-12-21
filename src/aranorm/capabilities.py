@@ -72,6 +72,7 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "batch": "Bulk normalize with export (CSV/JSON/JSONL)",
     "batchreport": "Corpus-wide batch report: quality bands, language/dialect mix, spelling issues",
     "topicsreport": "Corpus-wide topic classification: per-document verdicts, distribution, dominant topic",
+    "timeline": "Corpus-wide temporal timeline: year/month distributions, peak year, earliest/latest span",
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -226,6 +227,7 @@ class CapabilitiesManifest:
     search: Dict[str, Any]
     cluster: Dict[str, Any]
     topics: Dict[str, Any]
+    timeline: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -268,6 +270,7 @@ class CapabilitiesManifest:
             "search": dict(self.search),
             "cluster": dict(self.cluster),
             "topics": dict(self.topics),
+            "timeline": dict(self.timeline),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -642,6 +645,20 @@ def capabilities() -> CapabilitiesManifest:
             "unclassified": "primary_topic_general_with_zero_evidence_honestly_reported",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and dominant_topic None",
+            "deterministic": True,
+        },
+        timeline={
+            "functions": ["timeline"],
+            "engines": ["TimelineAnalyzer", "DateAnalyzer"],
+            "defaults": {"calendars": "hijri_gregorian_numeric", "granularity": "year_and_month"},
+            "method": (
+                "date_extraction_per_document_zero_drift_with_analyze_dates"
+                "_chronological_year_month_distributions_peak_year_and_honest_undated_split"
+            ),
+            "per_document": "date_count_hijri_gregorian_numeric_years_iso_dates",
+            "aggregates": "year_counts_month_counts_earliest_latest_peak_year_dated_undated_recommendations",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and peak_year None",
             "deterministic": True,
         },
         exceptions=exception_names,

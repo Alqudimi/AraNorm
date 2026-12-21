@@ -1172,6 +1172,60 @@ def _cmd_topicsreport(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_timeline(args: argparse.Namespace) -> int:
+    """Handle the ``timeline`` sub-command — corpus-wide temporal timeline."""
+    from aranorm.timeline import timeline
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = timeline(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(
+        f"Total dates      : {result.total_dates} " f"({result.dated} dated + {result.undated} without date evidence)"
+    )
+    span = f"{result.earliest} to {result.latest}" if result.earliest and result.latest else "-"
+    print(f"Span             : {span}")
+    peak = f"{result.peak_year} ({result.peak_count} date(s))" if result.peak_year else "-"
+    print(f"Peak year        : {peak}")
+    print("Year counts      :")
+    for year, count in result.year_counts.items():
+        print(f"  {year}: {count}")
+    if result.month_counts:
+        print("Month counts     :")
+        for month, count in result.month_counts.items():
+            print(f"  {month}: {count}")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        iso = ", ".join(doc.iso_dates) if doc.iso_dates else "no date evidence"
+        print(f"  #{doc.index} — {doc.date_count} date(s) years: {doc.years or '-'} iso: [{iso}]")
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_batchreport(args: argparse.Namespace) -> int:
     """Handle the ``batchreport`` sub-command — corpus-wide batch analysis."""
     from aranorm.batch import batch
@@ -2031,6 +2085,12 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_topicsreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_topicsreport.add_argument("--json", action="store_true", default=False)
+    p_timeline = sub.add_parser(
+        "timeline",
+        help="Build a corpus-wide timeline from the calendar dates in every document",
+    )
+    p_timeline.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_timeline.add_argument("--json", action="store_true", default=False)
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_ngrams.add_argument("--file", "-f", help="Input file (reads full content)")
@@ -3622,6 +3682,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "search": _cmd_search,
         "cluster": _cmd_cluster,
         "topicsreport": _cmd_topicsreport,
+        "timeline": _cmd_timeline,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

@@ -8,8 +8,8 @@ serialization and ``summary()`` contracts, determinism (repeat-call
 byte-identity and cross-process byte-identity under three
 PYTHONHASHSEED values), empty/punct-only/single/generator contracts,
 typed validation, CLI zero-drift (human, JSON, texts echo, missing
-file, blank lines) and the exports/manifest count pins (285 exports,
-68 commands).
+file, blank lines) and the exports/manifest count pins (289 exports,
+69 commands).
 """
 
 from __future__ import annotations
@@ -306,7 +306,7 @@ class TestTopicsCLI:
 
 class TestTopicsCountPins:
     def test_exports_pin_285(self) -> None:
-        assert len(aranorm.__all__) == 285
+        assert len(aranorm.__all__) == 289
         for name in ("corpus_topics", "TopicCorpusReport", "TopicCorpusAnalyzer", "TopicDoc"):
             assert name in aranorm.__all__
 
@@ -314,8 +314,8 @@ class TestTopicsCountPins:
         from aranorm.capabilities import capabilities
 
         manifest = capabilities()
-        assert manifest.counts["cli_commands"] == 68
-        assert manifest.counts["public_exports"] == 285
+        assert manifest.counts["cli_commands"] == 69
+        assert manifest.counts["public_exports"] == 289
         assert manifest.topics["functions"] == ["corpus_topics"]
         assert manifest.topics["deterministic"] is True
         assert manifest.topics["engines"] == ["TopicCorpusAnalyzer", "TopicClassifier"]
@@ -324,4 +324,4 @@ class TestTopicsCountPins:
         assert main(["capabilities", "--json"]) == 0
         payload = json.loads(capsys.readouterr().out)
         assert "topics" in payload
-        assert payload["counts"]["cli_commands"] == 68
+        assert payload["counts"]["cli_commands"] == 69
