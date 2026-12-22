@@ -2003,6 +2003,54 @@ Recommendations  :
 Summary          : Sentiment: 6 text(s) — dominant "positive" (3 doc(s)), mean score +0.17; 5 toned + 1 without tone evidence.
 ```
 
+### `emotionsreport`
+
+Corpus-wide emotions (since 1.55.0).
+
+```text
+aranorm emotionsreport -f FILE [--json]
+```
+
+**Input.** `--file/-f` with one document per line (required).
+
+**Output.** Human mode prints the document count, the dominant emotion with its count, the triage entry point (the most emotional document index), the emotional/unevidenced split, the corpus-wide per-bucket totals in canonical bucket order, the per-document verdict table (dominant emotion, match count, confidence, evidence words), the recommendation list and the one-line summary. JSON mode echoes the input texts alongside the full report payload. Routes through the `corpus_emotions()` one-call surface — zero drift. A missing file exits 1 with the reason on stderr; blank lines are skipped.
+
+```console
+$ cat feedback.txt
+نجاح رائع وممتاز وفرحة كبيرة بالفوز
+تجربة جميلة وسعادة كبيرة بالمكان
+مبروك على النجاح والحب يزدهر
+حزن ودموع على الخسارة الكبيرة
+ألم ووفاة في العائلة
+الاجتماع يوم الاثنين في المكتب
+
+$ aranorm emotionsreport -f feedback.txt
+Documents        : 6
+Dominant emotion : joy (3 doc(s))
+Triage entry     : most emotional #0
+Emotional        : 5 + 1 without emotion evidence
+Emotion totals   :
+  joy       : 7
+  sadness   : 5
+  anger     : 0
+  fear      : 0
+  surprise  : 0
+  disgust   : 0
+  trust     : 0
+  hope      : 0
+Documents        :
+  #0 — joy        matches 4 confidence 1.00 evidence: نجاح, رائع, وممتاز, وفرحة
+  #1 — joy        matches 2 confidence 1.00 evidence: جميلة, وسعادة
+  #2 — joy        matches 1 confidence 1.00 evidence: النجاح
+  #3 — sadness    matches 3 confidence 1.00 evidence: حزن, ودموع, الخسارة
+  #4 — sadness    matches 2 confidence 1.00 evidence: ألم, ووفاة
+  #5 — neutral    matches 0 confidence 0.00
+Recommendations  :
+  - 1 document(s) carry no emotion evidence — review them individually with analyze_emotions().
+  - Mixed-emotion corpus — route documents by their verdict from verdict_counts, group same-emotion documents with cluster(), or rank matches with search().
+Summary          : Emotions: 6 text(s) — dominant "joy" (3 doc(s)); 5 emotional + 1 without emotion evidence.
+```
+
 ### `ngrams`
 
 Recurring content n-gram phrases (since 1.47.0).
@@ -2754,7 +2802,7 @@ your `~/.bashrc`:
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style summarize textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect diff emotions emotionsreport entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style summarize textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

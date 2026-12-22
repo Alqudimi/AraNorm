@@ -78,7 +78,11 @@ from aranorm.analysis.emotion_analyzer import (
     EmotionAnalyzer,
     EmotionAnalysisResult,
     EmotionCounts,
+    EmotionCorpusAnalyzer,
+    EmotionCorpusReport,
+    EmotionDoc,
     analyze_emotions,
+    analyze_corpus_emotions,
 )
 from aranorm.analysis.profiler import (
     AnalysisProfiler,
@@ -286,6 +290,11 @@ __all__ = [
     "EmotionAnalysisResult",
     "EmotionCounts",
     "analyze_emotions",
+    # Corpus emotions (since 1.55.0)
+    "EmotionCorpusAnalyzer",
+    "EmotionCorpusReport",
+    "EmotionDoc",
+    "analyze_corpus_emotions",
     # Composite profiling
     "AnalysisProfiler",
     "ProfilerResult",

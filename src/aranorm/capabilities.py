@@ -76,6 +76,9 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "sentimentreport": (
         "Corpus-wide sentiment: per-document verdicts, label distribution, " "dominant tone, triage entry points"
     ),
+    "emotionsreport": (
+        "Corpus-wide emotions: per-document verdicts, emotion totals, " "verdict distribution, dominant emotion"
+    ),
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -232,6 +235,7 @@ class CapabilitiesManifest:
     topics: Dict[str, Any]
     timeline: Dict[str, Any]
     corpus_sentiment: Dict[str, Any]
+    corpus_emotions: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -276,6 +280,7 @@ class CapabilitiesManifest:
             "topics": dict(self.topics),
             "timeline": dict(self.timeline),
             "corpus_sentiment": dict(self.corpus_sentiment),
+            "corpus_emotions": dict(self.corpus_emotions),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -681,6 +686,23 @@ def capabilities() -> CapabilitiesManifest:
             "toneless": "zero_polarity_words_honestly_reported_without_tone_evidence",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and dominant_label None",
+            "deterministic": True,
+        },
+        corpus_emotions={
+            "functions": ["corpus_emotions"],
+            "engines": ["EmotionCorpusAnalyzer", "EmotionAnalyzer"],
+            "defaults": {"lexicon": "builtin_plutchik_eight_buckets", "prefix_matching": True},
+            "method": (
+                "lexicon_matching_per_document_zero_drift_with_analyze_emotions"
+                "_first_occurrence_verdict_distribution_and_dominant_emotion"
+            ),
+            "per_document": "dominant_emotion_confidence_counts_matched_words_total_matches",
+            "aggregates": (
+                "emotion_counts_verdict_counts_dominant_emotion_most_emotional" "_emotional_unevidenced_recommendations"
+            ),
+            "unevidenced": "zero_emotion_matches_honestly_reported_without_emotion_evidence",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and dominant_emotion None",
             "deterministic": True,
         },
         exceptions=exception_names,

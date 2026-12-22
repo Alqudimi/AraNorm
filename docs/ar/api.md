@@ -208,6 +208,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `TimelineReport` / `TimelineAnalyzer` / `TimelineDoc` | صنف/فئة بيانات | [الخط الزمني للمجموعة من نداء واحد](#الخط-الزمني-للمجموعة-من-نداء-واحد) |
 | `corpus_sentiment(texts)` | دالة | [مشاعر المجموعة من نداء واحد](#مشاعر-المجموعة-من-نداء-واحد) |
 | `SentimentCorpusReport` / `SentimentCorpusAnalyzer` / `SentimentDoc` | صنف/فئة بيانات | [مشاعر المجموعة من نداء واحد](#مشاعر-المجموعة-من-نداء-واحد) |
+| `corpus_emotions(texts)` | دالة | [مشاعر المجموعة (الدلاء الثمانية) من نداء واحد](#مشاعر-المجموعة-الدلاء-الثمانية-من-نداء-واحد) |
+| `EmotionCorpusReport` / `EmotionCorpusAnalyzer` / `EmotionDoc` | صنف/فئة بيانات | [مشاعر المجموعة (الدلاء الثمانية) من نداء واحد](#مشاعر-المجموعة-الدلاء-الثمانية-من-نداء-واحد) |
 | `SearchResult` / `SearchAnalyzer` / `SearchHit` | فئة بيانات/صنف | [البحث في المجموعة من نداء واحد](#البحث-في-المجموعة-من-نداء-واحد) |
 | `chunk_text` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
 | `TextChunk` / `TextChunker` | فئة بيانات/صنف | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
@@ -301,20 +303,23 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 27. [البحث في المجموعة من نداء واحد](#البحث-في-المجموعة-من-نداء-واحد)
 28. [تجميع المجموعة من نداء واحد](#تجميع-المجموعة-من-نداء-واحد)
 29. [تصنيف المجموعة موضوعياً من نداء واحد](#تصنيف-المجموعة-موضوعياً-من-نداء-واحد)
-30. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-31. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-32. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-33. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-34. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-35. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-36. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-37. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-38. [الثوابت العامة](#الثوابت-العامة)
-39. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-40. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-41. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-42. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-43. [النماذج (Models)](#النماذج-models)
+30. [الخط الزمني للمجموعة من نداء واحد](#الخط-الزمني-للمجموعة-من-نداء-واحد)
+31. [مشاعر المجموعة من نداء واحد](#مشاعر-المجموعة-من-نداء-واحد)
+32. [مشاعر المجموعة (الدلاء الثمانية) من نداء واحد](#مشاعر-المجموعة-الدلاء-الثمانية-من-نداء-واحد)
+33. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+34. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+35. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+36. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+37. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+38. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+39. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+40. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+41. [الثوابت العامة](#الثوابت-العامة)
+42. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+43. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+44. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+45. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+46. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -1291,6 +1296,23 @@ sport 1.0 ['المنتخب']
 تجريخ المراجعات النموذجي يربط `corpus_sentiment()` (التوجيه بالنبرة) ← `most_negative` (نقطة الفرز) ← `emotions()` على المستندات الساخنة (أي الشعور يقودها)، بالتكامل مع `cluster()` لتجميع المتماثل النبرة و`search()` للترتيب داخل المسار.
 
 الدليل الكامل: [corpus_sentiment.md](corpus_sentiment.md).
+
+---
+
+## مشاعر المجموعة (الدلاء الثمانية) من نداء واحد
+
+منذ 1.55.0. سطح التوجيه الشعوري: ‏`corpus_emotions(texts)` يصنّف شعور كل مستند بنداء واحد فوق محرّك `EmotionAnalyzer` الافتراضي الدقيق الذي تعرضه حزمة التقييم دائماً — صفر انحراف: حكم كل مستند مطابق حقلاً بحقل لـ`analyze_emotions(text).to_dict()` (ناقص `text` المعاد، زائد `total_matches` المشتق). يحمل التقرير الطبقتين: أحكام `EmotionDoc` لكل مستند بترتيب الإدخال (`index` و`dominant_emotion` و`confidence` و`counts` و`matched_words` و`total_matches`)، وتجميعات المجموعة — `emotion_counts` بترتيب الدلاء القانوني (`joy` و`sadness` و`anger` و`fear` و`surprise` و`disgust` و`trust` و`hope`)، وتوزيع `verdict_counts` بترتيب أول ظهور، و`dominant_emotion` مع `dominant_count` (التعادل يُحسم لأول ظهور)، ونقطة فرز `most_emotional` (قاعدة الفهرس الأسبق، و`None` بلا دليل شعوري)، والتقسيم الصادق `emotional`/`unevidenced` (المستند بلا أي مطابقة شعورية *بلا دليل شعوري*، لا يُخترع له شيء) مع توصيات حتمية — والحكم المسيطر سالب القيمة (`sadness`/`anger`/`fear`/`disgust`) يضيف توجيه الفحص التقاطعي للقطبية بـ`corpus_sentiment()`. حتمي بالكامل: المجموعة نفسها تعيد `to_json()` متطابقاً بايت-بايت في كل العمليات (مقفل بالاختبارات تحت ثلاث قيم `PYTHONHASHSEED`).
+
+| الرمز | النوع | العقد |
+| --- | --- | --- |
+| `corpus_emotions(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `EmotionCorpusReport` (`texts_count` و`documents` و`emotion_counts` و`verdict_counts` و`dominant_emotion` و`dominant_count` و`most_emotional` و`emotional` و`unevidenced` و`recommendations` و`summary()`). النص المفرد أو الأعضاء غير النصية يرفعون `InvalidTextError`؛ والمتكرر الفارغ تقرير صفري صالح (مع الهيكل القانوني الصفري للدلاء في `emotion_counts`) |
+| `EmotionCorpusAnalyzer` | صنف | المحرّك: ‏`analyze(texts)` — ‏`corpus_emotions(texts).to_dict() == EmotionCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `EmotionCorpusReport` / `EmotionDoc` | فئة بيانات | سجلات مع `to_dict()` / `to_json()` / `summary()` |
+| أمر `aranorm emotionsreport -f FILE [--json]` | أمر | مستند واحد لكل سطر؛ نفس حمولة `corpus_emotions()` مع صدى `"texts"` في JSON — لا انحراف |
+
+تجريخ الدعم النموذجي يربط `corpus_emotions()` (التوجيه بالشعور) ← `most_emotional` (نقطة الفرز) ← `corpus_sentiment()` على الدلو الموجَّه (فحص القطبية)، بالتكامل مع `cluster()` لتجميع المتماثل الشعور و`search()` للترتيب داخل المسار.
+
+الدليل الكامل: [corpus_emotions.md](corpus_emotions.md).
 
 ---
 

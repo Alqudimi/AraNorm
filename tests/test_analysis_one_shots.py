@@ -67,6 +67,9 @@ class TestOneShotSurface:
             # new in 1.54.0 (corpus sentiment; the top-level
             # public name is corpus_sentiment())
             "analyze_corpus_sentiment",
+            # new in 1.55.0 (corpus emotions; the top-level
+            # public name is corpus_emotions())
+            "analyze_corpus_emotions",
         }
         present = {n for n in dir(A) if n.startswith("analyze_")}
         assert present == expected

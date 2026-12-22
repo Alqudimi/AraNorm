@@ -443,7 +443,7 @@ class TestDiscourseExports:
         assert aranorm.rquestions is _surface_rquestions
         assert aranorm.quotation is quotation
         assert aranorm.quotation is _surface_quotation
-        assert len(aranorm.__all__) == 293
+        assert len(aranorm.__all__) == 297
 
     def test_capability_manifest_section(self) -> None:
         manifest = aranorm.capabilities().to_dict()
@@ -454,7 +454,7 @@ class TestDiscourseExports:
         assert section["rquestions_labels"] == ["interrogative-rich", "moderate", "plain"]
         assert section["quotation_labels"] == ["quoted", "partially_quoted", "plain"]
         assert section["deterministic"] is True
-        assert manifest["counts"]["public_exports"] == 293
+        assert manifest["counts"]["public_exports"] == 297
 
 
 class TestDiscourseValidation:

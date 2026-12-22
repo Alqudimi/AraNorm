@@ -478,7 +478,7 @@ class TestSearchCli:
 
 class TestSearchCountPins:
     def test_exports_pin_281(self) -> None:
-        assert len(aranorm.__all__) == 293
+        assert len(aranorm.__all__) == 297
         assert len(set(aranorm.__all__)) == len(aranorm.__all__)
         assert "search" in aranorm.__all__
         assert "SearchAnalyzer" in aranorm.__all__
@@ -487,8 +487,8 @@ class TestSearchCountPins:
         from aranorm.capabilities import capabilities
 
         manifest = capabilities()
-        assert manifest.counts["public_exports"] == 293
-        assert manifest.counts["cli_commands"] == 70
+        assert manifest.counts["public_exports"] == 297
+        assert manifest.counts["cli_commands"] == 71
         assert manifest.search["functions"] == ["search"]
         assert manifest.search["engines"] == ["SearchAnalyzer"]
         assert manifest.search["defaults"] == {
@@ -502,8 +502,8 @@ class TestSearchCountPins:
     def test_capabilities_json_has_search(self, capsys: pytest.CaptureFixture) -> None:
         assert main(["capabilities", "--json"]) == 0
         payload = json.loads(capsys.readouterr().out)
-        assert payload["counts"]["cli_commands"] == 70
-        assert payload["counts"]["public_exports"] == 293
+        assert payload["counts"]["cli_commands"] == 71
+        assert payload["counts"]["public_exports"] == 297
         assert "search" in payload
         assert payload["search"]["functions"] == ["search"]
 

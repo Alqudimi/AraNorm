@@ -207,6 +207,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `TimelineReport` / `TimelineAnalyzer` / `TimelineDoc` | dataclass/class | [One-call corpus temporal timeline](#one-call-corpus-temporal-timeline) |
 | `corpus_sentiment(texts)` | function | [One-call corpus sentiment](#one-call-corpus-sentiment) |
 | `SentimentCorpusReport` / `SentimentCorpusAnalyzer` / `SentimentDoc` | dataclass/class | [One-call corpus sentiment](#one-call-corpus-sentiment) |
+| `corpus_emotions(texts)` | function | [One-call corpus emotions](#one-call-corpus-emotions) |
+| `EmotionCorpusReport` / `EmotionCorpusAnalyzer` / `EmotionDoc` | dataclass/class | [One-call corpus emotions](#one-call-corpus-emotions) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
@@ -299,22 +301,25 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 27. [One-call BM25 corpus search](#one-call-bm25-corpus-search)
 28. [One-call corpus clustering](#one-call-corpus-clustering)
 29. [One-call corpus topics](#one-call-corpus-topics)
-30. [PipelineConfig]
-31. [StopWordsConfig]
-32. [Batch contracts]
-33. [Analysis entry points]
-34. [The `aranorm.analysis` namespace]
-35. [Runtime & specs]
-36. [Capability manifest]
-37. [Explain surface]
-38. [Buckwalter transliteration]
-39. [Metrics & registry]
-40. [Public constants]
-41. [Streaming]
-42. [Utils]
-43. [Lemmatization & stemming]
-44. [Exceptions]
-45. [Models]
+30. [One-call corpus temporal timeline](#one-call-corpus-temporal-timeline)
+31. [One-call corpus sentiment](#one-call-corpus-sentiment)
+32. [One-call corpus emotions](#one-call-corpus-emotions)
+33. [PipelineConfig]
+34. [StopWordsConfig]
+35. [Batch contracts]
+36. [Analysis entry points]
+37. [The `aranorm.analysis` namespace]
+38. [Runtime & specs]
+39. [Capability manifest]
+40. [Explain surface]
+41. [Buckwalter transliteration]
+42. [Metrics & registry]
+43. [Public constants]
+44. [Streaming]
+45. [Utils]
+46. [Lemmatization & stemming]
+47. [Exceptions]
+48. [Models]
 
 ---
 
@@ -1357,6 +1362,23 @@ Since 1.54.0. The tone-side routing surface: `corpus_sentiment(texts)` scores th
 A typical review triage chains `corpus_sentiment()` (route by tone) → `most_negative` (triage entry point) → `emotions()` on the hot documents (which feeling drives it), composing with `cluster()` for same-tone grouping and `search()` for ranking inside the route.
 
 Full guide: [corpus_sentiment.md](corpus_sentiment.md).
+
+---
+
+## One-call corpus emotions
+
+Since 1.55.0. The emotion-side routing surface: `corpus_emotions(texts)` classifies the emotion of every document in one call over the exact default `EmotionAnalyzer` engine the assessment toolkit has always exposed — zero drift: the per-document verdict is field-identical to `analyze_emotions(text).to_dict()` (minus the echoed `text`, plus the derived `total_matches`). The report carries both layers: per-document `EmotionDoc` verdicts in input order (`index`, `dominant_emotion`, `confidence`, `counts`, `matched_words`, `total_matches`) and the corpus aggregates — `emotion_counts` in the canonical bucket order (`joy`, `sadness`, `anger`, `fear`, `surprise`, `disgust`, `trust`, `hope`), the `verdict_counts` distribution in first-occurrence key order, the `dominant_emotion` with `dominant_count` (ties resolve to the earlier first occurrence), the `most_emotional` triage entry point (earlier-index tie rule, `None` when no document carries evidence), and the honest `emotional` / `unevidenced` split (a document with zero emotion matches is *without emotion evidence*, never invented) plus deterministic `recommendations` — a dominant negative-valence verdict (`sadness`/`anger`/`fear`/`disgust`) adds the `corpus_sentiment()` polarity cross-check routing. Fully deterministic: the same corpus yields byte-identical `to_json()` in every process (regression-locked under three `PYTHONHASHSEED` values).
+
+| Symbol | Kind | Contract |
+| --- | --- | --- |
+| `corpus_emotions(texts)` | function | One call over any iterable of `str` documents. Returns `EmotionCorpusReport` (`texts_count`, `documents`, `emotion_counts`, `verdict_counts`, `dominant_emotion`, `dominant_count`, `most_emotional`, `emotional`, `unevidenced`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report (with the canonical all-zero bucket skeleton in `emotion_counts`) |
+| `EmotionCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_emotions(texts).to_dict() == EmotionCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `EmotionCorpusReport` / `EmotionDoc` | dataclass | Records with `to_dict()` / `to_json()` / `summary()` |
+| CLI `aranorm emotionsreport -f FILE [--json]` | command | One document per line; same payload as `corpus_emotions()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical support triage chains `corpus_emotions()` (route by feeling) → `most_emotional` (triage entry point) → `corpus_sentiment()` on the routed bucket (polarity cross-check), composing with `cluster()` for same-emotion grouping and `search()` for ranking inside the route.
+
+Full guide: [corpus_emotions.md](corpus_emotions.md).
 
 ---
 

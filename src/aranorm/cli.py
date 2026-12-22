@@ -1224,6 +1224,56 @@ def _cmd_sentimentreport(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_emotionsreport(args: argparse.Namespace) -> int:
+    """Handle the ``emotionsreport`` sub-command — corpus-wide emotions."""
+    from aranorm.corpus_emotions import corpus_emotions
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_emotions(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(f"Dominant emotion : {result.dominant_emotion} ({result.dominant_count} doc(s))")
+    most_emo = f"#{result.most_emotional}" if result.most_emotional is not None else "-"
+    print(f"Triage entry     : most emotional {most_emo}")
+    print(f"Emotional        : {result.emotional} + {result.unevidenced} without emotion evidence")
+    print("Emotion totals   :")
+    for bucket, count in result.emotion_counts.items():
+        print(f"  {bucket:<10}: {count}")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        evidence = ", ".join(word for words in doc.matched_words.values() for word in words)
+        print(
+            f"  #{doc.index} — {doc.dominant_emotion:<10} matches {doc.total_matches} confidence {doc.confidence:.2f}"
+            + (f" evidence: {evidence}" if evidence else "")
+        )
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_timeline(args: argparse.Namespace) -> int:
     """Handle the ``timeline`` sub-command — corpus-wide temporal timeline."""
     from aranorm.timeline import timeline
@@ -2149,6 +2199,12 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_sentimentreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_sentimentreport.add_argument("--json", action="store_true", default=False)
+    p_emotionsreport = sub.add_parser(
+        "emotionsreport",
+        help="Corpus-wide emotions: per-document verdicts, emotion totals, dominant emotion, triage entry point",
+    )
+    p_emotionsreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_emotionsreport.add_argument("--json", action="store_true", default=False)
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_ngrams.add_argument("--file", "-f", help="Input file (reads full content)")
@@ -3742,6 +3798,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "topicsreport": _cmd_topicsreport,
         "timeline": _cmd_timeline,
         "sentimentreport": _cmd_sentimentreport,
+        "emotionsreport": _cmd_emotionsreport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,
