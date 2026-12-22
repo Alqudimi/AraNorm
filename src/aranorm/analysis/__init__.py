@@ -31,7 +31,16 @@ from aranorm.analysis.similarity_matrix import (
 )
 from aranorm.analysis.text_comparator import TextComparator, SimilarityResult, analyze_similarity
 from aranorm.analysis.text_diff_report import DiffToken, TextDiffReport, TextDiffResult, analyze_diff
-from aranorm.analysis.entity_analyzer import EntityAnalyzer, EntityAnalysisResult, EntitySpan, analyze_entities
+from aranorm.analysis.entity_analyzer import (
+    EntityAnalyzer,
+    EntityAnalysisResult,
+    EntitySpan,
+    EntityCorpusAnalyzer,
+    EntityCorpusReport,
+    EntityDoc,
+    analyze_entities,
+    analyze_corpus_entities,
+)
 from aranorm.analysis.topic_classifier import (
     TopicClassifier,
     TopicClassificationResult,
@@ -295,6 +304,11 @@ __all__ = [
     "EmotionCorpusReport",
     "EmotionDoc",
     "analyze_corpus_emotions",
+    # Corpus entities (since 1.56.0)
+    "EntityCorpusAnalyzer",
+    "EntityCorpusReport",
+    "EntityDoc",
+    "analyze_corpus_entities",
     # Composite profiling
     "AnalysisProfiler",
     "ProfilerResult",

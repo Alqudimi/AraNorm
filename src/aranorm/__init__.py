@@ -480,6 +480,12 @@ from aranorm.corpus_emotions import (
     EmotionDoc,
     corpus_emotions,
 )
+from aranorm.corpus_entities import (
+    EntityCorpusAnalyzer,
+    EntityCorpusReport,
+    EntityDoc,
+    corpus_entities,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -498,7 +504,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.55.0"
+__version__ = "1.56.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -841,6 +847,11 @@ __all__ = [
     "EmotionCorpusAnalyzer",
     "EmotionCorpusReport",
     "EmotionDoc",
+    # One-call corpus entities (since 1.56.0)
+    "corpus_entities",
+    "EntityCorpusAnalyzer",
+    "EntityCorpusReport",
+    "EntityDoc",
     # Version
     "__version__",
 ]

@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
+
+from aranorm.exceptions import InvalidTextError
 
 _ARABIC_LETTERS = r"\u0621-\u064A\u0671-\u06D3"
 _DIA_RE = re.compile(r"[\u064B-\u0652\u0670\u0640]")
@@ -608,3 +610,280 @@ def analyze_entities(text: str) -> EntityAnalysisResult:
     [('أحمد علي بسميرة', 'person'), ('القاهرة', 'location')]
     """
     return EntityAnalyzer().analyze(text)
+
+
+# ── Corpus-wide entities (since 1.56.0) ──────────────────────────────────────
+
+
+@dataclass
+class EntityDoc:
+    """Per-document entity verdict inside an :class:`EntityCorpusReport`.
+
+    Field-identical to :meth:`EntityAnalysisResult.to_dict` (zero drift
+    with :func:`analyze_entities`) minus the echoed ``original_text``
+    plus the document position.
+    """
+
+    index: int  # position of the document in the input
+    entities: List[Dict[str, Any]]
+    by_type: Dict[str, List[Dict[str, Any]]]
+    entity_count: int
+    person_count: int
+    location_count: int
+    organization_count: int
+    money_count: int
+    date_count: int
+    phone_count: int
+    coverage_ratio: float
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "index": self.index,
+            "entities": [dict(span) for span in self.entities],
+            "by_type": {t: [dict(span) for span in spans] for t, spans in self.by_type.items()},
+            "entity_count": self.entity_count,
+            "person_count": self.person_count,
+            "location_count": self.location_count,
+            "organization_count": self.organization_count,
+            "money_count": self.money_count,
+            "date_count": self.date_count,
+            "phone_count": self.phone_count,
+            "coverage_ratio": self.coverage_ratio,
+        }
+
+
+@dataclass
+class EntityCorpusReport:
+    """Corpus-wide entity report (since 1.56.0).
+
+    Attributes
+    ----------
+    texts_count:
+        Number of documents in the input.
+    documents:
+        One :class:`EntityDoc` per input document, in input order
+        (typed spans with offsets, the ``by_type`` grouping and all
+        per-type counts — field-identical to ``analyze_entities(t)``
+        apart from the echoed ``original_text``).
+    type_counts:
+        Corpus-wide per-type totals — the sum of every document's
+        per-type counts, in the canonical type order (``person``,
+        ``location``, ``organization``, ``money``, ``date``, ``phone``);
+        the shape never depends on the input.
+    top_entities:
+        Distinct ``(surface, type)`` mentions ranked by corpus-wide
+        mention count (ties keep first-occurrence order); each entry
+        carries the surface form, the entity type, the mention ``count``
+        and the ``documents`` in which it appears (ascending indices).
+    dominant_type:
+        The entity type with the most corpus-wide mentions (``None``
+        for an empty corpus or a corpus with no entity evidence); ties
+        resolve to the earlier canonical type.
+    dominant_type_count:
+        How many mentions carry the dominant type.
+    most_entities:
+        Index of the document with the highest ``entity_count`` among
+        documents that carry entity evidence (``None`` when no document
+        carries evidence); ties resolve to the earlier index.
+    evidenced:
+        Documents with at least one detected entity.
+    unevidenced:
+        Documents with zero entities — reported as *without entity
+        evidence*, never invented.
+    recommendations:
+        Deterministic, actionable next steps.
+    """
+
+    texts_count: int
+    documents: List[EntityDoc] = field(default_factory=list)
+    type_counts: Dict[str, int] = field(default_factory=dict)
+    top_entities: List[Dict[str, Any]] = field(default_factory=list)
+    dominant_type: Optional[str] = None
+    dominant_type_count: int = 0
+    most_entities: Optional[int] = None
+    evidenced: int = 0
+    unevidenced: int = 0
+    recommendations: List[str] = field(default_factory=list)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "texts_count": self.texts_count,
+            "documents": [d.to_dict() for d in self.documents],
+            "type_counts": dict(self.type_counts),
+            "top_entities": [dict(entry) for entry in self.top_entities],
+            "dominant_type": self.dominant_type,
+            "dominant_type_count": self.dominant_type_count,
+            "most_entities": self.most_entities,
+            "evidenced": self.evidenced,
+            "unevidenced": self.unevidenced,
+            "recommendations": list(self.recommendations),
+        }
+
+    def to_json(self, *, indent: Optional[int] = 2) -> str:
+        import json
+
+        return json.dumps(self.to_dict(), ensure_ascii=False, indent=indent)
+
+    def summary(self) -> str:
+        if self.texts_count == 0:
+            return "Empty corpus."
+        return (
+            f'Entities: {self.texts_count} text(s) — dominant type "{self.dominant_type}" '
+            f"({self.dominant_type_count} mention(s)); "
+            f"{self.evidenced} with entities + {self.unevidenced} without entity evidence."
+        )
+
+
+class EntityCorpusAnalyzer:
+    """Corpus-wide entities over :class:`EntityAnalyzer` (since 1.56.0).
+
+    Runs the exact default :class:`EntityAnalyzer` engine over every
+    document (zero drift with :func:`analyze_entities`), then aggregates
+    the per-document spans into a corpus report: the corpus-wide
+    per-type totals in canonical type order, the ranked
+    ``(surface, type)`` mention table, the dominant entity type with its
+    mention count (ties resolve to the earlier canonical type), the
+    richest document with the earlier-index tie rule, and the honest
+    evidenced / unevidenced split — a document with zero entities is
+    reported as *without entity evidence*, never invented.  Fully
+    deterministic: the same corpus produces byte-identical JSON in every
+    process.
+
+    Raises
+    ------
+    InvalidTextError
+        If *texts* is a single ``str`` or contains non-``str`` members.
+    """
+
+    def analyze(self, texts: Iterable[str]) -> EntityCorpusReport:
+        if isinstance(texts, str):
+            raise InvalidTextError(
+                "EntityCorpusAnalyzer.analyze() expects an iterable of str documents, got a single str"
+            )
+        corpus = list(texts)
+        for i, text in enumerate(corpus):
+            if not isinstance(text, str):
+                raise InvalidTextError(f"document at index {i} is {type(text).__name__}, expected str")
+
+        results = EntityAnalyzer().analyze_batch(corpus)
+
+        documents = [
+            EntityDoc(
+                index=i,
+                entities=[span.to_dict() for span in r.entities],
+                by_type={t: [span.to_dict() for span in spans] for t, spans in r.by_type.items()},
+                entity_count=r.entity_count,
+                person_count=r.person_count,
+                location_count=r.location_count,
+                organization_count=r.organization_count,
+                money_count=r.money_count,
+                date_count=r.date_count,
+                phone_count=r.phone_count,
+                coverage_ratio=r.coverage_ratio,
+            )
+            for i, r in enumerate(results)
+        ]
+
+        type_counts: Dict[str, int] = {}
+        for entity_type in ENTITY_TYPES:
+            type_counts[entity_type] = sum(getattr(doc, f"{entity_type}_count") for doc in documents)
+
+        # ranked (surface, type) mention table — first-occurrence order,
+        # documents recorded once per document in ascending index order
+        mention_counts: Dict[Tuple[str, str], int] = {}
+        mention_docs: Dict[Tuple[str, str], List[int]] = {}
+        for doc in documents:
+            for span in doc.entities:
+                key = (span["text"], span["entity_type"])
+                mention_counts[key] = mention_counts.get(key, 0) + 1
+                docs_for_key = mention_docs.setdefault(key, [])
+                if not docs_for_key or docs_for_key[-1] != doc.index:
+                    docs_for_key.append(doc.index)
+        top_entities = [
+            {
+                "text": surface,
+                "entity_type": entity_type,
+                "count": count,
+                "documents": list(mention_docs[(surface, entity_type)]),
+            }
+            for (surface, entity_type), count in sorted(mention_counts.items(), key=lambda item: -item[1])
+        ]
+
+        dominant_type: Optional[str] = None
+        dominant_type_count = 0
+        for entity_type, count in type_counts.items():  # canonical type order
+            if count > dominant_type_count:
+                dominant_type, dominant_type_count = entity_type, count
+
+        evidential_indices = [d.index for d in documents if d.entity_count > 0]
+        evidenced = len(evidential_indices)
+        unevidenced = len(documents) - evidenced
+
+        most_entities: Optional[int] = None
+        if evidential_indices:
+            best = -1
+            for idx in evidential_indices:  # input order → earlier index wins ties
+                total = documents[idx].entity_count
+                if total > best:
+                    best, most_entities = total, idx
+
+        recommendations: List[str] = []
+        active_types = [t for t, c in type_counts.items() if c > 0]
+        if corpus and evidenced == 0:
+            recommendations.append(
+                "No entities found in any document — the texts may be generic prose or "
+                "mention names, places and organizations outside the built-in dictionaries; "
+                "verify with analyze_entities() on individual documents."
+            )
+        elif unevidenced > 0:
+            recommendations.append(
+                f"{unevidenced} document(s) carry no entity evidence — review them "
+                "individually with analyze_entities()."
+            )
+        if evidenced > 0 and len(documents) > 1 and len(active_types) == 1:
+            recommendations.append(
+                f'The corpus carries only "{active_types[0]}" entities — route it as a '
+                "uniform-type collection or inspect the spans with search()."
+            )
+        if len(active_types) > 1:
+            recommendations.append(
+                "Mixed-type corpus — route documents by their type_counts, "
+                "group same-theme documents with cluster(), or rank mentions with search()."
+            )
+        if dominant_type == "person" and type_counts.get("person", 0) > 0:
+            recommendations.append(
+                "The corpus centers on person entities — consider redact() to scrub "
+                "personal names before publishing or sharing the corpus."
+            )
+        if dominant_type == "money" and type_counts.get("money", 0) > 0:
+            recommendations.append(
+                "The corpus centers on monetary amounts — cross-check the reporting "
+                "period with timeline() before drawing conclusions."
+            )
+
+        return EntityCorpusReport(
+            texts_count=len(corpus),
+            documents=documents,
+            type_counts=type_counts,
+            top_entities=top_entities,
+            dominant_type=dominant_type,
+            dominant_type_count=dominant_type_count,
+            most_entities=most_entities,
+            evidenced=evidenced,
+            unevidenced=unevidenced,
+            recommendations=recommendations,
+        )
+
+
+def analyze_corpus_entities(texts: Iterable[str]) -> EntityCorpusReport:
+    """One-call corpus entities — thin wrapper over :class:`EntityCorpusAnalyzer`.
+
+    Example
+    -------
+    >>> report = analyze_corpus_entities(["زار الرئيس القاهرة أمس", "اجتماع اليوم"])
+    >>> report.texts_count
+    2
+    >>> report.unevidenced
+    1
+    """
+    return EntityCorpusAnalyzer().analyze(texts)

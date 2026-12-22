@@ -334,7 +334,7 @@ class TestCorpusSentimentCLI:
 
 class TestCorpusSentimentCountPins:
     def test_exports_pin_293(self) -> None:
-        assert len(aranorm.__all__) == 297
+        assert len(aranorm.__all__) == 301
         for name in ("corpus_sentiment", "SentimentCorpusReport", "SentimentCorpusAnalyzer", "SentimentDoc"):
             assert name in aranorm.__all__
 
@@ -356,8 +356,8 @@ class TestCorpusSentimentCountPins:
         from aranorm.capabilities import capabilities
 
         manifest = capabilities()
-        assert manifest.counts["cli_commands"] == 71
-        assert manifest.counts["public_exports"] == 297
+        assert manifest.counts["cli_commands"] == 72
+        assert manifest.counts["public_exports"] == 301
         assert manifest.corpus_sentiment["functions"] == ["corpus_sentiment"]
         assert manifest.corpus_sentiment["engines"] == ["SentimentCorpusAnalyzer", "SentimentAnalyzer"]
         assert manifest.corpus_sentiment["deterministic"] is True
@@ -366,5 +366,5 @@ class TestCorpusSentimentCountPins:
         assert main(["capabilities", "--json"]) == 0
         payload = json.loads(capsys.readouterr().out)
         assert "corpus_sentiment" in payload
-        assert payload["counts"]["cli_commands"] == 71
-        assert payload["counts"]["public_exports"] == 297
+        assert payload["counts"]["cli_commands"] == 72
+        assert payload["counts"]["public_exports"] == 301

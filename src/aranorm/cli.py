@@ -1274,6 +1274,56 @@ def _cmd_emotionsreport(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_entitiesreport(args: argparse.Namespace) -> int:
+    """Handle the ``entitiesreport`` sub-command — corpus-wide entities."""
+    from aranorm.corpus_entities import corpus_entities
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_entities(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(f"Dominant type    : {result.dominant_type} ({result.dominant_type_count} mention(s))")
+    richest = f"#{result.most_entities}" if result.most_entities is not None else "-"
+    print(f"Triage entry     : most entities {richest}")
+    print(f"Evidenced        : {result.evidenced} + {result.unevidenced} without entity evidence")
+    print("Type totals      :")
+    for entity_type, count in result.type_counts.items():
+        print(f"  {entity_type:<12}: {count}")
+    print("Top entities     :")
+    for entry in result.top_entities[:10]:
+        print(f"  {entry['text']:<30} [{entry['entity_type']}] x{entry['count']} docs: {entry['documents']}")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        spans = ", ".join(f"{s['text']} [{s['entity_type']}]" for s in doc.entities)
+        print(f"  #{doc.index} — {doc.entity_count} entity(ies)" + (f": {spans}" if spans else ""))
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_timeline(args: argparse.Namespace) -> int:
     """Handle the ``timeline`` sub-command — corpus-wide temporal timeline."""
     from aranorm.timeline import timeline
@@ -2205,6 +2255,12 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_emotionsreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_emotionsreport.add_argument("--json", action="store_true", default=False)
+    p_entitiesreport = sub.add_parser(
+        "entitiesreport",
+        help="Corpus-wide entities: per-document typed spans, type totals, dominant type, ranked mentions",
+    )
+    p_entitiesreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_entitiesreport.add_argument("--json", action="store_true", default=False)
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_ngrams.add_argument("--file", "-f", help="Input file (reads full content)")
@@ -3799,6 +3855,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "timeline": _cmd_timeline,
         "sentimentreport": _cmd_sentimentreport,
         "emotionsreport": _cmd_emotionsreport,
+        "entitiesreport": _cmd_entitiesreport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

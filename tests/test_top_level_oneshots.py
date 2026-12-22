@@ -144,6 +144,9 @@ def test_all_33_oneshots_present_on_top_level():
         # 1.55.0 adds the corpus-emotions wrapper to the analysis
         # namespace; the public top-level name is corpus_emotions().
         "analyze_corpus_emotions",
+        # 1.56.0 adds the corpus-entities wrapper to the analysis
+        # namespace; the public top-level name is corpus_entities().
+        "analyze_corpus_entities",
     }
     assert len(EXPECTED_ONESHOTS) == 33
 

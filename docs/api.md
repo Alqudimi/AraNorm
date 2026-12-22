@@ -209,6 +209,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `SentimentCorpusReport` / `SentimentCorpusAnalyzer` / `SentimentDoc` | dataclass/class | [One-call corpus sentiment](#one-call-corpus-sentiment) |
 | `corpus_emotions(texts)` | function | [One-call corpus emotions](#one-call-corpus-emotions) |
 | `EmotionCorpusReport` / `EmotionCorpusAnalyzer` / `EmotionDoc` | dataclass/class | [One-call corpus emotions](#one-call-corpus-emotions) |
+| `corpus_entities(texts)` | function | [One-call corpus entities](#one-call-corpus-entities) |
+| `EntityCorpusReport` / `EntityCorpusAnalyzer` / `EntityDoc` | dataclass/class | [One-call corpus entities](#one-call-corpus-entities) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
@@ -304,22 +306,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 30. [One-call corpus temporal timeline](#one-call-corpus-temporal-timeline)
 31. [One-call corpus sentiment](#one-call-corpus-sentiment)
 32. [One-call corpus emotions](#one-call-corpus-emotions)
-33. [PipelineConfig]
-34. [StopWordsConfig]
-35. [Batch contracts]
-36. [Analysis entry points]
-37. [The `aranorm.analysis` namespace]
-38. [Runtime & specs]
-39. [Capability manifest]
-40. [Explain surface]
-41. [Buckwalter transliteration]
-42. [Metrics & registry]
-43. [Public constants]
-44. [Streaming]
-45. [Utils]
-46. [Lemmatization & stemming]
-47. [Exceptions]
-48. [Models]
+33. [One-call corpus entities](#one-call-corpus-entities)
+34. [PipelineConfig]
+35. [StopWordsConfig]
+36. [Batch contracts]
+37. [Analysis entry points]
+38. [The `aranorm.analysis` namespace]
+39. [Runtime & specs]
+40. [Capability manifest]
+41. [Explain surface]
+42. [Buckwalter transliteration]
+43. [Metrics & registry]
+44. [Public constants]
+45. [Streaming]
+46. [Utils]
+47. [Lemmatization & stemming]
+48. [Exceptions]
+49. [Models]
 
 ---
 
@@ -1379,6 +1382,23 @@ Since 1.55.0. The emotion-side routing surface: `corpus_emotions(texts)` classif
 A typical support triage chains `corpus_emotions()` (route by feeling) → `most_emotional` (triage entry point) → `corpus_sentiment()` on the routed bucket (polarity cross-check), composing with `cluster()` for same-emotion grouping and `search()` for ranking inside the route.
 
 Full guide: [corpus_emotions.md](corpus_emotions.md).
+
+---
+
+## One-call corpus entities
+
+Since 1.56.0. The entity-side routing surface: `corpus_entities(texts)` extracts the entities of every document in one call over the exact default `EntityAnalyzer` engine the extraction toolkit has always exposed — zero drift: the per-document verdict is field-identical to `analyze_entities(text).to_dict()` (minus the echoed `original_text`). The report carries both layers: per-document `EntityDoc` verdicts in input order (`index`, `entities`, `by_type`, `entity_count`, the six per-type counters, `coverage_ratio`) and the corpus aggregates — `type_counts` in the canonical type order (`person`, `location`, `organization`, `money`, `date`, `phone`), the `top_entities` ranked `(surface, type)` mention table (count-descending with first-occurrence ties, each entry carrying its document indices), the `dominant_type` with `dominant_type_count` (ties resolve to the earlier canonical type), the `most_entities` triage entry point (earlier-index tie rule, `None` when no document carries evidence), and the honest `evidenced` / `unevidenced` split (a document with zero entities is *without entity evidence*, never invented) plus deterministic `recommendations` — a person-dominant corpus adds the `redact()` PII-scrubbing routing and a money-dominant corpus routes to a `timeline()` period cross-check. Fully deterministic: the same corpus yields byte-identical `to_json()` in every process (regression-locked under three `PYTHONHASHSEED` values).
+
+| Symbol | Kind | Contract |
+| --- | --- | --- |
+| `corpus_entities(texts)` | function | One call over any iterable of `str` documents. Returns `EntityCorpusReport` (`texts_count`, `documents`, `type_counts`, `top_entities`, `dominant_type`, `dominant_type_count`, `most_entities`, `evidenced`, `unevidenced`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report (with the canonical all-zero type skeleton in `type_counts`) |
+| `EntityCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_entities(texts).to_dict() == EntityCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `EntityCorpusReport` / `EntityDoc` | dataclass | Records with `to_dict()` / `to_json()` / `summary()` |
+| CLI `aranorm entitiesreport -f FILE [--json]` | command | One document per line; same payload as `corpus_entities()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical news-desk triage chains `corpus_entities()` (route by entity type) → `most_entities` (triage entry point) → `search()` inside the routed bucket (rank the mentions), composing with `redact()` for the person-dominant PII gate, `timeline()` for the money-dominant period cross-check and `cluster()` for same-theme grouping.
+
+Full guide: [corpus_entities.md](corpus_entities.md).
 
 ---
 

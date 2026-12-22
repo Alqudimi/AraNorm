@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [CLI Reference](../cli.md)
 
-**الإصدار 1.46.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
+**الإصدار 1.56.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
 
 تكشف واجهة سطر الأوامر (CLI) الخاصة بالأمر `aranorm` خط المعالجة (pipeline)
 الكامل لأرَنورم (AraNorm) — التطبيع، ومعالجة كلمات الوقف (stop words)، وأكثر
@@ -2036,6 +2036,61 @@ Recommendations  :
 Summary          : Emotions: 6 text(s) — dominant "joy" (3 doc(s)); 5 emotional + 1 without emotion evidence.
 ```
 
+### `entitiesreport`
+
+كيانات المجموعة (منذ 1.56.0).
+
+```text
+aranorm entitiesreport -f FILE [--json]
+```
+
+**المدخل.** `--file/-f` بمستند واحد لكل سطر (إلزامي).
+
+**المخرج.** الوضع البشري يطبع عدد المستندات، النوع الكياني المسيطر بعدد إشاراته، نقطة الفرز (فهرس أغنى مستند)، انقسام ذوي الدليل/غير ذويه، مجاميع الأنواع على مستوى المجموعة بترتيب الأنواع القانوني، جدول الإشارات المراتب `(الشكل، النوع)` مع فهارس المستندات لكل مدخل، جدول المدعومة لكل مستند، قائمة التوصيات والملخص بسطر واحد. وضع JSON يصدى نصوص المدخل إلى جانب حمولة التقرير الكاملة. يمر عبر سطح النداء الواحد `corpus_entities()` — لا انحراف. الملف المفقود يخرج برمز 1 والسبب على stderr؛ والأسطر الفارغة تُتخطى.
+
+```console
+$ cat news.txt
+اجتمع المدير أحمد محمود مع وفد المنظمة في القاهرة لمناقشة 10 مليون دولار دعم
+أعلنت وزارة الصحة عن خطة طوارئ جديدة بالتعاون مع منظمة الصحة العالمية
+زار الوفد القاهرة صباح أمس والتقى وزير الخارجية
+استثمرت الشركة 5 مليون دولار في مشروع جديد بالدوحة
+تواصل معنا على الرقم ٠٥٥٥١٢٣٤٥٦ لأي استفسار
+الاجتماع الدوري يوم الاثنين القادم
+
+$ aranorm entitiesreport -f news.txt
+Documents        : 6
+Dominant type    : location (3 mention(s))
+Triage entry     : most entities #0
+Evidenced        : 5 + 1 without entity evidence
+Type totals      :
+  person      : 1
+  location    : 3
+  organization: 2
+  money       : 2
+  date        : 0
+  phone       : 1
+Top entities     :
+  القاهرة                        [location] x2 docs: [0, 2]
+  أحمد محمود                     [person] x1 docs: [0]
+  10 مليون دولار                 [money] x1 docs: [0]
+  وزارة الصحة                    [organization] x1 docs: [1]
+  منظمة الصحة العالمية           [organization] x1 docs: [1]
+  5 مليون دولار                  [money] x1 docs: [3]
+  الدوحة                         [location] x1 docs: [3]
+  ٠٥٥٥١٢٣٤٥٦                    [phone] x1 docs: [4]
+Documents        :
+  #0 — 3 entity(ies): أحمد محمود [person], القاهرة [location], 10 مليون دولار [money]
+  #1 — 2 entity(ies): وزارة الصحة [organization], منظمة الصحة العالمية [organization]
+  #2 — 1 entity(ies): القاهرة [location]
+  #3 — 2 entity(ies): 5 مليون دولار [money], الدوحة [location]
+  #4 — 1 entity(ies): ٠٥٥٥١٢٣٤٥٦ [phone]
+  #5 — 0 entity(ies)
+Recommendations  :
+  - 1 document(s) carry no entity evidence — review them individually with analyze_entities().
+  - Mixed-type corpus — route documents by their type_counts, group same-theme documents with cluster(), or rank mentions with search().
+Summary          : Entities: 6 text(s) — dominant type "location" (3 mention(s)); 5 with entities + 1 without entity evidence.
+```
+
 ### `ngrams`
 
 العبارات المحتوية المتكررة (منذ 1.47.0).
@@ -2769,7 +2824,7 @@ $ aranorm serve --spec spec.json --port 8765
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect diff emotions emotionsreport entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style summarize textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style summarize textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

@@ -79,6 +79,9 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "emotionsreport": (
         "Corpus-wide emotions: per-document verdicts, emotion totals, " "verdict distribution, dominant emotion"
     ),
+    "entitiesreport": (
+        "Corpus-wide entities: per-document typed spans, type totals, " "ranked mentions, dominant type"
+    ),
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -236,6 +239,7 @@ class CapabilitiesManifest:
     timeline: Dict[str, Any]
     corpus_sentiment: Dict[str, Any]
     corpus_emotions: Dict[str, Any]
+    corpus_entities: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -281,6 +285,7 @@ class CapabilitiesManifest:
             "timeline": dict(self.timeline),
             "corpus_sentiment": dict(self.corpus_sentiment),
             "corpus_emotions": dict(self.corpus_emotions),
+            "corpus_entities": dict(self.corpus_entities),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -703,6 +708,23 @@ def capabilities() -> CapabilitiesManifest:
             "unevidenced": "zero_emotion_matches_honestly_reported_without_emotion_evidence",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and dominant_emotion None",
+            "deterministic": True,
+        },
+        corpus_entities={
+            "functions": ["corpus_entities"],
+            "engines": ["EntityCorpusAnalyzer", "EntityAnalyzer"],
+            "defaults": {"detectors": "person_location_organization_money_date_phone", "spans": "character_offsets"},
+            "method": (
+                "rule_based_detection_per_document_zero_drift_with_analyze_entities"
+                "_ranked_surface_type_mention_table_and_dominant_type"
+            ),
+            "per_document": "entities_by_type_entity_count_per_type_counts_coverage_ratio",
+            "aggregates": (
+                "type_counts_top_entities_dominant_type_most_entities" "_evidenced_unevidenced_recommendations"
+            ),
+            "unevidenced": "zero_entities_honestly_reported_without_entity_evidence",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and dominant_type None",
             "deterministic": True,
         },
         exceptions=exception_names,

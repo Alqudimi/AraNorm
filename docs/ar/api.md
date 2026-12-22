@@ -210,6 +210,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `SentimentCorpusReport` / `SentimentCorpusAnalyzer` / `SentimentDoc` | صنف/فئة بيانات | [مشاعر المجموعة من نداء واحد](#مشاعر-المجموعة-من-نداء-واحد) |
 | `corpus_emotions(texts)` | دالة | [مشاعر المجموعة (الدلاء الثمانية) من نداء واحد](#مشاعر-المجموعة-الدلاء-الثمانية-من-نداء-واحد) |
 | `EmotionCorpusReport` / `EmotionCorpusAnalyzer` / `EmotionDoc` | صنف/فئة بيانات | [مشاعر المجموعة (الدلاء الثمانية) من نداء واحد](#مشاعر-المجموعة-الدلاء-الثمانية-من-نداء-واحد) |
+| `corpus_entities(texts)` | دالة | [كيانات المجموعة من نداء واحد](#كيانات-المجموعة-من-نداء-واحد) |
+| `EntityCorpusReport` / `EntityCorpusAnalyzer` / `EntityDoc` | صنف/فئة بيانات | [كيانات المجموعة من نداء واحد](#كيانات-المجموعة-من-نداء-واحد) |
 | `SearchResult` / `SearchAnalyzer` / `SearchHit` | فئة بيانات/صنف | [البحث في المجموعة من نداء واحد](#البحث-في-المجموعة-من-نداء-واحد) |
 | `chunk_text` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
 | `TextChunk` / `TextChunker` | فئة بيانات/صنف | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
@@ -306,20 +308,21 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 30. [الخط الزمني للمجموعة من نداء واحد](#الخط-الزمني-للمجموعة-من-نداء-واحد)
 31. [مشاعر المجموعة من نداء واحد](#مشاعر-المجموعة-من-نداء-واحد)
 32. [مشاعر المجموعة (الدلاء الثمانية) من نداء واحد](#مشاعر-المجموعة-الدلاء-الثمانية-من-نداء-واحد)
-33. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-34. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-35. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-36. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-37. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-38. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-39. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-40. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-41. [الثوابت العامة](#الثوابت-العامة)
-42. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-43. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-44. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-45. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-46. [النماذج (Models)](#النماذج-models)
+33. [كيانات المجموعة من نداء واحد](#كيانات-المجموعة-من-نداء-واحد)
+34. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+35. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+36. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+37. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+38. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+39. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+40. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+41. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+42. [الثوابت العامة](#الثوابت-العامة)
+43. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+44. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+45. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+46. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+47. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -1313,6 +1316,23 @@ sport 1.0 ['المنتخب']
 تجريخ الدعم النموذجي يربط `corpus_emotions()` (التوجيه بالشعور) ← `most_emotional` (نقطة الفرز) ← `corpus_sentiment()` على الدلو الموجَّه (فحص القطبية)، بالتكامل مع `cluster()` لتجميع المتماثل الشعور و`search()` للترتيب داخل المسار.
 
 الدليل الكامل: [corpus_emotions.md](corpus_emotions.md).
+
+---
+
+## كيانات المجموعة من نداء واحد
+
+منذ 1.56.0. سطح التوجيه الكياني: ‏`corpus_entities(texts)` يستخرج كيانات كل مستند بنداء واحد فوق محرّك `EntityAnalyzer` الافتراضي الدقيق الذي تعرضه حزمة الاستخراج دائماً — صفر انحراف: حكم كل مستند مطابق حقلاً بحقل لـ`analyze_entities(text).to_dict()` (ناقص `original_text` المعاد). يحمل التقرير الطبقتين: أحكام `EntityDoc` لكل مستند بترتيب الإدخال (`index` و`entities` و`by_type` و`entity_count` والإحصاءات الست لكل نوع و`coverage_ratio`)، وتجميعات المجموعة — `type_counts` بترتيب الأنواع القانوني (`person` و`location` و`organization` و`money` و`date` و`phone`)، وجدول الإشارات المراتب `top_entities` لأزواج `(الشكل، النوع)` (تنازلياً بالعدّ مع تعادلات أول ظهور، وكل مدخل يحمل فهارس مستنداته)، و`dominant_type` مع `dominant_type_count` (التعادل يُحسم للنوع القانوني الأسبق)، ونقطة فرز `most_entities` (قاعدة الفهرس الأسبق، و`None` بلا دليل كياني)، والتقسيم الصادق `evidenced`/`unevidenced` (المستند بلا أي كيان *بلا دليل كياني*، لا يُخترع له شيء) مع توصيات حتمية — والمجموعة المسيطرة على الأشخاص تضيف توجيه إخفاء PII بـ`redact()`، والمسيطرة على المال توجِّه إلى فحص تقاطعي للفترة بـ`timeline()`. حتمي بالكامل: المجموعة نفسها تعيد `to_json()` متطابقاً بايت-بايت في كل العمليات (مقفل بالاختبارات تحت ثلاث قيم `PYTHONHASHSEED`).
+
+| الرمز | النوع | العقد |
+| --- | --- | --- |
+| `corpus_entities(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `EntityCorpusReport` (`texts_count` و`documents` و`type_counts` و`top_entities` و`dominant_type` و`dominant_type_count` و`most_entities` و`evidenced` و`unevidenced` و`recommendations` و`summary()`). النص المفرد أو الأعضاء غير النصية يرفعون `InvalidTextError`؛ والمتكرر الفارغ تقرير صفري صالح (مع الهيكل القانوني الصفري للأنواع في `type_counts`) |
+| `EntityCorpusAnalyzer` | صنف | المحرّك: ‏`analyze(texts)` — ‏`corpus_entities(texts).to_dict() == EntityCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `EntityCorpusReport` / `EntityDoc` | فئة بيانات | سجلات مع `to_dict()` / `to_json()` / `summary()` |
+| أمر `aranorm entitiesreport -f FILE [--json]` | أمر | مستند واحد لكل سطر؛ نفس حمولة `corpus_entities()` مع صدى `"texts"` في JSON — لا انحراف |
+
+تجريخ مكتب الأخبار النموذجي يربط `corpus_entities()` (التوجيه بنوع الكيان) ← `most_entities` (نقطة الفرز) ← `search()` داخل المسار الموجَّه (ترتيب الإشارات)، بالتكامل مع `redact()` لبوزة PII المسيطرة على الأشخاص و`timeline()` للفحص التقاطعي للفترة المسيطرة على المال و`cluster()` لتجميع المتماثل الموضوع.
+
+الدليل الكامل: [corpus_entities.md](corpus_entities.md).
 
 ---
 
