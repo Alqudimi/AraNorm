@@ -48,6 +48,12 @@ from aranorm.analysis.timeline_analyzer import (
     TimelineReport,
     analyze_timeline,
 )
+from aranorm.analysis.sentiment_analyzer import (
+    SentimentCorpusAnalyzer,
+    SentimentCorpusReport,
+    SentimentDoc,
+    analyze_corpus_sentiment,
+)
 from aranorm.analysis.pronoun_analyzer import CliticSegment, PronounAnalyzer, PronounAnalysisResult, analyze_pronoun
 from aranorm.analysis.idiom_analyzer import IdiomAnalyzer, IdiomAnalysisResult, IdiomSpan, analyze_idioms
 from aranorm.analysis.word_frequency import (
@@ -245,6 +251,11 @@ __all__ = [
     "TimelineDoc",
     "TimelineReport",
     "analyze_timeline",
+    # Corpus sentiment (since 1.54.0)
+    "SentimentCorpusAnalyzer",
+    "SentimentCorpusReport",
+    "SentimentDoc",
+    "analyze_corpus_sentiment",
     # Pronoun / clitic decomposition
     "PronounAnalyzer",
     "PronounAnalysisResult",

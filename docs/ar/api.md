@@ -206,6 +206,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `TopicCorpusReport` / `TopicCorpusAnalyzer` / `TopicDoc` | صنف/فئة بيانات | [تصنيف المجموعة موضوعياً من نداء واحد](#تصنيف-المجموعة-موضوعياً-من-نداء-واحد) |
 | `timeline(texts)` | دالة | [الخط الزمني للمجموعة من نداء واحد](#الخط-الزمني-للمجموعة-من-نداء-واحد) |
 | `TimelineReport` / `TimelineAnalyzer` / `TimelineDoc` | صنف/فئة بيانات | [الخط الزمني للمجموعة من نداء واحد](#الخط-الزمني-للمجموعة-من-نداء-واحد) |
+| `corpus_sentiment(texts)` | دالة | [مشاعر المجموعة من نداء واحد](#مشاعر-المجموعة-من-نداء-واحد) |
+| `SentimentCorpusReport` / `SentimentCorpusAnalyzer` / `SentimentDoc` | صنف/فئة بيانات | [مشاعر المجموعة من نداء واحد](#مشاعر-المجموعة-من-نداء-واحد) |
 | `SearchResult` / `SearchAnalyzer` / `SearchHit` | فئة بيانات/صنف | [البحث في المجموعة من نداء واحد](#البحث-في-المجموعة-من-نداء-واحد) |
 | `chunk_text` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
 | `TextChunk` / `TextChunker` | فئة بيانات/صنف | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
@@ -1272,6 +1274,23 @@ sport 1.0 ['المنتخب']
 توجيه RAG النموذجي يربط `batch()` (بوابة الجودة) ← `timeline()` (التوجيه بالفترة) ← `search()` لكل سنة (الاسترجاع داخل نافذة زمنية)، بالتكامل مع `corpus_topics()` لمحور الموضوع.
 
 الدليل الكامل: [timeline.md](timeline.md).
+
+---
+
+## مشاعر المجموعة من نداء واحد
+
+منذ 1.54.0. سطح التوجيه النبري: ‏`corpus_sentiment(texts)` يحسب مشاعر كل مستند بنداء واحد فوق محرّك `SentimentAnalyzer` الافتراضي الدقيق الذي تعرضه حزمة الرؤى دائماً — صفر انحراف: حكم كل مستند مطابق حقلاً بحقل لـ`analyze_sentiment(text).to_dict()`. يحمل التقرير الطبقتين: أحكام `SentimentDoc` لكل مستند بترتيب الإدخال (`index` و`score` و`label` و`confidence` و`positive_words` و`negative_words` و`intensifiers_found` و`negated_words`)، وتجميعات المجموعة — `label_counts` بترتيب أول ظهور، و`dominant_label` مع `dominant_count` (التعادل يُحسم لأول ظهور)، و`mean_score` على كل المستندات، ونقطتي فرز `most_positive`/`most_negative` (قاعدة الفهرس الأسبق، و`None` بلا دليل نبري)، والتقسيم الصادق `toned`/`toneless` (المستند بلا أي كلمة نبرية *بلا دليل نبري*، لا يُخترع له شيء) مع توصيات حتمية. حتمي بالكامل: المجموعة نفسها تعيد `to_json()` متطابقاً بايت-بايت في كل العمليات (مقفل بالاختبارات تحت ثلاث قيم `PYTHONHASHSEED`).
+
+| الرمز | النوع | العقد |
+| --- | --- | --- |
+| `corpus_sentiment(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `SentimentCorpusReport` (`texts_count` و`documents` و`label_counts` و`dominant_label` و`dominant_count` و`mean_score` و`most_positive` و`most_negative` و`toned` و`toneless` و`recommendations` و`summary()`). النص المفرد أو الأعضاء غير النصية يرفعون `InvalidTextError`؛ والمتكرر الفارغ تقرير صفري صالح |
+| `SentimentCorpusAnalyzer` | صنف | المحرّك: ‏`analyze(texts)` — ‏`corpus_sentiment(texts).to_dict() == SentimentCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `SentimentCorpusReport` / `SentimentDoc` | فئة بيانات | سجلات مجمدة مع `to_dict()` / `to_json()` / `summary()` |
+| أمر `aranorm sentimentreport -f FILE [--json]` | أمر | مستند واحد لكل سطر؛ نفس حمولة `corpus_sentiment()` مع صدى `"texts"` في JSON — لا انحراف |
+
+تجريخ المراجعات النموذجي يربط `corpus_sentiment()` (التوجيه بالنبرة) ← `most_negative` (نقطة الفرز) ← `emotions()` على المستندات الساخنة (أي الشعور يقودها)، بالتكامل مع `cluster()` لتجميع المتماثل النبرة و`search()` للترتيب داخل المسار.
+
+الدليل الكامل: [corpus_sentiment.md](corpus_sentiment.md).
 
 ---
 

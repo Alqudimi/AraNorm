@@ -263,7 +263,7 @@ def test_top_level_surface_unchanged() -> None:
     # excluding __version__).
     # 1.50.0 BM25 corpus search: the quartet search, SearchAnalyzer,
     # SearchHit and SearchResult (271 -> 275, excluding __version__).
-    assert len(named) == 288
+    assert len(named) == 292
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
@@ -301,7 +301,7 @@ def test_top_level_surface_unchanged() -> None:
     # search quartet (search, SearchAnalyzer, SearchHit, SearchResult)
     # pushes it from 279 to 283
     # (275 named exports + the 8 public sub-modules).
-    assert len(named | submodules) == 296
+    assert len(named | submodules) == 300
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

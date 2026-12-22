@@ -479,5 +479,5 @@ class TestCLI:
         out = self._run(capsys, ["aranorm", "--help"])
         block = re.search(r"\{([^}]+)\}", out)
         assert block is not None
-        assert len(block.group(1).split(",")) == 69
+        assert len(block.group(1).split(",")) == 70
         assert "diagnose" in block.group(1)

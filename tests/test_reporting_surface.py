@@ -77,7 +77,7 @@ class TestReportBasics:
     def test_sentiment_emotion_topic_verdicts(self) -> None:
         result = report(SPORT_TEXT)
         assert result.sentiment_label == "positive"
-        assert round(result.sentiment_score, 4) == 0.425
+        assert round(result.sentiment_score, 4) == 0.875
         assert result.dominant_emotion == "joy"
         assert result.emotion_confidence == 1.0
         assert result.primary_topic == "sport"
@@ -298,7 +298,7 @@ class TestReportingCliZeroDrift:
         assert "Words            : 26" in output
         assert "Sentences        : 2" in output
         assert "Complexity       : moderate" in output
-        assert "Sentiment        : positive (0.4250)" in output
+        assert "Sentiment        : positive (0.8750)" in output
         assert "Dominant emotion : joy (1.0000)" in output
         assert "Topic            : sport (1.0000)" in output
         assert "Entities         : 2 (person:1, location:1)" in output
@@ -334,7 +334,7 @@ class TestReportingExports:
             assert name in aranorm.__all__
         assert aranorm.report is report
         assert aranorm.report is _surface_report
-        assert len(aranorm.__all__) == 289
+        assert len(aranorm.__all__) == 293
 
     def test_capability_manifest_section(self) -> None:
         manifest = aranorm.capabilities().to_dict()
@@ -352,5 +352,5 @@ class TestReportingExports:
             "summarize",
         ]
         assert section["deterministic"] is True
-        assert manifest["counts"]["public_exports"] == 289
-        assert manifest["counts"]["cli_commands"] == 69
+        assert manifest["counts"]["public_exports"] == 293
+        assert manifest["counts"]["cli_commands"] == 70

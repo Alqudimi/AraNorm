@@ -1959,6 +1959,50 @@ Recommendations  :
 Summary          : Timeline: 6 text(s) — 5 date(s) across 4 year(s), spanning 2023-11-02 to 2025-01-05; peak year 2024 (2); 5 dated + 1 without date evidence.
 ```
 
+### `sentimentreport`
+
+Corpus-wide sentiment (since 1.54.0).
+
+```text
+aranorm sentimentreport -f FILE [--json]
+```
+
+**Input.** `--file/-f` with one document per line (required).
+
+**Output.** Human mode prints the document count, the dominant label with its count, the mean score, the triage entry points (most positive / most negative indices), the toned/toneless split, the label distribution, the per-document verdict table (label, score, confidence, evidence words), the recommendation list and the one-line summary. JSON mode echoes the input texts alongside the full report payload. Routes through the `corpus_sentiment()` one-call surface — zero drift. A missing file exits 1 with the reason on stderr; blank lines are skipped.
+
+```console
+$ cat reviews.txt
+المنتج ممتاز جداً وخدمة العملاء رائعة
+وصل الطلب متأخراً والتغليف كان سيئاً
+أنا سعيد بالتجربة والفريق متعاون
+الجهاز فشل بعد يومين من الاستخدام
+الشحنة وصلت يوم الثلاثاء
+شكراً لكم على المتابعة
+
+$ aranorm sentimentreport -f reviews.txt
+Documents        : 6
+Dominant label   : positive (3 doc(s))
+Mean score       : +0.1750
+Triage entry     : most positive #0, most negative #3
+Toned            : 5 + 1 without tone evidence
+Label counts     :
+  positive    : 3
+  negative    : 2
+  neutral     : 1
+Documents        :
+  #0 — positive   score +1.00 confidence 0.64 evidence: رائعة, ممتاز
+  #1 — negative   score -0.75 confidence 0.64 evidence: سيئا, متأخرا
+  #2 — positive   score +0.80 confidence 0.64 evidence: سعيد, متعاون
+  #3 — negative   score -0.90 confidence 0.52 evidence: فشل
+  #4 — neutral    score +0.00 confidence 0.00
+  #5 — positive   score +0.90 confidence 0.52 evidence: شكرا
+Recommendations  :
+  - 1 document(s) carry no tone evidence — review them individually with analyze_sentiment().
+  - Mixed-tone corpus — route documents by their label from label_counts, group same-tone documents with cluster(), or rank matches with search().
+Summary          : Sentiment: 6 text(s) — dominant "positive" (3 doc(s)), mean score +0.17; 5 toned + 1 without tone evidence.
+```
+
 ### `ngrams`
 
 Recurring content n-gram phrases (since 1.47.0).
@@ -2710,7 +2754,7 @@ your `~/.bashrc`:
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style summarize textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

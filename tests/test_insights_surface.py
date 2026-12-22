@@ -47,9 +47,9 @@ class TestSentimentBasics:
     def test_negative_review(self) -> None:
         result = sentiment(NEG)
         assert result.label == "negative"
-        assert result.score == -0.9
-        assert result.confidence == 0.52
-        assert result.negative_words == ["سيئة"]
+        assert result.score == -0.75
+        assert result.confidence == 0.64
+        assert result.negative_words == ["سيئة", "متأخرا"]  # 1.54.0 lexicon recall fix matches سيئاً/متأخراً
 
     def test_empty_text_is_valid_neutral(self) -> None:
         result = sentiment("")
@@ -165,7 +165,7 @@ class TestInsightsContracts:
         assert aranorm.keywords is keywords
         assert aranorm.SentimentResult is SentimentResult
         assert aranorm.KeywordResult is KeywordResult
-        assert len(aranorm.__all__) == 289
+        assert len(aranorm.__all__) == 293
 
 
 class TestInsightsValidation:

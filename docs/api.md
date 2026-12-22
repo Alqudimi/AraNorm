@@ -205,6 +205,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `TopicCorpusReport` / `TopicCorpusAnalyzer` / `TopicDoc` | dataclass/class | [One-call corpus topics](#one-call-corpus-topics) |
 | `timeline(texts)` | function | [One-call corpus temporal timeline](#one-call-corpus-temporal-timeline) |
 | `TimelineReport` / `TimelineAnalyzer` / `TimelineDoc` | dataclass/class | [One-call corpus temporal timeline](#one-call-corpus-temporal-timeline) |
+| `corpus_sentiment(texts)` | function | [One-call corpus sentiment](#one-call-corpus-sentiment) |
+| `SentimentCorpusReport` / `SentimentCorpusAnalyzer` / `SentimentDoc` | dataclass/class | [One-call corpus sentiment](#one-call-corpus-sentiment) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
@@ -1338,6 +1340,23 @@ Since 1.53.0. The time-side routing surface: `timeline(texts)` builds the corpus
 A typical RAG routing chains `batch()` (quality gate) → `timeline()` (route by period) → `search()` per year (retrieve within a time window), composing with `corpus_topics()` for the subject axis.
 
 Full guide: [timeline.md](timeline.md).
+
+---
+
+## One-call corpus sentiment
+
+Since 1.54.0. The tone-side routing surface: `corpus_sentiment(texts)` scores the sentiment of every document in one call over the exact default `SentimentAnalyzer` engine the insights toolkit has always exposed — zero drift: the per-document verdict is field-identical to `analyze_sentiment(text).to_dict()`. The report carries both layers: per-document `SentimentDoc` verdicts in input order (`index`, `score`, `label`, `confidence`, `positive_words`, `negative_words`, `intensifiers_found`, `negated_words`) and the corpus aggregates — `label_counts` in first-occurrence key order, the `dominant_label` with `dominant_count` (ties resolve to the earlier first occurrence), the `mean_score` over all documents, the `most_positive` / `most_negative` triage entry points (earlier-index tie rule, `None` when no document carries tone evidence), and the honest `toned` / `toneless` split (a document with zero polarity words is *without tone evidence*, never invented) plus deterministic `recommendations`. Fully deterministic: the same corpus yields byte-identical `to_json()` in every process (regression-locked under three `PYTHONHASHSEED` values).
+
+| Symbol | Kind | Contract |
+| --- | --- | --- |
+| `corpus_sentiment(texts)` | function | One call over any iterable of `str` documents. Returns `SentimentCorpusReport` (`texts_count`, `documents`, `label_counts`, `dominant_label`, `dominant_count`, `mean_score`, `most_positive`, `most_negative`, `toned`, `toneless`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `SentimentCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_sentiment(texts).to_dict() == SentimentCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `SentimentCorpusReport` / `SentimentDoc` | dataclass | Frozen records with `to_dict()` / `to_json()` / `summary()` |
+| CLI `aranorm sentimentreport -f FILE [--json]` | command | One document per line; same payload as `corpus_sentiment()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical review triage chains `corpus_sentiment()` (route by tone) → `most_negative` (triage entry point) → `emotions()` on the hot documents (which feeling drives it), composing with `cluster()` for same-tone grouping and `search()` for ranking inside the route.
+
+Full guide: [corpus_sentiment.md](corpus_sentiment.md).
 
 ---
 

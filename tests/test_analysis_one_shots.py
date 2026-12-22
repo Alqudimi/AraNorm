@@ -64,6 +64,9 @@ class TestOneShotSurface:
             # new in 1.53.0 (corpus temporal timeline; the top-level
             # public name is timeline())
             "analyze_timeline",
+            # new in 1.54.0 (corpus sentiment; the top-level
+            # public name is corpus_sentiment())
+            "analyze_corpus_sentiment",
         }
         present = {n for n in dir(A) if n.startswith("analyze_")}
         assert present == expected
@@ -245,8 +248,8 @@ class TestAnalyzeProfile:
     def test_axes_and_sentiment(self):
         r = A.analyze_profile(self.TEXT)
         assert len(r.axes) == 22
-        assert r.axes["sentiment"]["label"] == "negative"
-        assert r.axes["sentiment"]["score"] == -0.3273
+        assert r.axes["sentiment"]["label"] == "positive"
+        assert r.axes["sentiment"]["score"] == 0.0818  # شكراً matches after the 1.54.0 lexicon recall fix
 
     def test_insights_present(self):
         r = A.analyze_profile(self.TEXT)

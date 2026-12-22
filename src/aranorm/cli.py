@@ -1172,6 +1172,58 @@ def _cmd_topicsreport(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_sentimentreport(args: argparse.Namespace) -> int:
+    """Handle the ``sentimentreport`` sub-command — corpus-wide sentiment."""
+    from aranorm.corpus_sentiment import corpus_sentiment
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_sentiment(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(f"Dominant label   : {result.dominant_label} ({result.dominant_count} doc(s))")
+    print(f"Mean score       : {result.mean_score:+.4f}")
+    most_pos = f"#{result.most_positive}" if result.most_positive is not None else "-"
+    most_neg = f"#{result.most_negative}" if result.most_negative is not None else "-"
+    print(f"Triage entry     : most positive {most_pos}, most negative {most_neg}")
+    print(f"Toned            : {result.toned} + {result.toneless} without tone evidence")
+    print("Label counts     :")
+    for label, count in result.label_counts.items():
+        print(f"  {label:<12}: {count}")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        ev = ", ".join(doc.positive_words + doc.negative_words)
+        print(
+            f"  #{doc.index} — {doc.label:<10} score {doc.score:+.2f} confidence {doc.confidence:.2f}"
+            + (f" evidence: {ev}" if ev else "")
+        )
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_timeline(args: argparse.Namespace) -> int:
     """Handle the ``timeline`` sub-command — corpus-wide temporal timeline."""
     from aranorm.timeline import timeline
@@ -2091,6 +2143,12 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_timeline.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_timeline.add_argument("--json", action="store_true", default=False)
+    p_sentimentreport = sub.add_parser(
+        "sentimentreport",
+        help="Corpus-wide sentiment: per-document verdicts, label distribution, dominant tone, triage entry points",
+    )
+    p_sentimentreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_sentimentreport.add_argument("--json", action="store_true", default=False)
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_ngrams.add_argument("--file", "-f", help="Input file (reads full content)")
@@ -3683,6 +3741,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "cluster": _cmd_cluster,
         "topicsreport": _cmd_topicsreport,
         "timeline": _cmd_timeline,
+        "sentimentreport": _cmd_sentimentreport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

@@ -73,6 +73,9 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "batchreport": "Corpus-wide batch report: quality bands, language/dialect mix, spelling issues",
     "topicsreport": "Corpus-wide topic classification: per-document verdicts, distribution, dominant topic",
     "timeline": "Corpus-wide temporal timeline: year/month distributions, peak year, earliest/latest span",
+    "sentimentreport": (
+        "Corpus-wide sentiment: per-document verdicts, label distribution, " "dominant tone, triage entry points"
+    ),
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -228,6 +231,7 @@ class CapabilitiesManifest:
     cluster: Dict[str, Any]
     topics: Dict[str, Any]
     timeline: Dict[str, Any]
+    corpus_sentiment: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -271,6 +275,7 @@ class CapabilitiesManifest:
             "cluster": dict(self.cluster),
             "topics": dict(self.topics),
             "timeline": dict(self.timeline),
+            "corpus_sentiment": dict(self.corpus_sentiment),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -659,6 +664,23 @@ def capabilities() -> CapabilitiesManifest:
             "aggregates": "year_counts_month_counts_earliest_latest_peak_year_dated_undated_recommendations",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and peak_year None",
+            "deterministic": True,
+        },
+        corpus_sentiment={
+            "functions": ["corpus_sentiment"],
+            "engines": ["SentimentCorpusAnalyzer", "SentimentAnalyzer"],
+            "defaults": {"lexicon": "builtin_msa_dialect", "negation_window": 3},
+            "method": (
+                "lexicon_scoring_per_document_zero_drift_with_analyze_sentiment"
+                "_first_occurrence_label_distribution_and_dominant_label"
+            ),
+            "per_document": "score_label_confidence_positive_negative_intensifiers_negated_words",
+            "aggregates": (
+                "label_counts_dominant_label_mean_score_most_positive_most_negative" "_toned_toneless_recommendations"
+            ),
+            "toneless": "zero_polarity_words_honestly_reported_without_tone_evidence",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and dominant_label None",
             "deterministic": True,
         },
         exceptions=exception_names,

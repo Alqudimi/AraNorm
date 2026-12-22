@@ -370,8 +370,8 @@ class TestSerializationDeterminism:
 
 class TestExportsAndManifest:
     def test_export_count_256(self) -> None:
-        assert len(aranorm.__all__) == 289
-        assert len(set(aranorm.__all__)) == 289
+        assert len(aranorm.__all__) == 293
+        assert len(set(aranorm.__all__)) == 293
 
     def test_new_names_are_reachable(self) -> None:
         for name in (
@@ -410,8 +410,8 @@ class TestExportsAndManifest:
             "matrix",
         ]
         assert section["deterministic"] is True
-        assert payload["counts"]["public_exports"] == 289
-        assert payload["counts"]["cli_commands"] == 69
+        assert payload["counts"]["public_exports"] == 293
+        assert payload["counts"]["cli_commands"] == 70
 
     def test_invalid_text_error_single_source(self) -> None:
         assert _InvalidTextErrorFromModule is InvalidTextError

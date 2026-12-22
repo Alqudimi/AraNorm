@@ -17,6 +17,15 @@ One-call comparison quick start (since 1.26.0)::
     matches = most_similar("الطقس جميل اليوم", candidates)
     clean = deduplicate(corpus_lines, threshold=0.85)
 
+One-call corpus sentiment quick start (since 1.54.0)::
+
+    from aranorm import corpus_sentiment
+
+    report = corpus_sentiment(reviews)        # one call over the whole collection
+    report.label_counts                       # {'positive': 3, 'negative': 2, 'neutral': 1}
+    report.dominant_label                     # 'positive'
+    report.most_negative                      # triage entry point (index)
+
 Pipeline quick start::
 
     from aranorm import ArabicNormalizationPipeline, PipelineConfig
@@ -459,6 +468,12 @@ from aranorm.timeline import (
     TimelineReport,
     timeline,
 )
+from aranorm.corpus_sentiment import (
+    SentimentCorpusAnalyzer,
+    SentimentCorpusReport,
+    SentimentDoc,
+    corpus_sentiment,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -477,7 +492,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.53.0"
+__version__ = "1.54.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -810,6 +825,11 @@ __all__ = [
     "TimelineAnalyzer",
     "TimelineDoc",
     "TimelineReport",
+    # One-call corpus sentiment (since 1.54.0)
+    "corpus_sentiment",
+    "SentimentCorpusAnalyzer",
+    "SentimentCorpusReport",
+    "SentimentDoc",
     # Version
     "__version__",
 ]

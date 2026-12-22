@@ -62,7 +62,7 @@ class TestProfileBasics:
         report = profile(PROFILE_TEXT)
         assert isinstance(report, ProfilerResult)
         assert len(report.axes) == 22
-        assert report.axes["sentiment"]["label"] == "negative"
+        assert report.axes["sentiment"]["label"] == "positive"
         assert report.axes["coherence"]["label"] == "fragmented"
         assert report.axes["quality"]["label"] == "good"
         assert report.axes["style"]["label"] == "digital"
@@ -73,10 +73,16 @@ class TestProfileBasics:
 
     def test_cross_signal_insights(self) -> None:
         report = profile(PROFILE_TEXT)
-        assert len(report.insights) == 3
+        assert len(report.insights) == 4
         assert all(isinstance(insight, ProfilerInsight) for insight in report.insights)
-        assert [insight.rule for insight in report.insights] == ["root_rich", "loose_cohesion", "wordplay_present"]
-        assert report.insights[0].message == "النص يوظف تنوعًا جذريًا واسعًا — معجم لغوي ثري."
+        assert [insight.rule for insight in report.insights] == [
+            "positive_fragmented",
+            "root_rich",
+            "loose_cohesion",
+            "wordplay_present",
+        ]
+        assert report.insights[0].message == "النص إيجابي عاطفياً لكن بنيته متقطعة وغير متماسكة."
+        assert report.insights[1].message == "النص يوظف تنوعًا جذريًا واسعًا — معجم لغوي ثري."
 
     def test_axis_selection_still_available(self) -> None:
         # the --axes CLI option keeps its engine path; subset output must
@@ -296,7 +302,7 @@ class TestTextMetricsContract:
     def test_to_json_roundtrip(self) -> None:
         payload = json.loads(profile(PROFILE_TEXT).to_json())
         assert len(payload["axes"]) == 22
-        assert payload["axes"]["sentiment"]["label"] == "negative"
+        assert payload["axes"]["sentiment"]["label"] == "positive"
         payload = json.loads(quality(GOOD_QUALITY_TEXT).to_json())
         assert payload["score"] == 85.4
         assert payload["components"][0]["name"] == "spelling"
@@ -322,7 +328,7 @@ class TestTextMetricsCliZeroDrift:
         args = argparse.Namespace(text=PROFILE_TEXT, file=None, axes=None, json=False)
         assert _cmd_textprofile(args) == 0
         output = capsys.readouterr().out
-        assert "sentiment        negative" in output
+        assert "sentiment        positive" in output
         assert "[root_rich]" in output
 
     def test_textprofile_cli_axes_keeps_engine_path(self, capsys) -> None:
@@ -414,7 +420,7 @@ class TestTextMetricsExports:
         assert aranorm.wordfreq is _surface_wordfreq
         assert aranorm.idioms is idioms
         assert aranorm.idioms is _surface_idioms
-        assert len(aranorm.__all__) == 289
+        assert len(aranorm.__all__) == 293
 
     def test_capability_manifest_section(self) -> None:
         manifest = aranorm.capabilities().to_dict()
@@ -431,7 +437,7 @@ class TestTextMetricsExports:
         ]
         assert section["deterministic"] is True
         assert section["offset_addressable"] is True
-        assert manifest["counts"]["public_exports"] == 289
+        assert manifest["counts"]["public_exports"] == 293
 
 
 class TestTextMetricsValidation:

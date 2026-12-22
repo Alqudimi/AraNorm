@@ -1,9 +1,9 @@
 # AraNorm — complete documentation for LLMs (single file)
 
-> AraNorm 1.53.0 — production-grade, dependency-free Arabic text
+> AraNorm 1.54.0 — production-grade, dependency-free Arabic text
 > normalization for Python. This file flattens the full English documentation
 > set so an AI assistant can learn the library from one context window.
-> Generated 2026-12-21 from the 1.53.0 release; verify versions with
+> Generated 2026-12-22 from the 1.54.0 release; verify versions with
 > `aranorm version` (subcommand, not --version).
 
 Identity card:
@@ -11,7 +11,7 @@ Identity card:
 - Package: `pip install aranorm` — https://pypi.org/project/aranorm/
 - Import: `import aranorm` (package name == import name)
 - Zero required dependencies, Python >= 3.9, MIT license, 3,297 passing tests
-- Entrypoints: Python API (289 top-level exports) · CLI `aranorm` (69 subcommands) · optional HTTP server `aranorm serve`
+- Entrypoints: Python API (293 top-level exports) · CLI `aranorm` (70 subcommands) · optional HTTP server `aranorm serve`
 - Bilingual docs: English at docs/, full Arabic mirror at docs/ar/
 - Curated index for LLMs: llms.txt (this repo root)
 
@@ -67,7 +67,7 @@ code and report the discrepancy.
 
 **English** — AraNorm is a production-grade, dependency-free Arabic text normalization library for Python. It unifies orthographic normalization, dialect handling, Arabizi transliteration, stop-word processing, and 45+ linguistic analyzers behind one clean, typed, thoroughly tested API — replacing the usual pile of incompatible tools (PyArabic + CAMeL Tools + tnkeeh + custom regexes) with a single import.
 
-**العربية** — AraNorm مكتبة بايثون احترافية لتطبيع النصوص العربية بلا أي تبعيات إلزامية. توحّد المكتبة التطبيع الإملائي، ومعالجة اللهجات، وتحويل العربيزي، ومعالجة الكلمات الوقفية، وأكثر من 60 أداة تحليل لغوياً (منها 33 دالة تحليل فورية على المستوى الأعلى) — خلف واجهة برمجية واحدة نظيفة ومُوثّقة الأنواع ومختبَرة بـ 3,752 اختباراً ناجحاً، لتستغني عن عدة مكتبات متفرقة وغير متوافقة.
+**العربية** — AraNorm مكتبة بايثون احترافية لتطبيع النصوص العربية بلا أي تبعيات إلزامية. توحّد المكتبة التطبيع الإملائي، ومعالجة اللهجات، وتحويل العربيزي، ومعالجة الكلمات الوقفية، وأكثر من 60 أداة تحليل لغوياً (منها 33 دالة تحليل فورية على المستوى الأعلى) — خلف واجهة برمجية واحدة نظيفة ومُوثّقة الأنواع ومختبَرة بـ 3,787 اختباراً ناجحاً، لتستغني عن عدة مكتبات متفرقة وغير متوافقة.
 
 ```
 ┌────────────────────────────────────────────────────────────────┐
@@ -12216,6 +12216,320 @@ Yes — no models, no randomness; the same corpus yields byte-identical `to_json
 **How does it differ from batch()?**
 `batch()` normalizes and profiles each document (quality, readability, language mix) with no temporal layer; `timeline()` is the corpus-wide temporal view over the exact date engine.
 
+=== One-call corpus sentiment (corpus_sentiment(texts) — how does every document feel, what tone does the corpus lean towards, and which documents carry no tone evidence: per-document SentimentDoc verdicts in input order (score, label, confidence and the full evidence chain) over the exact default SentimentAnalyzer engine with zero drift from analyze_sentiment(), the first-occurrence label_counts distribution, the dominant label with first-occurrence tie resolution, the mean_score over all documents, the most_positive/most_negative triage entry points with the earlier-index tie rule, and the honest toned/toneless split where zero polarity words means without tone evidence; byte-identical JSON per corpus, empty corpus a valid zero report, distinct from the single-text sentiment() and the emotion-bucket emotions(); since 1.54.0) (docs/corpus_sentiment.md) ===
+
+# One-call corpus sentiment — `corpus_sentiment()`
+
+> **Since 1.54.0.** One call that answers the tone question every review inbox, feedback queue and RAG-triage pipeline asks about an incoming collection: **how does every document feel, what tone does the corpus lean towards, and which documents carry no tone evidence at all?**
+
+The surface reuses the exact engine the insights toolkit has always exposed — `SentimentAnalyzer` with its built-in lexicons, intensifiers and negation window — with **zero drift**: the per-document verdicts inside the report are field-identical to `analyze_sentiment(text)` for every document. On top of that evidence it adds the corpus aggregates the toolkit never computed as one report: the label distribution, the dominant label, the mean score, the most positive / most negative triage entry points, and the honest toned / toneless split.
+
+## Contents
+
+- [1. Why a corpus sentiment surface](#1-why-a-corpus-sentiment-surface)
+- [2. Quick start](#2-quick-start)
+- [3. Reading the report](#3-reading-the-report)
+- [4. Zero drift with the insights toolkit](#4-zero-drift-with-the-insights-toolkit)
+- [5. Dominant label, ties and the toneless honesty rule](#5-dominant-label-ties-and-the-toneless-honesty-rule)
+- [6. corpus_sentiment() vs sentiment() vs emotions() vs cluster()](#6-corpus_sentiment-vs-sentiment-vs-emotions-vs-cluster)
+- [7. Validation and empty input](#7-validation-and-empty-input)
+- [8. JSON serialization](#8-json-serialization)
+- [9. CLI session](#9-cli-session)
+- [10. Recipes](#10-recipes)
+- [11. Notes for AI agents](#11-notes-for-ai-agents)
+- [12. FAQ](#12-faq)
+
+## 1. Why a corpus sentiment surface
+
+The insights toolkit (`sentiment()`, `analyze_sentiment()`, `SentimentAnalyzer.analyze_batch()`) answers one question per **single text**: *how does this text feel?* It never computed anything about the **collection**. Yet every review-triage pipeline needs the corpus-level answer in one deterministic report:
+
+- What tone does this collection lean towards (dominant label + mean score)?
+- Which documents are the most positive / most negative (where should triage start)?
+- Which documents carry **no tone evidence at all** (the honest split)?
+
+`corpus_sentiment(texts)` computes all three layers in one call — per-document verdicts, corpus aggregates and a deterministic routing recommendation list — with no models, no network and no randomness.
+
+## 2. Quick start
+
+```python
+from aranorm import corpus_sentiment
+
+corpus = [
+    "المنتج ممتاز جداً وخدمة العملاء رائعة",
+    "وصل الطلب متأخراً والتغليف كان سيئاً",
+    "أنا سعيد بالتجربة والفريق متعاون",
+    "الجهاز فشل بعد يومين من الاستخدام",
+    "الشحنة وصلت يوم الثلاثاء",
+    "شكراً لكم على المتابعة",
+]
+
+report = corpus_sentiment(corpus)
+report.texts_count            # 6
+report.label_counts           # {'positive': 3, 'negative': 2, 'neutral': 1}
+report.dominant_label         # 'positive'
+report.dominant_count         # 3
+report.mean_score             # 0.175
+report.most_positive          # 0
+report.most_negative          # 3
+report.toned, report.toneless # (5, 1)
+report.summary()
+# 'Sentiment: 6 text(s) — dominant "positive" (3 doc(s)), mean score +0.17; 5 toned + 1 without tone evidence.'
+```
+
+Every value above is captured from a real execution on 1.54.0.
+
+## 3. Reading the report
+
+| Attribute | Meaning |
+| --- | --- |
+| `texts_count` | Number of documents in the input |
+| `documents` | One `SentimentDoc` per document, in input order |
+| `label_counts` | `label -> count` over the documents, keys in **first-occurrence order** |
+| `dominant_label` | The most frequent label (`None` for an empty corpus); ties resolve to the **earlier first occurrence** |
+| `dominant_count` | How many documents carry the dominant label |
+| `mean_score` | Average sentiment score over all documents, rounded to 4 decimals |
+| `most_positive` | Index of the highest-scoring toned document (`None` when no document carries tone evidence); ties → earlier index |
+| `most_negative` | Index of the lowest-scoring toned document (`None` when no document carries tone evidence); ties → earlier index |
+| `toned` / `toneless` | Documents with ≥1 polarity word vs documents with zero polarity words (honest split) |
+| `recommendations` | Deterministic, actionable next steps |
+
+Each `SentimentDoc` carries: `index`, `score`, `label`, `confidence`, `positive_words`, `negative_words`, `intensifiers_found` and `negated_words` — field-identical to `SentimentResult.to_dict()` plus the position.
+
+**Tone evidence vs label.** A document is *toned* when at least one polarity word was found (positive **or** negative — including negation-flipped words). A neutral document can still be toned (balanced evidence):
+
+```python
+bal = corpus_sentiment(["المطعم ممتاز والطعام فظيع"])
+bal.documents[0].label        # 'neutral' — score 0.0
+bal.documents[0].positive_words  # ['ممتاز']
+bal.documents[0].negative_words  # ['فظيع']
+bal.toned, bal.toneless       # (1, 0) — evidence exists, it just cancels out
+```
+
+## 4. Zero drift with the insights toolkit
+
+The surface routes every document through the exact default `SentimentAnalyzer` engine — the same engine behind `sentiment()`, `analyze_sentiment()` and the `sentiment` CLI command. The per-document fields are **field-identical** to the toolkit's output:
+
+```python
+from aranorm import corpus_sentiment, analyze_sentiment
+
+doc = corpus_sentiment(corpus).documents[0]
+engine = analyze_sentiment(corpus[0])
+{k: v for k, v in doc.to_dict().items() if k != "index"} == engine.to_dict()
+# True — score, label, confidence and the full evidence chain agree field-for-field
+```
+
+Zero drift is regression-locked in the test suite (`tests/test_corpus_sentiment.py::TestCorpusSentimentZeroDrift`).
+
+## 5. Dominant label, ties and the toneless honesty rule
+
+**Tie rule.** When two labels carry the same document count, `dominant_label` resolves to the **earlier first occurrence** — the distribution is built in input order and the scan keeps the first maximum:
+
+```python
+tie = corpus_sentiment([
+    "المنتج ممتاز والطعام رائع",          # positive first
+    "الخدمة سيئة والتأخير مزعج",
+    "التجربة فظيعة والتعامل مخيب للأسف",
+    "التصميم جميل والاستخدام سهل ومريح",
+])
+tie.label_counts       # {'positive': 2, 'negative': 2}
+tie.dominant_label     # 'positive' — first occurrence wins the 2-2 tie
+tie.dominant_count     # 2
+```
+
+**Honest toneless split.** A document with zero polarity words is reported as *without tone evidence* — its `neutral` label is the honest absence of evidence, never a confident verdict, and it is never defaulted to the corpus mean:
+
+```python
+report.toneless  # 1 — document #4 ("الشحنة وصلت يوم الثلاثاء") carries no tone evidence
+```
+
+The recommendations route the next step deterministically:
+
+```python
+corpus_sentiment(corpus).recommendations
+# ['1 document(s) carry no tone evidence — review them individually with analyze_sentiment().',
+#  'Mixed-tone corpus — route documents by their label from label_counts, group same-tone documents with cluster(), or rank matches with search().']
+```
+
+A uniform-tone corpus gets the opposite routing:
+
+```python
+uni = corpus_sentiment([
+    "المنتج ممتاز جداً",
+    "الخدمة رائعة جداً والفريق متعاون",
+    "تجربة ممتازة للغاية",
+])
+uni.label_counts   # {'positive': 3}
+uni.mean_score     # 1.0
+uni.recommendations
+# ['The whole corpus leans "positive" — route it as a uniform-tone collection or drill into the emotion mix with analyze_emotions().']
+```
+
+And a negative-leaning corpus gets a concrete triage entry point:
+
+```python
+neg = corpus_sentiment([
+    "الخدمة سيئة جداً",
+    "الجهاز فشل والتجربة كارثة",
+    "التوصيل متأخر والتعامل مزعج",
+    "المنتج ممتاز",
+])
+neg.label_counts     # {'negative': 3, 'positive': 1}
+neg.mean_score       # -0.375
+neg.most_negative    # 1  ("الجهاز فشل والتجربة كارثة", score -0.95)
+neg.recommendations[-1]
+# 'The corpus leans negative on average (mean score -0.375) — start triage at the most negative document (index 1).'
+```
+
+**Negation is part of the evidence.** A negation-flipped word counts as tone evidence and flips the verdict transparently:
+
+```python
+nf = corpus_sentiment(["المنتج ليس سيئاً على الإطلاق", "الجهاز فشل والتجربة مخيبة"])
+nf.documents[0].label       # 'positive' (score 0.72)
+nf.documents[0].negated_words  # ['سيئا'] — the flipped word is on the record
+nf.mean_score               # -0.09
+```
+
+## 6. corpus_sentiment() vs sentiment() vs emotions() vs cluster()
+
+| Surface | Question | Scope |
+| --- | --- | --- |
+| `sentiment()` / `analyze_sentiment()` | How does this one text feel? | one text |
+| **`corpus_sentiment()`** | How does every document feel, what does the corpus lean towards, who is toneless? | whole collection |
+| `emotions()` / `analyze_emotions()` | Which of the eight Plutchik buckets does this text express? | one text |
+| `cluster()` | Which distinct groups does this collection fall into? | whole collection |
+| `search()` | Which documents match this query, best first? | collection + query |
+
+The surfaces compose: `corpus_sentiment()` routes by **tone**, `emotions()` explains **which feelings** drive the tone, `cluster()` groups same-tone documents, `search()` ranks inside the route.
+
+## 7. Validation and empty input
+
+The validation contract is identical to `batch()`, `dedupe()`, `search()`, `cluster()`, `corpus_topics()` and `timeline()`:
+
+```python
+corpus_sentiment([])            # valid — empty report, summary() == 'Empty corpus.'
+corpus_sentiment(iter([]))      # generators accepted
+corpus_sentiment("نص واحد")     # InvalidTextError: corpus_sentiment() expects an iterable of str documents, got a single str
+corpus_sentiment(["نص", 5])     # InvalidTextError: document at index 1 is int, expected str
+```
+
+```python
+empty = corpus_sentiment([])
+empty.texts_count       # 0
+empty.label_counts      # {}
+empty.dominant_label    # None
+empty.mean_score        # 0.0
+empty.most_positive     # None
+empty.most_negative     # None
+empty.recommendations   # []
+empty.summary()         # 'Empty corpus.'
+```
+
+## 8. JSON serialization
+
+`to_dict()` returns a plain JSON-serializable mapping; `to_json()` is byte-identical per corpus across processes (regression-locked under three `PYTHONHASHSEED` values):
+
+```python
+import json
+payload = json.loads(corpus_sentiment(corpus).to_json())
+sorted(payload)
+# ['documents', 'dominant_count', 'dominant_label', 'label_counts', 'mean_score',
+#  'most_negative', 'most_positive', 'recommendations', 'texts_count', 'toned', 'toneless']
+payload["dominant_label"] == corpus_sentiment(corpus).dominant_label   # True
+```
+
+## 9. CLI session
+
+```console
+$ cat reviews.txt
+المنتج ممتاز جداً وخدمة العملاء رائعة
+وصل الطلب متأخراً والتغليف كان سيئاً
+أنا سعيد بالتجربة والفريق متعاون
+الجهاز فشل بعد يومين من الاستخدام
+الشحنة وصلت يوم الثلاثاء
+شكراً لكم على المتابعة
+
+$ aranorm sentimentreport -f reviews.txt
+Documents        : 6
+Dominant label   : positive (3 doc(s))
+Mean score       : +0.1750
+Triage entry     : most positive #0, most negative #3
+Toned            : 5 + 1 without tone evidence
+Label counts     :
+  positive    : 3
+  negative    : 2
+  neutral     : 1
+Documents        :
+  #0 — positive   score +1.00 confidence 0.64 evidence: رائعة, ممتاز
+  #1 — negative   score -0.75 confidence 0.64 evidence: سيئا, متأخرا
+  #2 — positive   score +0.80 confidence 0.64 evidence: سعيد, متعاون
+  #3 — negative   score -0.90 confidence 0.52 evidence: فشل
+  #4 — neutral    score +0.00 confidence 0.00
+  #5 — positive   score +0.90 confidence 0.52 evidence: شكرا
+Recommendations  :
+  - 1 document(s) carry no tone evidence — review them individually with analyze_sentiment().
+  - Mixed-tone corpus — route documents by their label from label_counts, group same-tone documents with cluster(), or rank matches with search().
+Summary          : Sentiment: 6 text(s) — dominant "positive" (3 doc(s)), mean score +0.17; 5 toned + 1 without tone evidence.
+```
+
+`--json` prints the full payload plus a `"texts"` echo of the input documents (zero drift with the API). A missing file exits 1 with the reason on stderr; blank lines are skipped.
+
+## 10. Recipes
+
+**Tone-routed RAG.** Bucket the corpus by dominant label, then rank inside each bucket with `search()`:
+
+```python
+from aranorm import corpus_sentiment, search
+
+report = corpus_sentiment(corpus)
+by_label = {}
+for doc, text in zip(report.documents, corpus):
+    by_label.setdefault(doc.label, []).append(text)
+sorted(by_label)                       # ['negative', 'neutral', 'positive']
+
+hits = search(by_label["negative"], "الجهاز")
+[(h.index, round(h.score, 4)) for h in hits.hits]   # [(1, 0.6931)]
+hits.matched_docs                      # 1
+hits.hits[0].snippet                   # 'الجهاز فشل بعد يومين من الاستخدام'
+```
+
+**Triage queue before support routing.** A negative `mean_score` plus `most_negative` gives the support queue a deterministic starting point — read the evidence words of that document first.
+
+**Quality gate before ingestion.** A high `toneless` share signals factual or off-lexicon documents — review them with `analyze_sentiment()` or extend the evidence before acting on the distribution.
+
+**Tone × emotion drill-down.** `corpus_sentiment()` finds the angry documents; `emotions()` on each of them tells you *which* feeling (anger, fear, sadness…) drives it.
+
+## 11. Notes for AI agents
+
+- Import once: `from aranorm import corpus_sentiment` — one call over any iterable of `str` documents (list, generator, file lines).
+- Zero drift: the per-document fields equal `analyze_sentiment(doc).to_dict()` field-for-field; do not re-implement aggregation on top of `analyze_sentiment` loops — the corpus aggregates (`label_counts`, `dominant_label`, `mean_score`, `most_positive`/`most_negative`, `toned`/`toneless`) are already computed deterministically.
+- `label_counts` is a dictionary in first-occurrence order; treat `dominant_label` as a leaning, not a truth — check `dominant_count` and `mean_score` before acting.
+- `most_positive` / `most_negative` are **indices into the input list** (or `None` when no document carries tone evidence) — resolve them against `report.documents[idx]`.
+- `toned` / `toneless` split on polarity-word evidence, not on the label: a `neutral` document may still be toned (balanced evidence) and a `positive` document with zero polarity words cannot exist.
+- `InvalidTextError` for a bare `str` (pass a one-element list) or non-`str` members (the error names the index).
+- Empty iterables are valid and produce the honest zero report; there is no exception to catch around empty input.
+- `report.summary()` is a one-line deterministic description safe for logs and agent traces.
+- The CLI command `aranorm sentimentreport -f FILE [--json]` routes through the same surface — JSON output equals `to_dict()` plus the `"texts"` echo.
+
+## 12. FAQ
+
+**Does corpus_sentiment() use a model?**
+No. It runs the built-in lexicon engine (`SentimentAnalyzer`, 205 positive / 191 negative words after the 1.54.0 recall fix, 28 intensifiers, a 3-token negation window) over every document — no models, no network, fully deterministic.
+
+**Why did my neutral document show up with evidence words?**
+`neutral` is the *label* (score between -0.05 and 0.05); `toned` is about *evidence*. A balanced text that contains both a positive and a negative word is neutral **and** toned — the evidence cancelled out, which is exactly what you want to know before acting.
+
+**What counts toward dominant_label — evidence or labels?**
+Labels. Every document gets exactly one label from its score; `label_counts` counts labels, and the tie goes to the earlier first occurrence.
+
+**Why is mean_score not the mean of the per-document scores I compute myself?**
+It is — over **all** documents (toneless ones contribute 0.0), rounded to 4 decimals. If you computed a different mean you likely skipped toneless documents or un-rounded intermediate scores.
+
+**Is the report deterministic?**
+Yes — no models, no randomness; the same corpus yields byte-identical `to_json()` in every process (regression-locked under three `PYTHONHASHSEED` values).
+
+**How does it differ from batch()?**
+`batch()` normalizes and profiles each document (quality, readability, language mix) with no tone layer; `corpus_sentiment()` is the corpus-wide tone view over the exact sentiment engine.
+
 === Processors & presets (docs/processors.md) ===
 
 # Processors — دليل المعالجات الكامل
@@ -19261,6 +19575,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `TopicCorpusReport` / `TopicCorpusAnalyzer` / `TopicDoc` | dataclass/class | [One-call corpus topics](#one-call-corpus-topics) |
 | `timeline(texts)` | function | [One-call corpus temporal timeline](#one-call-corpus-temporal-timeline) |
 | `TimelineReport` / `TimelineAnalyzer` / `TimelineDoc` | dataclass/class | [One-call corpus temporal timeline](#one-call-corpus-temporal-timeline) |
+| `corpus_sentiment(texts)` | function | [One-call corpus sentiment](#one-call-corpus-sentiment) |
+| `SentimentCorpusReport` / `SentimentCorpusAnalyzer` / `SentimentDoc` | dataclass/class | [One-call corpus sentiment](#one-call-corpus-sentiment) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
@@ -20394,6 +20710,23 @@ Since 1.53.0. The time-side routing surface: `timeline(texts)` builds the corpus
 A typical RAG routing chains `batch()` (quality gate) → `timeline()` (route by period) → `search()` per year (retrieve within a time window), composing with `corpus_topics()` for the subject axis.
 
 Full guide: [timeline.md](timeline.md).
+
+---
+
+## One-call corpus sentiment
+
+Since 1.54.0. The tone-side routing surface: `corpus_sentiment(texts)` scores the sentiment of every document in one call over the exact default `SentimentAnalyzer` engine the insights toolkit has always exposed — zero drift: the per-document verdict is field-identical to `analyze_sentiment(text).to_dict()`. The report carries both layers: per-document `SentimentDoc` verdicts in input order (`index`, `score`, `label`, `confidence`, `positive_words`, `negative_words`, `intensifiers_found`, `negated_words`) and the corpus aggregates — `label_counts` in first-occurrence key order, the `dominant_label` with `dominant_count` (ties resolve to the earlier first occurrence), the `mean_score` over all documents, the `most_positive` / `most_negative` triage entry points (earlier-index tie rule, `None` when no document carries tone evidence), and the honest `toned` / `toneless` split (a document with zero polarity words is *without tone evidence*, never invented) plus deterministic `recommendations`. Fully deterministic: the same corpus yields byte-identical `to_json()` in every process (regression-locked under three `PYTHONHASHSEED` values).
+
+| Symbol | Kind | Contract |
+| --- | --- | --- |
+| `corpus_sentiment(texts)` | function | One call over any iterable of `str` documents. Returns `SentimentCorpusReport` (`texts_count`, `documents`, `label_counts`, `dominant_label`, `dominant_count`, `mean_score`, `most_positive`, `most_negative`, `toned`, `toneless`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `SentimentCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_sentiment(texts).to_dict() == SentimentCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `SentimentCorpusReport` / `SentimentDoc` | dataclass | Frozen records with `to_dict()` / `to_json()` / `summary()` |
+| CLI `aranorm sentimentreport -f FILE [--json]` | command | One document per line; same payload as `corpus_sentiment()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical review triage chains `corpus_sentiment()` (route by tone) → `most_negative` (triage entry point) → `emotions()` on the hot documents (which feeling drives it), composing with `cluster()` for same-tone grouping and `search()` for ranking inside the route.
+
+Full guide: [corpus_sentiment.md](corpus_sentiment.md).
 
 ---
 
@@ -23108,6 +23441,50 @@ Recommendations  :
 Summary          : Timeline: 6 text(s) — 5 date(s) across 4 year(s), spanning 2023-11-02 to 2025-01-05; peak year 2024 (2); 5 dated + 1 without date evidence.
 ```
 
+### `sentimentreport`
+
+Corpus-wide sentiment (since 1.54.0).
+
+```text
+aranorm sentimentreport -f FILE [--json]
+```
+
+**Input.** `--file/-f` with one document per line (required).
+
+**Output.** Human mode prints the document count, the dominant label with its count, the mean score, the triage entry points (most positive / most negative indices), the toned/toneless split, the label distribution, the per-document verdict table (label, score, confidence, evidence words), the recommendation list and the one-line summary. JSON mode echoes the input texts alongside the full report payload. Routes through the `corpus_sentiment()` one-call surface — zero drift. A missing file exits 1 with the reason on stderr; blank lines are skipped.
+
+```console
+$ cat reviews.txt
+المنتج ممتاز جداً وخدمة العملاء رائعة
+وصل الطلب متأخراً والتغليف كان سيئاً
+أنا سعيد بالتجربة والفريق متعاون
+الجهاز فشل بعد يومين من الاستخدام
+الشحنة وصلت يوم الثلاثاء
+شكراً لكم على المتابعة
+
+$ aranorm sentimentreport -f reviews.txt
+Documents        : 6
+Dominant label   : positive (3 doc(s))
+Mean score       : +0.1750
+Triage entry     : most positive #0, most negative #3
+Toned            : 5 + 1 without tone evidence
+Label counts     :
+  positive    : 3
+  negative    : 2
+  neutral     : 1
+Documents        :
+  #0 — positive   score +1.00 confidence 0.64 evidence: رائعة, ممتاز
+  #1 — negative   score -0.75 confidence 0.64 evidence: سيئا, متأخرا
+  #2 — positive   score +0.80 confidence 0.64 evidence: سعيد, متعاون
+  #3 — negative   score -0.90 confidence 0.52 evidence: فشل
+  #4 — neutral    score +0.00 confidence 0.00
+  #5 — positive   score +0.90 confidence 0.52 evidence: شكرا
+Recommendations  :
+  - 1 document(s) carry no tone evidence — review them individually with analyze_sentiment().
+  - Mixed-tone corpus — route documents by their label from label_counts, group same-tone documents with cluster(), or rank matches with search().
+Summary          : Sentiment: 6 text(s) — dominant "positive" (3 doc(s)), mean score +0.17; 5 toned + 1 without tone evidence.
+```
+
 ### `ngrams`
 
 Recurring content n-gram phrases (since 1.47.0).
@@ -23859,7 +24236,7 @@ your `~/.bashrc`:
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment serve similar snapshot spec spelling stem stopwords stream style summarize textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect diff emotions entities explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style summarize textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )
@@ -25480,7 +25857,7 @@ Everything an AI tool needs to trust and use AraNorm:
 | Package | `pip install aranorm` — PyPI project [`aranorm`](https://pypi.org/project/aranorm/), zero required dependencies (Python ≥ 3.9) |
 | Import name | `import aranorm` (package name == import name) |
 | Entry points | Python API, CLI `aranorm`, optional HTTP server `aranorm serve` |
-| Stability | Public API documented in the [API reference](api.md) — all 289 public exports (including the 33 top-level one-shot `analyze_*` functions, the capability manifest, the explain surface, the Buckwalter codec and every one-call surface from `normalize()` through `textanalysis()`/`contrast()`, the composite `report()`, the chunking `chunk()`, the duplicate detector `dedupe()`, the BM25 corpus search `search()`, the corpus clustering `cluster()` and the corpus topic classification `corpus_topics()` and the corpus temporal timeline `timeline()`); SemVer; changelog for every release |
+| Stability | Public API documented in the [API reference](api.md) — all 293 public exports (including the 33 top-level one-shot `analyze_*` functions, the capability manifest, the explain surface, the Buckwalter codec and every one-call surface from `normalize()` through `textanalysis()`/`contrast()`, the composite `report()`, the chunking `chunk()`, the duplicate detector `dedupe()`, the BM25 corpus search `search()`, the corpus clustering `cluster()`, the corpus topic classification `corpus_topics()`, the corpus temporal timeline `timeline()` and the corpus sentiment `corpus_sentiment()`); SemVer; changelog for every release |
 | Determinism | Same input + same config ⇒ byte-identical output; configs are content-addressable (`configuration_fingerprint()`) |
 | Specs | `PipelineSpec` JSON pins a pipeline version + config; portable across machines (`spec export` → `spec validate` → `spec run` via the CLI, `PipelineRuntime.reload_from_spec_file()` in Python) |
 | Self-discovery | `aranorm.capabilities()` / `aranorm capabilities --json` — versioned manifest of every command, analyzer, stage, preset and backend (since 1.22.0) |
@@ -30511,7 +30888,7 @@ RUN useradd --create-home --shell /usr/sbin/nologin aranorm
 WORKDIR /app
 
 # Pin the version you validated
-RUN pip install --no-cache-dir aranorm==1.53.0
+RUN pip install --no-cache-dir aranorm==1.54.0
 
 COPY config.json /app/config.json
 
@@ -32749,9 +33126,9 @@ Everything around the pipeline: batching, caching, exporting, serving, and obser
 **AraNorm** — Production-grade Arabic text normalization for MSA, dialects, Arabizi, and social media.
 **أرَنورم** — مكتبة احترافية لتطبيع النصوص العربية: الفصحى، اللهجات، العربيزي، ووسائل التواصل.
 
-Version 1.53.0 · Python 3.9 – 3.13 · MIT License · 66 deep guides + 6 starter guides, mirrored 1:1 in Arabic
+Version 1.54.0 · Python 3.9 – 3.13 · MIT License · 66 deep guides + 6 starter guides, mirrored 1:1 in Arabic
 
-> **بالعربية؟** التوثيق الكامل بالعربية (69 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
+> **بالعربية؟** التوثيق الكامل بالعربية (70 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
 
 ---
 
@@ -32805,10 +33182,11 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 | أريد تقسيم مجموعة مستندات إلى مجموعات موضوعية بنداء واحد | Want a corpus partitioned into deterministic vocabulary groups in one call | **[One-call Corpus Clustering](cluster.md)** | `cluster()` — exact Jaccard over canonical content-word sets (stop words dropped, definite-article prefixes folded), union-find full partition with labels, links and honest singletons (since 1.51.0) |
 | عن ماذا يتحدث كل مستند، وما الموضوع المهيمن؟ | What is every document about, and what is the dominant topic? | **[One-call Corpus Topics](corpus_topics.md)** | `corpus_topics()` — per-document topic verdicts with zero drift from `analyze_topics()`, first-occurrence distribution, dominant topic with tie rule, honest classified/unclassified split (since 1.52.0) |
 | متى كُتب كل مستند، وما المدى الزمني للمجموعة؟ | When was each document written, and what period does the corpus span? | **[One-call Corpus Timeline](timeline.md)** | `timeline()` — per-document date evidence with zero drift from `analyze_dates()`, ascending year/month distributions, earliest/latest Gregorian ISO span, peak year with earlier-year tie rule, honest dated/undated split (since 1.53.0) |
+| كيف يشعر كل مستند، وما نبرة المجموعة، ومن بلا دليل؟ | How does every document feel, what tone does the corpus lean towards, and who is toneless? | **[One-call Corpus Sentiment](corpus_sentiment.md)** | `corpus_sentiment()` — per-document verdicts with zero drift from `analyze_sentiment()`, first-occurrence label distribution, dominant label with tie rule, mean score, most_positive/most_negative triage entry points, honest toned/toneless split (since 1.54.0) |
 | أريد جدول دوال تحليل سريع | Want a one-shot cheat sheet | **[One-shot Functions](one-shots.md)** | All 33 `analyze_*` with verified outputs — callable as `aranorm.analyze_*` since 1.21.0 |
 | أُرجِّع الكلمات (lemma) أو أقطّعها (stem) | Lemmatizing or stemming words | **[Lemmatization & Stemming](lemmatization-stemming.md)** | builtin + 6 optional backends |
 | أريد تتبّع ماذا فعل التطبيع خطوة بخطوة | Want a per-processor before/after audit | **[Explain](explain.md)** | What every processor did — output identical to the pipeline |
-| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 69 commands |
+| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 70 commands |
 | أنشر خدمة HTTP | Serving HTTP | **[Server](server.md)** + **[Deployment](deployment.md)** | Endpoints + production ops |
 | أعالج مليون مستند | Processing a million docs | **[Streaming](streaming.md)** | Resumable sessions |
 | أدمج مع أدواتي | Integrating with my stack | **[Integrations](integrations.md)** | pandas/sklearn/spaCy/NLTK/HF |
@@ -32870,6 +33248,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 
 - **[One-call corpus topics](corpus_topics.md)** — `corpus_topics(texts)` classifies every document in a collection by topic and aggregates the verdicts in one call over the exact default `TopicClassifier` engine (zero drift with `analyze_topics()`): per-document `TopicDoc` verdicts in input order (topic, raw-lexicon-evidence score, normalised top-2-gap confidence, top-3 ranking, matched-lexicon count), the primary-topic `distribution` with first-occurrence key order, the `dominant_topic` with `dominant_count` and first-occurrence tie resolution, and the honest `classified`/`unclassified` split — a `general` primary with a zero score is *without topic evidence*, not a confident verdict — deterministic, byte-identical JSON per corpus, empty corpus a valid zero report, `InvalidTextError` for a bare string/non-`str` members; distinct from the single-text `topics()` (one text) and the vocabulary-overlap `cluster()` (since 1.52.0); the `topicsreport` CLI command routes through the same surface
 - **[One-call corpus timeline](timeline.md)** — `timeline(texts)` builds the corpus-wide temporal timeline in one call over the exact default `DateAnalyzer` engine (zero drift with `analyze_dates()`): per-document `TimelineDoc` evidence in input order (date counts by calendar, distinct years, Gregorian ISO dates), the chronological `year_counts`/`month_counts` counting date instances with ascending key order, the `earliest`/`latest` Gregorian ISO span, the `peak_year` with `peak_count` and earlier-year tie resolution, and the honest `dated`/`undated` split — a document with zero detected dates is *without date evidence*, never invented — deterministic, byte-identical JSON per corpus, empty corpus a valid zero report, `InvalidTextError` for a bare string/non-`str` members; distinct from the single-text `dates()` (one text) and the subject-axis `corpus_topics()` (since 1.53.0); the `timeline` CLI command routes through the same surface
+- **[One-call corpus sentiment](corpus_sentiment.md)** — `corpus_sentiment(texts)` scores the sentiment of every document in one call over the exact default `SentimentAnalyzer` engine (zero drift with `analyze_sentiment()`): per-document `SentimentDoc` verdicts in input order (score, label, confidence, positive/negative/intensifier/negated words), the `label_counts` distribution with first-occurrence key order, the `dominant_label` with `dominant_count` and first-occurrence tie resolution, the `mean_score` over all documents, the `most_positive`/`most_negative` triage entry points with the earlier-index tie rule, and the honest `toned`/`toneless` split — a document with zero polarity words is *without tone evidence*, never a confident neutral verdict — deterministic, byte-identical JSON per corpus, empty corpus a valid zero report, `InvalidTextError` for a bare string/non-`str` members; distinct from the single-text `sentiment()` (one text) and the emotion-bucket `emotions()` (since 1.54.0); the `sentimentreport` CLI command routes through the same surface
 
 ### الواجهات والأدوات | Interfaces & tools
 

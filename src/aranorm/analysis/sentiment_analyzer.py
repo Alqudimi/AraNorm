@@ -19,7 +19,9 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Dict, FrozenSet, List, Set, Tuple
+from typing import Dict, FrozenSet, Iterable, List, Optional, Set, Tuple
+
+from aranorm.exceptions import InvalidTextError
 
 # ── Lexicon ────────────────────────────────────────────────────────────────────
 
@@ -41,8 +43,7 @@ _POSITIVE_WORDS: Dict[str, float] = {
     "محبة": 0.8,
     "عشق": 0.9,
     "شكر": 0.8,
-    "شكرًا": 0.9,
-    "شكراً": 0.9,
+    "شكرا": 0.9,  # cleaned form of شكراً/شكرًا — the tanween is stripped before matching (1.54.0 fix)
     "ممنون": 0.8,
     "ممنونة": 0.8,
     "نجح": 0.9,
@@ -140,9 +141,12 @@ _POSITIVE_WORDS: Dict[str, float] = {
     "اقتصاد": 0.5,
     "ربح": 0.8,
     "ربحية": 0.8,
+    "ربحت": 0.8,
+    "أرباح": 0.8,
     "رضا": 0.8,
     "رضي": 0.7,
-    "مرضٍ": 0.7,
+    "راضية": 0.7,
+    "مرضٍ": 0.7,  # dead key — the kasratan is stripped before matching; kept for documentation (see 1.54.0 note)
     "يرضي": 0.7,
     "ثقة": 0.7,
     "موثوق": 0.8,
@@ -157,6 +161,7 @@ _POSITIVE_WORDS: Dict[str, float] = {
     "رهيب": 0.9,
     "جنان": 0.9,  # Egyptian praise
     "يسلم": 0.8,
+    "يسلمو": 0.8,
     "يعطيك العافية": 0.8,
     "وناسة": 0.9,
     "ونيس": 0.8,
@@ -164,6 +169,75 @@ _POSITIVE_WORDS: Dict[str, float] = {
     "متحمس": 0.7,
     "اشتقت": 0.7,
     "اشتياق": 0.7,
+    # ── Inflected variants (1.54.0 recall fix) — feminine ة, plural
+    # ون/ين/ات/اء, past-verb forms and the accusative-with-alef spellings
+    # (سيئا/رائعا/إنجازا).  All inherit the base word's score; the matcher
+    # is exact-token after diacritic stripping, so every common inflection
+    # needs its own key.
+    "رائعة": 1.0,
+    "رائعا": 1.0,
+    "رائعون": 1.0,
+    "رائعين": 1.0,
+    "رائعات": 1.0,
+    "ممتازة": 1.0,
+    "ممتازين": 1.0,
+    "ممتازون": 1.0,
+    "مذهلة": 1.0,
+    "عظيمة": 1.0,
+    "عظيمين": 1.0,
+    "عظيمون": 1.0,
+    "جميلة": 0.9,
+    "جميلون": 0.9,
+    "جميلين": 0.9,
+    "جميلات": 0.9,
+    "سعيدة": 0.9,
+    "سعداء": 0.9,
+    "سعيدون": 0.9,
+    "سعيدات": 0.9,
+    "فرحانة": 0.9,
+    "فرحانين": 0.9,
+    "نجحت": 0.9,
+    "نجحوا": 0.9,
+    "نجحنا": 0.9,
+    "نجحتوا": 0.9,
+    "فازت": 0.9,
+    "فازوا": 0.9,
+    "مميزة": 0.9,
+    "بديعة": 0.9,
+    "ابداعية": 0.9,
+    "انتصارات": 0.9,
+    "أبطال": 0.8,
+    "إنجازا": 0.8,
+    "إنجازات": 0.8,
+    "مباركة": 0.8,
+    "مباركين": 0.8,
+    "كريمة": 0.8,
+    "صادقة": 0.8,
+    "وفية": 0.8,
+    "ممتنة": 0.8,
+    "ممتنين": 0.8,
+    "متفائلة": 0.8,
+    "موثوقة": 0.8,
+    "تحسنت": 0.7,
+    "نافعة": 0.7,
+    "صحيحة": 0.6,
+    "دقيقة": 0.6,
+    "قوية": 0.7,
+    "قويين": 0.7,
+    "ذكية": 0.7,
+    "لطيفين": 0.7,
+    "طيبين": 0.8,
+    "جيدة": 0.7,
+    "جيدون": 0.7,
+    "جيدين": 0.7,
+    "منيحة": 0.7,
+    "مزيانة": 0.7,
+    "متحمسة": 0.7,
+    "نظيفة": 0.7,
+    "مريحة": 0.7,
+    "هادئة": 0.6,
+    "أمانة": 0.7,
+    "مفيدين": 0.7,
 }
 
 _NEGATIVE_WORDS: Dict[str, float] = {
@@ -202,7 +276,9 @@ _NEGATIVE_WORDS: Dict[str, float] = {
     "خسر": -0.8,
     "خسارة": -0.9,
     "هزيمة": -0.9,
-    "هُزم": -0.9,
+    "هُزم": -0.9,  # dead key — see the 1.54.0 note on مرضٍ; "هزم" below is the matching form
+    "هزم": -0.9,
+    "هزمت": -0.9,
     "مشكلة": -0.6,
     "مشاكل": -0.7,
     "أزمة": -0.8,
@@ -260,6 +336,8 @@ _NEGATIVE_WORDS: Dict[str, float] = {
     "ضياع": -0.7,
     "سرق": -0.9,
     "سرقة": -0.9,
+    "سرقت": -0.9,
+    "مسروق": -0.9,
     "نهب": -0.9,
     "احتيال": -0.9,
     "إهانة": -0.9,
@@ -300,6 +378,64 @@ _NEGATIVE_WORDS: Dict[str, float] = {
     "فاجر": -0.8,
     "تعيس": -0.8,
     "شقي": -0.7,
+    # ── Inflected variants (1.54.0 recall fix) — same contract as the
+    # positive block: feminine ة, plural ين/ون/ات/اء, past-verb forms and
+    # the accusative-with-alef spellings, all inheriting the base score.
+    "سيئ": -0.9,
+    "سيئا": -0.9,
+    "سيئون": -0.9,
+    "سيئين": -0.9,
+    "سيئات": -0.9,
+    "فشلت": -0.9,
+    "فشلوا": -0.9,
+    "فاشلة": -0.9,
+    "فاشلين": -0.9,
+    "خسرت": -0.8,
+    "خسروا": -0.8,
+    "ضعيفة": -0.6,
+    "ضعفاء": -0.6,
+    "تعبت": -0.6,
+    "تعبان": -0.7,
+    "تعبانة": -0.7,
+    "متعب": -0.6,
+    "متعبة": -0.6,
+    "مرهقة": -0.7,
+    "مريضة": -0.7,
+    "متأخر": -0.6,
+    "متأخرة": -0.6,
+    "متأخرا": -0.6,
+    "تأخر": -0.6,
+    "تأخرت": -0.6,
+    "تأخير": -0.6,
+    "أخطاء": -0.7,
+    "غلطات": -0.7,
+    "مشكلات": -0.6,
+    "مزعجة": -0.7,
+    "صعبة": -0.6,
+    "صعبا": -0.6,
+    "فقيرة": -0.7,
+    "كارثية": -1.0,
+    "مخاطر": -0.8,
+    "حادث": -0.7,
+    "حوادث": -0.7,
+    "وفيات": -0.8,
+    "ضاعت": -0.7,
+    "مملة": -0.6,
+    "حزينون": -0.8,
+    "غاضبين": -0.8,
+    "غضبت": -0.8,
+    "خائفة": -0.7,
+    "خائفين": -0.7,
+    "مخيفة": -0.8,
+    "قلقة": -0.7,
+    "قلقانة": -0.7,
+    "متوتر": -0.7,
+    "متوترة": -0.7,
+    "محبطة": -0.8,
+    "محبطين": -0.8,
+    "يائسة": -0.9,
+    "كذبة": -0.9,
+    "كاذبين": -0.9,
 }
 
 # Intensifiers — multiply the nearby score
@@ -647,3 +783,253 @@ def analyze_sentiment(text: str) -> SentimentResult:
     (0.9, 'positive')
     """
     return SentimentAnalyzer().analyze(text)
+
+
+# ── Corpus-wide sentiment (since 1.54.0) ─────────────────────────────────────
+
+
+@dataclass
+class SentimentDoc:
+    """Per-document sentiment verdict inside a :class:`SentimentCorpusReport`.
+
+    Field-identical to :meth:`SentimentResult.to_dict` (zero drift with
+    :func:`analyze_sentiment`) plus the document position.
+    """
+
+    index: int  # position of the document in the input
+    score: float
+    label: str
+    confidence: float
+    positive_words: List[str] = field(default_factory=list)
+    negative_words: List[str] = field(default_factory=list)
+    intensifiers_found: List[str] = field(default_factory=list)
+    negated_words: List[str] = field(default_factory=list)
+
+    def to_dict(self) -> Dict[str, object]:
+        return {
+            "index": self.index,
+            "score": self.score,
+            "label": self.label,
+            "confidence": self.confidence,
+            "positive_words": list(self.positive_words),
+            "negative_words": list(self.negative_words),
+            "intensifiers_found": list(self.intensifiers_found),
+            "negated_words": list(self.negated_words),
+        }
+
+
+@dataclass
+class SentimentCorpusReport:
+    """Corpus-wide sentiment report (since 1.54.0).
+
+    Attributes
+    ----------
+    texts_count:
+        Number of documents in the input.
+    documents:
+        One :class:`SentimentDoc` per input document, in input order.
+    label_counts:
+        ``label -> count`` over the documents; keys follow first-occurrence
+        order so the report is deterministic.
+    dominant_label:
+        The most frequent label (``None`` for an empty corpus); ties
+        resolve to the earlier first occurrence.
+    dominant_count:
+        How many documents carry the dominant label.
+    mean_score:
+        Average sentiment score over all documents (rounded to 4
+        decimals); ``0.0`` for an empty corpus.
+    most_positive:
+        Index of the highest-scoring document that carries tone evidence
+        (``None`` when no document carries tone evidence); ties resolve
+        to the earlier index.
+    most_negative:
+        Index of the lowest-scoring document that carries tone evidence
+        (``None`` when no document carries tone evidence); ties resolve
+        to the earlier index.
+    toned:
+        Documents with at least one polarity word found (positive or
+        negative — including negation-flipped words).
+    toneless:
+        Documents with zero polarity words — reported as *without tone
+        evidence*, never invented (their ``neutral`` label is the honest
+        absence of evidence, not a confident verdict).
+    recommendations:
+        Deterministic, actionable next steps.
+    """
+
+    texts_count: int
+    documents: List[SentimentDoc] = field(default_factory=list)
+    label_counts: Dict[str, int] = field(default_factory=dict)
+    dominant_label: Optional[str] = None
+    dominant_count: int = 0
+    mean_score: float = 0.0
+    most_positive: Optional[int] = None
+    most_negative: Optional[int] = None
+    toned: int = 0
+    toneless: int = 0
+    recommendations: List[str] = field(default_factory=list)
+
+    def to_dict(self) -> Dict[str, object]:
+        return {
+            "texts_count": self.texts_count,
+            "documents": [d.to_dict() for d in self.documents],
+            "label_counts": dict(self.label_counts),
+            "dominant_label": self.dominant_label,
+            "dominant_count": self.dominant_count,
+            "mean_score": self.mean_score,
+            "most_positive": self.most_positive,
+            "most_negative": self.most_negative,
+            "toned": self.toned,
+            "toneless": self.toneless,
+            "recommendations": list(self.recommendations),
+        }
+
+    def to_json(self, *, indent: Optional[int] = 2) -> str:
+        import json
+
+        return json.dumps(self.to_dict(), ensure_ascii=False, indent=indent)
+
+    def summary(self) -> str:
+        if self.texts_count == 0:
+            return "Empty corpus."
+        return (
+            f'Sentiment: {self.texts_count} text(s) — dominant "{self.dominant_label}" '
+            f"({self.dominant_count} doc(s)), mean score {self.mean_score:+.2f}; "
+            f"{self.toned} toned + {self.toneless} without tone evidence."
+        )
+
+
+class SentimentCorpusAnalyzer:
+    """Corpus-wide sentiment over :class:`SentimentAnalyzer` (since 1.54.0).
+
+    Scores every document with the exact default
+    :class:`SentimentAnalyzer` engine (zero drift with
+    :func:`analyze_sentiment`), then aggregates the per-document
+    verdicts into a corpus report: the label distribution in
+    first-occurrence order, the dominant label with the earlier
+    first-occurrence tie rule, the mean score, the most positive /
+    most negative documents, and the honest toned / toneless split —
+    a document with zero polarity words is reported as *without tone
+    evidence*, never as a confident "neutral" verdict.  Fully
+    deterministic: the same corpus produces byte-identical JSON in
+    every process.
+
+    Raises
+    ------
+    InvalidTextError
+        If *texts* is a single ``str`` or contains non-``str`` members.
+    """
+
+    def analyze(self, texts: Iterable[str]) -> SentimentCorpusReport:
+        if isinstance(texts, str):
+            raise InvalidTextError(
+                "SentimentCorpusAnalyzer.analyze() expects an iterable of str documents, got a single str"
+            )
+        corpus = list(texts)
+        for i, text in enumerate(corpus):
+            if not isinstance(text, str):
+                raise InvalidTextError(f"document at index {i} is {type(text).__name__}, expected str")
+
+        results = SentimentAnalyzer().analyze_batch(corpus)
+
+        documents = [
+            SentimentDoc(
+                index=i,
+                score=r.score,
+                label=r.label,
+                confidence=r.confidence,
+                positive_words=list(r.positive_words),
+                negative_words=list(r.negative_words),
+                intensifiers_found=list(r.intensifiers_found),
+                negated_words=list(r.negated_words),
+            )
+            for i, r in enumerate(results)
+        ]
+
+        label_counts: Dict[str, int] = {}
+        for doc in documents:
+            label_counts[doc.label] = label_counts.get(doc.label, 0) + 1
+
+        dominant_label: Optional[str] = None
+        dominant_count = 0
+        for label, count in label_counts.items():  # first-occurrence order
+            if count > dominant_count:
+                dominant_label = label
+                dominant_count = count
+
+        mean_score = round(sum(d.score for d in documents) / len(documents), 4) if documents else 0.0
+
+        # Tone evidence = at least one polarity word found (the same rule the
+        # engine's confidence uses); negation-flipped words count too.
+        toned_indices = [d.index for d in documents if d.positive_words or d.negative_words]
+        toned = len(toned_indices)
+        toneless = len(documents) - toned
+
+        most_positive: Optional[int] = None
+        most_negative: Optional[int] = None
+        if toned_indices:
+            best_score = -2.0
+            worst_score = 2.0
+            for idx in toned_indices:  # input order → earlier index wins ties
+                score = documents[idx].score
+                if score > best_score:
+                    best_score, most_positive = score, idx
+                if score < worst_score:
+                    worst_score, most_negative = score, idx
+
+        recommendations: List[str] = []
+        if corpus and toned == 0:
+            recommendations.append(
+                "No sentiment-bearing words found in any document — the texts may be "
+                "factual content or use vocabulary outside the built-in lexicon; verify "
+                "with analyze_sentiment() on individual documents."
+            )
+        elif toneless > 0:
+            recommendations.append(
+                f"{toneless} document(s) carry no tone evidence — review them " "individually with analyze_sentiment()."
+            )
+        if dominant_count == len(documents) and len(documents) > 1 and toned > 0:
+            recommendations.append(
+                f'The whole corpus leans "{dominant_label}" — route it as a '
+                "uniform-tone collection or drill into the emotion mix with "
+                "analyze_emotions()."
+            )
+        if len(label_counts) > 1 and toneless < len(documents):
+            recommendations.append(
+                "Mixed-tone corpus — route documents by their label from label_counts, "
+                "group same-tone documents with cluster(), or rank matches with search()."
+            )
+        if toned > 0 and mean_score < 0.0 and most_negative is not None:
+            recommendations.append(
+                f"The corpus leans negative on average (mean score {mean_score}) — start "
+                f"triage at the most negative document (index {most_negative})."
+            )
+
+        return SentimentCorpusReport(
+            texts_count=len(corpus),
+            documents=documents,
+            label_counts=label_counts,
+            dominant_label=dominant_label,
+            dominant_count=dominant_count,
+            mean_score=mean_score,
+            most_positive=most_positive,
+            most_negative=most_negative,
+            toned=toned,
+            toneless=toneless,
+            recommendations=recommendations,
+        )
+
+
+def analyze_corpus_sentiment(texts: Iterable[str]) -> SentimentCorpusReport:
+    """One-call corpus sentiment — thin wrapper over :class:`SentimentCorpusAnalyzer`.
+
+    Example
+    -------
+    >>> report = analyze_corpus_sentiment(["أنا سعيد جداً بالنتيجة", "الخدمة كانت سيئة"])
+    >>> report.dominant_label in ("positive", "negative", "neutral")
+    True
+    >>> report.toneless
+    0
+    """
+    return SentimentCorpusAnalyzer().analyze(texts)
