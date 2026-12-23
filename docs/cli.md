@@ -2153,6 +2153,57 @@ Recommendations  :
 Summary          : Readability: 6 text(s) — dominant label "easy" (2 doc(s)); mean score 53.98; 5 with readability evidence + 1 without.
 ```
 
+### `dialectreport`
+
+Corpus-wide dialect identification (since 1.58.0).
+
+```text
+aranorm dialectreport -f FILE [--json]
+```
+
+**Input.** `--file/-f` with one document per line (required).
+
+**Output.** Human mode prints the document count, the dominant variety label with its document count, the register split (MSA + dialectal), the assumed-MSA count (the no-marker default, not measured), the mean confidence, the most-confident document index, the evidenced/unevidenced split, the corpus-wide per-label totals in canonical label order, the per-document verdict table, the recommendation list and the one-line summary. JSON mode echoes the input texts alongside the full report payload. Routes through the `corpus_dialects()` one-call surface — zero drift. A missing file exits 1 with the reason on stderr; blank lines are skipped.
+
+```console
+$ cat texts.txt
+إزاي الحال؟ عايز أروح السوق دلوقتي بس مش عارف الطريق
+شخبارك؟ ابغى أروح السوق الحين
+هذا نص فصيح واضح في اللغة العربية الفصحى والكتاب دليل العلم
+
+بزاف ديال الشغل واش راك داير اليوم؟
+
+$ aranorm dialectreport -f texts.txt
+Documents        : 4
+Dominant label   : EGY (1 doc(s))
+Register split   : 1 MSA + 3 dialectal
+Assumed MSA      : 0 (no-marker default, not measured)
+Mean confidence  : 0.87
+Triage entry     : most confident #0
+Evidenced        : 4 + 0 without dialect evidence
+Label totals     :
+  EGY : 1
+  GLF : 1
+  LEV : 0
+  IRQ : 0
+  NOR : 1
+  TUN : 0
+  MSA : 1
+  YEM : 0
+  SDN : 0
+  MTN : 0
+Documents        :
+  #0 — EGY 0.95
+  #1 — GLF 0.95
+  #2 — MSA 0.62 (MSA)
+  #3 — NOR 0.95
+Recommendations  :
+  - Mixed-variety corpus — route documents by their label_counts, group same-variety documents with cluster(), or rank sentences with search().
+  - The corpus leans EGY dialectal — run normalize() on the dialectal documents before feeding MSA-trained models.
+  - The corpus mixes registers (1 MSA + 3 dialectal) — keep the two registers separate for MSA-trained models or route the dialectal documents through the pipeline's dialect_id stage.
+Summary          : Dialects: 4 text(s) — dominant label "EGY" (1 doc(s)); 1 MSA + 3 dialectal; 4 with dialect evidence + 0 without.
+```
+
 ### `ngrams`
 
 Recurring content n-gram phrases (since 1.47.0).
@@ -2904,7 +2955,7 @@ your `~/.bashrc`:
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style summarize textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style summarize textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

@@ -85,6 +85,9 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "readabilityreport": (
         "Corpus-wide readability: per-document difficulty scores, label totals, " "dominant label, easiest/hardest"
     ),
+    "dialectreport": (
+        "Corpus-wide dialect identification: per-document verdicts, label totals, " "register split, dominant label"
+    ),
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -244,6 +247,7 @@ class CapabilitiesManifest:
     corpus_emotions: Dict[str, Any]
     corpus_entities: Dict[str, Any]
     corpus_readability: Dict[str, Any]
+    corpus_dialects: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -291,6 +295,7 @@ class CapabilitiesManifest:
             "corpus_emotions": dict(self.corpus_emotions),
             "corpus_entities": dict(self.corpus_entities),
             "corpus_readability": dict(self.corpus_readability),
+            "corpus_dialects": dict(self.corpus_dialects),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -749,6 +754,28 @@ def capabilities() -> CapabilitiesManifest:
                 "_dominant_label_easiest_hardest_evidenced_unevidenced_recommendations"
             ),
             "unevidenced": "empty_or_wordless_documents_honestly_reported_without_readability_evidence",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and dominant_label None",
+            "deterministic": True,
+        },
+        corpus_dialects={
+            "functions": ["corpus_dialects"],
+            "engines": ["DialectCorpusAnalyzer", "DialectIdentifier"],
+            "defaults": {
+                "labels": "egy_glf_lev_irq_nor_tun_msa_yem_sdn_mtn",
+                "engine": "deterministic_weighted_lexical_markers",
+            },
+            "method": (
+                "weighted_lexical_marker_classification_per_document_zero_drift_with_dialect"
+                "_canonical_label_counts_register_split_and_dominant_label"
+            ),
+            "per_document": "dialect_label_confidence_is_msa",
+            "aggregates": (
+                "label_counts_msa_count_dialectal_count_assumed_msa_count_mean_confidence"
+                "_dominant_label_most_confident_evidenced_unevidenced_recommendations"
+            ),
+            "unevidenced": "empty_or_non_arabic_documents_honestly_reported_without_dialect_evidence",
+            "assumed_msa": "no_marker_msa_default_at_confidence_0_40_flagged_as_assumed_not_measured",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and dominant_label None",
             "deterministic": True,

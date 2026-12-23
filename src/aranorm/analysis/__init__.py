@@ -1,5 +1,12 @@
 """AraNorm text analysis utilities built on top of the stop-words system."""
 
+from aranorm.analysis.dialect_corpus import (
+    DIALECT_LABELS,
+    DialectCorpusAnalyzer,
+    DialectCorpusReport,
+    DialectDoc,
+    analyze_corpus_dialects,
+)
 from aranorm.analysis.ngram_analyzer import (
     CollocationPair,
     CollocationResult,
@@ -254,6 +261,12 @@ __all__ = [
     "ReadabilityCorpusReport",
     "ReadabilityDoc",
     "analyze_corpus_readability",
+    # Corpus dialect identification (since 1.58.0)
+    "DIALECT_LABELS",
+    "DialectCorpusAnalyzer",
+    "DialectCorpusReport",
+    "DialectDoc",
+    "analyze_corpus_dialects",
     # Summarization
     "ArabicTextSummarizer",
     "SummaryResult",

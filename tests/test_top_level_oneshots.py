@@ -150,6 +150,9 @@ def test_all_33_oneshots_present_on_top_level():
         # 1.57.0 adds the corpus-readability wrapper to the analysis
         # namespace; the public top-level name is corpus_readability().
         "analyze_corpus_readability",
+        # 1.58.0 adds the corpus-dialects wrapper to the analysis
+        # namespace; the public top-level name is corpus_dialects().
+        "analyze_corpus_dialects",
     }
     assert len(EXPECTED_ONESHOTS) == 33
 

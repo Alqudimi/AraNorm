@@ -1374,6 +1374,57 @@ def _cmd_readabilityreport(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_dialectreport(args: argparse.Namespace) -> int:
+    """Handle the ``dialectreport`` sub-command — corpus-wide dialect identification."""
+    from aranorm.corpus_dialects import corpus_dialects
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_dialects(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(f"Dominant label   : {result.dominant_label} ({result.dominant_count} doc(s))")
+    print(f"Register split   : {result.msa_count} MSA + {result.dialectal_count} dialectal")
+    print(f"Assumed MSA      : {result.assumed_msa_count} (no-marker default, not measured)")
+    print(f"Mean confidence  : {result.mean_confidence:.2f}")
+    most_confident = f"#{result.most_confident}" if result.most_confident is not None else "-"
+    print(f"Triage entry     : most confident {most_confident}")
+    print(f"Evidenced        : {result.evidenced} + {result.unevidenced} without dialect evidence")
+    print("Label totals     :")
+    for label, count in result.label_counts.items():
+        print(f"  {label:<4}: {count}")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        verdict = f"  #{doc.index} — {doc.dialect_label} {doc.confidence:.2f}"
+        verdict += " (MSA)" if doc.is_msa else ""
+        print(verdict)
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_timeline(args: argparse.Namespace) -> int:
     """Handle the ``timeline`` sub-command — corpus-wide temporal timeline."""
     from aranorm.timeline import timeline
@@ -2317,6 +2368,12 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_readabilityreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_readabilityreport.add_argument("--json", action="store_true", default=False)
+    p_dialectreport = sub.add_parser(
+        "dialectreport",
+        help="Corpus-wide dialect identification: per-document verdicts, label totals, register split, dominant label",
+    )
+    p_dialectreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_dialectreport.add_argument("--json", action="store_true", default=False)
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_ngrams.add_argument("--file", "-f", help="Input file (reads full content)")
@@ -3913,6 +3970,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "emotionsreport": _cmd_emotionsreport,
         "entitiesreport": _cmd_entitiesreport,
         "readabilityreport": _cmd_readabilityreport,
+        "dialectreport": _cmd_dialectreport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

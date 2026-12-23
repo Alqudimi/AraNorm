@@ -289,7 +289,7 @@ class TestClusterCli:
     def test_command_registered(self) -> None:
         with pytest.raises(SystemExit):
             main(["--help"])
-        assert len(aranorm.__all__) == 305
+        assert len(aranorm.__all__) == 309
 
     def test_help_lists_cluster(self, capsys: pytest.CaptureFixture) -> None:
         with pytest.raises(SystemExit):
@@ -393,7 +393,7 @@ class TestClusterCli:
 
 class TestClusterCountPins:
     def test_exports_pin_281(self) -> None:
-        assert len(aranorm.__all__) == 305
+        assert len(aranorm.__all__) == 309
         for name in ("cluster", "ClusterReport", "ClusterAnalyzer", "ClusterLink", "TextCluster"):
             assert name in aranorm.__all__
 
@@ -401,8 +401,8 @@ class TestClusterCountPins:
         from aranorm.capabilities import capabilities
 
         manifest = capabilities()
-        assert manifest.counts["cli_commands"] == 73
-        assert manifest.counts["public_exports"] == 305
+        assert manifest.counts["cli_commands"] == 74
+        assert manifest.counts["public_exports"] == 309
         assert manifest.cluster["functions"] == ["cluster"]
         assert manifest.cluster["deterministic"] is True
         assert manifest.cluster["defaults"] == {"threshold": 0.2, "keep_stopwords": False}
@@ -411,4 +411,4 @@ class TestClusterCountPins:
         assert main(["capabilities", "--json"]) == 0
         payload = json.loads(capsys.readouterr().out)
         assert "cluster" in payload
-        assert payload["counts"]["cli_commands"] == 73
+        assert payload["counts"]["cli_commands"] == 74

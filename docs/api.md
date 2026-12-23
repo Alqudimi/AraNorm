@@ -213,6 +213,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `EntityCorpusReport` / `EntityCorpusAnalyzer` / `EntityDoc` | dataclass/class | [One-call corpus entities](#one-call-corpus-entities) |
 | `corpus_readability(texts)` | function | [One-call corpus readability](#one-call-corpus-readability) |
 | `ReadabilityCorpusReport` / `ReadabilityCorpusAnalyzer` / `ReadabilityDoc` | dataclass/class | [One-call corpus readability](#one-call-corpus-readability) |
+| `corpus_dialects(texts)` | function | [One-call corpus dialect identification](#one-call-corpus-dialect-identification) |
+| `DialectCorpusReport` / `DialectCorpusAnalyzer` / `DialectDoc` | dataclass/class | [One-call corpus dialect identification](#one-call-corpus-dialect-identification) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
@@ -310,22 +312,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 32. [One-call corpus emotions](#one-call-corpus-emotions)
 33. [One-call corpus entities](#one-call-corpus-entities)
 34. [One-call corpus readability](#one-call-corpus-readability)
-35. [PipelineConfig]
-36. [StopWordsConfig]
-37. [Batch contracts]
-38. [Analysis entry points]
-39. [The `aranorm.analysis` namespace]
-40. [Runtime & specs]
-41. [Capability manifest]
-42. [Explain surface]
-43. [Buckwalter transliteration]
-44. [Metrics & registry]
-45. [Public constants]
-46. [Streaming]
-47. [Utils]
-48. [Lemmatization & stemming]
-49. [Exceptions]
-50. [Models]
+35. [One-call corpus dialect identification](#one-call-corpus-dialect-identification)
+36. [PipelineConfig]
+37. [StopWordsConfig]
+38. [Batch contracts]
+39. [Analysis entry points]
+40. [The `aranorm.analysis` namespace]
+41. [Runtime & specs]
+42. [Capability manifest]
+43. [Explain surface]
+44. [Buckwalter transliteration]
+45. [Metrics & registry]
+46. [Public constants]
+47. [Streaming]
+48. [Utils]
+49. [Lemmatization & stemming]
+50. [Exceptions]
+51. [Models]
 
 ---
 
@@ -1419,6 +1422,50 @@ Since 1.57.0. The difficulty-side routing surface: `corpus_readability(texts)` s
 A typical content-desk triage chains `corpus_readability()` (route by difficulty label) → `hardest` (triage entry point) → `summarize()` on the routed document (condense it), composing with `cluster()` for same-difficulty grouping, `search()` for ranking inside a route and `analyze_readability()` for the five-component breakdown of one document.
 
 Full guide: [corpus_readability.md](corpus_readability.md).
+
+---
+
+## One-call corpus dialect identification
+
+Since 1.58.0. The variety-side routing surface: `corpus_dialects(texts)` identifies the dialect of every document in one call over the exact default `DialectIdentifier` engine the single-text dialect surface has always exposed — zero drift: the per-document verdict is field-identical to `dialect(text).to_dict()` (plus the `index`). The report carries both layers: per-document `DialectDoc` verdicts in input order (`index`, `dialect_label`, `confidence`, `is_msa`) and the corpus aggregates — `label_counts` in the canonical label order (`EGY`, `GLF`, `LEV`, `IRQ`, `NOR`, `TUN`, `MSA`, `YEM`, `SDN`, `MTN`, always summing to `evidenced`), the `msa_count` / `dialectal_count` register split with the honest `assumed_msa_count` flag (an `MSA` verdict at confidence exactly `0.40` is the engine's no-marker default — assumed, not measured; positive MSA marker evidence sits above it), the `mean_confidence` over all documents (unevidenced contribute 0.0), the `dominant_label` with `dominant_count` (ties resolve to the earlier canonical label), the `most_confident` triage entry point (earlier-index tie rule, `None` when no document carries evidence), and the honest `evidenced` / `unevidenced` split (an empty or non-Arabic document — label `UNK` — is *without dialect evidence*, never a confident verdict) plus deterministic `recommendations` — a dialectal-dominant corpus adds the normalize-before-MSA-models routing and a mixed-register corpus routes the dialectal documents through the pipeline's `dialect_id` stage. Fully deterministic: the same corpus yields byte-identical `to_json()` in every process (regression-locked under three `PYTHONHASHSEED` values).
+
+```python
+from aranorm import corpus_dialects
+
+report = corpus_dialects([
+    "إزاي الحال؟ عايز أروح السوق دلوقتي بس مش عارف الطريق",
+    "شخبارك؟ ابغى أروح السوق الحين",
+    "هذا نص فصيح واضح في اللغة العربية الفصحى والكتاب دليل العلم",
+    "بزاف ديال الشغل واش راك داير اليوم؟",
+    "مرحبا",
+    "",
+    "Hello world",
+])
+report.texts_count                        # 7
+report.dominant_label                     # 'MSA'
+report.dominant_count                     # 2
+report.msa_count                          # 2
+report.dialectal_count                    # 3
+report.assumed_msa_count                  # 1 — the no-marker MSA default
+report.mean_confidence                    # 0.5529
+report.most_confident                     # 0
+report.label_counts
+# {'EGY': 1, 'GLF': 1, 'LEV': 0, 'IRQ': 0, 'NOR': 1, 'TUN': 0, 'MSA': 2, 'YEM': 0, 'SDN': 0, 'MTN': 0}
+report.summary()
+# 'Dialects: 7 text(s) — dominant label "MSA" (2 doc(s)); 2 MSA + 3 dialectal; 5 with dialect evidence + 2 without.'
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `corpus_dialects(texts)` | function | One call over any iterable of `str` documents. Returns `DialectCorpusReport` (`texts_count`, `documents`, `label_counts`, `msa_count`, `dialectal_count`, `assumed_msa_count`, `mean_confidence`, `dominant_label`, `dominant_count`, `most_confident`, `evidenced`, `unevidenced`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report (with the canonical all-zero label skeleton in `label_counts`) |
+| `DialectCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_dialects(texts).to_dict() == DialectCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `DialectCorpusReport` / `DialectDoc` | dataclass | The frozen report and its per-document verdict; `DialectDoc` is field-identical to `dialect(t).to_dict()` plus `index`; both carry `to_dict()` / `to_json()` |
+| `DIALECT_LABELS` | constant | The canonical label order (`EGY` … `MTN`) that governs `label_counts` and the dominant-label tie rule |
+| CLI `aranorm dialectreport -f FILE [--json]` | command | One document per line; same payload as `corpus_dialects()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical dialect-data curation pass chains `corpus_dialects()` (route by variety label) → `most_confident` (triage entry point) → `normalize()` on the dialectal documents (clean them before MSA-trained models), composing with `cluster()` for same-variety grouping, `search()` for ranking inside a route, `dialect()` for one document and `assumed_msa_count` review for the no-marker stragglers.
+
+Full guide: [corpus_dialects.md](corpus_dialects.md).
 
 ---
 

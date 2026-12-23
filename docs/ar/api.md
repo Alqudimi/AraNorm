@@ -214,6 +214,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `EntityCorpusReport` / `EntityCorpusAnalyzer` / `EntityDoc` | صنف/فئة بيانات | [كيانات المجموعة من نداء واحد](#كيانات-المجموعة-من-نداء-واحد) |
 | `corpus_readability(texts)` | دالة | [قراءة المجموعة من نداء واحد](#قراءة-المجموعة-من-نداء-واحد) |
 | `ReadabilityCorpusReport` / `ReadabilityCorpusAnalyzer` / `ReadabilityDoc` | صنف/فئة بيانات | [قراءة المجموعة من نداء واحد](#قراءة-المجموعة-من-نداء-واحد) |
+| `corpus_dialects(texts)` | دالة | [لهجات المجموعة من نداء واحد](#لهجات-المجموعة-من-نداء-واحد) |
+| `DialectCorpusReport` / `DialectCorpusAnalyzer` / `DialectDoc` | صنف/فئة بيانات | [لهجات المجموعة من نداء واحد](#لهجات-المجموعة-من-نداء-واحد) |
 | `SearchResult` / `SearchAnalyzer` / `SearchHit` | فئة بيانات/صنف | [البحث في المجموعة من نداء واحد](#البحث-في-المجموعة-من-نداء-واحد) |
 | `chunk_text` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
 | `TextChunk` / `TextChunker` | فئة بيانات/صنف | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
@@ -312,20 +314,21 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 32. [مشاعر المجموعة (الدلاء الثمانية) من نداء واحد](#مشاعر-المجموعة-الدلاء-الثمانية-من-نداء-واحد)
 33. [كيانات المجموعة من نداء واحد](#كيانات-المجموعة-من-نداء-واحد)
 34. [قراءة المجموعة من نداء واحد](#قراءة-المجموعة-من-نداء-واحد)
-35. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-36. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-37. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-38. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-39. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-40. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-41. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-42. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-43. [الثوابت العامة](#الثوابت-العامة)
-44. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-45. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-46. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-47. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-48. [النماذج (Models)](#النماذج-models)
+35. [لهجات المجموعة من نداء واحد](#لهجات-المجموعة-من-نداء-واحد)
+36. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+37. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+38. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+39. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+40. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+41. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+42. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+43. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+44. [الثوابت العامة](#الثوابت-العامة)
+45. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+46. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+47. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+48. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+49. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -1353,6 +1356,50 @@ sport 1.0 ['المنتخب']
 تجريخ صحيفة المحتوى النموذجي يربط `corpus_readability()` (التوجيه بتسمية الصعوبة) ← `hardest` (نقطة الفرز) ← `summarize()` على المستند الموجَّه (اختصاره)، بالتكامل مع `cluster()` لتجميع المتماثل الصعوبي و`search()` للترتيب داخل المسار و`analyze_readability()` لتفصيل المكونات الخمسة لمستند واحد.
 
 الدليل الكامل: [corpus_readability.md](corpus_readability.md).
+
+---
+
+## لهجات المجموعة من نداء واحد
+
+منذ 1.58.0. سطح التوجيه التنويعي: ‏`corpus_dialects(texts)` يحدد لهجة كل مستند بنداء واحد فوق محرّك `DialectIdentifier` الافتراضي الدقيق الذي تعرضه واجهة اللهجة المفردة دائماً — صفر انحراف: حكم كل مستند مطابق حقلاً بحقل لـ`dialect(text).to_dict()` (زائد `index`). يحمل التقرير الطبقتين: أحكام `DialectDoc` لكل مستند بترتيب الإدخال (`index` و`dialect_label` و`confidence` و`is_msa`)، وتجميعات المجموعة — `label_counts` بترتيب التسميات القانوني (`EGY` و`GLF` و`LEV` و`IRQ` و`NOR` و`TUN` و`MSA` و`YEM` و`SDN` و`MTN` ومجموعها دائماً `evidenced`)، وانقسام السجل `msa_count`/`dialectal_count` مع علم `assumed_msa_count` الصادق (حكم `MSA` بثقة `0.40` بالضبط هو الافتراض بلا علامات للمحرّك — مفترض لا مقيس؛ ودليل علامات الفصحى الإيجابي يجلس فوقه)، و`mean_confidence` فوق كل المستندات (غير ذوو الدليل يساهمون بـ0.0)، و`dominant_label` مع `dominant_count` (التعادل يُحسم للتسمية القانونية الأسبق)، و`most_confident` كنقطة فرز (قاعدة الفهرس الأسبق، و`None` بلا دليل لهجة)، والتقسيم الصادق `evidenced`/`unevidenced` (المستند الفارغ أو غير العربي — تسمية `UNK` — *بلا دليل لهجة*، لا حكم واثق) مع توصيات حتمية — والمجموعة المسيطرة لهجياً تضيف توجيه التطبيع قبل النماذج الفصحى، والمجموعة المختلطة السجل توجّه المستندات اللهجية عبر مرحلة `dialect_id` في خط المعالجة. حتمي بالكامل: المجموعة نفسها تعيد `to_json()` متطابقاً بايت-بايت في كل العمليات (مقفل بالاختبارات تحت ثلاث قيم `PYTHONHASHSEED`).
+
+```python
+from aranorm import corpus_dialects
+
+report = corpus_dialects([
+    "إزاي الحال؟ عايز أروح السوق دلوقتي بس مش عارف الطريق",
+    "شخبارك؟ ابغى أروح السوق الحين",
+    "هذا نص فصيح واضح في اللغة العربية الفصحى والكتاب دليل العلم",
+    "بزاف ديال الشغل واش راك داير اليوم؟",
+    "مرحبا",
+    "",
+    "Hello world",
+])
+report.texts_count                        # 7
+report.dominant_label                     # 'MSA'
+report.dominant_count                     # 2
+report.msa_count                          # 2
+report.dialectal_count                    # 3
+report.assumed_msa_count                  # 1 — الافتراض بلا علامات
+report.mean_confidence                    # 0.5529
+report.most_confident                     # 0
+report.label_counts
+# {'EGY': 1, 'GLF': 1, 'LEV': 0, 'IRQ': 0, 'NOR': 1, 'TUN': 0, 'MSA': 2, 'YEM': 0, 'SDN': 0, 'MTN': 0}
+report.summary()
+# 'Dialects: 7 text(s) — dominant label "MSA" (2 doc(s)); 2 MSA + 3 dialectal; 5 with dialect evidence + 2 without.'
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `corpus_dialects(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `DialectCorpusReport` (`texts_count` و`documents` و`label_counts` و`msa_count` و`dialectal_count` و`assumed_msa_count` و`mean_confidence` و`dominant_label` و`dominant_count` و`most_confident` و`evidenced` و`unevidenced` و`recommendations` و`summary()`). النص المفرد أو الأعضاء غير النصية يرفعون `InvalidTextError`؛ والمتكرر الفارغ تقرير صفري صالح (مع الهيكل القانوني الصفري للتسميات في `label_counts`) |
+| `DialectCorpusAnalyzer` | صنف | المحرّك: ‏`analyze(texts)` — ‏`corpus_dialects(texts).to_dict() == DialectCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `DialectCorpusReport` / `DialectDoc` | فئة بيانات | التقرير المجمد وحكمه لكل مستند؛ و`DialectDoc` مطابق حقلاً بحقل لـ`dialect(t).to_dict()` زائد `index`؛ وكلاهما يحمل `to_dict()` / `to_json()` |
+| `DIALECT_LABELS` | ثابت | ترتيب التسميات القانوني (`EGY` … `MTN`) الذي يحكم `label_counts` وقاعدة تعادل التسمية المسيطرة |
+| أمر `aranorm dialectreport -f FILE [--json]` | أمر | مستند واحد لكل سطر؛ نفس حمولة `corpus_dialects()` مع صدى `"texts"` في JSON — لا انحراف |
+
+جولة تنظيم بيانات لهجية نموذجية تربط `corpus_dialects()` (التوجيه بتسمية التنويع) ← `most_confident` (نقطة الفرز) ← `normalize()` على المستندات اللهجية (تنظيفها قبل النماذج المدرّبة على الفصحى)، بالتكامل مع `cluster()` لتجميع المتماثل التنويعي و`search()` للترتيب داخل المسار و`dialect()` لمستند واحد ومراجعة `assumed_msa_count` للمتخلفين بلا علامات.
+
+الدليل الكامل: [corpus_dialects.md](corpus_dialects.md).
 
 ---
 

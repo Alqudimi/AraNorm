@@ -165,7 +165,7 @@ class TestInsightsContracts:
         assert aranorm.keywords is keywords
         assert aranorm.SentimentResult is SentimentResult
         assert aranorm.KeywordResult is KeywordResult
-        assert len(aranorm.__all__) == 305
+        assert len(aranorm.__all__) == 309
 
 
 class TestInsightsValidation:

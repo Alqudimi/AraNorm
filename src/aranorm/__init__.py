@@ -492,6 +492,12 @@ from aranorm.corpus_readability import (
     ReadabilityDoc,
     corpus_readability,
 )
+from aranorm.corpus_dialects import (
+    DialectCorpusAnalyzer,
+    DialectCorpusReport,
+    DialectDoc,
+    corpus_dialects,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -510,7 +516,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.57.0"
+__version__ = "1.58.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -863,6 +869,11 @@ __all__ = [
     "ReadabilityCorpusAnalyzer",
     "ReadabilityCorpusReport",
     "ReadabilityDoc",
+    # One-call corpus dialect identification (since 1.58.0)
+    "corpus_dialects",
+    "DialectCorpusAnalyzer",
+    "DialectCorpusReport",
+    "DialectDoc",
     # Version
     "__version__",
 ]

@@ -343,7 +343,7 @@ class TestDedupeCli:
         with pytest.raises(SystemExit):
             main(["--help"])
         # Registered in the dispatch table (69 commands since 1.52.0).
-        assert len(aranorm.__all__) == 305
+        assert len(aranorm.__all__) == 309
 
     def test_human_output_captured(self, tmp_path: Path) -> None:
         corpus = tmp_path / "docs.txt"
@@ -446,7 +446,7 @@ class TestDedupeCli:
 
 class TestDedupeCountPins:
     def test_exports_pin_272(self) -> None:
-        assert len(aranorm.__all__) == 305
+        assert len(aranorm.__all__) == 309
         for name in ("dedupe", "DedupeReport", "DedupeAnalyzer", "DuplicatePair", "DedupeCluster"):
             assert name in aranorm.__all__
 
@@ -454,8 +454,8 @@ class TestDedupeCountPins:
         from aranorm.capabilities import capabilities
 
         manifest = capabilities()
-        assert manifest.counts["cli_commands"] == 73
-        assert manifest.counts["public_exports"] == 305
+        assert manifest.counts["cli_commands"] == 74
+        assert manifest.counts["public_exports"] == 309
         assert manifest.dedupe["functions"] == ["dedupe"]
         assert manifest.dedupe["deterministic"] is True
         assert manifest.dedupe["defaults"] == {"threshold": 0.85, "ngram_size": 3}
@@ -464,4 +464,4 @@ class TestDedupeCountPins:
         assert main(["capabilities", "--json"]) == 0
         payload = json.loads(capsys.readouterr().out)
         assert "dedupe" in payload
-        assert payload["counts"]["cli_commands"] == 73
+        assert payload["counts"]["cli_commands"] == 74
