@@ -211,6 +211,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `EmotionCorpusReport` / `EmotionCorpusAnalyzer` / `EmotionDoc` | dataclass/class | [One-call corpus emotions](#one-call-corpus-emotions) |
 | `corpus_entities(texts)` | function | [One-call corpus entities](#one-call-corpus-entities) |
 | `EntityCorpusReport` / `EntityCorpusAnalyzer` / `EntityDoc` | dataclass/class | [One-call corpus entities](#one-call-corpus-entities) |
+| `corpus_readability(texts)` | function | [One-call corpus readability](#one-call-corpus-readability) |
+| `ReadabilityCorpusReport` / `ReadabilityCorpusAnalyzer` / `ReadabilityDoc` | dataclass/class | [One-call corpus readability](#one-call-corpus-readability) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
@@ -307,22 +309,23 @@ Public sub-modules re-exported at the top level: `aranorm.analysis`, `aranorm.co
 31. [One-call corpus sentiment](#one-call-corpus-sentiment)
 32. [One-call corpus emotions](#one-call-corpus-emotions)
 33. [One-call corpus entities](#one-call-corpus-entities)
-34. [PipelineConfig]
-35. [StopWordsConfig]
-36. [Batch contracts]
-37. [Analysis entry points]
-38. [The `aranorm.analysis` namespace]
-39. [Runtime & specs]
-40. [Capability manifest]
-41. [Explain surface]
-42. [Buckwalter transliteration]
-43. [Metrics & registry]
-44. [Public constants]
-45. [Streaming]
-46. [Utils]
-47. [Lemmatization & stemming]
-48. [Exceptions]
-49. [Models]
+34. [One-call corpus readability](#one-call-corpus-readability)
+35. [PipelineConfig]
+36. [StopWordsConfig]
+37. [Batch contracts]
+38. [Analysis entry points]
+39. [The `aranorm.analysis` namespace]
+40. [Runtime & specs]
+41. [Capability manifest]
+42. [Explain surface]
+43. [Buckwalter transliteration]
+44. [Metrics & registry]
+45. [Public constants]
+46. [Streaming]
+47. [Utils]
+48. [Lemmatization & stemming]
+49. [Exceptions]
+50. [Models]
 
 ---
 
@@ -1399,6 +1402,23 @@ Since 1.56.0. The entity-side routing surface: `corpus_entities(texts)` extracts
 A typical news-desk triage chains `corpus_entities()` (route by entity type) → `most_entities` (triage entry point) → `search()` inside the routed bucket (rank the mentions), composing with `redact()` for the person-dominant PII gate, `timeline()` for the money-dominant period cross-check and `cluster()` for same-theme grouping.
 
 Full guide: [corpus_entities.md](corpus_entities.md).
+
+---
+
+## One-call corpus readability
+
+Since 1.57.0. The difficulty-side routing surface: `corpus_readability(texts)` scores the readability of every document in one call over the exact default `ArabicReadabilityAnalyzer` engine the assessment toolkit has always exposed — zero drift: the per-document verdict is field-identical to `analyze_readability(text).to_dict()` (minus the echoed `text_preview`). The report carries both layers: per-document `ReadabilityDoc` verdicts in input order (`index`, the 0–100 FARS `score`, `readability_label`, all sentence / word / vocabulary / complexity metrics, the five `detail` sub-scores) and the corpus aggregates — `label_counts` in the canonical label order (`very_easy`, `easy`, `moderate`, `complex`, `very_complex`, always summing to `evidenced`), the `mean_score` over all documents with its `score_std` spread (unevidenced documents contribute 0.0), the `dominant_label` with `dominant_count` (ties resolve to the earlier canonical label), the `easiest` / `hardest` triage entry points (earlier-index tie rule, `None` when no document carries evidence), and the honest `evidenced` / `unevidenced` split (an empty or wordless document — label `unknown` — is *without readability evidence*, never a confident verdict) plus deterministic `recommendations` — a complex/very_complex-dominant corpus adds the simplify-first `summarize()` routing and an easy-dominant corpus names the watchpoint document. Fully deterministic: the same corpus yields byte-identical `to_json()` in every process (regression-locked under three `PYTHONHASHSEED` values).
+
+| Symbol | Kind | Contract |
+| --- | --- | --- |
+| `corpus_readability(texts)` | function | One call over any iterable of `str` documents. Returns `ReadabilityCorpusReport` (`texts_count`, `documents`, `label_counts`, `mean_score`, `score_std`, `mean_sentence_length`, `mean_type_token_ratio`, `dominant_label`, `dominant_count`, `easiest`, `hardest`, `evidenced`, `unevidenced`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report (with the canonical all-zero label skeleton in `label_counts`) |
+| `ReadabilityCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_readability(texts).to_dict() == ReadabilityCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `ReadabilityCorpusReport` / `ReadabilityDoc` | dataclass | Records with `to_dict()` / `to_json()` / `summary()` |
+| CLI `aranorm readabilityreport -f FILE [--json]` | command | One document per line; same payload as `corpus_readability()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical content-desk triage chains `corpus_readability()` (route by difficulty label) → `hardest` (triage entry point) → `summarize()` on the routed document (condense it), composing with `cluster()` for same-difficulty grouping, `search()` for ranking inside a route and `analyze_readability()` for the five-component breakdown of one document.
+
+Full guide: [corpus_readability.md](corpus_readability.md).
 
 ---
 

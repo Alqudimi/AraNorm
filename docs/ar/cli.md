@@ -2091,6 +2091,53 @@ Recommendations  :
 Summary          : Entities: 6 text(s) — dominant type "location" (3 mention(s)); 5 with entities + 1 without entity evidence.
 ```
 
+### `readabilityreport`
+
+قراءة المجموعة (منذ 1.57.0).
+
+```text
+aranorm readabilityreport -f FILE [--json]
+```
+
+**المدخل.** `--file/-f` بمستند واحد لكل سطر (إلزامي).
+
+**المخرج.** يطبع الوضع البشري عدد المستندات، تسمية الصعوبة المسيطرة بعدد مستنداتها، متوسط الدرجة على مستوى المجموعة مع انحرافه المعياري، نقطتا الفرز (فهرسا الأسهل/الأصعب)، انقسام ذوي الدليل/غير ذويه، مجاميع التسميات على مستوى المجموعة بترتيب التسميات القانوني، جدول الصعوبة لكل مستند، قائمة التوصيات والملخص بسطر واحد. ووضع JSON يصدى نصوص المدخل إلى جانب حمولة التقرير الكاملة. يمر عبر سطح النداء الواحد `corpus_readability()` — لا انحراف. الملف المفقود يخرج برمز 1 والسبب على stderr؛ والأسطر الفارغة تُتخطى.
+
+```console
+$ cat readers.txt
+ذهب الطالب إلى المدرسة ورجع إلى البيت قبل الظهر.
+أعلنت الوزارة عن خطة إصلاح شاملة تستهدف إعادة هيكلة القطاع بما يخدم التنمية المستدامة عبر سنوات قادمة.
+...
+سُئل الوزيرُ عن قرارِ المجلسِ الذي اعتُمد بالأمسَ فأجابَ بأن التنسيقَ يجري بين الجهاتِ المعنية كافةً لضمان التنفيذ.
+سعيدة جداً بالنجاح اليوم.
+الكتاب الكتاب الكتاب الكتاب الكتاب الكتاب الكتاب الكتاب.
+
+$ aranorm readabilityreport -f readers.txt
+Documents        : 6
+Dominant label   : easy (2 doc(s))
+Mean score       : 53.98 (std 27.67)
+Triage entry     : easiest #5 / hardest #3
+Evidenced        : 5 + 1 without readability evidence
+Label totals     :
+  very_easy   : 1
+  easy        : 2
+  moderate    : 2
+  complex     : 0
+  very_complex: 0
+Documents        :
+  #0 — 72.22 easy — 1 sentence(s) 9 word(s)
+  #1 — 49.50 moderate — 1 sentence(s) 17 word(s)
+  #2 — 0.00 unknown — 0 sentence(s) 0 word(s)
+  #3 — 46.15 moderate — 1 sentence(s) 20 word(s)
+  #4 — 70.50 easy — 1 sentence(s) 4 word(s)
+  #5 — 85.50 very_easy — 1 sentence(s) 8 word(s)
+Recommendations  :
+  - 1 document(s) carry no readability evidence — review them individually with analyze_readability().
+  - Mixed-difficulty corpus — route documents by their label_counts, group same-difficulty documents with cluster(), or rank sentences with search().
+  - The corpus leans easy — ready for a broad audience; keep an eye on the hardest document (index 3).
+Summary          : Readability: 6 text(s) — dominant label "easy" (2 doc(s)); mean score 53.98; 5 with readability evidence + 1 without.
+```
+
 ### `ngrams`
 
 العبارات المحتوية المتكررة (منذ 1.47.0).
@@ -2824,7 +2871,7 @@ $ aranorm serve --spec spec.json --port 8765
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style summarize textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style summarize textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

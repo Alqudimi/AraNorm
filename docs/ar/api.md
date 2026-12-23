@@ -212,6 +212,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `EmotionCorpusReport` / `EmotionCorpusAnalyzer` / `EmotionDoc` | صنف/فئة بيانات | [مشاعر المجموعة (الدلاء الثمانية) من نداء واحد](#مشاعر-المجموعة-الدلاء-الثمانية-من-نداء-واحد) |
 | `corpus_entities(texts)` | دالة | [كيانات المجموعة من نداء واحد](#كيانات-المجموعة-من-نداء-واحد) |
 | `EntityCorpusReport` / `EntityCorpusAnalyzer` / `EntityDoc` | صنف/فئة بيانات | [كيانات المجموعة من نداء واحد](#كيانات-المجموعة-من-نداء-واحد) |
+| `corpus_readability(texts)` | دالة | [قراءة المجموعة من نداء واحد](#قراءة-المجموعة-من-نداء-واحد) |
+| `ReadabilityCorpusReport` / `ReadabilityCorpusAnalyzer` / `ReadabilityDoc` | صنف/فئة بيانات | [قراءة المجموعة من نداء واحد](#قراءة-المجموعة-من-نداء-واحد) |
 | `SearchResult` / `SearchAnalyzer` / `SearchHit` | فئة بيانات/صنف | [البحث في المجموعة من نداء واحد](#البحث-في-المجموعة-من-نداء-واحد) |
 | `chunk_text` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
 | `TextChunk` / `TextChunker` | فئة بيانات/صنف | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
@@ -309,20 +311,21 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 31. [مشاعر المجموعة من نداء واحد](#مشاعر-المجموعة-من-نداء-واحد)
 32. [مشاعر المجموعة (الدلاء الثمانية) من نداء واحد](#مشاعر-المجموعة-الدلاء-الثمانية-من-نداء-واحد)
 33. [كيانات المجموعة من نداء واحد](#كيانات-المجموعة-من-نداء-واحد)
-34. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
-35. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
-36. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
-37. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
-38. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
-39. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
-40. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
-41. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
-42. [الثوابت العامة](#الثوابت-العامة)
-43. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
-44. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
-45. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
-46. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
-47. [النماذج (Models)](#النماذج-models)
+34. [قراءة المجموعة من نداء واحد](#قراءة-المجموعة-من-نداء-واحد)
+35. [عقود الدفعات (Batch Contracts)](#عقود-الدفعات-batch-contracts)
+36. [نقاط دخول التحليل](#نقاط-دخول-التحليل)
+37. [مساحة `aranorm.analysis`](#مساحة-aranormanalysis)
+38. [بيئة التشغيل والمواصفات (Runtime & Specs)](#بيئة-التشغيل-والمواصفات-runtime--specs)
+39. [بيان القدرات (Capability Manifest)](#بيان-القدرات-capability-manifest)
+40. [سطح الشرح (Explain Surface)](#سطح-الشرح-explain-surface)
+41. [تحويل Buckwalter (Buckwalter Transliteration)](#تحويل-buckwalter-buckwalter-transliteration)
+42. [المقاييس والسجل (Metrics & Registry)](#المقاييس-والسجل-metrics--registry)
+43. [الثوابت العامة](#الثوابت-العامة)
+44. [المعالجة المتدفقة (Streaming)](#المعالجة-المتدفقة-streaming)
+45. [الأدوات المساعدة (Utils)](#الأدوات-المساعدة-utils)
+46. [الـ Lemmatization والـ Stemming](#الـ-lemmatization-والـ-stemming)
+47. [الاستثناءات (Exceptions)](#الاستثناءات-exceptions)
+48. [النماذج (Models)](#النماذج-models)
 
 ---
 
@@ -1333,6 +1336,23 @@ sport 1.0 ['المنتخب']
 تجريخ مكتب الأخبار النموذجي يربط `corpus_entities()` (التوجيه بنوع الكيان) ← `most_entities` (نقطة الفرز) ← `search()` داخل المسار الموجَّه (ترتيب الإشارات)، بالتكامل مع `redact()` لبوزة PII المسيطرة على الأشخاص و`timeline()` للفحص التقاطعي للفترة المسيطرة على المال و`cluster()` لتجميع المتماثل الموضوع.
 
 الدليل الكامل: [corpus_entities.md](corpus_entities.md).
+
+---
+
+## قراءة المجموعة من نداء واحد
+
+منذ 1.57.0. سطح التوجيه الصعوبي: ‏`corpus_readability(texts)` يحسب درجة قراءة كل مستند بنداء واحد فوق محرّك `ArabicReadabilityAnalyzer` الافتراضي الدقيق الذي تعرضه حزمة التقييم دائماً — صفر انحراف: حكم كل مستند مطابق حقلاً بحقل لـ`analyze_readability(text).to_dict()` (ناقص `text_preview` المعاد). يحمل التقرير الطبقتين: أحكام `ReadabilityDoc` لكل مستند بترتيب الإدخال (`index` ودرجة FARS من 0 إلى 100 و`readability_label` وكل مقاييس الجملة/الكلمة/المفردات/التعقيد والتفاصيل الفرعية الخمس في `detail`)، وتجميعات المجموعة — `label_counts` بترتيب التسميات القانوني (`very_easy` و`easy` و`moderate` و`complex` و`very_complex` ومجموعها دائماً `evidenced`)، و`mean_score` فوق كل المستندات مع مدى `score_std` (غير ذوو الدليل يساهمون بـ0.0)، و`dominant_label` مع `dominant_count` (التعادل يُحسم للتسمية القانونية الأسبق)، ونقطتا فرز `easiest`/`hardest` (قاعدة الفهرس الأسبق، و`None` بلا دليل قراءة)، والتقسيم الصادق `evidenced`/`unevidenced` (المستند الفارغ أو عديم الكلمات — تسمية `unknown` — *بلا دليل قراءة*، لا حكم واثق) مع توصيات حتمية — والمجموعة المسيطرة على complex/very_complex تضيف توجيه التبسيط أولاً بـ`summarize()`، والمسيطرة على easy تسمّي مستند المتابعة. حتمي بالكامل: المجموعة نفسها تعيد `to_json()` متطابقاً بايت-بايت في كل العمليات (مقفل بالاختبارات تحت ثلاث قيم `PYTHONHASHSEED`).
+
+| الرمز | النوع | العقد |
+| --- | --- | --- |
+| `corpus_readability(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `ReadabilityCorpusReport` (`texts_count` و`documents` و`label_counts` و`mean_score` و`score_std` و`mean_sentence_length` و`mean_type_token_ratio` و`dominant_label` و`dominant_count` و`easiest` و`hardest` و`evidenced` و`unevidenced` و`recommendations` و`summary()`). النص المفرد أو الأعضاء غير النصية يرفعون `InvalidTextError`؛ والمتكرر الفارغ تقرير صفري صالح (مع الهيكل القانوني الصفري للتسميات في `label_counts`) |
+| `ReadabilityCorpusAnalyzer` | صنف | المحرّك: ‏`analyze(texts)` — ‏`corpus_readability(texts).to_dict() == ReadabilityCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `ReadabilityCorpusReport` / `ReadabilityDoc` | صنف/فئة بيانات | سجلات مع `to_dict()` / `to_json()` / `summary()` |
+| أمر `aranorm readabilityreport -f FILE [--json]` | أمر | مستند واحد لكل سطر؛ نفس حمولة `corpus_readability()` مع صدى `"texts"` في JSON — لا انحراف |
+
+تجريخ صحيفة المحتوى النموذجي يربط `corpus_readability()` (التوجيه بتسمية الصعوبة) ← `hardest` (نقطة الفرز) ← `summarize()` على المستند الموجَّه (اختصاره)، بالتكامل مع `cluster()` لتجميع المتماثل الصعوبي و`search()` للترتيب داخل المسار و`analyze_readability()` لتفصيل المكونات الخمسة لمستند واحد.
+
+الدليل الكامل: [corpus_readability.md](corpus_readability.md).
 
 ---
 

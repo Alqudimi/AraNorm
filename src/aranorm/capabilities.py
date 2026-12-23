@@ -82,6 +82,9 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "entitiesreport": (
         "Corpus-wide entities: per-document typed spans, type totals, " "ranked mentions, dominant type"
     ),
+    "readabilityreport": (
+        "Corpus-wide readability: per-document difficulty scores, label totals, " "dominant label, easiest/hardest"
+    ),
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -240,6 +243,7 @@ class CapabilitiesManifest:
     corpus_sentiment: Dict[str, Any]
     corpus_emotions: Dict[str, Any]
     corpus_entities: Dict[str, Any]
+    corpus_readability: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -286,6 +290,7 @@ class CapabilitiesManifest:
             "corpus_sentiment": dict(self.corpus_sentiment),
             "corpus_emotions": dict(self.corpus_emotions),
             "corpus_entities": dict(self.corpus_entities),
+            "corpus_readability": dict(self.corpus_readability),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -725,6 +730,27 @@ def capabilities() -> CapabilitiesManifest:
             "unevidenced": "zero_entities_honestly_reported_without_entity_evidence",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and dominant_type None",
+            "deterministic": True,
+        },
+        corpus_readability={
+            "functions": ["corpus_readability"],
+            "engines": ["ReadabilityCorpusAnalyzer", "ArabicReadabilityAnalyzer"],
+            "defaults": {
+                "score": "fars_0_100_higher_is_easier",
+                "labels": "very_easy_easy_moderate_complex_very_complex",
+            },
+            "method": (
+                "rule_based_scoring_per_document_zero_drift_with_analyze_readability"
+                "_canonical_label_counts_mean_score_with_spread_and_dominant_label"
+            ),
+            "per_document": "score_readability_label_sentence_word_vocabulary_complexity_metrics_detail_subscores",
+            "aggregates": (
+                "label_counts_mean_score_score_std_mean_sentence_length_mean_type_token_ratio"
+                "_dominant_label_easiest_hardest_evidenced_unevidenced_recommendations"
+            ),
+            "unevidenced": "empty_or_wordless_documents_honestly_reported_without_readability_evidence",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and dominant_label None",
             "deterministic": True,
         },
         exceptions=exception_names,

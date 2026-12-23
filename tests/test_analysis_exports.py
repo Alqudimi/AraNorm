@@ -263,7 +263,11 @@ def test_top_level_surface_unchanged() -> None:
     # excluding __version__).
     # 1.50.0 BM25 corpus search: the quartet search, SearchAnalyzer,
     # SearchHit and SearchResult (271 -> 275, excluding __version__).
-    assert len(named) == 300
+    # 1.56.0 corpus-entities quartet: 301 named exports. The 1.57.0
+    # corpus-readability quartet (corpus_readability,
+    # ReadabilityCorpusAnalyzer, ReadabilityCorpusReport, ReadabilityDoc)
+    # pushes the named surface to 305.
+    assert len(named) == 304
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
@@ -300,8 +304,14 @@ def test_top_level_surface_unchanged() -> None:
     # DuplicatePair) pushes it from 274 to 279; the 1.50.0
     # search quartet (search, SearchAnalyzer, SearchHit, SearchResult)
     # pushes it from 279 to 283
-    # (275 named exports + the 8 public sub-modules).
-    assert len(named | submodules) == 308
+    # (275 named exports + the 8 public sub-modules). The 1.54.0
+    # corpus-sentiment quartet pushes it to 287; the 1.55.0
+    # corpus-emotions quartet to 291; the 1.56.0 corpus-entities quartet
+    # to 295; the 1.57.0 corpus-readability quartet
+    # (corpus_readability, ReadabilityCorpusAnalyzer,
+    # ReadabilityCorpusReport, ReadabilityDoc) pushes it from 295 to 299
+    # (304 named exports + the 8 public sub-modules).
+    assert len(named | submodules) == 312
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

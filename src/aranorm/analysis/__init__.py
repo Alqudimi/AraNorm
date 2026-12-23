@@ -19,7 +19,15 @@ from aranorm.analysis.corpus_analyzer import (
     analyze_corpus,
 )
 from aranorm.analysis.keyword_extractor import KeywordExtractor, KeywordResult, analyze_keywords
-from aranorm.analysis.readability import ArabicReadabilityAnalyzer, ReadabilityResult, analyze_readability
+from aranorm.analysis.readability import (
+    ArabicReadabilityAnalyzer,
+    ReadabilityCorpusAnalyzer,
+    ReadabilityCorpusReport,
+    ReadabilityDoc,
+    ReadabilityResult,
+    analyze_corpus_readability,
+    analyze_readability,
+)
 from aranorm.analysis.sentiment_analyzer import SentimentAnalyzer, SentimentResult, analyze_sentiment
 from aranorm.analysis.summarizer import ArabicTextSummarizer, SummaryResult, analyze_summary
 from aranorm.analysis.text_analyzer import TextAnalyzer, TextAnalysisResult
@@ -241,6 +249,11 @@ __all__ = [
     "ArabicReadabilityAnalyzer",
     "ReadabilityResult",
     "analyze_readability",
+    # Corpus readability (since 1.57.0)
+    "ReadabilityCorpusAnalyzer",
+    "ReadabilityCorpusReport",
+    "ReadabilityDoc",
+    "analyze_corpus_readability",
     # Summarization
     "ArabicTextSummarizer",
     "SummaryResult",

@@ -486,6 +486,12 @@ from aranorm.corpus_entities import (
     EntityDoc,
     corpus_entities,
 )
+from aranorm.corpus_readability import (
+    ReadabilityCorpusAnalyzer,
+    ReadabilityCorpusReport,
+    ReadabilityDoc,
+    corpus_readability,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -504,7 +510,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.56.0"
+__version__ = "1.57.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -852,6 +858,11 @@ __all__ = [
     "EntityCorpusAnalyzer",
     "EntityCorpusReport",
     "EntityDoc",
+    # One-call corpus readability (since 1.57.0)
+    "corpus_readability",
+    "ReadabilityCorpusAnalyzer",
+    "ReadabilityCorpusReport",
+    "ReadabilityDoc",
     # Version
     "__version__",
 ]
