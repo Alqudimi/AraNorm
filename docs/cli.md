@@ -2204,6 +2204,54 @@ Recommendations  :
 Summary          : Dialects: 4 text(s) — dominant label "EGY" (1 doc(s)); 1 MSA + 3 dialectal; 4 with dialect evidence + 0 without.
 ```
 
+### `stylereport`
+
+Corpus-wide register (style) analysis (since 1.59.0).
+
+```text
+aranorm stylereport -f FILE [--json]
+```
+
+**Input.** `--file/-f` with one document per line (required).
+
+**Output.** Human mode prints the document count, the dominant register label with its document count, the register split (formal-side + casual-side + mixed), the assumed-digital count (the neutral-band default, not measured), the mean index, the most-formal / most-casual document indices, the evidenced/unevidenced split, the corpus-wide per-label totals in canonical label order, the per-document verdict table, the recommendation list and the one-line summary. JSON mode echoes the input texts alongside the full report payload. Routes through the `corpus_style()` one-call surface — zero drift. A missing file exits 1 with the reason on stderr; blank lines are skipped.
+
+```console
+$ cat texts.txt
+كي ننجز لذا نبني وبالتالي نستمر في تنفيذ التوصيات
+يلا حبيبي شو الجديد ممتااااااز 😂🔥
+لدي هنا خطة العمل والتي تنظم المهام لذا نبدأ بها صباح كل يوم
+هذه رحلة طويلة جداً عبر البحار يعني مغامرة لا تنسى مع الأصدقاء
+مرحبا
+
+$ aranorm stylereport -f texts.txt
+Documents        : 5
+Dominant label   : formal (1 doc(s))
+Register split   : 2 formal-side + 1 casual-side + 1 mixed
+Assumed digital  : 1 (neutral-band default, not measured)
+Mean index       : -0.08
+Triage entry     : most formal #0 / most casual #1
+Evidenced        : 4 + 1 without register evidence
+Label totals     :
+  formal      : 1
+  semi_formal : 1
+  informal    : 1
+  mixed       : 1
+  digital     : 0
+Documents        :
+  #0 — formal +0.15
+  #1 — informal -0.59
+  #2 — semi_formal +0.07
+  #3 — mixed -0.03
+  #4 — digital +0.00
+Recommendations  :
+  - 1 document(s) carry no register evidence (the engine's neutral digital default at index 0.0) — assumed, not measured; review them individually with style().
+  - Mixed-register corpus — route documents by their label_counts, group same-register documents with cluster(), or rank sentences with search().
+  - The corpus mixes registers (2 formal-side + 1 casual-side + 1 mixed) — keep the two registers separate for MSA-trained models or normalize the casual documents first.
+  - Triangulate the register spread at document #0 (most formal, index +0.15) and #1 (most casual, index -0.59).
+Summary          : Style: 5 text(s) — dominant label "formal" (1 doc(s)); 2 formal-side + 1 casual-side + 1 mixed; 4 with register evidence + 1 without.
+```
+
 ### `ngrams`
 
 Recurring content n-gram phrases (since 1.47.0).
@@ -2955,7 +3003,7 @@ your `~/.bashrc`:
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style summarize textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style stylereport summarize textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

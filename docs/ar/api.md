@@ -216,6 +216,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `ReadabilityCorpusReport` / `ReadabilityCorpusAnalyzer` / `ReadabilityDoc` | صنف/فئة بيانات | [قراءة المجموعة من نداء واحد](#قراءة-المجموعة-من-نداء-واحد) |
 | `corpus_dialects(texts)` | دالة | [لهجات المجموعة من نداء واحد](#لهجات-المجموعة-من-نداء-واحد) |
 | `DialectCorpusReport` / `DialectCorpusAnalyzer` / `DialectDoc` | صنف/فئة بيانات | [لهجات المجموعة من نداء واحد](#لهجات-المجموعة-من-نداء-واحد) |
+| `corpus_style(texts)` | دالة | [أسلوب المجموعة من نداء واحد](#أسلوب-المجموعة-من-نداء-واحد) |
+| `StyleCorpusReport` / `StyleCorpusAnalyzer` / `StyleDoc` | صنف/فئة بيانات | [أسلوب المجموعة من نداء واحد](#أسلوب-المجموعة-من-نداء-واحد) |
 | `SearchResult` / `SearchAnalyzer` / `SearchHit` | فئة بيانات/صنف | [البحث في المجموعة من نداء واحد](#البحث-في-المجموعة-من-نداء-واحد) |
 | `chunk_text` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
 | `TextChunk` / `TextChunker` | فئة بيانات/صنف | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
@@ -1400,6 +1402,52 @@ report.summary()
 جولة تنظيم بيانات لهجية نموذجية تربط `corpus_dialects()` (التوجيه بتسمية التنويع) ← `most_confident` (نقطة الفرز) ← `normalize()` على المستندات اللهجية (تنظيفها قبل النماذج المدرّبة على الفصحى)، بالتكامل مع `cluster()` لتجميع المتماثل التنويعي و`search()` للترتيب داخل المسار و`dialect()` لمستند واحد ومراجعة `assumed_msa_count` للمتخلفين بلا علامات.
 
 الدليل الكامل: [corpus_dialects.md](corpus_dialects.md).
+
+---
+
+## أسلوب المجموعة من نداء واحد
+
+منذ 1.59.0. سطح التوجيه السجلي: ‏`corpus_style(texts)` يقيّم سجل (أسلوب) كل مستند بنداء واحد فوق محرّك `StyleAnalyzer` الافتراضي الدقيق الذي تعرضه واجهة الأسلوب المفردة دائماً — صفر انحراف: حكم كل مستند مطابق حقلاً بحقل لـ`style(text).to_dict()` (زائد `index`؛ قوائم الأدلة مطوية في عدّادات). يحمل التقرير الطبقتين: أحكام `StyleDoc` لكل مستند بترتيب الإدخال (`index` و`label` و`style_index` وشارات الإشارات الثلاث و`formal_count`/`colloquial_count`/`digital_hits`/`emoji_count`)، وتجميعات المجموعة — `label_counts` بترتيب التسميات القانوني (`formal` و`semi_formal` و`informal` و`mixed` و`digital` ومجموعها دائماً `evidenced`)، وانقسام السجل `formal_side`/`casual_side`/`mixed_count` (الدلاء الثلاثة تجمع إلى `evidenced`) مع علم `assumed_digital_count` الصادق (مستند صفر الدليل يقرأ `digital` عند المؤشر `0.0` — الافتراضي المحايد للمحرّك، مفترض لا مقيس؛ والمستندات الرقمية الموثقة تدلَّج في `label_counts["digital"]`)، و`mean_index` فوق كل المستندات (غير ذوي الدليل يساهمون بـ0.0)، و`dominant_label` مع `dominant_count` (التعادل يُحسم للتسمية القانونية الأسبق)، ونقطتا الفرز `most_formal`/`most_casual` (قاعدة الفهرس الأسبق، و`None` بلا دليل سجل)، والتقسيم الصادق `evidenced`/`unevidenced` (المستند الذي لا يطابقه أي علامة أو إشارة — *بلا دليل سجل*، لا حكم واثق) مع توصيات حتمية — والمجموعة المسيطرة عامية تضيف توجيه التطبيع قبل النماذج الفصحى، والمجموعة المختلطة السجل تضيف توصية فصل السجل؛ وعندما تختلف نقطتا الفرز تُسمّى الفتحة عند `most_formal` و`most_casual`. حتمي بالكامل: المجموعة نفسها تعيد `to_json()` متطابقاً بايت-بايت في كل العمليات (مقفل بالاختبارات تحت ثلاث قيم `PYTHONHASHSEED`).
+
+```python
+from aranorm import corpus_style
+
+report = corpus_style([
+    "كي ننجز لذا نبني وبالتالي نستمر في تنفيذ التوصيات",
+    "يلا حبيبي شو الجديد ممتااااااز 😂🔥",
+    "لدي هنا خطة العمل والتي تنظم المهام لذا نبدأ بها صباح كل يوم من أيام الأسبوع",
+    "هذه رحلة طويلة جداً عبر البحار يعني مغامرة لا تنسى مع الأصدقاء",
+    "مرحبا",
+    "",
+    "Hello world",
+])
+report.texts_count                        # 7
+report.dominant_label                     # 'formal'
+report.dominant_count                     # 1
+report.formal_side                        # 2
+report.casual_side                        # 1
+report.mixed_count                        # 1
+report.assumed_digital_count              # 3 — الافتراضي المحايد
+report.mean_index                         # -0.0596
+report.most_formal                        # 0
+report.most_casual                        # 1
+report.label_counts
+# {'formal': 1, 'semi_formal': 1, 'informal': 1, 'mixed': 1, 'digital': 0}
+report.summary()
+# 'Style: 7 text(s) — dominant label "formal" (1 doc(s)); 2 formal-side + 1 casual-side + 1 mixed; 4 with register evidence + 3 without.'
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `corpus_style(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `StyleCorpusReport` (`texts_count` و`documents` و`label_counts` و`formal_side` و`casual_side` و`mixed_count` و`assumed_digital_count` و`mean_index` و`dominant_label` و`dominant_count` و`most_formal` و`most_casual` و`evidenced` و`unevidenced` و`recommendations` و`summary()`). النص المفرد أو الأعضاء غير النصية يرفعون `InvalidTextError`؛ والمتكرر الفارغ تقرير صفري صالح (مع الهيكل القانوني الصفري للتسميات في `label_counts`) |
+| `StyleCorpusAnalyzer` | صنف | المحرّك: ‏`analyze(texts)` — ‏`corpus_style(texts).to_dict() == StyleCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `StyleCorpusReport` / `StyleDoc` | فئة بيانات | التقرير المجمد وحكمه لكل مستند؛ و`StyleDoc` مطابق حقلاً بحقل لـ`style(t).to_dict()` زائد `index` (قوائم الأدلة مطوية في عدّادات)؛ وكلاهما يحمل `to_dict()` / `to_json()` |
+| `STYLE_LABELS` | ثابت | ترتيب التسميات القانوني (`formal` … `digital`) الذي يحكم `label_counts` وقاعدة تعادل التسمية المسيطرة |
+| أمر `aranorm stylereport -f FILE [--json]` | أمر | مستند واحد لكل سطر؛ نفس حمولة `corpus_style()` مع صدى `"texts"` في JSON — لا انحراف |
+
+جولة تنظيم محتوى نموذجية تربط `corpus_style()` (التوجيه بتسمية السجل) ← `most_formal`/`most_casual` (نقطتا الفرز) ← `normalize()` على مستندات الجانب العامي (تنظيفها قبل النماذج المدرّبة على الفصحى)، بالتكامل مع `cluster()` لتجميع المتماثل السجلي و`search()` للترتيب داخل المسار و`style()` لمستند واحد ومراجعة `assumed_digital_count` للمتخلفين صفر الدليل.
+
+الدليل الكامل: [corpus_style.md](corpus_style.md).
 
 ---
 

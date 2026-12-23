@@ -88,6 +88,9 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "dialectreport": (
         "Corpus-wide dialect identification: per-document verdicts, label totals, " "register split, dominant label"
     ),
+    "stylereport": (
+        "Corpus-wide style: per-document register verdicts, label totals, " "register split, dominant label"
+    ),
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -248,6 +251,7 @@ class CapabilitiesManifest:
     corpus_entities: Dict[str, Any]
     corpus_readability: Dict[str, Any]
     corpus_dialects: Dict[str, Any]
+    corpus_style: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -296,6 +300,7 @@ class CapabilitiesManifest:
             "corpus_entities": dict(self.corpus_entities),
             "corpus_readability": dict(self.corpus_readability),
             "corpus_dialects": dict(self.corpus_dialects),
+            "corpus_style": dict(self.corpus_style),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -776,6 +781,28 @@ def capabilities() -> CapabilitiesManifest:
             ),
             "unevidenced": "empty_or_non_arabic_documents_honestly_reported_without_dialect_evidence",
             "assumed_msa": "no_marker_msa_default_at_confidence_0_40_flagged_as_assumed_not_measured",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and dominant_label None",
+            "deterministic": True,
+        },
+        corpus_style={
+            "functions": ["corpus_style"],
+            "engines": ["StyleCorpusAnalyzer", "StyleAnalyzer"],
+            "defaults": {
+                "labels": "formal_semi_formal_informal_mixed_digital",
+                "engine": "deterministic_lexicon_and_pattern_register_scorer",
+            },
+            "method": (
+                "lexicon_and_pattern_register_scoring_per_document_zero_drift_with_style"
+                "_canonical_label_counts_register_split_and_dominant_label"
+            ),
+            "per_document": "label_style_index_signals_evidence_counts",
+            "aggregates": (
+                "label_counts_formal_side_casual_side_mixed_count_assumed_digital_count_mean_index"
+                "_dominant_label_most_formal_most_casual_evidenced_unevidenced_recommendations"
+            ),
+            "unevidenced": "documents_without_any_matched_marker_or_signal_honestly_reported_without_register_evidence",
+            "assumed_digital": "zero_evidence_documents_read_digital_at_index_0_0_the_engine_neutral_band_default",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and dominant_label None",
             "deterministic": True,

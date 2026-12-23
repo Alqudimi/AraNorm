@@ -215,6 +215,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `ReadabilityCorpusReport` / `ReadabilityCorpusAnalyzer` / `ReadabilityDoc` | dataclass/class | [One-call corpus readability](#one-call-corpus-readability) |
 | `corpus_dialects(texts)` | function | [One-call corpus dialect identification](#one-call-corpus-dialect-identification) |
 | `DialectCorpusReport` / `DialectCorpusAnalyzer` / `DialectDoc` | dataclass/class | [One-call corpus dialect identification](#one-call-corpus-dialect-identification) |
+| `corpus_style(texts)` | function | [One-call corpus style](#one-call-corpus-style) |
+| `StyleCorpusReport` / `StyleCorpusAnalyzer` / `StyleDoc` | dataclass/class | [One-call corpus style](#one-call-corpus-style) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
@@ -1466,6 +1468,52 @@ report.summary()
 A typical dialect-data curation pass chains `corpus_dialects()` (route by variety label) → `most_confident` (triage entry point) → `normalize()` on the dialectal documents (clean them before MSA-trained models), composing with `cluster()` for same-variety grouping, `search()` for ranking inside a route, `dialect()` for one document and `assumed_msa_count` review for the no-marker stragglers.
 
 Full guide: [corpus_dialects.md](corpus_dialects.md).
+
+---
+
+## One-call corpus style
+
+Since 1.59.0. The register-side routing surface: `corpus_style(texts)` scores the register (style) of every document in one call over the exact default `StyleAnalyzer` engine the single-text style surface has always exposed — zero drift: the per-document verdict is field-identical to `style(text).to_dict()` (plus the `index`; the evidence lists folded into counts). The report carries both layers: per-document `StyleDoc` verdicts in input order (`index`, `label`, `style_index`, the three signal intensities, `formal_count` / `colloquial_count` / `digital_hits` / `emoji_count`) and the corpus aggregates — `label_counts` in the canonical label order (`formal`, `semi_formal`, `informal`, `mixed`, `digital`, always summing to `evidenced`), the `formal_side` / `casual_side` / `mixed_count` register split (the three buckets sum to `evidenced`) with the honest `assumed_digital_count` flag (a zero-evidence document reads `digital` at index `0.0` — the engine's neutral-band default, assumed, not measured; evidenced digital documents are bucketed in `label_counts["digital"]`), the `mean_index` over all documents (unevidenced contribute 0.0), the `dominant_label` with `dominant_count` (ties resolve to the earlier canonical label), the `most_formal` / `most_casual` triage entry points (earlier-index tie rule, `None` when no document carries evidence), and the honest `evidenced` / `unevidenced` split (a document without any matched marker or signal is *without register evidence*, never a confident verdict) plus deterministic `recommendations` — a casual-dominant corpus adds the normalize-before-MSA-models routing and a mixed-register corpus adds the register-separation recommendation; when the two triage endpoints differ the spread is named at `most_formal` and `most_casual`. Fully deterministic: the same corpus yields byte-identical `to_json()` in every process (regression-locked under three `PYTHONHASHSEED` values).
+
+```python
+from aranorm import corpus_style
+
+report = corpus_style([
+    "كي ننجز لذا نبني وبالتالي نستمر في تنفيذ التوصيات",
+    "يلا حبيبي شو الجديد ممتااااااز 😂🔥",
+    "لدي هنا خطة العمل والتي تنظم المهام لذا نبدأ بها صباح كل يوم من أيام الأسبوع",
+    "هذه رحلة طويلة جداً عبر البحار يعني مغامرة لا تنسى مع الأصدقاء",
+    "مرحبا",
+    "",
+    "Hello world",
+])
+report.texts_count                        # 7
+report.dominant_label                     # 'formal'
+report.dominant_count                     # 1
+report.formal_side                        # 2
+report.casual_side                        # 1
+report.mixed_count                        # 1
+report.assumed_digital_count              # 3 — the neutral-band default
+report.mean_index                         # -0.0596
+report.most_formal                        # 0
+report.most_casual                        # 1
+report.label_counts
+# {'formal': 1, 'semi_formal': 1, 'informal': 1, 'mixed': 1, 'digital': 0}
+report.summary()
+# 'Style: 7 text(s) — dominant label "formal" (1 doc(s)); 2 formal-side + 1 casual-side + 1 mixed; 4 with register evidence + 3 without.'
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `corpus_style(texts)` | function | One call over any iterable of `str` documents. Returns `StyleCorpusReport` (`texts_count`, `documents`, `label_counts`, `formal_side`, `casual_side`, `mixed_count`, `assumed_digital_count`, `mean_index`, `dominant_label`, `dominant_count`, `most_formal`, `most_casual`, `evidenced`, `unevidenced`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report (with the canonical all-zero label skeleton in `label_counts`) |
+| `StyleCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_style(texts).to_dict() == StyleCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `StyleCorpusReport` / `StyleDoc` | dataclass | The frozen report and its per-document verdict; `StyleDoc` is field-identical to `style(t).to_dict()` plus `index` (evidence lists folded into counts); both carry `to_dict()` / `to_json()` |
+| `STYLE_LABELS` | constant | The canonical label order (`formal` … `digital`) that governs `label_counts` and the dominant-label tie rule |
+| CLI `aranorm stylereport -f FILE [--json]` | command | One document per line; same payload as `corpus_style()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical content-curation pass chains `corpus_style()` (route by register label) → `most_formal` / `most_casual` (triage entry points) → `normalize()` on the casual-side documents (clean them before MSA-trained models), composing with `cluster()` for same-register grouping, `search()` for ranking inside a route, `style()` for one document and `assumed_digital_count` review for the zero-evidence stragglers.
+
+Full guide: [corpus_style.md](corpus_style.md).
 
 ---
 

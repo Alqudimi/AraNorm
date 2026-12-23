@@ -7,6 +7,13 @@ from aranorm.analysis.dialect_corpus import (
     DialectDoc,
     analyze_corpus_dialects,
 )
+from aranorm.analysis.style_corpus import (
+    STYLE_LABELS,
+    StyleCorpusAnalyzer,
+    StyleCorpusReport,
+    StyleDoc,
+    analyze_corpus_style,
+)
 from aranorm.analysis.ngram_analyzer import (
     CollocationPair,
     CollocationResult,
@@ -267,6 +274,12 @@ __all__ = [
     "DialectCorpusReport",
     "DialectDoc",
     "analyze_corpus_dialects",
+    # Corpus style (since 1.59.0)
+    "STYLE_LABELS",
+    "StyleCorpusAnalyzer",
+    "StyleCorpusReport",
+    "StyleDoc",
+    "analyze_corpus_style",
     # Summarization
     "ArabicTextSummarizer",
     "SummaryResult",

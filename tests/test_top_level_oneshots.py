@@ -153,6 +153,9 @@ def test_all_33_oneshots_present_on_top_level():
         # 1.58.0 adds the corpus-dialects wrapper to the analysis
         # namespace; the public top-level name is corpus_dialects().
         "analyze_corpus_dialects",
+        # 1.59.0 adds the corpus-style wrapper to the analysis
+        # namespace; the public top-level name is corpus_style().
+        "analyze_corpus_style",
     }
     assert len(EXPECTED_ONESHOTS) == 33
 

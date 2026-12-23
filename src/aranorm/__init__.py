@@ -498,6 +498,12 @@ from aranorm.corpus_dialects import (
     DialectDoc,
     corpus_dialects,
 )
+from aranorm.corpus_style import (
+    StyleCorpusAnalyzer,
+    StyleCorpusReport,
+    StyleDoc,
+    corpus_style,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -516,7 +522,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.58.0"
+__version__ = "1.59.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -874,6 +880,11 @@ __all__ = [
     "DialectCorpusAnalyzer",
     "DialectCorpusReport",
     "DialectDoc",
+    # One-call corpus style (since 1.59.0)
+    "corpus_style",
+    "StyleCorpusAnalyzer",
+    "StyleCorpusReport",
+    "StyleDoc",
     # Version
     "__version__",
 ]

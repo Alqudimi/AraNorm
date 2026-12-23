@@ -1425,6 +1425,59 @@ def _cmd_dialectreport(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_stylereport(args: argparse.Namespace) -> int:
+    """Handle the ``stylereport`` sub-command — corpus-wide register (style) analysis."""
+    from aranorm.corpus_style import corpus_style
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_style(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(f"Dominant label   : {result.dominant_label} ({result.dominant_count} doc(s))")
+    print(
+        f"Register split   : {result.formal_side} formal-side + {result.casual_side} casual-side"
+        f" + {result.mixed_count} mixed"
+    )
+    print(f"Assumed digital  : {result.assumed_digital_count} (neutral-band default, not measured)")
+    print(f"Mean index       : {result.mean_index:+.2f}")
+    most_formal = f"#{result.most_formal}" if result.most_formal is not None else "-"
+    most_casual = f"#{result.most_casual}" if result.most_casual is not None else "-"
+    print(f"Triage entry     : most formal {most_formal} / most casual {most_casual}")
+    print(f"Evidenced        : {result.evidenced} + {result.unevidenced} without register evidence")
+    print("Label totals     :")
+    for label, count in result.label_counts.items():
+        print(f"  {label:<12}: {count}")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        print(f"  #{doc.index} — {doc.label} {doc.style_index:+.2f}")
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_timeline(args: argparse.Namespace) -> int:
     """Handle the ``timeline`` sub-command — corpus-wide temporal timeline."""
     from aranorm.timeline import timeline
@@ -2374,6 +2427,12 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_dialectreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_dialectreport.add_argument("--json", action="store_true", default=False)
+    p_stylereport = sub.add_parser(
+        "stylereport",
+        help="Corpus-wide style: per-document register verdicts, label totals, register split, dominant label",
+    )
+    p_stylereport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_stylereport.add_argument("--json", action="store_true", default=False)
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_ngrams.add_argument("--file", "-f", help="Input file (reads full content)")
@@ -3971,6 +4030,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "entitiesreport": _cmd_entitiesreport,
         "readabilityreport": _cmd_readabilityreport,
         "dialectreport": _cmd_dialectreport,
+        "stylereport": _cmd_stylereport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

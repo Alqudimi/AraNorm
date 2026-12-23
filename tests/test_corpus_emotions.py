@@ -394,7 +394,7 @@ class TestCorpusEmotionsCLI:
 
 class TestCorpusEmotionsCountPins:
     def test_exports_pin_297(self) -> None:
-        assert len(aranorm.__all__) == 309
+        assert len(aranorm.__all__) == 313
         for name in ("corpus_emotions", "EmotionCorpusReport", "EmotionCorpusAnalyzer", "EmotionDoc"):
             assert name in aranorm.__all__
 
@@ -417,8 +417,8 @@ class TestCorpusEmotionsCountPins:
         from aranorm.capabilities import capabilities
 
         manifest = capabilities()
-        assert manifest.counts["cli_commands"] == 74
-        assert manifest.counts["public_exports"] == 309
+        assert manifest.counts["cli_commands"] == 75
+        assert manifest.counts["public_exports"] == 313
         assert manifest.corpus_emotions["functions"] == ["corpus_emotions"]
         assert manifest.corpus_emotions["engines"] == ["EmotionCorpusAnalyzer", "EmotionAnalyzer"]
         assert manifest.corpus_emotions["deterministic"] is True
@@ -427,5 +427,5 @@ class TestCorpusEmotionsCountPins:
         assert main(["capabilities", "--json"]) == 0
         payload = json.loads(capsys.readouterr().out)
         assert "corpus_emotions" in payload
-        assert payload["counts"]["cli_commands"] == 74
-        assert payload["counts"]["public_exports"] == 309
+        assert payload["counts"]["cli_commands"] == 75
+        assert payload["counts"]["public_exports"] == 313
