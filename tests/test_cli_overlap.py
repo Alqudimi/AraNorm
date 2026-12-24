@@ -138,7 +138,7 @@ class TestZeroDriftRouting:
         parser = _build_parser()
         for action in parser._actions:
             if action.dest == "command" and getattr(action, "choices", None):
-                assert len(action.choices) == 76
+                assert len(action.choices) == 77
                 assert "overlap" in action.choices
                 return
         pytest.fail("command choice action not found")

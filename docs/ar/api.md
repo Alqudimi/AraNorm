@@ -219,6 +219,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `corpus_style(texts)` | دالة | [أسلوب المجموعة من نداء واحد](#أسلوب-المجموعة-من-نداء-واحد) |
 | `StyleCorpusReport` / `StyleCorpusAnalyzer` / `StyleDoc` | صنف/فئة بيانات | [أسلوب المجموعة من نداء واحد](#أسلوب-المجموعة-من-نداء-واحد) |
 | `corpus_keywords(texts)` | دالة | [كلمات مفتاحية للمجموعة من نداء واحد](#كلمات-مفتاحية-للمجموعة-من-نداء-واحد) |
+| `corpus_complexity(texts)` | دالة | [تعقيد المجموعة من نداء واحد](#تعقيد-المجموعة-من-نداء-واحد) |
+| `ComplexityCorpusReport` / `ComplexityCorpusAnalyzer` / `ComplexityDoc` | فئة بيانات/صنف | [تعقيد المجموعة من نداء واحد](#تعقيد-المجموعة-من-نداء-واحد) |
 | `KeywordCorpusReport` / `KeywordCorpusAnalyzer` / `KeywordDoc` | صنف/فئة بيانات | [كلمات مفتاحية للمجموعة من نداء واحد](#كلمات-مفتاحية-للمجموعة-من-نداء-واحد) |
 | `SearchResult` / `SearchAnalyzer` / `SearchHit` | فئة بيانات/صنف | [البحث في المجموعة من نداء واحد](#البحث-في-المجموعة-من-نداء-واحد) |
 | `chunk_text` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
@@ -1487,6 +1489,45 @@ report.summary()
 جولة واعية بالموضوع تربط `corpus_keywords()` (استخراج مفردات المجموعة والمصطلحات المشتركة) ← `corpus_top_terms[0]` (المصطلح المسيطر) ← `search(texts, dominant)` (ترتيب المستندات ضده)، بالتكامل مع `cluster()` للمجموعات الموضوعية المتفرقة و`analyze_keywords()` لمستند واحد وتدقيق `unevidenced` للمتخلفين الصامتين كلماتياً.
 
 الدليل الكامل: [corpus_keywords.md](corpus_keywords.md).
+
+---
+
+## تعقيد المجموعة من نداء واحد
+
+منذ 1.61.0. سطح التوجيه الصرفي: ‏`corpus_complexity(texts)` يقيس التعقيد الصرفي لكل مستند بنداء واحد فوق محرّك `ComplexityAnalyzer` الافتراضي الدقيق الذي تعرضه واجهة الملمس المعجمي دائماً — صفر انحراف: حكم كل مستند مطابق حقلاً بحقل لـ`analyze_complexity(t).to_dict()` (زائد `index`). يحمل التقرير الطبقتين: أحكام `ComplexityDoc` لكل مستند بترتيب الإدخال (`index` و`avg_word_length` غير الحساس للتشكيل و`max_word_length` وحصة `fused_ratio` وتوزيع `length_distribution` لكل طول وعدد كلمات المحتوى `word_count` ووسم `simple` / `moderate` / `complex`)، وتجميعات المجموعة — مجاميع `label_counts` بالترتيب القانوني للأوسمة (`simple` ثم `moderate` ثم `complex`؛ ومجموعها `evidenced` دائماً)، و`mean_avg_word_length` فوق كل المستندات (غير ذوي الدليل يساهمون بـ0.0)، و`mean_fused_ratio` فوق المستندات ذات الدليل، و`dominant_label` مع `dominant_count` (التعادلات للوسم القانوني الأسبق)، ونقطتا الفرز `most_complex`/`least_complex` (قاعدة الفهرس الأسبق، و`None` بلا دليل تعقيد)، والتقسيم الصادق `evidenced`/`unevidenced` (المستند عديم كلمات المحتوى — فارغ أو ترقيم فقط أو لاتينية فقط — *بلا دليل تعقيد*، لا حكم واثق) مع توصيات حتمية (التوجيه المتجانس مقابل التوجيه المختلط، وتمريرة التبسيط أولاً للميل المعقد بدءاً من `most_complex`، وإذن الجمهور الواسع للميل البسيط). حتمي بالكامل: المجموعة نفسها تعيد `to_json()` متطابقاً بايت-بايت في كل العمليات (مقفل بالاختبارات تحت ثلاث قيم `PYTHONHASHSEED`).
+
+```python
+from aranorm import corpus_complexity
+
+report = corpus_complexity([
+    "الطاقة الشمسية مصدر مهم للطاقة النظيفة",
+    "طاقة الرياح طاقة نظيفة ومتجددة",
+    "الطاقة المتجددة تطوير مهم للمستقبل",
+    "أهلاً يا صديقي شلونك اليوم",
+    "",
+    "... !!! ؟؟؟",
+])
+report.texts_count            # 6
+report.label_counts           # {'simple': 0, 'moderate': 1, 'complex': 3}
+report.mean_avg_word_length   # 3.4833
+report.dominant_label         # 'complex'
+(report.most_complex, report.least_complex)  # (2, 3)
+(report.evidenced, report.unevidenced)  # (4, 2)
+report.summary()
+# 'Complexity: 6 text(s) — dominant label "complex" (3 doc(s)); mean word length 3.48; 4 with complexity evidence + 2 without.'
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `corpus_complexity(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `ComplexityCorpusReport` (`texts_count` و`documents` و`label_counts` و`mean_avg_word_length` و`mean_fused_ratio` و`dominant_label` و`dominant_count` و`most_complex` و`least_complex` و`evidenced` و`unevidenced` و`recommendations` و`summary()`). النص المفرد أو الأعضاء غير النصية يرفعون `InvalidTextError`؛ والمتكرر الفارغ تقرير صفري صالح |
+| `ComplexityCorpusAnalyzer` | صنف | المحرّك: ‏`analyze(texts)` — ‏`corpus_complexity(texts).to_dict() == ComplexityCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `ComplexityCorpusReport` / `ComplexityDoc` | فئة بيانات | التقرير وحكمه لكل مستند؛ و`ComplexityDoc` مطابق حقلاً بحقل لـ`analyze_complexity(t).to_dict()` زائد `index`؛ وكلاهما يحمل `to_dict()` / `to_json()` |
+| `COMPLEXITY_LABELS` | ثابت | الترتيب القانوني للأوسمة `("simple", "moderate", "complex")` — ترتيب مفاتيح `label_counts`، مُصدّر من `aranorm.analysis` |
+| أمر `aranorm complexityreport -f FILE [--json]` | أمر | مستند واحد لكل سطر؛ نفس حمولة `corpus_complexity()` مع صدى `"texts"` في JSON — لا انحراف |
+
+جولة تجهيز مسبق تربط `corpus_complexity()` (توجيه المستندات بحسب label_counts) ← `most_complex` (بداية تمريرة التبسيط أولاً) ← `summarize()` / `normalize()` على الوعاء المُوجّه، بالتكامل مع `cluster()` لتجميع المستندات المتشابهة الصعوبة و`analyze_complexity()` لمستند مفرد مُعلَّم وتدقيق `unevidenced` للمتخلفين العاريين من الكلمات.
+
+الدليل الكامل: [corpus_complexity.md](corpus_complexity.md).
 
 ---
 

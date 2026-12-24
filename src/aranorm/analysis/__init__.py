@@ -20,6 +20,13 @@ from aranorm.analysis.keyword_corpus import (
     KeywordDoc,
     analyze_corpus_keywords,
 )
+from aranorm.analysis.complexity_corpus import (
+    COMPLEXITY_LABELS,
+    ComplexityCorpusAnalyzer,
+    ComplexityCorpusReport,
+    ComplexityDoc,
+    analyze_corpus_complexity,
+)
 from aranorm.analysis.ngram_analyzer import (
     CollocationPair,
     CollocationResult,
@@ -291,6 +298,12 @@ __all__ = [
     "KeywordCorpusReport",
     "KeywordDoc",
     "analyze_corpus_keywords",
+    # Corpus complexity (since 1.61.0)
+    "COMPLEXITY_LABELS",
+    "ComplexityCorpusAnalyzer",
+    "ComplexityCorpusReport",
+    "ComplexityDoc",
+    "analyze_corpus_complexity",
     # Summarization
     "ArabicTextSummarizer",
     "SummaryResult",

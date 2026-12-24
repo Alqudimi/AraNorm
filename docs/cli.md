@@ -2301,6 +2301,43 @@ Recommendations  :
 Summary          : Keywords: 4 text(s) — 12 distinct term(s) (19 content token(s)), 4 shared across 2+ document(s); 4 with keyword evidence + 0 without.
 ```
 
+### `complexityreport`
+
+Corpus-wide morphological complexity analysis (since 1.61.0).
+
+```text
+aranorm complexityreport -f FILE [--json]
+```
+
+**Input.** `--file/-f` with one document per line (required).
+
+**Output.** Human mode prints the document count, the per-label totals (`simple` / `moderate` / `complex` in canonical order), the mean average word length over all documents, the mean fused ratio over the documents with evidence, the most-complex / least-complex document indices, the evidenced/unevidenced split, the per-document verdict table, the recommendation list and the one-line summary. JSON mode echoes the input texts alongside the full report payload. Routes through the `corpus_complexity()` one-call surface — zero drift. A missing file exits 1 with the reason on stderr; blank lines are skipped.
+
+```console
+$ cat texts.txt
+الطاقة الشمسية مصدر مهم للطاقة النظيفة
+طاقة الرياح طاقة نظيفة ومتجددة
+الاقتصاد العالمي يشهد تحولات جذرية في ظل الأزمات
+مرحبا
+
+$ aranorm complexityreport -f texts.txt
+Documents        : 4
+Labels           : simple 0 / moderate 1 / complex 3
+Mean word length : 5.2062
+Mean fused ratio : 0.3917
+Triage entry     : most complex #0 / least complex #3
+Evidenced        : 4 + 0 without complexity evidence
+Documents        :
+  #0 — complex, avg len 5.50, fused 0.67 (6 word(s))
+  #1 — complex, avg len 5.20, fused 0.40 (5 word(s))
+  #2 — complex, avg len 5.12, fused 0.50 (8 word(s))
+  #3 — moderate, avg len 5.00, fused 0.00 (1 word(s))
+Recommendations  :
+  - Mixed-complexity corpus — route documents by their label_counts, group similar documents with cluster(), or rank sentences with search().
+  - The corpus leans complex — simplify the densest documents first (start at index 0) or condense them with summarize().
+Summary          : Complexity: 4 text(s) — dominant label "complex" (3 doc(s)); mean word length 5.21; 4 with complexity evidence + 0 without.
+```
+
 ### `ngrams`
 
 Recurring content n-gram phrases (since 1.47.0).
@@ -3052,7 +3089,7 @@ your `~/.bashrc`:
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style stylereport summarize textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style stylereport summarize textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

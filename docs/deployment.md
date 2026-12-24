@@ -532,7 +532,7 @@ RUN useradd --create-home --shell /usr/sbin/nologin aranorm
 WORKDIR /app
 
 # Pin the version you validated
-RUN pip install --no-cache-dir aranorm==1.60.0
+RUN pip install --no-cache-dir aranorm==1.61.0
 
 COPY config.json /app/config.json
 

@@ -94,6 +94,10 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "keywordreport": (
         "Corpus-wide keywords: per-document keyword verdicts, ranked vocabulary table, " "shared terms, dominant term"
     ),
+    "complexityreport": (
+        "Corpus-wide morphological complexity: per-document verdicts, label totals, "
+        "dominant label, most/least complex triage"
+    ),
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -256,6 +260,7 @@ class CapabilitiesManifest:
     corpus_dialects: Dict[str, Any]
     corpus_style: Dict[str, Any]
     corpus_keywords: Dict[str, Any]
+    corpus_complexity: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -306,6 +311,7 @@ class CapabilitiesManifest:
             "corpus_dialects": dict(self.corpus_dialects),
             "corpus_style": dict(self.corpus_style),
             "corpus_keywords": dict(self.corpus_keywords),
+            "corpus_complexity": dict(self.corpus_complexity),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -833,6 +839,28 @@ def capabilities() -> CapabilitiesManifest:
             "unevidenced": "documents_that_yield_no_keyword_honestly_reported_without_keyword_evidence",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and no corpus terms",
+            "deterministic": True,
+        },
+        corpus_complexity={
+            "functions": ["corpus_complexity"],
+            "engines": ["ComplexityCorpusAnalyzer", "ComplexityAnalyzer"],
+            "defaults": {
+                "complex_threshold": 5.0,
+                "simple_threshold": 4.0,
+                "fused_length": 6,
+            },
+            "method": (
+                "diacritic_insensitive_morphological_complexity_profiling_per_document"
+                "_zero_drift_with_analyze_complexity_corpus_label_aggregation_and_triage"
+            ),
+            "per_document": "avg_word_length_max_word_length_fused_ratio_length_distribution_word_count_label",
+            "aggregates": (
+                "label_counts_mean_avg_word_length_mean_fused_ratio_dominant_label_dominant_count"
+                "_most_complex_least_complex_evidenced_unevidenced_recommendations"
+            ),
+            "unevidenced": "documents_without_content_words_honestly_reported_without_complexity_evidence",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and dominant_label None",
             "deterministic": True,
         },
         exceptions=exception_names,

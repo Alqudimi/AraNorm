@@ -13,7 +13,7 @@ serialization and ``summary()`` contracts, determinism (repeat-call
 byte-identity and cross-process byte-identity under three
 PYTHONHASHSEED values), empty/punct-only/single/generator contracts,
 typed validation, CLI zero-drift (human, JSON, texts echo, missing
-file, blank lines) and the exports/manifest count pins (317 exports,
+file, blank lines) and the exports/manifest count pins (321 exports,
 76 commands).
 """
 
@@ -441,11 +441,11 @@ class TestCorpusKeywordsCLI:
 
 
 class TestCorpusKeywordsCountPins:
-    def test_exports_pin_317(self) -> None:
+    def test_exports_pin_321(self) -> None:
         # The 1.60.0 corpus-keywords quartet (corpus_keywords,
         # KeywordCorpusAnalyzer, KeywordCorpusReport, KeywordDoc) pushes
-        # the named surface from 313 to 317.
-        assert len(aranorm.__all__) == 317
+        # the named surface from 313 to 321.
+        assert len(aranorm.__all__) == 321
         assert len(set(aranorm.__all__)) == len(aranorm.__all__)
         for name in ("corpus_keywords", "KeywordCorpusAnalyzer", "KeywordCorpusReport", "KeywordDoc"):
             assert name in aranorm.__all__
@@ -472,8 +472,8 @@ class TestCorpusKeywordsCountPins:
 
     def test_manifest_counts(self) -> None:
         manifest = aranorm.capabilities()
-        assert manifest.counts["cli_commands"] == 76
-        assert manifest.counts["public_exports"] == 317
+        assert manifest.counts["cli_commands"] == 77
+        assert manifest.counts["public_exports"] == 321
         assert manifest.counts["one_shot_analysis_functions"] == 33
 
     def test_capabilities_json_has_corpus_keywords(self, capsys: pytest.CaptureFixture) -> None:

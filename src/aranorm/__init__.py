@@ -510,6 +510,12 @@ from aranorm.corpus_keywords import (
     KeywordDoc,
     corpus_keywords,
 )
+from aranorm.corpus_complexity import (
+    ComplexityCorpusAnalyzer,
+    ComplexityCorpusReport,
+    ComplexityDoc,
+    corpus_complexity,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -528,7 +534,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.60.0"
+__version__ = "1.61.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -896,6 +902,11 @@ __all__ = [
     "KeywordCorpusAnalyzer",
     "KeywordCorpusReport",
     "KeywordDoc",
+    # One-call corpus complexity (since 1.61.0)
+    "corpus_complexity",
+    "ComplexityCorpusAnalyzer",
+    "ComplexityCorpusReport",
+    "ComplexityDoc",
     # Version
     "__version__",
 ]

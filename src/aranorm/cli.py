@@ -1632,6 +1632,59 @@ def _cmd_keywordreport(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_complexityreport(args: argparse.Namespace) -> int:
+    """Handle the ``complexityreport`` sub-command — corpus-wide complexity analysis."""
+    from aranorm.corpus_complexity import corpus_complexity
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_complexity(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    counts = result.label_counts
+    print(f"Documents        : {result.texts_count}")
+    print(
+        f"Labels           : simple {counts.get('simple', 0)} / moderate {counts.get('moderate', 0)}"
+        f" / complex {counts.get('complex', 0)}"
+    )
+    print(f"Mean word length : {result.mean_avg_word_length:.4f}")
+    print(f"Mean fused ratio : {result.mean_fused_ratio:.4f}")
+    most = f"#{result.most_complex}" if result.most_complex is not None else "-"
+    least = f"#{result.least_complex}" if result.least_complex is not None else "-"
+    print(f"Triage entry     : most complex {most} / least complex {least}")
+    print(f"Evidenced        : {result.evidenced} + {result.unevidenced} without complexity evidence")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        print(
+            f"  #{doc.index} — {doc.label}, avg len {doc.avg_word_length:.2f}, "
+            f"fused {doc.fused_ratio:.2f} ({doc.word_count} word(s))"
+        )
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_ngrams(args: argparse.Namespace) -> int:
     """Handle the ``ngrams`` sub-command — recurring phrase mining."""
     from aranorm.ngrams import ngrams
@@ -2495,6 +2548,15 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_keywordreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_keywordreport.add_argument("--json", action="store_true", default=False)
+    p_complexityreport = sub.add_parser(
+        "complexityreport",
+        help=(
+            "Corpus-wide morphological complexity: per-document verdicts, label totals, "
+            "dominant label, most/least complex triage"
+        ),
+    )
+    p_complexityreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_complexityreport.add_argument("--json", action="store_true", default=False)
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_ngrams.add_argument("--file", "-f", help="Input file (reads full content)")
@@ -4094,6 +4156,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "dialectreport": _cmd_dialectreport,
         "stylereport": _cmd_stylereport,
         "keywordreport": _cmd_keywordreport,
+        "complexityreport": _cmd_complexityreport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

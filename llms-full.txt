@@ -1,17 +1,17 @@
 # AraNorm — complete documentation for LLMs (single file)
 
-> AraNorm 1.60.0 — production-grade, dependency-free Arabic text
+> AraNorm 1.61.0 — production-grade, dependency-free Arabic text
 > normalization for Python. This file flattens the full English documentation
 > set so an AI assistant can learn the library from one context window.
-> Generated 2026-12-24 from the 1.60.0 release; verify versions with
+> Generated 2026-12-24 from the 1.61.0 release; verify versions with
 > `aranorm version` (subcommand, not --version).
 
 Identity card:
 
 - Package: `pip install aranorm` — https://pypi.org/project/aranorm/
 - Import: `import aranorm` (package name == import name)
-- Zero required dependencies, Python >= 3.9, MIT license, 4,083 passing tests
-- Entrypoints: Python API (317 top-level exports) · CLI `aranorm` (76 subcommands) · optional HTTP server `aranorm serve`
+- Zero required dependencies, Python >= 3.9, MIT license, 4,129 passing tests
+- Entrypoints: Python API (321 top-level exports) · CLI `aranorm` (77 subcommands) · optional HTTP server `aranorm serve`
 - Bilingual docs: English at docs/, full Arabic mirror at docs/ar/
 - Curated index for LLMs: llms.txt (this repo root)
 
@@ -14756,6 +14756,360 @@ Yes — they are valid documents that yield no keywords and are reported as
 *without keyword evidence*; an empty iterable yields an empty report with
 `summary() == "Empty corpus."`.
 
+=== One-call corpus complexity (corpus_complexity(texts) — how morphologically demanding is every document, which complexity does the corpus lean towards, and which documents carry no complexity evidence: per-document ComplexityDoc verdicts in input order (the diacritic-insensitive avg_word_length, max_word_length, the fused_ratio share, the per-length length_distribution, the content word_count and the simple/moderate/complex label) over the exact default ComplexityAnalyzer engine with zero drift from analyze_complexity(), the corpus-wide label_counts in canonical label order (simple/moderate/complex, always summing to evidenced — the engine's zero-text default label simple is honestly NOT bucketed: a document with word_count 0 is reported without complexity evidence, never a confident verdict), the mean_avg_word_length over all documents (unevidenced contribute 0.0), the mean_fused_ratio over the documents with evidence, the dominant label with canonical tie resolution (a 1-1 simple/moderate tie leans simple), the most_complex/least_complex triage entry points with the earlier-index tie rule (None when no document carries complexity evidence; identical average lengths make the two endpoints coincide), and deterministic recommendations (uniform-route vs mixed-route, the complex-lean simplify-first pass starting at most_complex, the simple-lean broad-audience go-ahead); byte-identical JSON per corpus, empty corpus a valid zero report with the canonical all-zero label skeleton, distinct from the single-text analyze_complexity() and the difficulty-view corpus_readability(); since 1.61.0) (docs/corpus_complexity.md) ===
+
+# One-call corpus complexity — `corpus_complexity()`
+
+**Since 1.61.0** · zero dependencies · deterministic · zero drift with `analyze_complexity()`
+
+## Contents
+
+- [1. Why a corpus complexity surface](#1-why-a-corpus-complexity-surface)
+- [2. Quick start](#2-quick-start)
+- [3. Reading the report](#3-reading-the-report)
+- [4. Zero drift with the complexity surface](#4-zero-drift-with-the-complexity-surface)
+- [5. Labels, ties and the unevidenced honesty rule](#5-labels-ties-and-the-unevidenced-honesty-rule)
+- [6. corpus_complexity() vs analyze_complexity() vs cluster() vs summarize()](#6-corpus_complexity-vs-analyze_complexity-vs-cluster-vs-summarize)
+- [7. Validation and empty input](#7-validation-and-empty-input)
+- [8. JSON serialization](#8-json-serialization)
+- [9. CLI session](#9-cli-session)
+- [10. Recipes](#10-recipes)
+- [11. Notes for AI agents](#11-notes-for-ai-agents)
+- [12. FAQ](#12-faq)
+
+## 1. Why a corpus complexity surface
+
+The lexis toolkit has always answered the single-document question —
+`analyze_complexity(text)` profiles how morphologically dense **one**
+Arabic text is (diacritic-insensitive average word length, fused-form
+share, per-length distribution, the `simple` / `moderate` / `complex`
+label). But every corpus curator, content-desk triage and
+preprocessing pipeline asks the **collection** question, and until now
+you had to hand-roll it:
+
+> *how morphologically demanding is every document, which complexity
+> does the corpus lean towards, and which documents carry no
+> complexity evidence at all?*
+
+`corpus_complexity(texts)` answers it in **one call** over the exact
+default `ComplexityAnalyzer` engine: per-document verdicts with zero
+drift, plus the corpus aggregates the single-text surface never
+computed as one report — the corpus-wide per-label totals in canonical
+label order (`simple` → `moderate` → `complex`), the mean word length
+over all documents, the mean fused ratio over the documents with
+evidence, the dominant complexity label with its document count, the
+most-complex and least-complex documents as triage entry points, the
+honest evidenced / unevidenced split and deterministic recommendations.
+
+## 2. Quick start
+
+```python
+from aranorm import corpus_complexity
+
+corpus = [
+    "الطاقة الشمسية مصدر مهم للطاقة النظيفة",
+    "طاقة الرياح طاقة نظيفة ومتجددة",
+    "الطاقة المتجددة تطوير مهم للمستقبل",
+    "أهلاً يا صديقي شلونك اليوم",
+    "",
+    "... !!! ؟؟؟",
+]
+
+report = corpus_complexity(corpus)        # one call over the whole collection
+report.texts_count                        # 6
+report.label_counts                       # {'simple': 0, 'moderate': 1, 'complex': 3}
+report.mean_avg_word_length               # 3.4833 — mean over ALL documents
+report.mean_fused_ratio                   # 0.4167 — mean over the evidenced
+report.dominant_label                     # 'complex' — the corpus' leaning
+report.dominant_count                     # 3
+report.most_complex                       # 2 — triage entry point (highest avg length)
+report.least_complex                      # 3 — triage entry point (lowest evidenced avg length)
+(report.evidenced, report.unevidenced)    # (4, 2)
+report.summary()
+# 'Complexity: 6 text(s) — dominant label "complex" (3 doc(s)); mean word length 3.48; 4 with complexity evidence + 2 without.'
+```
+
+## 3. Reading the report
+
+**Per-document layer** — `report.documents` keeps input order; each
+`ComplexityDoc` carries the diacritic-insensitive `avg_word_length`,
+`max_word_length`, the `fused_ratio` share, the per-length
+`length_distribution`, the content `word_count` and the complexity
+`label` — field-identical to `analyze_complexity(t).to_dict()` plus
+the `index`:
+
+```python
+doc = report.documents[0]
+doc.index                                 # 0
+doc.avg_word_length                       # 5.5
+doc.max_word_length                       # 7
+doc.fused_ratio                           # 0.6666666666666666
+doc.length_distribution                   # {6: 2, 7: 2, 4: 1, 3: 1}
+doc.word_count                            # 6
+doc.label                                 # 'complex'
+report.documents[0].to_dict()
+# {'index': 0, 'avg_word_length': 5.5, 'max_word_length': 7,
+#  'fused_ratio': 0.6667,
+#  'length_distribution': {'6': 2, '7': 2, '4': 1, '3': 1},
+#  'word_count': 6, 'label': 'complex'}
+report.documents[3].to_dict()
+# {'index': 3, 'avg_word_length': 4.2, 'max_word_length': 5,
+#  'fused_ratio': 0.0,
+#  'length_distribution': {'4': 1, '2': 1, '5': 3},
+#  'word_count': 5, 'label': 'moderate'}
+```
+
+**Corpus layer** — the aggregates computed once over the collection:
+
+- `label_counts` — corpus-wide per-label document totals in the
+  canonical label order; the shape never depends on the input and the
+  three entries always sum to `evidenced`.
+- `mean_avg_word_length` — mean average word length over **all**
+  documents; documents without complexity evidence contribute 0.0.
+- `mean_fused_ratio` — mean fused-form share over the documents with
+  evidence.
+- `dominant_label` / `dominant_count` — the label carried by the most
+  documents; ties resolve to the earlier canonical label.
+- `most_complex` / `least_complex` — triage entry points (highest /
+  lowest average word length among documents with evidence); ties
+  resolve to the earlier index.
+- `evidenced` / `unevidenced` — the honest split.
+- `recommendations` — deterministic, actionable next steps.
+
+## 4. Zero drift with the complexity surface
+
+The corpus layer runs the exact default `ComplexityAnalyzer` engine —
+no tuned copy, no simplified proxy. Every per-document verdict is
+field-identical to `analyze_complexity(t)`:
+
+```python
+from aranorm.analysis.complexity_analyzer import analyze_complexity
+
+corpus = ["الطاقة الشمسية مصدر مهم للطاقة النظيفة", "مرحبا"]
+report = corpus_complexity(corpus)
+for i, text in enumerate(corpus):
+    expected = {"index": i, **analyze_complexity(text).to_dict()}
+    assert report.documents[i].to_dict() == expected      # passes
+```
+
+That means any routing decision you make from the corpus report is
+backed by the same numbers the single-text surface reports — no drift
+between the two layers.
+
+## 5. Labels, ties and the unevidenced honesty rule
+
+**Canonical label order** — `COMPLEXITY_LABELS == ("simple", "moderate",
+"complex")`. The `label_counts` dict always carries all three keys in
+this order (zero entries included), so reports are comparable across
+corpora and the shape never depends on the input.
+
+**Dominant-label ties** — a tie on the document count resolves to the
+earlier canonical label: a 1-1 simple/moderate tie leans **simple**.
+
+**Triage ties** — `most_complex` and `least_complex` compare average
+word lengths over the documents with evidence in input order, so the
+**earlier index wins** any tie; when all evidenced documents share the
+same length the two endpoints coincide.
+
+**The unevidenced honesty rule** — the engine defaults a document with
+no content words to label `"simple"` with zero metrics. The corpus
+layer refuses to treat that default as a verdict: a document with
+`word_count == 0` (empty, punctuation-only or Latin-only — the engine
+drops pure-Latin fragments) is **not bucketed** into `label_counts`
+and is reported as *without complexity evidence*:
+
+```python
+report = corpus_complexity(["الطاقة الشمسية مصدر مهم", "hello world", ""])
+report.documents[1].word_count             # 0
+report.documents[1].label                  # 'simple' (the engine's zero-text default)
+report.label_counts["simple"]              # 0 — NOT bucketed as evidence
+report.evidenced                           # 1
+report.unevidenced                         # 2
+```
+
+The same rule protects a mixed-script document: Latin fragments are
+dropped before the length statistics, so `"هذا نص عربي hello"` is
+profiled over its Arabic content words only.
+
+## 6. corpus_complexity() vs analyze_complexity() vs cluster() vs summarize()
+
+- `analyze_complexity(text)` — one text in, one verdict out. Use it to
+  verify an individual document the corpus layer flagged.
+- `corpus_complexity(texts)` — the collection question: per-document
+  verdicts + corpus aggregates + triage + recommendations in one call.
+- `cluster(texts)` — groups documents by vocabulary overlap; it does
+  not measure morphological density. Route by `label_counts`, then
+  group same-difficulty documents with `cluster()` if needed.
+- `summarize(text)` — condenses a document; the natural next step for
+  the `most_complex` entry point when the corpus leans complex.
+- `search(texts, query)` — ranks sentences against a query; use it to
+  inspect the wording inside a uniform or leaning corpus.
+
+## 7. Validation and empty input
+
+Identical to every corpus one-call surface: an empty iterable is valid
+and yields an empty report; a single `str` and non-`str` members raise
+`InvalidTextError`:
+
+```python
+from aranorm.exceptions import InvalidTextError
+
+corpus_complexity([]).texts_count          # 0
+corpus_complexity([]).summary()            # 'Empty corpus.'
+corpus_complexity([]).dominant_label       # None
+
+try:
+    corpus_complexity("نص مفرد")
+except InvalidTextError:
+    ...                                    # a bare str is not a corpus
+
+corpus_complexity(["نص عربي", 42])         # InvalidTextError: document at index 1 is int, expected str
+```
+
+## 8. JSON serialization
+
+`to_dict()` / `to_json()` are deterministic and byte-identical across
+processes for the same corpus:
+
+```python
+import json
+from aranorm import corpus_complexity
+
+report = corpus_complexity(["طاقة نظيفة ومتجددة", ""])
+payload = json.loads(report.to_json())
+payload["label_counts"]                    # {'simple': 0, 'moderate': 0, 'complex': 1}
+payload["mean_avg_word_length"]            # 2.6667
+payload["documents"][0]["length_distribution"]
+# {'4': 1, '5': 1, '7': 1}
+```
+
+Rebuild the report from JSON with the exported dataclasses —
+`ComplexityCorpusReport(**{k: v for k, v in payload.items() if k !=
+"documents"})` plus one `ComplexityDoc` per entry of
+`payload["documents"]` (note `length_distribution` keys come back as
+strings from JSON; rebuild them as `int`).
+
+## 9. CLI session
+
+The `complexityreport` command reads a file (one document per line)
+and prints the corpus report:
+
+```bash
+cat texts.txt
+# الطاقة الشمسية مصدر مهم للطاقة النظيفة
+# طاقة الرياح طاقة نظيفة ومتجددة
+# الاقتصاد العالمي يشهد تحولات جذرية في ظل الأزمات
+# مرحبا
+
+python -m aranorm.cli complexityreport -f texts.txt
+# Documents        : 4
+# Labels           : simple 0 / moderate 1 / complex 3
+# Mean word length : 5.2062
+# Mean fused ratio : 0.3917
+# Triage entry     : most complex #0 / least complex #3
+# Evidenced        : 4 + 0 without complexity evidence
+# Documents        :
+#   #0 — complex, avg len 5.50, fused 0.67 (6 word(s))
+#   #1 — complex, avg len 5.20, fused 0.40 (5 word(s))
+#   #2 — complex, avg len 5.12, fused 0.50 (8 word(s))
+#   #3 — moderate, avg len 5.00, fused 0.00 (1 word(s))
+# Recommendations  :
+#   - Mixed-complexity corpus — route documents by their label_counts, group similar documents with cluster(), or rank sentences with search().
+#   - The corpus leans complex — simplify the densest documents first (start at index 0) or condense them with summarize().
+# Summary          : Complexity: 4 text(s) — dominant label "complex" (3 doc(s)); mean word length 5.21; 4 with complexity evidence + 0 without.
+
+python -m aranorm.cli complexityreport -f texts.txt --json   # machine-readable, echoes "texts"
+```
+
+## 10. Recipes
+
+**Simplify-first triage** — route the corpus, then act on the densest
+document first:
+
+```python
+from aranorm import corpus_complexity
+
+corpus = [
+    "استفاد المستثمرون من التطورات التقنية المتسارعة التي أعادت تشكيل أسواق الطاقة المتجددة على مستوى العالم خلال العقد الأخير",
+    "ذهب الولد إلى المدرسة ورجع إلى البيت قبل الظهر",
+    "أعلنت الوزارة عن خطة إصلاح شاملة تستهدف إعادة هيكلة القطاع بما يخدم التنمية المستدامة",
+    "أكل أحمد خبزا",
+]
+report = corpus_complexity(corpus)
+report.label_counts                        # {'simple': 1, 'moderate': 1, 'complex': 2}
+report.most_complex                        # 0 — the densest document
+report.dominant_label                      # 'complex'
+# report.recommendations[1]
+# 'The corpus leans complex — simplify the densest documents first (start at index 0) or condense them with summarize().'
+```
+
+**Unevidenced audit** — audit the documents the corpus could not
+profile before drawing any conclusion:
+
+```python
+unevidenced = [i for i, d in enumerate(report.documents) if d.word_count == 0]
+```
+
+**Pre-embedding gate** — a complex-leaning corpus often benefits from a
+normalization + summarization pass before vector storage; use
+`report.most_complex` as the starting index and `label_counts` as the
+route map.
+
+**Curriculum sequencing** — order documents from `least_complex` to
+`most_complex` to build a graded reading path over the collection.
+
+## 11. Notes for AI agents
+
+- Import path: `from aranorm import corpus_complexity` (the analysis
+  namespace exposes `analyze_corpus_complexity` and
+  `COMPLEXITY_LABELS`).
+- One call, no setup, no models: `corpus_complexity(texts)` accepts any
+  iterable of `str` (list, generator, file lines) and returns a
+  `ComplexityCorpusReport` carrying `to_dict()` / `to_json()` /
+  `summary()`.
+- The report is **position-addressed**: per-document evidence lives in
+  `report.documents[i]` (with `index`), the echoed text is not carried.
+- Label semantics: the engine's zero-text default is `"simple"`, but the
+  corpus layer buckets only documents with `word_count > 0` —
+  `label_counts` always sums to `evidenced`, and `unevidenced` covers
+  empty / punctuation-only / Latin-only documents.
+- Ties: dominant label → earlier canonical label; triage endpoints →
+  earlier input index. All aggregates are deterministic; the same
+  corpus produces byte-identical JSON in every process.
+- Capability manifest: `aranorm.capabilities()["corpus_complexity"]`
+  carries the section (engines, defaults, aggregates, unevidenced rule).
+- CLI: `python -m aranorm.cli complexityreport -f FILE [--json]`.
+- Stable facts (1.61.0): 321 top-level named exports, 77 CLI commands,
+  182 analysis-namespace names, 33 top-level one-shot `analyze_*`
+  functions.
+
+## 12. FAQ
+
+**Does the corpus layer re-tune the engine?** No — it runs the exact
+default `ComplexityAnalyzer` (`complex_threshold=5.0`,
+`simple_threshold=4.0`, `fused_length=6`); zero drift with
+`analyze_complexity()` is test-pinned.
+
+**Why is an empty document not "simple" in the corpus totals?** The
+engine's zero-text default label is `"simple"`, but a document without
+content words carries no measurement. The corpus layer reports it as
+without complexity evidence instead of a confident verdict.
+
+**How do I get the raw per-document distributions?**
+`report.documents[i].length_distribution` — keys are letter counts
+capped at 8, values are frequencies, exactly as the engine reports.
+
+**Is it deterministic?** Yes — rule-based, no randomness; repeated
+calls and cross-process runs yield byte-identical JSON.
+
+**Does it handle mixed Arabic/Latin text?** Pure-Latin fragments are
+dropped before the statistics; the profile covers the Arabic content
+words only. A Latin-only document is unevidenced.
+
+**Where does the JSON come back with string distribution keys?**
+JSON object keys are always strings; rebuild `length_distribution`
+with `{int(k): v for k, v in payload.items()}` when reconstructing.
+
 === Processors & presets (docs/processors.md) ===
 
 # Processors — دليل المعالجات الكامل
@@ -16394,7 +16748,7 @@ A decision table for the most common goals:
 
 *This reference covers 43 processor classes (41 implementations + 2 base classes). Every example output was produced by running the code against AraNorm 1.16.2; the generator script is in the repository's `examples/` companion materials.*
 
-=== Analysis toolkit (38 analyzer engines + 42 one-shot analyze_* helpers) (docs/analysis.md) ===
+=== Analysis toolkit (39 analyzer engines + 43 one-shot analyze_* helpers) (docs/analysis.md) ===
 
 # Analysis Toolkit — The Complete Guide
 
@@ -21815,6 +22169,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `StyleCorpusReport` / `StyleCorpusAnalyzer` / `StyleDoc` | dataclass/class | [One-call corpus style](#one-call-corpus-style) |
 | `corpus_keywords(texts)` | function | [One-call corpus keywords](#one-call-corpus-keywords) |
 | `KeywordCorpusReport` / `KeywordCorpusAnalyzer` / `KeywordDoc` | dataclass/class | [One-call corpus keywords](#one-call-corpus-keywords) |
+| `corpus_complexity(texts)` | function | [One-call corpus complexity](#one-call-corpus-complexity) |
+| `ComplexityCorpusReport` / `ComplexityCorpusAnalyzer` / `ComplexityDoc` | dataclass/class | [One-call corpus complexity](#one-call-corpus-complexity) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
@@ -23149,6 +23505,45 @@ report.summary()
 A typical topic-aware pass chains `corpus_keywords()` (extract the corpus vocabulary and shared terms) → `corpus_top_terms[0]` (the dominant term) → `search(texts, dominant)` (rank documents against it), composing with `cluster()` for thematically-scattered corpora, `analyze_keywords()` for one document and the `unevidenced` audit for the keyword-silent stragglers.
 
 Full guide: [corpus_keywords.md](corpus_keywords.md).
+
+---
+
+## One-call corpus complexity
+
+Since 1.61.0. The morphology-side routing surface: `corpus_complexity(texts)` profiles the morphological complexity of every document in one call over the exact default `ComplexityAnalyzer` engine the lexis toolkit has always exposed — zero drift: the per-document verdict is field-identical to `analyze_complexity(t).to_dict()` (plus the `index`). The report carries both layers: per-document `ComplexityDoc` verdicts in input order (`index`, the diacritic-insensitive `avg_word_length`, `max_word_length`, the `fused_ratio` share, the per-length `length_distribution`, the content `word_count`, the `simple` / `moderate` / `complex` label) and the corpus aggregates — the `label_counts` per-label totals in the canonical label order (`simple` → `moderate` → `complex`; always summing to `evidenced`), the `mean_avg_word_length` over all documents (unevidenced contribute 0.0), the `mean_fused_ratio` over the documents with evidence, the `dominant_label` with `dominant_count` (ties resolve to the earlier canonical label), the `most_complex` / `least_complex` triage entry points (earlier-index tie rule, `None` when no document carries complexity evidence), and the honest `evidenced` / `unevidenced` split (a document with no content words — empty, punctuation-only or Latin-only — is *without complexity evidence*, never a confident verdict) plus deterministic `recommendations` (uniform-route vs mixed-route, the complex-lean simplify-first pass starting at `most_complex`, the simple-lean broad-audience go-ahead). Fully deterministic: the same corpus yields byte-identical `to_json()` in every process (regression-locked under three `PYTHONHASHSEED` values).
+
+```python
+from aranorm import corpus_complexity
+
+report = corpus_complexity([
+    "الطاقة الشمسية مصدر مهم للطاقة النظيفة",
+    "طاقة الرياح طاقة نظيفة ومتجددة",
+    "الطاقة المتجددة تطوير مهم للمستقبل",
+    "أهلاً يا صديقي شلونك اليوم",
+    "",
+    "... !!! ؟؟؟",
+])
+report.texts_count            # 6
+report.label_counts           # {'simple': 0, 'moderate': 1, 'complex': 3}
+report.mean_avg_word_length   # 3.4833
+report.dominant_label         # 'complex'
+(report.most_complex, report.least_complex)  # (2, 3)
+(report.evidenced, report.unevidenced)  # (4, 2)
+report.summary()
+# 'Complexity: 6 text(s) — dominant label "complex" (3 doc(s)); mean word length 3.48; 4 with complexity evidence + 2 without.'
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `corpus_complexity(texts)` | function | One call over any iterable of `str` documents. Returns `ComplexityCorpusReport` (`texts_count`, `documents`, `label_counts`, `mean_avg_word_length`, `mean_fused_ratio`, `dominant_label`, `dominant_count`, `most_complex`, `least_complex`, `evidenced`, `unevidenced`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `ComplexityCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_complexity(texts).to_dict() == ComplexityCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `ComplexityCorpusReport` / `ComplexityDoc` | dataclass | The report and its per-document verdict; `ComplexityDoc` is field-identical to `analyze_complexity(t).to_dict()` plus `index`; both carry `to_dict()` / `to_json()` |
+| `COMPLEXITY_LABELS` | constant | The canonical label order `("simple", "moderate", "complex")` — the `label_counts` key order, exported from `aranorm.analysis` |
+| CLI `aranorm complexityreport -f FILE [--json]` | command | One document per line; same payload as `corpus_complexity()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical preprocessing pass chains `corpus_complexity()` (route documents by their label_counts) → `most_complex` (start the simplify-first pass) → `summarize()` / `normalize()` on the routed bucket, composing with `cluster()` for grouping same-difficulty documents, `analyze_complexity()` for one flagged document and the `unevidenced` audit for the wordless stragglers.
+
+Full guide: [corpus_complexity.md](corpus_complexity.md).
 
 ---
 
@@ -26205,6 +26600,43 @@ Recommendations  :
 Summary          : Keywords: 4 text(s) — 12 distinct term(s) (19 content token(s)), 4 shared across 2+ document(s); 4 with keyword evidence + 0 without.
 ```
 
+### `complexityreport`
+
+Corpus-wide morphological complexity analysis (since 1.61.0).
+
+```text
+aranorm complexityreport -f FILE [--json]
+```
+
+**Input.** `--file/-f` with one document per line (required).
+
+**Output.** Human mode prints the document count, the per-label totals (`simple` / `moderate` / `complex` in canonical order), the mean average word length over all documents, the mean fused ratio over the documents with evidence, the most-complex / least-complex document indices, the evidenced/unevidenced split, the per-document verdict table, the recommendation list and the one-line summary. JSON mode echoes the input texts alongside the full report payload. Routes through the `corpus_complexity()` one-call surface — zero drift. A missing file exits 1 with the reason on stderr; blank lines are skipped.
+
+```console
+$ cat texts.txt
+الطاقة الشمسية مصدر مهم للطاقة النظيفة
+طاقة الرياح طاقة نظيفة ومتجددة
+الاقتصاد العالمي يشهد تحولات جذرية في ظل الأزمات
+مرحبا
+
+$ aranorm complexityreport -f texts.txt
+Documents        : 4
+Labels           : simple 0 / moderate 1 / complex 3
+Mean word length : 5.2062
+Mean fused ratio : 0.3917
+Triage entry     : most complex #0 / least complex #3
+Evidenced        : 4 + 0 without complexity evidence
+Documents        :
+  #0 — complex, avg len 5.50, fused 0.67 (6 word(s))
+  #1 — complex, avg len 5.20, fused 0.40 (5 word(s))
+  #2 — complex, avg len 5.12, fused 0.50 (8 word(s))
+  #3 — moderate, avg len 5.00, fused 0.00 (1 word(s))
+Recommendations  :
+  - Mixed-complexity corpus — route documents by their label_counts, group similar documents with cluster(), or rank sentences with search().
+  - The corpus leans complex — simplify the densest documents first (start at index 0) or condense them with summarize().
+Summary          : Complexity: 4 text(s) — dominant label "complex" (3 doc(s)); mean word length 5.21; 4 with complexity evidence + 0 without.
+```
+
 ### `ngrams`
 
 Recurring content n-gram phrases (since 1.47.0).
@@ -26956,7 +27388,7 @@ your `~/.bashrc`:
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style stylereport summarize textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style stylereport summarize textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )
@@ -35846,7 +36278,7 @@ Everything around the pipeline: batching, caching, exporting, serving, and obser
 **AraNorm** — Production-grade Arabic text normalization for MSA, dialects, Arabizi, and social media.
 **أرَنورم** — مكتبة احترافية لتطبيع النصوص العربية: الفصحى، اللهجات، العربيزي، ووسائل التواصل.
 
-Version 1.60.0 · Python 3.9 – 3.13 · MIT License · 72 deep guides + 6 starter guides, mirrored 1:1 in Arabic
+Version 1.61.0 · Python 3.9 – 3.13 · MIT License · 73 deep guides + 6 starter guides, mirrored 1:1 in Arabic
 
 > **بالعربية؟** التوثيق الكامل بالعربية (77 دليلاً + الفهرس) في **[docs/ar/](ar/index.md)**.
 
@@ -35909,10 +36341,11 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 | أي لهجة يحمل كل مستند، نحو أي تنويع تميل المجموعة، ومن بلا دليل لهجة؟ | Which variety of Arabic does every document carry, which variety does the corpus lean towards, and who carries no dialect evidence? | **[One-call Corpus Dialects](corpus_dialects.md)** | `corpus_dialects()` — per-document verdicts with zero drift from `dialect()`, corpus-wide label totals in canonical CAMeL order, the MSA/dialectal register split with the honest assumed-MSA flag, mean confidence, dominant label with canonical tie rule, most-confident triage entry point, honest evidenced/unevidenced split (since 1.58.0) |
 | بأي سجل مكتوب كل مستند، نحو أي سجل تميل المجموعة، ومن بلا دليل سجل؟ | What register is every document written in, which register does the corpus lean towards, and who carries no register evidence? | **[One-call Corpus Style](corpus_style.md)** | `corpus_style()` — per-document verdicts with zero drift from `style()`, corpus-wide label totals in canonical register order, the formal/casual/mixed register split with the honest assumed-digital flag, mean index, dominant label with canonical tie rule, most-formal/most-casual triage entry points, honest evidenced/unevidenced split (since 1.59.0) |
 | أي الكلمات تسود في كل مستند، أي المصطلحات تميز المجموعة، ومن بلا دليل كلمات؟ | Which words dominate every document, which terms characterize the corpus, and who yields no keyword evidence? | **[One-call Corpus Keywords](corpus_keywords.md)** | `corpus_keywords()` — per-document verdicts with zero drift from `analyze_keywords()`, the ranked vocabulary table `[term, total_freq, doc_freq]` over canonical keys, the shared-terms thematic glue, vocabulary/content-token totals, mean coverage, most/least-dense triage entry points, honest evidenced/unevidenced split (since 1.60.0) |
+| ما كثافة كل مستند صرفياً، نحو أي تعقيد تميل المجموعة، ومن بلا دليل تعقيد؟ | How morphologically demanding is every document, which complexity does the corpus lean towards, and who carries no complexity evidence? | **[One-call Corpus Complexity](corpus_complexity.md)** | `corpus_complexity()` — per-document verdicts with zero drift from `analyze_complexity()`, corpus-wide label totals in canonical order, mean word length and fused-ratio means, dominant label with canonical tie rule, most/least-complex triage entry points, honest evidenced/unevidenced split (since 1.61.0) |
 | أريد جدول دوال تحليل سريع | Want a one-shot cheat sheet | **[One-shot Functions](one-shots.md)** | All 33 `analyze_*` with verified outputs — callable as `aranorm.analyze_*` since 1.21.0 |
 | أُرجِّع الكلمات (lemma) أو أقطّعها (stem) | Lemmatizing or stemming words | **[Lemmatization & Stemming](lemmatization-stemming.md)** | builtin + 6 optional backends |
 | أريد تتبّع ماذا فعل التطبيع خطوة بخطوة | Want a per-processor before/after audit | **[Explain](explain.md)** | What every processor did — output identical to the pipeline |
-| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 76 commands |
+| أفضل سطر الأوامر | Prefer the terminal | **[CLI Reference](cli.md)** | All 77 commands |
 | أنشر خدمة HTTP | Serving HTTP | **[Server](server.md)** + **[Deployment](deployment.md)** | Endpoints + production ops |
 | أعالج مليون مستند | Processing a million docs | **[Streaming](streaming.md)** | Resumable sessions |
 | أدمج مع أدواتي | Integrating with my stack | **[Integrations](integrations.md)** | pandas/sklearn/spaCy/NLTK/HF |
@@ -35981,6 +36414,7 @@ Arabic mirrors: [ar/GUIDE.md](ar/GUIDE.md) · [ar/API.md](ar/API.md) · [ar/FAQ.
 - **[One-call corpus dialect identification](corpus_dialects.md)** — `corpus_dialects(texts)` identifies the dialect of every document and aggregates the verdicts in one call over the exact default `DialectIdentifier` engine (zero drift with `dialect()`): per-document `DialectDoc` verdicts in input order (the variety label, the confidence and the MSA flag), the corpus-wide `label_counts` in canonical label order (`EGY`/`GLF`/`LEV`/`IRQ`/`NOR`/`TUN`/`MSA`/`YEM`/`SDN`/`MTN`, always summing to `evidenced`), the `msa_count`/`dialectal_count` register split with the honest `assumed_msa_count` flag (an `MSA` verdict at confidence exactly `0.40` is the engine's no-marker default — assumed, not measured), the `mean_confidence` over all documents, the `dominant_label` with `dominant_count` and canonical tie resolution, the `most_confident` triage entry point with the earlier-index tie rule, and the honest `evidenced`/`unevidenced` split — an empty or non-Arabic document (label `UNK`) is *without dialect evidence*, never a confident verdict, a dialectal-dominant corpus routes to a normalize-before-MSA-models recommendation and a mixed-register corpus routes to the pipeline's `dialect_id` stage — deterministic, byte-identical JSON per corpus, empty corpus a valid zero report (canonical all-zero label skeleton), `InvalidTextError` for a bare string/non-`str` members; distinct from the single-text `dialect()` (one text) and the vocabulary-overlap `cluster()` (since 1.58.0); the `dialectreport` CLI command routes through the same surface
 - **[One-call corpus style](corpus_style.md)** — `corpus_style(texts)` scores the register of every document and aggregates the verdicts in one call over the exact default `StyleAnalyzer` engine (zero drift with `style()`): per-document `StyleDoc` verdicts in input order (the register label, the style index, the three signal intensities and the evidence counts), the corpus-wide `label_counts` in canonical label order (`formal`/`semi_formal`/`informal`/`mixed`/`digital`, always summing to `evidenced`), the `formal_side`/`casual_side`/`mixed_count` register split (the three buckets sum to `evidenced`) with the honest `assumed_digital_count` flag (a zero-evidence document reads `digital` at index `0.0` — the engine's neutral-band default, assumed, not measured), the `mean_index` over all documents, the `dominant_label` with `dominant_count` and canonical tie resolution, the `most_formal`/`most_casual` triage entry points with the earlier-index tie rule, and the honest `evidenced`/`unevidenced` split — a document without any matched marker or signal is *without register evidence*, never a confident verdict, a casual-dominant corpus routes to a normalize-before-MSA-models recommendation and a mixed-register corpus routes to the register-separation recommendation — deterministic, byte-identical JSON per corpus, empty corpus a valid zero report (canonical all-zero label skeleton), `InvalidTextError` for a bare string/non-`str` members; distinct from the single-text `style()` (one text) and the vocabulary-overlap `cluster()` (since 1.59.0); the `stylereport` CLI command routes through the same surface
 - **[One-call corpus keywords](corpus_keywords.md)** — `corpus_keywords(texts)` extracts the keywords of every document and aggregates the verdicts in one call over the exact default `KeywordExtractor` engine (zero drift with `analyze_keywords()`): per-document `KeywordDoc` verdicts in input order (the keyword table with scores, `top_keywords`, `keyword_count`, `content_word_count`, `stop_word_count`, `coverage_ratio`), the corpus-wide `corpus_top_terms` ranked vocabulary table `[term, total_freq, doc_freq]` over the engine's canonical keys (clitic-glued forms like `والطاقة`/`للطاقة`/`الطاقة` share one term; ranking by total frequency, then document frequency, then earliest appearance), the `shared_terms` table (terms carried by 2+ documents — the thematic glue), the `vocabulary_size`/`total_content_tokens` totals, the `mean_coverage` over all documents, the `most_dense`/`least_dense` triage entry points with the earlier-index tie rule, and the honest `evidenced`/`unevidenced` split — a document that yields no keyword (empty, punctuation-only, stop-words-only or too short) is *without keyword evidence*, never an invented verdict, a glue-heavy corpus routes to thematic tagging and a scattered corpus routes to `cluster()` grouping with the dominant-term `search()` inspection — deterministic, byte-identical JSON per corpus, empty corpus a valid zero report, `InvalidTextError` for a bare string/non-`str` members; distinct from the single-text `analyze_keywords()` (one text) and the vocabulary-overlap `cluster()` (since 1.60.0); the `keywordreport` CLI command routes through the same surface
+- **[One-call corpus complexity](corpus_complexity.md)** — `corpus_complexity(texts)` profiles the morphological complexity of every document and aggregates the verdicts in one call over the exact default `ComplexityAnalyzer` engine (zero drift with `analyze_complexity()`): per-document `ComplexityDoc` verdicts in input order (the diacritic-insensitive `avg_word_length`, `max_word_length`, the `fused_ratio` share, the per-length `length_distribution`, the content `word_count`, the `simple`/`moderate`/`complex` label), the corpus-wide `label_counts` in canonical label order (always summing to `evidenced`), the `mean_avg_word_length` over all documents, the `mean_fused_ratio` over the documents with evidence, the `dominant_label` with `dominant_count` and canonical tie resolution, the `most_complex`/`least_complex` triage entry points with the earlier-index tie rule, and the honest `evidenced`/`unevidenced` split — a document with no content words (empty, punctuation-only or Latin-only) is *without complexity evidence*, never a confident verdict, a complex-dominant corpus routes to a simplify-first pass starting at `most_complex` and a simple-leaning corpus gets a broad-audience go-ahead — deterministic, byte-identical JSON per corpus, empty corpus a valid zero report (canonical all-zero label skeleton), `InvalidTextError` for a bare string/non-`str` members; distinct from the single-text `analyze_complexity()` (one text) and the difficulty-view `corpus_readability()` (since 1.61.0); the `complexityreport` CLI command routes through the same surface
 
 ### الواجهات والأدوات | Interfaces & tools
 

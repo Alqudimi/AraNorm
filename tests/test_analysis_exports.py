@@ -266,8 +266,10 @@ def test_top_level_surface_unchanged() -> None:
     # 1.56.0 corpus-entities quartet: 301 named exports. The 1.57.0
     # corpus-readability quartet (corpus_readability,
     # ReadabilityCorpusAnalyzer, ReadabilityCorpusReport, ReadabilityDoc)
-    # pushes the named surface to 305.
-    assert len(named) == 316
+    # pushes the named surface to 305. The 1.61.0 corpus-complexity
+    # quartet (corpus_complexity, ComplexityCorpusAnalyzer,
+    # ComplexityCorpusReport, ComplexityDoc) pushes it to 321.
+    assert len(named) == 320
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
@@ -310,8 +312,10 @@ def test_top_level_surface_unchanged() -> None:
     # to 295; the 1.57.0 corpus-readability quartet
     # (corpus_readability, ReadabilityCorpusAnalyzer,
     # ReadabilityCorpusReport, ReadabilityDoc) pushes it from 295 to 299
-    # (304 named exports + the 8 public sub-modules).
-    assert len(named | submodules) == 324
+    # (304 named exports + the 8 public sub-modules); the 1.61.0
+    # corpus-complexity quartet pushes it to 328 (321 named exports
+    # + the 8 public sub-modules).
+    assert len(named | submodules) == 328
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

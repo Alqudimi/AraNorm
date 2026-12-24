@@ -2298,6 +2298,48 @@ Recommendations  :
 Summary          : Keywords: 4 text(s) — 12 distinct term(s) (19 content token(s)), 4 shared across 2+ document(s); 4 with keyword evidence + 0 without.
 ```
 
+### `complexityreport`
+
+تحليل التعقيد الصرفي للمجموعة (منذ 1.61.0).
+
+```text
+aranorm complexityreport -f FILE [--json]
+```
+
+**المدخل.** `--file/-f` بمستند واحد لكل سطر (إلزامي).
+
+**المخرج.** يطبع الوضع البشري عدد المستندات ومجاميع الأوسمة لكل وسم (`simple` / `moderate` /
+`complex` بالترتيب القانوني) ومتوسط طول الكلمة فوق كل المستندات ومتوسط حصة الالتحام فوق ذوي
+الدليل وفهرسي أكثر المستندات تعقيداً وأقلها وانقسام الموثق/غير الموثق وجدول أحكام المستندات
+وقائمة التوصيات والملخص من سطر واحد. ووضع JSON يعيد صدى نصوص الإدخال مع حمولة التقرير
+الكاملة. يمر عبر سطح `corpus_complexity()` بالاستدعاء الواحد — لا انحراف. ملف مفقود يخرج
+برمز 1 والسبب على stderr؛ والأسطر الفارغة تُتخطى.
+
+```console
+$ cat texts.txt
+الطاقة الشمسية مصدر مهم للطاقة النظيفة
+طاقة الرياح طاقة نظيفة ومتجددة
+الاقتصاد العالمي يشهد تحولات جذرية في ظل الأزمات
+مرحبا
+
+$ aranorm complexityreport -f texts.txt
+Documents        : 4
+Labels           : simple 0 / moderate 1 / complex 3
+Mean word length : 5.2062
+Mean fused ratio : 0.3917
+Triage entry     : most complex #0 / least complex #3
+Evidenced        : 4 + 0 without complexity evidence
+Documents        :
+  #0 — complex, avg len 5.50, fused 0.67 (6 word(s))
+  #1 — complex, avg len 5.20, fused 0.40 (5 word(s))
+  #2 — complex, avg len 5.12, fused 0.50 (8 word(s))
+  #3 — moderate, avg len 5.00, fused 0.00 (1 word(s))
+Recommendations  :
+  - Mixed-complexity corpus — route documents by their label_counts, group similar documents with cluster(), or rank sentences with search().
+  - The corpus leans complex — simplify the densest documents first (start at index 0) or condense them with summarize().
+Summary          : Complexity: 4 text(s) — dominant label "complex" (3 doc(s)); mean word length 5.21; 4 with complexity evidence + 0 without.
+```
+
 ### `ngrams`
 
 العبارات المحتوية المتكررة (منذ 1.47.0).
@@ -3031,7 +3073,7 @@ $ aranorm serve --spec spec.json --port 8765
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style stylereport summarize textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style stylereport summarize textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

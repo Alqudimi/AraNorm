@@ -430,7 +430,7 @@ class TestCorpusEntitiesCLI:
 
 class TestCorpusEntitiesCountPins:
     def test_exports_pin_301(self) -> None:
-        assert len(aranorm.__all__) == 317
+        assert len(aranorm.__all__) == 321
         for name in ("corpus_entities", "EntityCorpusReport", "EntityCorpusAnalyzer", "EntityDoc"):
             assert name in aranorm.__all__
 
@@ -453,8 +453,8 @@ class TestCorpusEntitiesCountPins:
         from aranorm.capabilities import capabilities
 
         manifest = capabilities()
-        assert manifest.counts["cli_commands"] == 76
-        assert manifest.counts["public_exports"] == 317
+        assert manifest.counts["cli_commands"] == 77
+        assert manifest.counts["public_exports"] == 321
         assert manifest.corpus_entities["functions"] == ["corpus_entities"]
         assert manifest.corpus_entities["engines"] == ["EntityCorpusAnalyzer", "EntityAnalyzer"]
         assert manifest.corpus_entities["deterministic"] is True
@@ -463,5 +463,5 @@ class TestCorpusEntitiesCountPins:
         assert main(["capabilities", "--json"]) == 0
         payload = json.loads(capsys.readouterr().out)
         assert "corpus_entities" in payload
-        assert payload["counts"]["cli_commands"] == 76
-        assert payload["counts"]["public_exports"] == 317
+        assert payload["counts"]["cli_commands"] == 77
+        assert payload["counts"]["public_exports"] == 321
