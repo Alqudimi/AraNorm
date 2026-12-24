@@ -156,7 +156,7 @@ aranorm-release/
 
 ```ini
 line-length = 120
-target-version = ["py39", "py310", "py311", "py312", "py313"]
+target-version = ["py39", "py310", "py311", "py312", "py317"]
 skip-string-normalization = false
 ```
 

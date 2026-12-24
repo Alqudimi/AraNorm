@@ -504,6 +504,12 @@ from aranorm.corpus_style import (
     StyleDoc,
     corpus_style,
 )
+from aranorm.corpus_keywords import (
+    KeywordCorpusAnalyzer,
+    KeywordCorpusReport,
+    KeywordDoc,
+    corpus_keywords,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -522,7 +528,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.59.0"
+__version__ = "1.60.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -885,6 +891,11 @@ __all__ = [
     "StyleCorpusAnalyzer",
     "StyleCorpusReport",
     "StyleDoc",
+    # One-call corpus keywords (since 1.60.0)
+    "corpus_keywords",
+    "KeywordCorpusAnalyzer",
+    "KeywordCorpusReport",
+    "KeywordDoc",
     # Version
     "__version__",
 ]

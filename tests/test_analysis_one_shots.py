@@ -82,6 +82,9 @@ class TestOneShotSurface:
             # new in 1.59.0 (corpus style; the top-level
             # public name is corpus_style())
             "analyze_corpus_style",
+            # new in 1.60.0 (corpus keywords; the top-level
+            # public name is corpus_keywords())
+            "analyze_corpus_keywords",
         }
         present = {n for n in dir(A) if n.startswith("analyze_")}
         assert present == expected

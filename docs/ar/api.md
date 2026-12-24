@@ -218,6 +218,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `DialectCorpusReport` / `DialectCorpusAnalyzer` / `DialectDoc` | صنف/فئة بيانات | [لهجات المجموعة من نداء واحد](#لهجات-المجموعة-من-نداء-واحد) |
 | `corpus_style(texts)` | دالة | [أسلوب المجموعة من نداء واحد](#أسلوب-المجموعة-من-نداء-واحد) |
 | `StyleCorpusReport` / `StyleCorpusAnalyzer` / `StyleDoc` | صنف/فئة بيانات | [أسلوب المجموعة من نداء واحد](#أسلوب-المجموعة-من-نداء-واحد) |
+| `corpus_keywords(texts)` | دالة | [كلمات مفتاحية للمجموعة من نداء واحد](#كلمات-مفتاحية-للمجموعة-من-نداء-واحد) |
+| `KeywordCorpusReport` / `KeywordCorpusAnalyzer` / `KeywordDoc` | صنف/فئة بيانات | [كلمات مفتاحية للمجموعة من نداء واحد](#كلمات-مفتاحية-للمجموعة-من-نداء-واحد) |
 | `SearchResult` / `SearchAnalyzer` / `SearchHit` | فئة بيانات/صنف | [البحث في المجموعة من نداء واحد](#البحث-في-المجموعة-من-نداء-واحد) |
 | `chunk_text` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
 | `TextChunk` / `TextChunker` | فئة بيانات/صنف | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
@@ -1448,6 +1450,43 @@ report.summary()
 جولة تنظيم محتوى نموذجية تربط `corpus_style()` (التوجيه بتسمية السجل) ← `most_formal`/`most_casual` (نقطتا الفرز) ← `normalize()` على مستندات الجانب العامي (تنظيفها قبل النماذج المدرّبة على الفصحى)، بالتكامل مع `cluster()` لتجميع المتماثل السجلي و`search()` للترتيب داخل المسار و`style()` لمستند واحد ومراجعة `assumed_digital_count` للمتخلفين صفر الدليل.
 
 الدليل الكامل: [corpus_style.md](corpus_style.md).
+
+---
+
+## كلمات مفتاحية للمجموعة من نداء واحد
+
+منذ 1.60.0. سطح التوجيه المعجمي: ‏`corpus_keywords(texts)` يستخرج كلمات كل مستند المفتاحية بنداء واحد فوق محرّك `KeywordExtractor` الافتراضي الدقيق الذي تعرضه واجهة الكلمات المفتاحية المفردة دائماً — صفر انحراف: حكم كل مستند مطابق حقلاً بحقل لـ`analyze_keywords(t).to_dict()` (زائد `index`؛ النص المرجع مُسقَط). يحمل التقرير الطبقتين: أحكام `KeywordDoc` لكل مستند بترتيب الإدخال (`index` وجدول الكلمات مع نقطها و`top_keywords` و`keyword_count` و`content_word_count` و`stop_word_count` و`coverage_ratio`)، وتجميعات المجموعة — جدول `corpus_top_terms` المرتّب للمفردات `[مصطلح، التكرار الكلي، تكرار المستندات]` فوق المفاتيح القانونية للمحرك (الشكل المُبلَّغ هو الأكثر تكراراً في المجموعة، والتعادل لأول موقع؛ والأشكال الملتحمة كـ`والطاقة`/`للطاقة`/`الطاقة` مصطلح واحد على مستوى المجموعة؛ والترتيب: التكرار الكلي تنازلياً ثم تكرار المستندات تنازلياً ثم أول ظهور)، وجدول `shared_terms` محصوراً بالمصطلحات ذات مستندين فأكثر (الغراء الموضوعي)، ومجموعي `vocabulary_size`/`total_content_tokens`، و`mean_coverage` فوق كل المستندات (غير ذوي الدليل يساهمون بـ0.0)، ونقطتا الفرز `most_dense`/`least_dense` (قاعدة الفهرس الأسبق، و`None` بلا دليل كلمات)، والتقسيم الصادق `evidenced`/`unevidenced` (المستند الذي لا ينتج أي كلمة مفتاحية — فارغ أو ترقيم فقط أو كلمات وقف فقط أو أقصر من الحد — *بلا دليل كلمات مفتاحية*، لا حكم مُخترع) مع توصيات حتمية (الوسم بالغراء الموضوعي مقابل تجميع `cluster()`، وتفتيش المصطلح المسيطر بـ`search()`، والمثلثية الكثيفية). حتمي بالكامل: المجموعة نفسها تعيد `to_json()` متطابقاً بايت-بايت في كل العمليات (مقفل بالاختبارات تحت ثلاث قيم `PYTHONHASHSEED`).
+
+```python
+from aranorm import corpus_keywords
+
+report = corpus_keywords([
+    "الطاقة الشمسية مصدر مهم للطاقة النظيفة",
+    "طاقة الرياح طاقة نظيفة ومتجددة",
+    "الطاقة المتجددة تطوير مهم للمستقبل",
+    "أهلاً يا صديقي شلونك اليوم",
+    "",
+    "... !!! ؟؟؟",
+])
+report.texts_count          # 6
+report.vocabulary_size      # 12
+report.corpus_top_terms[:2] # [('الطاقة', 5, 3), ('مهم', 2, 2)]
+report.shared_terms[:2]     # [('الطاقة', 5, 3), ('مهم', 2, 2)]
+(report.evidenced, report.unevidenced)  # (4, 2)
+report.summary()
+# 'Keywords: 6 text(s) — 12 distinct term(s) (19 content token(s)), 4 shared across 2+ document(s); 4 with keyword evidence + 2 without.'
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `corpus_keywords(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `KeywordCorpusReport` (`texts_count` و`documents` و`corpus_top_terms` و`shared_terms` و`vocabulary_size` و`total_content_tokens` و`mean_coverage` و`most_dense` و`least_dense` و`evidenced` و`unevidenced` و`recommendations` و`summary()`). النص المفرد أو الأعضاء غير النصية يرفعون `InvalidTextError`؛ والمتكرر الفارغ تقرير صفري صالح |
+| `KeywordCorpusAnalyzer` | صنف | المحرّك: ‏`analyze(texts)` — ‏`corpus_keywords(texts).to_dict() == KeywordCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `KeywordCorpusReport` / `KeywordDoc` | فئة بيانات | التقرير المجمد وحكمه لكل مستند؛ و`KeywordDoc` مطابق حقلاً بحقل لـ`analyze_keywords(t).to_dict()` زائد `index` (النص المرجع مُسقَط)؛ وكلاهما يحمل `to_dict()` / `to_json()` |
+| أمر `aranorm keywordreport -f FILE [--json]` | أمر | مستند واحد لكل سطر؛ نفس حمولة `corpus_keywords()` مع صدى `"texts"` في JSON — لا انحراف |
+
+جولة واعية بالموضوع تربط `corpus_keywords()` (استخراج مفردات المجموعة والمصطلحات المشتركة) ← `corpus_top_terms[0]` (المصطلح المسيطر) ← `search(texts, dominant)` (ترتيب المستندات ضده)، بالتكامل مع `cluster()` للمجموعات الموضوعية المتفرقة و`analyze_keywords()` لمستند واحد وتدقيق `unevidenced` للمتخلفين الصامتين كلماتياً.
+
+الدليل الكامل: [corpus_keywords.md](corpus_keywords.md).
 
 ---
 

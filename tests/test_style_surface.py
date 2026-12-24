@@ -165,7 +165,7 @@ class TestStyleExports:
             assert name in aranorm.__all__
         assert aranorm.style is style
         assert aranorm.style is _surface_style
-        assert len(aranorm.__all__) == 313
+        assert len(aranorm.__all__) == 317
 
     def test_capability_manifest_section(self) -> None:
         manifest = aranorm.capabilities().to_dict()
@@ -179,7 +179,7 @@ class TestStyleExports:
             "digital",
         ]
         assert section["deterministic"] is True
-        assert manifest["counts"]["public_exports"] == 313
+        assert manifest["counts"]["public_exports"] == 317
 
 
 class TestStyleValidation:

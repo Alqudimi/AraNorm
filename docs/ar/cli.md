@@ -2243,6 +2243,61 @@ Recommendations  :
 Summary          : Style: 5 text(s) — dominant label "formal" (1 doc(s)); 2 formal-side + 1 casual-side + 1 mixed; 4 with register evidence + 1 without.
 ```
 
+### `keywordreport`
+
+تحليل كلمات مفتاحية للمجموعة (منذ 1.60.0).
+
+```text
+aranorm keywordreport -f FILE [--json]
+```
+
+**المدخل.** `--file/-f` بمستند واحد لكل سطر (إلزامي).
+
+**المخرج.** يطبع الوضع البشري عدد المستندات ومجموعي المفردات (المصطلحات المميزة والرموز المحتوى)
+وعدد المصطلحات المشتركة (المصطلحات ذات مستندين فأكثر) ومتوسط التغطية وفهرسي أكثر المستندات
+كثافة وأقلها وانقسام الموثق/غير الموثق وجدول المفردات المرتّب على مستوى المجموعة
+`[مصطلح، التكرار الكلي، تكرار المستندات]` فوق المفاتيح القانونية للمحرك (الأشكال الملتحمة
+تتشارك مصطلحاً واحداً) وجدول أحكام المستندات وقائمة التوصيات والملخص من سطر واحد. ووضع JSON
+يعيد صدى نصوص الإدخال مع حمولة التقرير الكاملة. يمر عبر سطح `corpus_keywords()` بالاستدعاء
+الواحد — لا انحراف. ملف مفقود يخرج برمز 1 والسبب على stderr؛ والأسطر الفارغة تُتخطى.
+
+```console
+$ cat corpus.txt
+الطاقة الشمسية مصدر مهم للطاقة النظيفة
+طاقة الرياح طاقة نظيفة ومتجددة
+الطاقة المتجددة تطوير مهم للمستقبل
+أهلاً يا صديقي شلونك اليوم
+
+$ aranorm keywordreport -f corpus.txt
+Documents        : 4
+Vocabulary       : 12 distinct term(s), 19 content token(s)
+Shared terms     : 4 across 2+ document(s)
+Mean coverage    : 0.8083
+Triage entry     : most dense #2 / least dense #3
+Evidenced        : 4 + 0 without keyword evidence
+Top corpus terms :
+  الطاقة — total freq 5 in 3 doc(s)
+  مهم — total freq 2 in 2 doc(s)
+  النظيفة — total freq 2 in 2 doc(s)
+  ومتجددة — total freq 2 in 2 doc(s)
+  الشمسية — total freq 1 in 1 doc(s)
+  مصدر — total freq 1 in 1 doc(s)
+  الرياح — total freq 1 in 1 doc(s)
+  تطوير — total freq 1 in 1 doc(s)
+  للمستقبل — total freq 1 in 1 doc(s)
+  أهلا — total freq 1 in 1 doc(s)
+Documents        :
+  #0 — 5 keyword(s), coverage 0.83 (الطاقة, الشمسية, النظيفة)
+  #1 — 4 keyword(s), coverage 0.80 (طاقة, الرياح, نظيفة)
+  #2 — 5 keyword(s), coverage 1.00 (الطاقة, المتجددة, تطوير)
+  #3 — 3 keyword(s), coverage 0.60 (صديقي, شلونك, أهلا)
+Recommendations  :
+  - Thematically scattered corpus (12 distinct term(s), only 4 shared across 2+ documents) — group thematically-similar documents with cluster() before tagging.
+  - The term "الطاقة" dominates the corpus (total frequency 5 across 3 document(s)) — inspect its contexts with search(texts, "الطاقة").
+  - Triangulate keyword density at document #2 (most dense, coverage 1.00) and #3 (least dense, coverage 0.60).
+Summary          : Keywords: 4 text(s) — 12 distinct term(s) (19 content token(s)), 4 shared across 2+ document(s); 4 with keyword evidence + 0 without.
+```
+
 ### `ngrams`
 
 العبارات المحتوية المتكررة (منذ 1.47.0).
@@ -2976,7 +3031,7 @@ $ aranorm serve --spec spec.json --port 8765
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style stylereport summarize textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style stylereport summarize textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

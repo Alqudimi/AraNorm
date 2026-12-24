@@ -14,6 +14,12 @@ from aranorm.analysis.style_corpus import (
     StyleDoc,
     analyze_corpus_style,
 )
+from aranorm.analysis.keyword_corpus import (
+    KeywordCorpusAnalyzer,
+    KeywordCorpusReport,
+    KeywordDoc,
+    analyze_corpus_keywords,
+)
 from aranorm.analysis.ngram_analyzer import (
     CollocationPair,
     CollocationResult,
@@ -280,6 +286,11 @@ __all__ = [
     "StyleCorpusReport",
     "StyleDoc",
     "analyze_corpus_style",
+    # Corpus keywords (since 1.60.0)
+    "KeywordCorpusAnalyzer",
+    "KeywordCorpusReport",
+    "KeywordDoc",
+    "analyze_corpus_keywords",
     # Summarization
     "ArabicTextSummarizer",
     "SummaryResult",

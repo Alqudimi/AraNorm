@@ -217,6 +217,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `DialectCorpusReport` / `DialectCorpusAnalyzer` / `DialectDoc` | dataclass/class | [One-call corpus dialect identification](#one-call-corpus-dialect-identification) |
 | `corpus_style(texts)` | function | [One-call corpus style](#one-call-corpus-style) |
 | `StyleCorpusReport` / `StyleCorpusAnalyzer` / `StyleDoc` | dataclass/class | [One-call corpus style](#one-call-corpus-style) |
+| `corpus_keywords(texts)` | function | [One-call corpus keywords](#one-call-corpus-keywords) |
+| `KeywordCorpusReport` / `KeywordCorpusAnalyzer` / `KeywordDoc` | dataclass/class | [One-call corpus keywords](#one-call-corpus-keywords) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
@@ -1514,6 +1516,43 @@ report.summary()
 A typical content-curation pass chains `corpus_style()` (route by register label) → `most_formal` / `most_casual` (triage entry points) → `normalize()` on the casual-side documents (clean them before MSA-trained models), composing with `cluster()` for same-register grouping, `search()` for ranking inside a route, `style()` for one document and `assumed_digital_count` review for the zero-evidence stragglers.
 
 Full guide: [corpus_style.md](corpus_style.md).
+
+---
+
+## One-call corpus keywords
+
+Since 1.60.0. The vocabulary-side routing surface: `corpus_keywords(texts)` extracts the keywords of every document in one call over the exact default `KeywordExtractor` engine the single-text keyword surface has always exposed — zero drift: the per-document verdict is field-identical to `analyze_keywords(t).to_dict()` (plus the `index`; the echoed text dropped). The report carries both layers: per-document `KeywordDoc` verdicts in input order (`index`, the keyword table with scores, `top_keywords`, `keyword_count`, `content_word_count`, `stop_word_count`, `coverage_ratio`) and the corpus aggregates — the `corpus_top_terms` ranked vocabulary table `[term, total_freq, doc_freq]` over the engine's canonical keys (a term's reported surface is its most frequent corpus-wide form, ties resolved to the earliest corpus position; clitic-glued forms like `والطاقة` / `للطاقة` / `الطاقة` share one term corpus-wide; ranking is total frequency descending, then document frequency descending, then earliest appearance), the `shared_terms` table restricted to terms carried by 2+ documents (the thematic glue), the `vocabulary_size` / `total_content_tokens` totals, the `mean_coverage` over all documents (unevidenced contribute 0.0), the `most_dense` / `least_dense` triage entry points (earlier-index tie rule, `None` when no document carries keyword evidence), and the honest `evidenced` / `unevidenced` split (a document that yields no keyword — empty, punctuation-only, stop-words-only or too short — is *without keyword evidence*, never an invented verdict) plus deterministic `recommendations` (thematic-glue tagging vs `cluster()` grouping, the dominant-term `search()` inspection, the density triangulation). Fully deterministic: the same corpus yields byte-identical `to_json()` in every process (regression-locked under three `PYTHONHASHSEED` values).
+
+```python
+from aranorm import corpus_keywords
+
+report = corpus_keywords([
+    "الطاقة الشمسية مصدر مهم للطاقة النظيفة",
+    "طاقة الرياح طاقة نظيفة ومتجددة",
+    "الطاقة المتجددة تطوير مهم للمستقبل",
+    "أهلاً يا صديقي شلونك اليوم",
+    "",
+    "... !!! ؟؟؟",
+])
+report.texts_count          # 6
+report.vocabulary_size      # 12
+report.corpus_top_terms[:2] # [('الطاقة', 5, 3), ('مهم', 2, 2)]
+report.shared_terms[:2]     # [('الطاقة', 5, 3), ('مهم', 2, 2)]
+(report.evidenced, report.unevidenced)  # (4, 2)
+report.summary()
+# 'Keywords: 6 text(s) — 12 distinct term(s) (19 content token(s)), 4 shared across 2+ document(s); 4 with keyword evidence + 2 without.'
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `corpus_keywords(texts)` | function | One call over any iterable of `str` documents. Returns `KeywordCorpusReport` (`texts_count`, `documents`, `corpus_top_terms`, `shared_terms`, `vocabulary_size`, `total_content_tokens`, `mean_coverage`, `most_dense`, `least_dense`, `evidenced`, `unevidenced`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `KeywordCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_keywords(texts).to_dict() == KeywordCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `KeywordCorpusReport` / `KeywordDoc` | dataclass | The frozen report and its per-document verdict; `KeywordDoc` is field-identical to `analyze_keywords(t).to_dict()` plus `index` (echoed text dropped); both carry `to_dict()` / `to_json()` |
+| CLI `aranorm keywordreport -f FILE [--json]` | command | One document per line; same payload as `corpus_keywords()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical topic-aware pass chains `corpus_keywords()` (extract the corpus vocabulary and shared terms) → `corpus_top_terms[0]` (the dominant term) → `search(texts, dominant)` (rank documents against it), composing with `cluster()` for thematically-scattered corpora, `analyze_keywords()` for one document and the `unevidenced` audit for the keyword-silent stragglers.
+
+Full guide: [corpus_keywords.md](corpus_keywords.md).
 
 ---
 

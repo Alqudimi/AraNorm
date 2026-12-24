@@ -91,6 +91,9 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
     "stylereport": (
         "Corpus-wide style: per-document register verdicts, label totals, " "register split, dominant label"
     ),
+    "keywordreport": (
+        "Corpus-wide keywords: per-document keyword verdicts, ranked vocabulary table, " "shared terms, dominant term"
+    ),
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -252,6 +255,7 @@ class CapabilitiesManifest:
     corpus_readability: Dict[str, Any]
     corpus_dialects: Dict[str, Any]
     corpus_style: Dict[str, Any]
+    corpus_keywords: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -301,6 +305,7 @@ class CapabilitiesManifest:
             "corpus_readability": dict(self.corpus_readability),
             "corpus_dialects": dict(self.corpus_dialects),
             "corpus_style": dict(self.corpus_style),
+            "corpus_keywords": dict(self.corpus_keywords),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -805,6 +810,29 @@ def capabilities() -> CapabilitiesManifest:
             "assumed_digital": "zero_evidence_documents_read_digital_at_index_0_0_the_engine_neutral_band_default",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and dominant_label None",
+            "deterministic": True,
+        },
+        corpus_keywords={
+            "functions": ["corpus_keywords"],
+            "engines": ["KeywordCorpusAnalyzer", "KeywordExtractor"],
+            "defaults": {
+                "top_n": 10,
+                "min_freq": 1,
+                "min_word_length": 3,
+                "engine": "stop_word_filtered_tf_scoring_with_conservative_clitic_grouping",
+            },
+            "method": (
+                "stop_word_filtered_tf_keyword_scoring_per_document_zero_drift_with_analyze_keywords"
+                "_corpus_vocabulary_table_and_shared_term_detection"
+            ),
+            "per_document": "keywords_top_keywords_keyword_count_content_word_count_stop_word_count_coverage_ratio",
+            "aggregates": (
+                "corpus_top_terms_shared_terms_vocabulary_size_total_content_tokens_mean_coverage"
+                "_most_dense_least_dense_evidenced_unevidenced_recommendations"
+            ),
+            "unevidenced": "documents_that_yield_no_keyword_honestly_reported_without_keyword_evidence",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and no corpus terms",
             "deterministic": True,
         },
         exceptions=exception_names,

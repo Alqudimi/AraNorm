@@ -1579,6 +1579,59 @@ def _cmd_batchreport(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_keywordreport(args: argparse.Namespace) -> int:
+    """Handle the ``keywordreport`` sub-command — corpus-wide keyword analysis."""
+    from aranorm.corpus_keywords import corpus_keywords
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_keywords(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(
+        f"Vocabulary       : {result.vocabulary_size} distinct term(s), "
+        f"{result.total_content_tokens} content token(s)"
+    )
+    print(f"Shared terms     : {len(result.shared_terms)} across 2+ document(s)")
+    print(f"Mean coverage    : {result.mean_coverage:.4f}")
+    most_dense = f"#{result.most_dense}" if result.most_dense is not None else "-"
+    least_dense = f"#{result.least_dense}" if result.least_dense is not None else "-"
+    print(f"Triage entry     : most dense {most_dense} / least dense {least_dense}")
+    print(f"Evidenced        : {result.evidenced} + {result.unevidenced} without keyword evidence")
+    print("Top corpus terms :")
+    for term, total, doc_freq in result.corpus_top_terms[:10]:
+        print(f"  {term} — total freq {total} in {doc_freq} doc(s)")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        top = ", ".join(doc.top_keywords[:3])
+        print(f"  #{doc.index} — {doc.keyword_count} keyword(s), coverage {doc.coverage_ratio:.2f} ({top})")
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_ngrams(args: argparse.Namespace) -> int:
     """Handle the ``ngrams`` sub-command — recurring phrase mining."""
     from aranorm.ngrams import ngrams
@@ -2433,6 +2486,15 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_stylereport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_stylereport.add_argument("--json", action="store_true", default=False)
+    p_keywordreport = sub.add_parser(
+        "keywordreport",
+        help=(
+            "Corpus-wide keywords: per-document keyword verdicts, ranked vocabulary table, "
+            "shared terms, dominant term"
+        ),
+    )
+    p_keywordreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_keywordreport.add_argument("--json", action="store_true", default=False)
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_ngrams.add_argument("--file", "-f", help="Input file (reads full content)")
@@ -4031,6 +4093,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "readabilityreport": _cmd_readabilityreport,
         "dialectreport": _cmd_dialectreport,
         "stylereport": _cmd_stylereport,
+        "keywordreport": _cmd_keywordreport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

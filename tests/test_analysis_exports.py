@@ -267,7 +267,7 @@ def test_top_level_surface_unchanged() -> None:
     # corpus-readability quartet (corpus_readability,
     # ReadabilityCorpusAnalyzer, ReadabilityCorpusReport, ReadabilityDoc)
     # pushes the named surface to 305.
-    assert len(named) == 312
+    assert len(named) == 316
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
@@ -311,7 +311,7 @@ def test_top_level_surface_unchanged() -> None:
     # (corpus_readability, ReadabilityCorpusAnalyzer,
     # ReadabilityCorpusReport, ReadabilityDoc) pushes it from 295 to 299
     # (304 named exports + the 8 public sub-modules).
-    assert len(named | submodules) == 320
+    assert len(named | submodules) == 324
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

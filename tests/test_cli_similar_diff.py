@@ -245,6 +245,6 @@ class TestMainIntegration:
         out = capsys.readouterr().out
         block = re.search(r"\{([^}]+)\}", out)
         assert block is not None
-        assert len(block.group(1).split(",")) == 75
+        assert len(block.group(1).split(",")) == 76
         assert "similar" in block.group(1)
         assert "diff" in block.group(1)

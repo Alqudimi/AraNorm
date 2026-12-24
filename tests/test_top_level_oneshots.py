@@ -156,6 +156,9 @@ def test_all_33_oneshots_present_on_top_level():
         # 1.59.0 adds the corpus-style wrapper to the analysis
         # namespace; the public top-level name is corpus_style().
         "analyze_corpus_style",
+        # 1.60.0 adds the corpus-keywords wrapper to the analysis
+        # namespace; the public top-level name is corpus_keywords().
+        "analyze_corpus_keywords",
     }
     assert len(EXPECTED_ONESHOTS) == 33
 
