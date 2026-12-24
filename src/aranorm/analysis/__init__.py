@@ -27,6 +27,14 @@ from aranorm.analysis.complexity_corpus import (
     ComplexityDoc,
     analyze_corpus_complexity,
 )
+from aranorm.analysis.quality_corpus import (
+    QUALITY_COMPONENTS,
+    QUALITY_LABELS,
+    QualityCorpusAnalyzer,
+    QualityCorpusReport,
+    QualityDoc,
+    analyze_corpus_quality,
+)
 from aranorm.analysis.ngram_analyzer import (
     CollocationPair,
     CollocationResult,
@@ -304,6 +312,13 @@ __all__ = [
     "ComplexityCorpusReport",
     "ComplexityDoc",
     "analyze_corpus_complexity",
+    # Corpus quality (since 1.62.0)
+    "QUALITY_COMPONENTS",
+    "QUALITY_LABELS",
+    "QualityCorpusAnalyzer",
+    "QualityCorpusReport",
+    "QualityDoc",
+    "analyze_corpus_quality",
     # Summarization
     "ArabicTextSummarizer",
     "SummaryResult",

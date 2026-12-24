@@ -221,6 +221,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `KeywordCorpusReport` / `KeywordCorpusAnalyzer` / `KeywordDoc` | dataclass/class | [One-call corpus keywords](#one-call-corpus-keywords) |
 | `corpus_complexity(texts)` | function | [One-call corpus complexity](#one-call-corpus-complexity) |
 | `ComplexityCorpusReport` / `ComplexityCorpusAnalyzer` / `ComplexityDoc` | dataclass/class | [One-call corpus complexity](#one-call-corpus-complexity) |
+| `corpus_quality(texts)` | function | [One-call corpus quality](#one-call-corpus-quality) |
+| `QualityCorpusReport` / `QualityCorpusAnalyzer` / `QualityDoc` | dataclass/class | [One-call corpus quality](#one-call-corpus-quality) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
 | `ProcessingMetrics` | class | [Metrics & registry](#metrics--registry) |
@@ -1594,6 +1596,45 @@ report.summary()
 A typical preprocessing pass chains `corpus_complexity()` (route documents by their label_counts) → `most_complex` (start the simplify-first pass) → `summarize()` / `normalize()` on the routed bucket, composing with `cluster()` for grouping same-difficulty documents, `analyze_complexity()` for one flagged document and the `unevidenced` audit for the wordless stragglers.
 
 Full guide: [corpus_complexity.md](corpus_complexity.md).
+
+---
+
+## One-call corpus quality
+
+Since 1.62.0. The cleanliness-side routing surface: `corpus_quality(texts)` scores the quality of every document in one call over the exact default `QualityScoreAnalyzer` engine the assessment toolkit has always exposed — zero drift: the per-document verdict is field-identical to `quality(t).to_dict()` (plus the `index`). The report carries both layers: per-document `QualityDoc` verdicts in input order (`index`, the composite `score`, the `excellent` / `good` / `fair` / `poor` band, the eight weighted `components` each with its own `issues`, the aggregated `issues` and `suggestions`, the `analyzed_text_length`) and the corpus aggregates — the `label_counts` per-band totals in the canonical band order (`excellent` → `good` → `fair` → `poor`; always summing to `evidenced`), the `mean_score` over all documents (unevidenced contribute 0.0) with its `score_std` population spread, the per-component `mean_component_scores` over the documents with evidence with the `weakest_component` / `strongest_component` named (earlier-canonical-component tie rule — the weakest component is the corpus' dominant quality weakness and the one pass that pays off first), the `dominant_label` with `dominant_count` (ties resolve to the earlier canonical band), the `best_quality` / `worst_quality` triage entry points (earlier-index tie rule, `None` when no document carries quality evidence), and the honest `evidenced` / `unevidenced` split (a document without a single Arabic letter — empty, whitespace-only, punctuation-only, digit-only or Latin-only — is *without quality evidence*, never a confident verdict: the scorer's composite for such texts is its zero-content default, not a measurement) plus deterministic `recommendations` (uniform-route vs mixed-route, the poor/fair-lean clean-first pass starting at `worst_quality`, a weak component below 50 naming its matching `normalize()` pass, the excellent-lean publication go-ahead). Fully deterministic: the same corpus yields byte-identical `to_json()` in every process (regression-locked under three `PYTHONHASHSEED` values).
+
+```python
+from aranorm import corpus_quality
+
+report = corpus_quality([
+    "هذا نص عربي خالٍ من الأخطاء الإملائية، مكتوب بجُمل قصيرة واضحة ومرتبة.",
+    "الكتاب جميل والمحتوى مفيد للقارئ العربي.",
+    "ok hello world okay hello world fine hello world نص",
+    "",
+])
+report.texts_count            # 4
+report.label_counts           # {'excellent': 0, 'good': 2, 'fair': 1, 'poor': 0}
+report.mean_score             # 79.97
+report.weakest_component      # 'diacritics'
+report.dominant_label         # 'good'
+(report.best_quality, report.worst_quality)  # (0, 2)
+(report.evidenced, report.unevidenced)  # (3, 1)
+report.summary()
+# 'Quality: 4 text(s) — dominant band "good" (2 doc(s)); mean score 79.97; 3 with quality evidence + 1 without.'
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `corpus_quality(texts)` | function | One call over any iterable of `str` documents. Returns `QualityCorpusReport` (`texts_count`, `documents`, `label_counts`, `mean_score`, `score_std`, `mean_component_scores`, `weakest_component`, `strongest_component`, `dominant_label`, `dominant_count`, `best_quality`, `worst_quality`, `evidenced`, `unevidenced`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `QualityCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_quality(texts).to_dict() == QualityCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `QualityCorpusReport` / `QualityDoc` | dataclass | The report and its per-document verdict; `QualityDoc` is field-identical to `quality(t).to_dict()` plus `index`; both carry `to_dict()` / `to_json()` |
+| `QUALITY_LABELS` | constant | The canonical band order `("excellent", "good", "fair", "poor")` — the `label_counts` key order, exported from `aranorm.analysis` |
+| `QUALITY_COMPONENTS` | constant | The canonical component order `("spelling", "consistency", "lexical_balance", "readability", "diacritics", "rhetorical_richness", "structural_balance", "rhetorical_depth")` — the `mean_component_scores` key order, exported from `aranorm.analysis` |
+| CLI `aranorm qualityreport -f FILE [--json]` | command | One document per line; same payload as `corpus_quality()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical preprocessing pass chains `corpus_quality()` (route documents by their band totals) → `worst_quality` (start the clean-first pass with the document's own `suggestions` as the work list) → `normalize()` / `quality()` on the routed bucket, composing with `cluster()` for grouping same-band documents, `quality()` for one flagged document and the `unevidenced` audit (via `ARABIC_LETTERS`) for the letterless stragglers.
+
+Full guide: [corpus_quality.md](corpus_quality.md).
 
 ---
 

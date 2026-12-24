@@ -221,6 +221,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `corpus_keywords(texts)` | دالة | [كلمات مفتاحية للمجموعة من نداء واحد](#كلمات-مفتاحية-للمجموعة-من-نداء-واحد) |
 | `corpus_complexity(texts)` | دالة | [تعقيد المجموعة من نداء واحد](#تعقيد-المجموعة-من-نداء-واحد) |
 | `ComplexityCorpusReport` / `ComplexityCorpusAnalyzer` / `ComplexityDoc` | فئة بيانات/صنف | [تعقيد المجموعة من نداء واحد](#تعقيد-المجموعة-من-نداء-واحد) |
+| `corpus_quality(texts)` | دالة | [جودة المجموعة من نداء واحد](#جودة-المجموعة-من-نداء-واحد) |
+| `QualityCorpusReport` / `QualityCorpusAnalyzer` / `QualityDoc` | فئة بيانات/صنف | [جودة المجموعة من نداء واحد](#جودة-المجموعة-من-نداء-واحد) |
 | `KeywordCorpusReport` / `KeywordCorpusAnalyzer` / `KeywordDoc` | صنف/فئة بيانات | [كلمات مفتاحية للمجموعة من نداء واحد](#كلمات-مفتاحية-للمجموعة-من-نداء-واحد) |
 | `SearchResult` / `SearchAnalyzer` / `SearchHit` | فئة بيانات/صنف | [البحث في المجموعة من نداء واحد](#البحث-في-المجموعة-من-نداء-واحد) |
 | `chunk_text` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
@@ -1528,6 +1530,45 @@ report.summary()
 جولة تجهيز مسبق تربط `corpus_complexity()` (توجيه المستندات بحسب label_counts) ← `most_complex` (بداية تمريرة التبسيط أولاً) ← `summarize()` / `normalize()` على الوعاء المُوجّه، بالتكامل مع `cluster()` لتجميع المستندات المتشابهة الصعوبة و`analyze_complexity()` لمستند مفرد مُعلَّم وتدقيق `unevidenced` للمتخلفين العاريين من الكلمات.
 
 الدليل الكامل: [corpus_complexity.md](corpus_complexity.md).
+
+---
+
+## جودة المجموعة من نداء واحد
+
+منذ 1.62.0. سطح التوجيه نظافةً: ‏`corpus_quality(texts)` يدِّرِج جودة كل مستند بنداء واحد فوق مُدرِّك `QualityScoreAnalyzer` الافتراضي الدقيق الذي تعرضه واجهة التقييم دائماً — صفر انحراف: حكم كل مستند مطابق حقلاً بحقل لـ`quality(t).to_dict()` (زائد `index`). يحمل التقرير الطبقتين: أحكام `QualityDoc` لكل مستند بترتيب الإدخال (`index` والدرجة المركبة `score` ونطاق `excellent` / `good` / `fair` / `poor` والمكونات الثمانية الموزونة `components` كلٌ بقضاياه `issues` الخاصة، والقضايا والاقتراحات المجمعة، وطول النص المحلل `analyzed_text_length`)، وتجميعات المجموعة — مجاميع `label_counts` بالترتيب القانوني للنطاقات (`excellent` ثم `good` ثم `fair` ثم `poor`؛ ومجموعها `evidenced` دائماً)، و`mean_score` فوق كل المستندات (غير ذوي الدليل يساهمون بـ0.0) مع مداه `score_std` population، و`mean_component_scores` فوق المستندات ذات الدليل مع تسمية `weakest_component` / `strongest_component` (قاعدة المكوّن القانوني الأسبق — أضعف مكوّن هو ضعف المجموعة المسيطر والتمريرة الأجدى أولاً)، و`dominant_label` مع `dominant_count` (التعادلات للنطاق القانوني الأسبق)، ونقطتا الفرز `best_quality` / `worst_quality` (قاعدة الفهرس الأسبق، و`None` بلا دليل جودة)، والتقسيم الصادق `evidenced`/`unevidenced` (المستند عديم أي حرف عربي — فارغ أو مسافات فقط أو ترقيم فقط أو أرقام فقط أو لاتينية فقط — *بلا دليل جودة*، لا حكم واثق: درجة المُدرّك لمثل هذه النصوص هي الافتراضي لمحتواها الصفري لا قياس) مع توصيات حتمية (التوجيه المتجانس مقابل التوجيه المختلط، وتمريرة التنظيف أولاً للميل poor/fair بدءاً من `worst_quality`، والمكوّن الضعيف دون 50 يسمّى بتمريرة `normalize()` المطابقة، وإذن النشر للميل excellent). حتمي بالكامل: المجموعة نفسها تعيد `to_json()` متطابقاً بايت-بايت في كل العمليات (مقفل بالاختبارات تحت ثلاث قيم `PYTHONHASHSEED`).
+
+```python
+from aranorm import corpus_quality
+
+report = corpus_quality([
+    "هذا نص عربي خالٍ من الأخطاء الإملائية، مكتوب بجُمل قصيرة واضحة ومرتبة.",
+    "الكتاب جميل والمحتوى مفيد للقارئ العربي.",
+    "ok hello world okay hello world fine hello world نص",
+    "",
+])
+report.texts_count            # 4
+report.label_counts           # {'excellent': 0, 'good': 2, 'fair': 1, 'poor': 0}
+report.mean_score             # 79.97
+report.weakest_component      # 'diacritics'
+report.dominant_label         # 'good'
+(report.best_quality, report.worst_quality)  # (0, 2)
+(report.evidenced, report.unevidenced)  # (3, 1)
+report.summary()
+# 'Quality: 4 text(s) — dominant band "good" (2 doc(s)); mean score 79.97; 3 with quality evidence + 1 without.'
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `corpus_quality(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `QualityCorpusReport` (`texts_count` و`documents` و`label_counts` و`mean_score` و`score_std` و`mean_component_scores` و`weakest_component` و`strongest_component` و`dominant_label` و`dominant_count` و`best_quality` و`worst_quality` و`evidenced` و`unevidenced` و`recommendations` و`summary()`). النص المفرد أو الأعضاء غير النصية يرفعون `InvalidTextError`؛ والمتكرر الفارغ تقرير صفري صالح |
+| `QualityCorpusAnalyzer` | صنف | المحرّك: ‏`analyze(texts)` — ‏`corpus_quality(texts).to_dict() == QualityCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `QualityCorpusReport` / `QualityDoc` | فئة بيانات | التقرير وحكمه لكل مستند؛ و`QualityDoc` مطابق حقلاً بحقل لـ`quality(t).to_dict()` زائد `index`؛ وكلاهما يحمل `to_dict()` / `to_json()` |
+| `QUALITY_LABELS` | ثابت | الترتيب القانوني للنطاقات `("excellent", "good", "fair", "poor")` — ترتيب مفاتيح `label_counts`، مُصدّر من `aranorm.analysis` |
+| `QUALITY_COMPONENTS` | ثابت | الترتيب القانوني للمكونات `("spelling", "consistency", "lexical_balance", "readability", "diacritics", "rhetorical_richness", "structural_balance", "rhetorical_depth")` — ترتيب مفاتيح `mean_component_scores`، مُصدّر من `aranorm.analysis` |
+| أمر `aranorm qualityreport -f FILE [--json]` | أمر | مستند واحد لكل سطر؛ نفس حمولة `corpus_quality()` مع صدى `"texts"` في JSON — لا انحراف |
+
+جولة تجهيز مسبق تربط `corpus_quality()` (توجيه المستندات بحسب مجاميع النطاقات) ← `worst_quality` (بداية تمريرة التنظيف أولاً باقتراحات المستند نفسه قائمة عمل) ← `normalize()` / `quality()` على الوعاء المُوجّه، بالتكامل مع `cluster()` لتجميع المستندات المتشابهة النطاق و`quality()` لمستند مفرد مُعلّم وتدقيق `unevidenced` (عبر `ARABIC_LETTERS`) للمتخلفين العاريين من الحروف.
+
+الدليل الكامل: [corpus_quality.md](corpus_quality.md).
 
 ---
 

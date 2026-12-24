@@ -98,6 +98,10 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
         "Corpus-wide morphological complexity: per-document verdicts, label totals, "
         "dominant label, most/least complex triage"
     ),
+    "qualityreport": (
+        "Corpus-wide quality assessment: per-document verdicts, band totals, "
+        "component means, weakest/strongest component, best/worst triage"
+    ),
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -261,6 +265,7 @@ class CapabilitiesManifest:
     corpus_style: Dict[str, Any]
     corpus_keywords: Dict[str, Any]
     corpus_complexity: Dict[str, Any]
+    corpus_quality: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -312,6 +317,7 @@ class CapabilitiesManifest:
             "corpus_style": dict(self.corpus_style),
             "corpus_keywords": dict(self.corpus_keywords),
             "corpus_complexity": dict(self.corpus_complexity),
+            "corpus_quality": dict(self.corpus_quality),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -859,6 +865,38 @@ def capabilities() -> CapabilitiesManifest:
                 "_most_complex_least_complex_evidenced_unevidenced_recommendations"
             ),
             "unevidenced": "documents_without_content_words_honestly_reported_without_complexity_evidence",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and dominant_label None",
+            "deterministic": True,
+        },
+        corpus_quality={
+            "functions": ["corpus_quality"],
+            "engines": ["QualityCorpusAnalyzer", "QualityScoreAnalyzer"],
+            "defaults": {
+                "components": [
+                    "spelling",
+                    "consistency",
+                    "lexical_balance",
+                    "readability",
+                    "diacritics",
+                    "rhetorical_richness",
+                    "structural_balance",
+                    "rhetorical_depth",
+                ],
+                "bands": ["excellent", "good", "fair", "poor"],
+                "band_thresholds": {"excellent": 90.0, "good": 75.0, "fair": 55.0},
+            },
+            "method": (
+                "weighted_eight_component_composite_quality_scoring_per_document"
+                "_zero_drift_with_quality_corpus_band_aggregation_component_means_and_triage"
+            ),
+            "per_document": "score_label_components_issues_suggestions_analyzed_text_length",
+            "aggregates": (
+                "label_counts_mean_score_score_std_mean_component_scores_weakest_component"
+                "_strongest_component_dominant_label_dominant_count_best_quality_worst_quality"
+                "_evidenced_unevidenced_recommendations"
+            ),
+            "unevidenced": "documents_without_a_single_arabic_letter_honestly_reported_without_quality_evidence",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and dominant_label None",
             "deterministic": True,

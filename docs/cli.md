@@ -2338,6 +2338,45 @@ Recommendations  :
 Summary          : Complexity: 4 text(s) — dominant label "complex" (3 doc(s)); mean word length 5.21; 4 with complexity evidence + 0 without.
 ```
 
+### `qualityreport`
+
+Corpus-wide quality assessment (since 1.62.0).
+
+```text
+aranorm qualityreport -f FILE [--json]
+```
+
+**Input.** `--file/-f` with one document per line (required).
+
+**Output.** Human mode prints the document count, the per-band totals (`excellent` / `good` / `fair` / `poor` in canonical order), the mean score over all documents, the population score spread, the weakest / strongest component, the best / worst document indices, the evidenced/unevidenced split, the per-document verdict table, the recommendation list and the one-line summary. JSON mode echoes the input texts alongside the full report payload. Routes through the `corpus_quality()` one-call surface — zero drift. A missing file exits 1 with the reason on stderr; blank lines are skipped.
+
+```console
+$ cat texts.txt
+هذا نص عربي خالٍ من الأخطاء الإملائية، مكتوب بجُمل قصيرة واضحة ومرتبة.
+الكتاب جميل والمحتوى مفيد للقارئ العربي.
+ok hello world okay hello world fine hello world نص
+...
+
+$ aranorm qualityreport -f texts.txt
+Documents        : 4
+Bands            : excellent 0 / good 2 / fair 1 / poor 0
+Mean score       : 79.9700
+Score spread     : 4.4555
+Components       : weakest diacritics / strongest spelling
+Triage entry     : best #0 / worst #2
+Evidenced        : 3 + 1 without quality evidence
+Documents        :
+  #0 — good, 85.40/100 (8 component(s))
+  #1 — good, 80.17/100 (8 component(s))
+  #2 — fair, 73.03/100 (8 component(s))
+  #3 — good, 81.28/100 (8 component(s))
+Recommendations  :
+  - 1 document(s) carry no quality evidence — review them individually with quality().
+  - Mixed-quality corpus — route documents by their label_counts, group same-band documents with cluster(), or rank sentences with search().
+  - diacritics is the corpus' weakest quality component (mean 33.3333/100) — address it with the matching normalize() pass before downstream modeling.
+Summary          : Quality: 4 text(s) — dominant band "good" (2 doc(s)); mean score 79.97; 3 with quality evidence + 1 without.
+```
+
 ### `ngrams`
 
 Recurring content n-gram phrases (since 1.47.0).
@@ -3089,7 +3128,7 @@ your `~/.bashrc`:
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style stylereport summarize textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality qualityreport quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style stylereport summarize textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

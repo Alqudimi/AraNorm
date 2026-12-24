@@ -516,6 +516,12 @@ from aranorm.corpus_complexity import (
     ComplexityDoc,
     corpus_complexity,
 )
+from aranorm.corpus_quality import (
+    QualityCorpusAnalyzer,
+    QualityCorpusReport,
+    QualityDoc,
+    corpus_quality,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -534,7 +540,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.61.0"
+__version__ = "1.62.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -907,6 +913,11 @@ __all__ = [
     "ComplexityCorpusAnalyzer",
     "ComplexityCorpusReport",
     "ComplexityDoc",
+    # One-call corpus quality (since 1.62.0)
+    "corpus_quality",
+    "QualityCorpusAnalyzer",
+    "QualityCorpusReport",
+    "QualityDoc",
     # Version
     "__version__",
 ]

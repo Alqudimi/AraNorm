@@ -476,6 +476,10 @@ class QualityScoreAnalyzer:
             analyzed_text_length=len(text),
         )
 
+    def analyze_batch(self, texts: List[str]) -> List[TextQualityScore]:
+        """Assess a list of texts independently."""
+        return [self.analyze(text) for text in texts]
+
 
 # ── Module-level convenience ─────────────────────────────────────────────────
 

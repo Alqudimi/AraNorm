@@ -460,7 +460,7 @@ class TestCorpusDialectsCountPins:
         # The 1.58.0 corpus-dialects quartet (corpus_dialects,
         # DialectCorpusAnalyzer, DialectCorpusReport, DialectDoc) pushes
         # the named surface from 305 to 309.
-        assert len(aranorm.__all__) == 321
+        assert len(aranorm.__all__) == 325
         assert len(set(aranorm.__all__)) == len(aranorm.__all__)
         for name in ("corpus_dialects", "DialectCorpusAnalyzer", "DialectCorpusReport", "DialectDoc"):
             assert name in aranorm.__all__
@@ -489,8 +489,8 @@ class TestCorpusDialectsCountPins:
 
     def test_manifest_counts(self) -> None:
         manifest = aranorm.capabilities()
-        assert manifest.counts["cli_commands"] == 77
-        assert manifest.counts["public_exports"] == 321
+        assert manifest.counts["cli_commands"] == 78
+        assert manifest.counts["public_exports"] == 325
         assert manifest.counts["one_shot_analysis_functions"] == 33
 
     def test_capabilities_json_has_corpus_dialects(self, capsys: pytest.CaptureFixture) -> None:

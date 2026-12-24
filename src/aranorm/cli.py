@@ -1685,6 +1685,59 @@ def _cmd_complexityreport(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_qualityreport(args: argparse.Namespace) -> int:
+    """Handle the ``qualityreport`` sub-command — corpus-wide quality assessment."""
+    from aranorm.corpus_quality import corpus_quality
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_quality(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    counts = result.label_counts
+    print(f"Documents        : {result.texts_count}")
+    print(
+        f"Bands            : excellent {counts.get('excellent', 0)} / good {counts.get('good', 0)}"
+        f" / fair {counts.get('fair', 0)} / poor {counts.get('poor', 0)}"
+    )
+    print(f"Mean score       : {result.mean_score:.4f}")
+    print(f"Score spread     : {result.score_std:.4f}")
+    weakest = result.weakest_component if result.weakest_component is not None else "-"
+    strongest = result.strongest_component if result.strongest_component is not None else "-"
+    print(f"Components       : weakest {weakest} / strongest {strongest}")
+    best = f"#{result.best_quality}" if result.best_quality is not None else "-"
+    worst = f"#{result.worst_quality}" if result.worst_quality is not None else "-"
+    print(f"Triage entry     : best {best} / worst {worst}")
+    print(f"Evidenced        : {result.evidenced} + {result.unevidenced} without quality evidence")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        print(f"  #{doc.index} — {doc.label}, {doc.score:.2f}/100 ({len(doc.components)} component(s))")
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_ngrams(args: argparse.Namespace) -> int:
     """Handle the ``ngrams`` sub-command — recurring phrase mining."""
     from aranorm.ngrams import ngrams
@@ -2557,6 +2610,15 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_complexityreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_complexityreport.add_argument("--json", action="store_true", default=False)
+    p_qualityreport = sub.add_parser(
+        "qualityreport",
+        help=(
+            "Corpus-wide quality assessment: per-document verdicts, band totals, "
+            "component means, weakest/strongest component, best/worst triage"
+        ),
+    )
+    p_qualityreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_qualityreport.add_argument("--json", action="store_true", default=False)
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_ngrams.add_argument("--file", "-f", help="Input file (reads full content)")
@@ -4157,6 +4219,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "stylereport": _cmd_stylereport,
         "keywordreport": _cmd_keywordreport,
         "complexityreport": _cmd_complexityreport,
+        "qualityreport": _cmd_qualityreport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,
