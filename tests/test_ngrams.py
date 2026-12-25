@@ -299,14 +299,14 @@ class TestCLI:
         parser = _build_parser()
         for action in parser._actions:
             if hasattr(action, "choices") and action.choices and "ngrams" in str(action.choices):
-                assert len(action.choices) == 79
+                assert len(action.choices) == 80
                 break
 
 
 class TestExportsAndManifest:
     def test_export_count_266(self) -> None:
-        assert len(aranorm.__all__) == 329
-        assert len(set(aranorm.__all__)) == 329
+        assert len(aranorm.__all__) == 333
+        assert len(set(aranorm.__all__)) == 333
         assert "ngrams" in aranorm.__all__
         assert "collocations" in aranorm.__all__
         assert "concordance" in aranorm.__all__
@@ -316,8 +316,8 @@ class TestExportsAndManifest:
 
     def test_manifest_counts(self) -> None:
         manifest = aranorm.capabilities().to_dict()
-        assert manifest["counts"]["public_exports"] == 329
-        assert manifest["counts"]["cli_commands"] == 79
+        assert manifest["counts"]["public_exports"] == 333
+        assert manifest["counts"]["cli_commands"] == 80
 
     def test_manifest_ngrams_section(self) -> None:
         manifest = aranorm.capabilities().to_dict()

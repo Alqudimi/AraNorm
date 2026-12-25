@@ -1792,6 +1792,64 @@ def _cmd_summaryreport(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_spellingreport(args: argparse.Namespace) -> int:
+    """Handle the ``spellingreport`` sub-command — corpus-wide spelling."""
+    from aranorm.corpus_spelling import corpus_spelling
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_spelling(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(
+        f"Error load       : {result.total_issues} issue(s) over {result.total_words} word(s) "
+        f"— error rate {result.error_rate:.4f}"
+    )
+    print(f"Mean correct     : {result.mean_correct_ratio:.4f} (spread {result.correct_ratio_std:.4f})")
+    prone = f"#{result.most_error_prone}" if result.most_error_prone is not None else "-"
+    clean = f"#{result.cleanest}" if result.cleanest is not None else "-"
+    print(f"Triage entry     : most error prone {prone} / cleanest {clean}")
+    corrections = ", ".join(result.dominant_corrections[:8]) if result.dominant_corrections else "-"
+    print(f"Corrections      : {corrections}")
+    if result.dominant_categories:
+        categories = ", ".join(f"{cat}={cnt}" for cat, cnt in result.dominant_categories.items())
+    else:
+        categories = "-"
+    print(f"Categories       : {categories}")
+    print(f"Evidenced        : {result.evidenced} + {result.unevidenced} without spelling evidence")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        print(
+            f"  #{doc.index} — {doc.spelling_issues_found} issue(s) over {doc.total_words} word(s), "
+            f"correct {doc.correct_ratio:.2f}: {doc.corrected_text[:60]}"
+        )
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_ngrams(args: argparse.Namespace) -> int:
     """Handle the ``ngrams`` sub-command — recurring phrase mining."""
     from aranorm.ngrams import ngrams
@@ -2682,6 +2740,15 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_summaryreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_summaryreport.add_argument("--json", action="store_true", default=False)
+    p_spellingreport = sub.add_parser(
+        "spellingreport",
+        help=(
+            "Corpus-wide spelling: per-document verdicts, error rate, dominant "
+            "corrections, most error prone/cleanest triage"
+        ),
+    )
+    p_spellingreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_spellingreport.add_argument("--json", action="store_true", default=False)
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_ngrams.add_argument("--file", "-f", help="Input file (reads full content)")
@@ -4284,6 +4351,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "complexityreport": _cmd_complexityreport,
         "qualityreport": _cmd_qualityreport,
         "summaryreport": _cmd_summaryreport,
+        "spellingreport": _cmd_spellingreport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

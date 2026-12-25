@@ -223,6 +223,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `ComplexityCorpusReport` / `ComplexityCorpusAnalyzer` / `ComplexityDoc` | dataclass/class | [One-call corpus complexity](#one-call-corpus-complexity) |
 | `corpus_quality(texts)` | function | [One-call corpus quality](#one-call-corpus-quality) |
 | `corpus_summarize(texts)` | function | [One-call corpus summarization](#one-call-corpus-summarization) |
+| `corpus_spelling(texts)` | function | [One-call corpus spelling](#one-call-corpus-spelling) |
+| `SpellingCorpusReport` / `SpellingCorpusAnalyzer` / `SpellingDoc` | dataclass/class | [One-call corpus spelling](#one-call-corpus-spelling) |
 | `QualityCorpusReport` / `QualityCorpusAnalyzer` / `QualityDoc` | dataclass/class | [One-call corpus quality](#one-call-corpus-quality) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
@@ -1669,6 +1671,44 @@ report.summary()
 A typical digest pass chains `corpus_summarize()` (surface the per-document summaries and the aggregate cut) → `most_verbose` (start the trim with the document the extractor discards most) → `summarize(text, max_sentences=N)` on the capped documents, composing with `search(texts, keyword)` for the dominant-keyword context inspection and the `unevidenced` audit for the letterless stragglers.
 
 Full guide: [corpus_summarize.md](corpus_summarize.md).
+
+---
+
+## One-call corpus spelling
+
+Since 1.64.0. The orthography-side routing surface: `corpus_spelling(texts)` spell-checks every document in one call over the exact default `SpellingAnalyzer` engine the spelling toolkit has always exposed (the conservative, unambiguous rule table of `SpellingProcessor`) — zero drift: every carried per-document field is identical to `analyze_spelling(t).to_dict()` (plus the `index`, minus the echoed `original_text` — the report is position-addressed). The report carries both layers: per-document `SpellingDoc` verdicts in input order (`index`, the `corrected_text`, `total_words`, `spelling_issues_found` / `unique_issues`, the `correct_ratio`, the `corrections` each with its `word` / `replacement` / `count` / `category` / `suggestions`, the `category_distribution` and the `confidence`) and the corpus aggregates — the honest `evidenced` / `unevidenced` split (a document without a single Arabic letter yields the engine's zero-content defaults — zero issues and the flattering `correct_ratio == 1.0` — never a measurement), the corpus-wide `error_rate` (total applied corrections / total Arabic words over the documents with evidence — long documents weigh proportionally), the `mean_correct_ratio` with its `correct_ratio_std` over the documents with evidence, the `total_words` / `total_issues` / `total_unique_rules` / `distinct_corrections` counts, the `dominant_corrections` ranked by corpus-wide occurrence (a pair applied twice in one document counts twice; ties resolve to the lexicographically earlier pair; capped at 10), the aggregated `dominant_categories` (`hamza` | `waw` | `alef` | `typo`, ordered by count then lexicographically), the `most_error_prone` / `cleanest` triage entry points (earlier-index tie rule, `None` when no document carries evidence) plus deterministic `recommendations` (unevidenced docs to `analyze_spelling()`, a sub-0.5 most-error-prone document to a correction pass with its `corrected_text` audit trail, a pair carried 2+ times to a fix-at-the-source inspection, and a clean corpus to a publication-ready go-ahead). Fully deterministic: the same corpus yields byte-identical `to_json()` in every process (regression-locked under three `PYTHONHASHSEED` values).
+
+```python
+from aranorm import corpus_spelling
+
+report = corpus_spelling([
+    "بالزبط الاعلام مسئول مسئولية المشروع.",
+    "الاقتصاد يدفع التنمية والافراد يستفيدون.",
+    "انسان يتعلم من اخطائه علي مدار الرحله",
+    "",
+])
+report.texts_count            # 4
+report.evidenced              # 3
+report.documents[0].corrected_text  # 'بالضبط الإعلام مسؤول مسؤولية المشروع.'
+report.error_rate             # 0.4118
+report.mean_correct_ratio     # 0.5714
+(report.most_error_prone, report.cleanest)  # (0, 1)
+report.dominant_categories    # {'typo': 3, 'waw': 2, 'alef': 1, 'hamza': 1}
+report.summary()
+# 'Spelling: 4 text(s) — 3 with spelling evidence + 1 without; error rate 0.4118; most error prone at index 0.'
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `corpus_spelling(texts)` | function | One call over any iterable of `str` documents. Returns `SpellingCorpusReport` (`texts_count`, `documents`, `evidenced`, `unevidenced`, `total_words`, `total_issues`, `total_unique_rules`, `distinct_corrections`, `error_rate`, `mean_correct_ratio`, `correct_ratio_std`, `dominant_corrections`, `dominant_categories`, `most_error_prone`, `cleanest`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `SpellingCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_spelling(texts).to_dict() == SpellingCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `SpellingCorpusReport` / `SpellingDoc` | dataclass | The report and its per-document verdict; `SpellingDoc` carries every `analyze_spelling(t).to_dict()` field except `original_text` (zero drift) plus `index` |
+| `SPELLING_CORRECTION_LIMIT` / `ERROR_PRONE_DOC_THRESHOLD` / `CLEAN_CORPUS_THRESHOLD` | constants | The dominant-corrections cap (10), the most-error-prone routing gate (0.5) and the clean-corpus gate (0.02), exported from `aranorm.analysis` |
+| CLI `aranorm spellingreport -f FILE [--json]` | command | One document per line (blank lines skipped); same payload as `corpus_spelling()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical pre-processing pass chains `corpus_spelling()` (surface the per-document verdicts and the corpus error load) → `most_error_prone` (start the correction pass with the document that needs it most, keeping its `corrected_text` as the audit trail) → `dominant_corrections` (fix a systematic misspelling at the source before re-ingesting), composing with `search(texts, query)` to locate every occurrence of the flagged pairs and the `unevidenced` audit for the letterless stragglers.
+
+Full guide: [corpus_spelling.md](corpus_spelling.md).
 
 ---
 

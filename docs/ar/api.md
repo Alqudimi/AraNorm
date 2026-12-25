@@ -225,6 +225,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `corpus_summarize(texts)` | دالة | [تلخيص المجموعة من نداء واحد](#تلخيص-المجموعة-من-نداء-واحد) |
 | `QualityCorpusReport` / `QualityCorpusAnalyzer` / `QualityDoc` | فئة بيانات/صنف | [جودة المجموعة من نداء واحد](#جودة-المجموعة-من-نداء-واحد) |
 | `SummaryCorpusReport` / `SummaryCorpusAnalyzer` / `SummaryDoc` | فئة بيانات/صنف | [تلخيص المجموعة من نداء واحد](#تلخيص-المجموعة-من-نداء-واحد) |
+| `corpus_spelling(texts)` | دالة | [التدقيق الإملائي للمجموعة من نداء واحد](#التدقيق-الإملائي-للمجموعة-من-نداء-واحد) |
+| `SpellingCorpusReport` / `SpellingCorpusAnalyzer` / `SpellingDoc` | فئة بيانات/صنف | [التدقيق الإملائي للمجموعة من نداء واحد](#التدقيق-الإملائي-للمجموعة-من-نداء-واحد) |
 | `KeywordCorpusReport` / `KeywordCorpusAnalyzer` / `KeywordDoc` | صنف/فئة بيانات | [كلمات مفتاحية للمجموعة من نداء واحد](#كلمات-مفتاحية-للمجموعة-من-نداء-واحد) |
 | `SearchResult` / `SearchAnalyzer` / `SearchHit` | فئة بيانات/صنف | [البحث في المجموعة من نداء واحد](#البحث-في-المجموعة-من-نداء-واحد) |
 | `chunk_text` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
@@ -1604,6 +1606,44 @@ report.summary()
 جولة تلخيص تربط `corpus_summarize()` (إظهار ملخصات كل مستند والقص المجمّع) ← `most_verbose` (بدء التشذيب بالمستند الذي يرميه المستخلص أكثر) ← `summarize(text, max_sentences=N)` للمستندات المسقوفة، مع `search(texts, keyword)` لفحص سياق الكلمة المهيمنة وتدقيق `unevidenced` للمستندات العدمية الحروف.
 
 الدليل الكامل: [corpus_summarize.md](corpus_summarize.md).
+
+---
+
+## التدقيق الإملائي للمجموعة من نداء واحد
+
+منذ 1.64.0. سطح التوجيه إملائياً: ‏`corpus_spelling(texts)` تدقّق إملائياً كل مستند بنداء واحد فوق محرّك `SpellingAnalyzer` الافتراضي الدقيق الذي تعرضه واجهة الإملاء دائماً (جدول قواعد `SpellingProcessor` المتحفّظ الواضح) — صفر انحراف: كل حقل منقول لكل مستند مطابق لـ`analyze_spelling(t).to_dict()` (زائد `index`، ناقص النص المرجَع `original_text` — التقرير موجَّه بالمواضع). يحمل التقرير الطبقتين: أحكام `SpellingDoc` لكل مستند بترتيب الإدخال (`index` والنص المصحَّح `corrected_text` و`total_words` و`spelling_issues_found` / `unique_issues` ونسبة السلامة `correct_ratio` والتصحيحات `corrections` كل واحدة بكلمتها وبديلها وعددها وفئتها واقتراحاتها وتوزيع الفئات `category_distribution` والثقة `confidence`)، وتجميعات المجموعة — التقسيم الصادق `evidenced` / `unevidenced` (المستند عديم أي حرف عربي يعطي قيم المحتوى الصفرية الافتراضية للمحرّك — صفر قضايا ونسبة السلامة الممدّحة 1.0 — لا قياساً)، ومعدل الخطأ على مستوى المجموعة `error_rate` (إجمالي التصحيحات المطبَّقة / إجمالي الكلمات العربية فوق المستندات ذات الدليل — المستندات الطويلة ترجح بنسبة حجمها)، و`mean_correct_ratio` مع `correct_ratio_std` فوق المستندات ذات الدليل، وعددّات `total_words` / `total_issues` / `total_unique_rules` / `distinct_corrections`، و`dominant_corrections` مرتبة بتواتر الحدوث على مستوى المجموعة (الزوج المطبَّق مرتين في مستند واحد يُحسب مرتين؛ التعادل يُحل للزوج الأسبق معجمياً؛ السقف 10)، و`dominant_categories` المجمّع (`hamza` | `waw` | `alef` | `typo` مرتباً بالعدد ثم معجمياً)، ونقطتا الفرز `most_error_prone` / `cleanest` (قاعدة الفهرس الأسبق، و`None` بلا دليل إملائي) مع توصيات حتمية (غير ذوي الدليل إلى `analyze_spelling()`، والمستند الأكثر عرضة للخطأ دون 0.5 إلى تمريرة تصحيح مع أثر `corrected_text` التدقيقي، والزوج الحامل مرتين+ إلى فحص إصلاح في المصدر، والمجموعة النظيفة إلى إشارة جاهزية للنشر). حتمي بالكامل: المجموعة نفسها تعيد `to_json()` متطابقاً بايت-بايت في كل العمليات (مقفل بالاختبارات تحت ثلاث قيم `PYTHONHASHSEED`).
+
+```python
+from aranorm import corpus_spelling
+
+report = corpus_spelling([
+    "بالزبط الاعلام مسئول مسئولية المشروع.",
+    "الاقتصاد يدفع التنمية والافراد يستفيدون.",
+    "انسان يتعلم من اخطائه علي مدار الرحله",
+    "",
+])
+report.texts_count            # 4
+report.evidenced              # 3
+report.documents[0].corrected_text  # 'بالضبط الإعلام مسؤول مسؤولية المشروع.'
+report.error_rate             # 0.4118
+report.mean_correct_ratio     # 0.5714
+(report.most_error_prone, report.cleanest)  # (0, 1)
+report.dominant_categories    # {'typo': 3, 'waw': 2, 'alef': 1, 'hamza': 1}
+report.summary()
+# 'Spelling: 4 text(s) — 3 with spelling evidence + 1 without; error rate 0.4118; most error prone at index 0.'
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `corpus_spelling(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `SpellingCorpusReport` (`texts_count` و`documents` و`evidenced` و`unevidenced` و`total_words` و`total_issues` و`total_unique_rules` و`distinct_corrections` و`error_rate` و`mean_correct_ratio` و`correct_ratio_std` و`dominant_corrections` و`dominant_categories` و`most_error_prone` و`cleanest` و`recommendations` و`summary()`). الـ`str` المفرد أو الأعضاء غير النصية يرفعون `InvalidTextError`؛ والمكرّر الفارغ تقرير صفري صالح |
+| `SpellingCorpusAnalyzer` | صنف | المحرّك: ‏`analyze(texts)` — ‏`corpus_spelling(texts).to_dict() == SpellingCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `SpellingCorpusReport` / `SpellingDoc` | فئة بيانات | التقرير وحكمه لكل مستند؛ و`SpellingDoc` يحمل كل حقول `analyze_spelling(t).to_dict()` ما عدا `original_text` (صفر انحراف) زائد `index` |
+| `SPELLING_CORRECTION_LIMIT` / `ERROR_PRONE_DOC_THRESHOLD` / `CLEAN_CORPUS_THRESHOLD` | ثوابت | سقف التصحيحات المهيمنة (10) وبوابة الأكثر عرضة للخطأ (0.5) وبوابة المجموعة النظيفة (0.02)، مصدَّرة من `aranorm.analysis` |
+| أمر `aranorm spellingreport -f FILE [--json]` | أمر | مستند واحد لكل سطر (الأسطر الفارغة تُتخطى)؛ نفس حمولة `corpus_spelling()` زائد إعادة `"texts"` في JSON — صفر انحراف |
+
+جولة معالجة مسبقة تربط `corpus_spelling()` (إظهار أحكام كل مستند وحمل الأخطاء المجمّع) ← `most_error_prone` (بدء تمريرة التصحيح بالمستند الأكثر احتياجاً مع إبقاء `corrected_text` أثراً تدقيقياً) ← `dominant_corrections` (إصلاح الخطأ المنهجي في المصدر قبل إعادة الإدخال)، مع `search(texts, query)` لتحديد كل مواضع الأزواج المرسومة وتدقيق `unevidenced` للمستندات العدمية الحروف.
+
+الدليل الكامل: [corpus_spelling.md](corpus_spelling.md).
 
 ---
 

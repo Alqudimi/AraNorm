@@ -528,6 +528,12 @@ from aranorm.corpus_summarize import (
     SummaryDoc,
     corpus_summarize,
 )
+from aranorm.corpus_spelling import (
+    SpellingCorpusAnalyzer,
+    SpellingCorpusReport,
+    SpellingDoc,
+    corpus_spelling,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -546,7 +552,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.63.0"
+__version__ = "1.64.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -929,6 +935,11 @@ __all__ = [
     "SummaryCorpusAnalyzer",
     "SummaryCorpusReport",
     "SummaryDoc",
+    # One-call corpus spelling (since 1.64.0)
+    "corpus_spelling",
+    "SpellingCorpusAnalyzer",
+    "SpellingCorpusReport",
+    "SpellingDoc",
     # Version
     "__version__",
 ]

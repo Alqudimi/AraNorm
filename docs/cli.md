@@ -2421,7 +2421,53 @@ Recommendations  :
 Summary          : Summarization: 4 text(s) — 3 with summarization evidence + 1 without; aggregate compression 0.41; most verbose at index 0.
 ```
 
+### `spellingreport`
+
+Corpus-wide spelling (since 1.64.0).
+
+```text
+aranorm spellingreport -f FILE [--json]
+```
+
+**Input.** `--file/-f` with one document per line (required; blank lines skipped).
+
+**Output.** Human mode prints the document count, the error load (total
+issues over total words with the corpus error rate), the mean correct ratio
+with its population spread, the most-error-prone / cleanest triage entry
+points, the top dominant corrections, the aggregated category
+distribution, the evidenced split and a per-document digest (issues, words,
+correct ratio, corrected-text preview, first 10 documents). JSON mode
+returns the full `SpellingCorpusReport.to_dict()` payload plus a `"texts"`
+echo. Routes through the `corpus_spelling()` one-call surface — zero drift.
+
+```console
+$ cat texts.txt
+بالزبط الاعلام مسئول مسئولية المشروع.
+الاقتصاد يدفع التنمية والافراد يستفيدون.
+انسان يتعلم من اخطائه علي مدار الرحله
+...
+
+$ aranorm spellingreport -f texts.txt
+Documents        : 4
+Error load       : 7 issue(s) over 17 word(s) — error rate 0.4118
+Mean correct     : 0.5714 (spread 0.2650)
+Triage entry     : most error prone #0 / cleanest #1
+Corrections      : الاعلام->الإعلام, انسان->إنسان, بالزبط->بالضبط, علي->على, مسئول->مسؤول, مسئولية->مسؤولية, والافراد->والأفراد
+Categories       : typo=3, waw=2, alef=1, hamza=1
+Evidenced        : 3 + 1 without spelling evidence
+Documents        :
+  #0 — 4 issue(s) over 5 word(s), correct 0.20: بالضبط الإعلام مسؤول مسؤولية المشروع.
+  #1 — 1 issue(s) over 5 word(s), correct 0.80: الاقتصاد يدفع التنمية والأفراد يستفيدون.
+  #2 — 2 issue(s) over 7 word(s), correct 0.71: إنسان يتعلم من اخطائه على مدار الرحله
+  #3 — 0 issue(s) over 0 word(s), correct 1.00: ...
+Recommendations  :
+  - 1 document(s) carry no spelling evidence — review them individually with analyze_spelling().
+  - Document at index 0 is the most error prone (correct ratio 0.20) — more than half of its words carry a correction; run the spelling pass and keep its corrected_text before downstream modeling.
+Summary          : Spelling: 4 text(s) — 3 with spelling evidence + 1 without; error rate 0.4118; most error prone at index 0.
+```
+
 ### `ngrams`
+
 
 Recurring content n-gram phrases (since 1.47.0).
 
@@ -3172,7 +3218,7 @@ your `~/.bashrc`:
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality qualityreport quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style stylereport summarize summaryreport textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality qualityreport quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style stylereport summarize summaryreport spellingreport textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

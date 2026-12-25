@@ -163,6 +163,20 @@ letter are reported as *without summarization evidence* instead of a fake
 0.0 compression. See the [corpus summarization guide](corpus_summarize.md)
 and the `aranorm summaryreport -f FILE [--json]` CLI command.
 
+### How do I spell-check a whole collection of Arabic documents in one call?
+
+`corpus_spelling(texts)` (since 1.64.0) — one call over any iterable of
+`str` documents returns per-document spelling verdicts (zero drift with
+`analyze_spelling(t)`: the `corrected_text`, the corrections with their
+categories and the `correct_ratio`), the corpus-wide `error_rate` (total
+applied corrections / total Arabic words over the documents with
+evidence), the dominant corrections ranked by corpus-wide occurrence and
+the aggregated hamza/waw/alef/typo category mix. Documents without a
+single Arabic letter are reported as *without spelling evidence* instead
+of a fake 1.0 correct ratio. See the
+[corpus spelling guide](corpus_spelling.md) and the
+`aranorm spellingreport -f FILE [--json]` CLI command.
+
 ### Can I use AraNorm with pandas / scikit-learn / spaCy / HuggingFace?
 
 Yes — first-class adapters exist for all four. See the [Integrations guide](integrations.md).

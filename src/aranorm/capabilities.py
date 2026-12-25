@@ -106,6 +106,10 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
         "Corpus-wide extractive summarization: per-document summaries, aggregate "
         "compression, most verbose/succinct triage, dominant keywords"
     ),
+    "spellingreport": (
+        "Corpus-wide spelling: per-document verdicts, error rate, dominant "
+        "corrections, most error prone/cleanest triage"
+    ),
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -271,6 +275,7 @@ class CapabilitiesManifest:
     corpus_complexity: Dict[str, Any]
     corpus_quality: Dict[str, Any]
     corpus_summarize: Dict[str, Any]
+    corpus_spelling: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -324,6 +329,7 @@ class CapabilitiesManifest:
             "corpus_complexity": dict(self.corpus_complexity),
             "corpus_quality": dict(self.corpus_quality),
             "corpus_summarize": dict(self.corpus_summarize),
+            "corpus_spelling": dict(self.corpus_spelling),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -933,6 +939,32 @@ def capabilities() -> CapabilitiesManifest:
             "unevidenced": "documents_without_a_single_arabic_letter_honestly_reported_without_summarization_evidence",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and most_verbose None",
+            "deterministic": True,
+        },
+        corpus_spelling={
+            "functions": ["corpus_spelling"],
+            "engines": ["SpellingCorpusAnalyzer", "SpellingAnalyzer", "SpellingProcessor"],
+            "defaults": {
+                "dominant_corrections_limit": 10,
+                "error_prone_doc_threshold": 0.5,
+                "clean_corpus_threshold": 0.02,
+            },
+            "method": (
+                "rule_table_whole_word_corrections_per_document"
+                "_zero_drift_with_analyze_spelling_corpus_error_rate_and_triage"
+            ),
+            "per_document": (
+                "corrected_text_total_words_spelling_issues_found_unique_issues"
+                "_correct_ratio_corrections_category_distribution_confidence"
+            ),
+            "aggregates": (
+                "evidenced_unevidenced_total_words_total_issues_total_unique_rules"
+                "_distinct_corrections_error_rate_mean_correct_ratio_correct_ratio_std"
+                "_dominant_corrections_dominant_categories_most_error_prone_cleanest_recommendations"
+            ),
+            "unevidenced": "documents_without_a_single_arabic_letter_honestly_reported_without_spelling_evidence",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and most_error_prone None",
             "deterministic": True,
         },
         exceptions=exception_names,

@@ -161,6 +161,18 @@ aranorm batch --file large.txt --format jsonl --output out.jsonl --workers 4
 [دليل تلخيص المجموعة](corpus_summarize.md) وأمر
 `aranorm summaryreport -f FILE [--json]` في سطر الأوامر.
 
+### كيف أدقّق إملائياً مجموعة كاملة من المستندات العربية بنداء واحد؟
+
+`corpus_spelling(texts)` (منذ 1.64.0) — نداء واحد على أي مكرّر من مستندات
+`str` يعيد أحكاماً إملائية لكل مستند (صفر انحراف مع `analyze_spelling(t)`:
+النص المصحَّح `corrected_text` والتصحيحات بفئاتها ونسبة السلامة
+`correct_ratio`)، ومعدل الخطأ على مستوى المجموعة (إجمالي التصحيحات
+المطبَّقة / إجمالي الكلمات العربية فوق المستندات ذات الدليل)، والتصحيحات
+المهيمنة بتواتر الحدوث، ومزيج الفئات hamza/waw/alef/typo المجمّع. والمستندات
+العديمة أي حرف عربي تُبلَّغ *بلا دليل إملائي* بدل نسبة سلامة 1.0 زائفة. راجع
+[دليل التدقيق الإملائي للمجموعة](corpus_spelling.md) وأمر
+`aranorm spellingreport -f FILE [--json]` في سطر الأوامر.
+
 ### هل يمكنني استخدام AraNorm مع pandas / scikit-learn / spaCy / HuggingFace؟
 
 نعم — توجد محوّلات (adapters) من الدرجة الأولى للأربعة جميعها. راجع [دليل التكاملات](integrations.md).

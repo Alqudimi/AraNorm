@@ -44,6 +44,15 @@ from aranorm.analysis.summary_corpus import (
     SummaryDoc,
     analyze_corpus_summarize,
 )
+from aranorm.analysis.spelling_corpus import (
+    CLEAN_CORPUS_THRESHOLD,
+    ERROR_PRONE_DOC_THRESHOLD,
+    SPELLING_CORRECTION_LIMIT,
+    SpellingCorpusAnalyzer,
+    SpellingCorpusReport,
+    SpellingDoc,
+    analyze_corpus_spelling,
+)
 from aranorm.analysis.ngram_analyzer import (
     CollocationPair,
     CollocationResult,
@@ -336,6 +345,14 @@ __all__ = [
     "SummaryCorpusReport",
     "SummaryDoc",
     "analyze_corpus_summarize",
+    # Corpus spelling (since 1.64.0)
+    "CLEAN_CORPUS_THRESHOLD",
+    "ERROR_PRONE_DOC_THRESHOLD",
+    "SPELLING_CORRECTION_LIMIT",
+    "SpellingCorpusAnalyzer",
+    "SpellingCorpusReport",
+    "SpellingDoc",
+    "analyze_corpus_spelling",
     # Summarization
     "ArabicTextSummarizer",
     "SummaryResult",
