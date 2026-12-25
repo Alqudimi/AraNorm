@@ -445,7 +445,7 @@ class TestCorpusKeywordsCountPins:
         # The 1.60.0 corpus-keywords quartet (corpus_keywords,
         # KeywordCorpusAnalyzer, KeywordCorpusReport, KeywordDoc) pushes
         # the named surface from 313 to 321.
-        assert len(aranorm.__all__) == 325
+        assert len(aranorm.__all__) == 329
         assert len(set(aranorm.__all__)) == len(aranorm.__all__)
         for name in ("corpus_keywords", "KeywordCorpusAnalyzer", "KeywordCorpusReport", "KeywordDoc"):
             assert name in aranorm.__all__
@@ -472,8 +472,8 @@ class TestCorpusKeywordsCountPins:
 
     def test_manifest_counts(self) -> None:
         manifest = aranorm.capabilities()
-        assert manifest.counts["cli_commands"] == 78
-        assert manifest.counts["public_exports"] == 325
+        assert manifest.counts["cli_commands"] == 79
+        assert manifest.counts["public_exports"] == 329
         assert manifest.counts["one_shot_analysis_functions"] == 33
 
     def test_capabilities_json_has_corpus_keywords(self, capsys: pytest.CaptureFixture) -> None:

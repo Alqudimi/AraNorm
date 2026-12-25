@@ -222,7 +222,9 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `corpus_complexity(texts)` | دالة | [تعقيد المجموعة من نداء واحد](#تعقيد-المجموعة-من-نداء-واحد) |
 | `ComplexityCorpusReport` / `ComplexityCorpusAnalyzer` / `ComplexityDoc` | فئة بيانات/صنف | [تعقيد المجموعة من نداء واحد](#تعقيد-المجموعة-من-نداء-واحد) |
 | `corpus_quality(texts)` | دالة | [جودة المجموعة من نداء واحد](#جودة-المجموعة-من-نداء-واحد) |
+| `corpus_summarize(texts)` | دالة | [تلخيص المجموعة من نداء واحد](#تلخيص-المجموعة-من-نداء-واحد) |
 | `QualityCorpusReport` / `QualityCorpusAnalyzer` / `QualityDoc` | فئة بيانات/صنف | [جودة المجموعة من نداء واحد](#جودة-المجموعة-من-نداء-واحد) |
+| `SummaryCorpusReport` / `SummaryCorpusAnalyzer` / `SummaryDoc` | فئة بيانات/صنف | [تلخيص المجموعة من نداء واحد](#تلخيص-المجموعة-من-نداء-واحد) |
 | `KeywordCorpusReport` / `KeywordCorpusAnalyzer` / `KeywordDoc` | صنف/فئة بيانات | [كلمات مفتاحية للمجموعة من نداء واحد](#كلمات-مفتاحية-للمجموعة-من-نداء-واحد) |
 | `SearchResult` / `SearchAnalyzer` / `SearchHit` | فئة بيانات/صنف | [البحث في المجموعة من نداء واحد](#البحث-في-المجموعة-من-نداء-واحد) |
 | `chunk_text` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
@@ -1568,7 +1570,40 @@ report.summary()
 
 جولة تجهيز مسبق تربط `corpus_quality()` (توجيه المستندات بحسب مجاميع النطاقات) ← `worst_quality` (بداية تمريرة التنظيف أولاً باقتراحات المستند نفسه قائمة عمل) ← `normalize()` / `quality()` على الوعاء المُوجّه، بالتكامل مع `cluster()` لتجميع المستندات المتشابهة النطاق و`quality()` لمستند مفرد مُعلّم وتدقيق `unevidenced` (عبر `ARABIC_LETTERS`) للمتخلفين العاريين من الحروف.
 
-الدليل الكامل: [corpus_quality.md](corpus_quality.md).
+## تلخيص المجموعة من نداء واحد
+
+منذ 1.63.0. سطح التوجيه ملخصاتً: ‏`corpus_summarize(texts)` تلخِّص كل مستند بنداء واحد فوق محرّك `ArabicTextSummarizer` الافتراضي الدقيق الذي تعرضه واجهة التلخيص دائماً — صفر انحراف: كل حقل منقول لكل مستند مطابق لـ`summarize(t).to_dict()` (زائد `index`، ناقص النص المرجَع `original_text` — التقرير موجَّه بالمواضع). يحمل التقرير الطبقتين: أحكام `SummaryDoc` لكل مستند بترتيب الإدخال (`index` والملخص الاستخلاصي `summary_text` والجُمل المحفوظة `summary_sentences` مع درجات TF-IDF `sentence_scores` و`original_sentence_count` / `summary_sentence_count` ونسبة الضغط الكلمية `compression_ratio` والكلمات المفاتيح `top_keywords`)، وتجميعات المجموعة — التقسيم الصادق `evidenced` / `unevidenced` (المستند عديم أي حرف عربي يعطي قيم المحتوى الصفرية الافتراضية للمحرّك — ملخصاً فارغاً أو مروراً مباشراً بضغط 0.0 — لا قياساً)، و`mean_compression` مع `compression_std` فوق المستندات ذات الدليل، والضغط المجمّع `corpus_compression_ratio` (إجمالي الكلمات المحفوظة / إجمالي الأصلية — المستندات الطويلة ترجح بنسبة حجمها)، وعددّي الجمل `total_original_sentences` / `total_summary_sentences`، ونقطتا الفرز `most_verbose` / `most_succinct` (قاعدة الفهرس الأسبق، و`None` بلا دليل تلخيص)، والكلمات المفاتيح المهيمنة `dominant_keywords` مرتبة بتواتر المستندات (الكلمة تُحسب مرة لكل مستند؛ والتعادلات للكلمة الأسبق معجمياً؛ والسقف 10) مع توصيات حتمية (غير ذوي الدليل إلى `summarize()`، والمجموعات ذات الجملة الواحدة إلى أدوات مستوى الجملة، والمستند الأكثر إسهاباً دون 0.3 إلى تمريرة تشذيب أو تقسيم، والمجموعة الإيجازية إلى إشارة مباشرة مع فحص `search()`، والكلمة المهيمنة الحاملة من مستندين+ إلى فحص سياق `search(texts, keyword)`). حتمي بالكامل: المجموعة نفسها تعيد `to_json()` متطابقاً بايت-بايت في كل العمليات (مقفل بالاختبارات تحت ثلاث قيم `PYTHONHASHSEED`).
+
+```python
+from aranorm import corpus_summarize
+
+report = corpus_summarize([
+    "العلم نور. يفتح العقل أبواب الفهم. والعمل ثمرة العلم. من جد وجد. ومن زرع حصد. النجاح يحتاج صبراً. الصبر مفتاح الفرج.",
+    "الاقتصاد العالمي يشهد تحولات جذرية في ظل الأزمات المستمرة على مر العصور. وتتقلص الأسواق وترتفع الأسعار. لكن الأمل يبقى راسخاً عند كثير من الباحثين.",
+    "مرحبا",
+    "",
+])
+report.texts_count            # 4
+report.evidenced              # 3
+report.documents[0].summary_text  # 'العلم نور. يفتح العقل أبواب الفهم.'
+report.corpus_compression_ratio   # 0.413
+report.mean_compression           # 0.5952
+(report.most_verbose, report.most_succinct)  # (0, 2)
+report.summary()
+# 'Summarization: 4 text(s) — 3 with summarization evidence + 1 without; aggregate compression 0.41; most verbose at index 0.'
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `corpus_summarize(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `SummaryCorpusReport` (`texts_count` و`documents` و`evidenced` و`unevidenced` و`mean_compression` و`compression_std` و`corpus_compression_ratio` و`total_original_sentences` و`total_summary_sentences` و`most_verbose` و`most_succinct` و`dominant_keywords` و`recommendations` و`summary()`). الـ`str` المفرد أو الأعضاء غير النصية يرفعون `InvalidTextError`؛ والمكرّر الفارغ تقرير صفري صالح |
+| `SummaryCorpusAnalyzer` | صنف | المحرّك: ‏`analyze(texts)` — ‏`corpus_summarize(texts).to_dict() == SummaryCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `SummaryCorpusReport` / `SummaryDoc` | فئة بيانات | التقرير وحكمه لكل مستند؛ و`SummaryDoc` يحمل كل حقول `summarize(t).to_dict()` ما عدا `original_text` (صفر انحراف) زائد `index` |
+| `SUMMARY_KEYWORD_LIMIT` / `VERBOSE_DOC_THRESHOLD` / `LEAN_CORPUS_THRESHOLD` | ثوابت | سقف الكلمات المفاتيح المهيمنة (10) وبوابة الأكثر إسهاباً (0.3) وبوابة المجموعة الإيجازية (0.7)، مصدَّرة من `aranorm.analysis` |
+| أمر `aranorm summaryreport -f FILE [--json]` | أمر | مستند واحد لكل سطر (الأسطر الفارغة تُتخطى)؛ نفس حمولة `corpus_summarize()` زائد إعادة `"texts"` في JSON — صفر انحراف |
+
+جولة تلخيص تربط `corpus_summarize()` (إظهار ملخصات كل مستند والقص المجمّع) ← `most_verbose` (بدء التشذيب بالمستند الذي يرميه المستخلص أكثر) ← `summarize(text, max_sentences=N)` للمستندات المسقوفة، مع `search(texts, keyword)` لفحص سياق الكلمة المهيمنة وتدقيق `unevidenced` للمستندات العدمية الحروف.
+
+الدليل الكامل: [corpus_summarize.md](corpus_summarize.md).
 
 ---
 

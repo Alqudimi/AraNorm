@@ -1738,6 +1738,60 @@ def _cmd_qualityreport(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_summaryreport(args: argparse.Namespace) -> int:
+    """Handle the ``summaryreport`` sub-command — corpus-wide extractive summarization."""
+    from aranorm.corpus_summarize import corpus_summarize
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_summarize(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(
+        f"Aggregate cut    : kept {result.total_summary_sentences} sentence(s) of "
+        f"{result.total_original_sentences} — compression {result.corpus_compression_ratio:.4f}"
+    )
+    print(f"Mean compression : {result.mean_compression:.4f} (spread {result.compression_std:.4f})")
+    verbose = f"#{result.most_verbose}" if result.most_verbose is not None else "-"
+    succinct = f"#{result.most_succinct}" if result.most_succinct is not None else "-"
+    print(f"Triage entry     : most verbose {verbose} / most succinct {succinct}")
+    keywords = ", ".join(result.dominant_keywords[:8]) if result.dominant_keywords else "-"
+    print(f"Keywords         : {keywords}")
+    print(f"Evidenced        : {result.evidenced} + {result.unevidenced} without summarization evidence")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        preview = doc.summary_text if doc.summary_text else "(empty summary)"
+        print(
+            f"  #{doc.index} — {doc.summary_sentence_count}/{doc.original_sentence_count} sentence(s), "
+            f"compression {doc.compression_ratio:.4f}: {preview[:60]}"
+        )
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_ngrams(args: argparse.Namespace) -> int:
     """Handle the ``ngrams`` sub-command — recurring phrase mining."""
     from aranorm.ngrams import ngrams
@@ -2619,6 +2673,15 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_qualityreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_qualityreport.add_argument("--json", action="store_true", default=False)
+    p_summaryreport = sub.add_parser(
+        "summaryreport",
+        help=(
+            "Corpus-wide extractive summarization: per-document summaries, aggregate "
+            "compression, most verbose/succinct triage, dominant keywords"
+        ),
+    )
+    p_summaryreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_summaryreport.add_argument("--json", action="store_true", default=False)
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_ngrams.add_argument("--file", "-f", help="Input file (reads full content)")
@@ -4220,6 +4283,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "keywordreport": _cmd_keywordreport,
         "complexityreport": _cmd_complexityreport,
         "qualityreport": _cmd_qualityreport,
+        "summaryreport": _cmd_summaryreport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

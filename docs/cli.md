@@ -2377,6 +2377,50 @@ Recommendations  :
 Summary          : Quality: 4 text(s) — dominant band "good" (2 doc(s)); mean score 79.97; 3 with quality evidence + 1 without.
 ```
 
+### `summaryreport`
+
+Corpus-wide extractive summarization (since 1.63.0).
+
+```text
+aranorm summaryreport -f FILE [--json]
+```
+
+**Input.** `--file/-f` with one document per line (required; blank lines skipped).
+
+**Output.** Human mode prints the document count, the aggregate cut (kept
+sentences of the original total with the corpus compression), the mean
+compression with its population spread, the most-verbose / most-succinct
+triage entry points, the top dominant keywords, the evidenced split and a
+per-document digest (kept/original sentences, compression, summary preview,
+first 10 documents). JSON mode returns the full
+`SummaryCorpusReport.to_dict()` payload plus a `"texts"` echo. Routes
+through the `corpus_summarize()` one-call surface — zero drift.
+
+```console
+$ cat texts.txt
+العلم نور. يفتح العقل أبواب الفهم. والعمل ثمرة العلم. من جد وجد. ومن زرع حصد. النجاح يحتاج صبراً. الصبر مفتاح الفرج.
+الاقتصاد العالمي يشهد تحولات جذرية في ظل الأزمات المستمرة على مر العصور. وتتقلص الأسواق وترتفع الأسعار. لكن الأمل يبقى راسخاً عند كثير من الباحثين.
+مرحبا
+...
+
+$ aranorm summaryreport -f texts.txt
+Documents        : 4
+Aggregate cut    : kept 4 sentence(s) of 11 — compression 0.4130
+Mean compression : 0.5952 (spread 0.2993)
+Triage entry     : most verbose #0 / most succinct #2
+Keywords         : أبواب, الأزمات, الأسواق, الاقتصاد, العالمي, العصور, العقل, العلم
+Evidenced        : 3 + 1 without summarization evidence
+Documents        :
+  #0 — 2/7 sentence(s), compression 0.2857: العلم نور. يفتح العقل أبواب الفهم.
+  #1 — 1/3 sentence(s), compression 0.5000: الاقتصاد العالمي يشهد تحولات جذرية في ظل الأزمات المستمرة عل
+  #2 — 1/1 sentence(s), compression 1.0000: مرحبا
+  #3 — 1/1 sentence(s), compression 0.0000: ...
+Recommendations  :
+  - 1 document(s) carry no summarization evidence — review them individually with summarize().
+  - Document at index 0 is the most verbose (compression ratio 0.29) — the extractor discards most of it; trim or split it before downstream modeling.
+Summary          : Summarization: 4 text(s) — 3 with summarization evidence + 1 without; aggregate compression 0.41; most verbose at index 0.
+```
+
 ### `ngrams`
 
 Recurring content n-gram phrases (since 1.47.0).
@@ -3128,7 +3172,7 @@ your `~/.bashrc`:
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality qualityreport quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style stylereport summarize textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality qualityreport quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style stylereport summarize summaryreport textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

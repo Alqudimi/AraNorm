@@ -35,6 +35,15 @@ from aranorm.analysis.quality_corpus import (
     QualityDoc,
     analyze_corpus_quality,
 )
+from aranorm.analysis.summary_corpus import (
+    LEAN_CORPUS_THRESHOLD,
+    SUMMARY_KEYWORD_LIMIT,
+    VERBOSE_DOC_THRESHOLD,
+    SummaryCorpusAnalyzer,
+    SummaryCorpusReport,
+    SummaryDoc,
+    analyze_corpus_summarize,
+)
 from aranorm.analysis.ngram_analyzer import (
     CollocationPair,
     CollocationResult,
@@ -319,6 +328,14 @@ __all__ = [
     "QualityCorpusReport",
     "QualityDoc",
     "analyze_corpus_quality",
+    # Corpus summarization (since 1.63.0)
+    "LEAN_CORPUS_THRESHOLD",
+    "SUMMARY_KEYWORD_LIMIT",
+    "VERBOSE_DOC_THRESHOLD",
+    "SummaryCorpusAnalyzer",
+    "SummaryCorpusReport",
+    "SummaryDoc",
+    "analyze_corpus_summarize",
     # Summarization
     "ArabicTextSummarizer",
     "SummaryResult",

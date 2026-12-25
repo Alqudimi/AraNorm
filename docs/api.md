@@ -222,6 +222,7 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `corpus_complexity(texts)` | function | [One-call corpus complexity](#one-call-corpus-complexity) |
 | `ComplexityCorpusReport` / `ComplexityCorpusAnalyzer` / `ComplexityDoc` | dataclass/class | [One-call corpus complexity](#one-call-corpus-complexity) |
 | `corpus_quality(texts)` | function | [One-call corpus quality](#one-call-corpus-quality) |
+| `corpus_summarize(texts)` | function | [One-call corpus summarization](#one-call-corpus-summarization) |
 | `QualityCorpusReport` / `QualityCorpusAnalyzer` / `QualityDoc` | dataclass/class | [One-call corpus quality](#one-call-corpus-quality) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
@@ -1634,7 +1635,40 @@ report.summary()
 
 A typical preprocessing pass chains `corpus_quality()` (route documents by their band totals) → `worst_quality` (start the clean-first pass with the document's own `suggestions` as the work list) → `normalize()` / `quality()` on the routed bucket, composing with `cluster()` for grouping same-band documents, `quality()` for one flagged document and the `unevidenced` audit (via `ARABIC_LETTERS`) for the letterless stragglers.
 
-Full guide: [corpus_quality.md](corpus_quality.md).
+## One-call corpus summarization
+
+Since 1.63.0. The digest-side routing surface: `corpus_summarize(texts)` summarizes every document in one call over the exact default `ArabicTextSummarizer` engine the summarization toolkit has always exposed — zero drift: every carried per-document field is identical to `summarize(t).to_dict()` (plus the `index`, minus the echoed `original_text` — the report is position-addressed). The report carries both layers: per-document `SummaryDoc` verdicts in input order (`index`, the extractive `summary_text`, the kept `summary_sentences` with their TF-IDF `sentence_scores`, `original_sentence_count` / `summary_sentence_count`, the word-based `compression_ratio`, the `top_keywords`) and the corpus aggregates — the honest `evidenced` / `unevidenced` split (a document without a single Arabic letter yields the engine's zero-content defaults — an empty summary or a pass-through with compression 0.0 — never a measurement), the `mean_compression` with its `compression_std` over the documents with evidence, the aggregate `corpus_compression_ratio` (total kept words / total original words — long documents weigh proportionally), the `total_original_sentences` / `total_summary_sentences` counts, the `most_verbose` / `most_succinct` triage entry points (earlier-index tie rule, `None` when no document carries evidence), the `dominant_keywords` ranked by document frequency (a keyword counts once per document; ties resolve to the lexicographically earlier keyword; capped at 10) plus deterministic `recommendations` (unevidenced docs to `summarize()`, all-evidenced single-sentence corpora to sentence-level tools, a sub-0.3 most-verbose document to a trim-or-split pass, a lean corpus to a go-ahead with a `search()` wording inspection, and a dominant keyword carried by 2+ documents to a `search(texts, keyword)` context inspection). Fully deterministic: the same corpus yields byte-identical `to_json()` in every process (regression-locked under three `PYTHONHASHSEED` values).
+
+```python
+from aranorm import corpus_summarize
+
+report = corpus_summarize([
+    "العلم نور. يفتح العقل أبواب الفهم. والعمل ثمرة العلم. من جد وجد. ومن زرع حصد. النجاح يحتاج صبراً. الصبر مفتاح الفرج.",
+    "الاقتصاد العالمي يشهد تحولات جذرية في ظل الأزمات المستمرة على مر العصور. وتتقلص الأسواق وترتفع الأسعار. لكن الأمل يبقى راسخاً عند كثير من الباحثين.",
+    "مرحبا",
+    "",
+])
+report.texts_count            # 4
+report.evidenced              # 3
+report.documents[0].summary_text  # 'العلم نور. يفتح العقل أبواب الفهم.'
+report.corpus_compression_ratio   # 0.413
+report.mean_compression           # 0.5952
+(report.most_verbose, report.most_succinct)  # (0, 2)
+report.summary()
+# 'Summarization: 4 text(s) — 3 with summarization evidence + 1 without; aggregate compression 0.41; most verbose at index 0.'
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `corpus_summarize(texts)` | function | One call over any iterable of `str` documents. Returns `SummaryCorpusReport` (`texts_count`, `documents`, `evidenced`, `unevidenced`, `mean_compression`, `compression_std`, `corpus_compression_ratio`, `total_original_sentences`, `total_summary_sentences`, `most_verbose`, `most_succinct`, `dominant_keywords`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `SummaryCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_summarize(texts).to_dict() == SummaryCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `SummaryCorpusReport` / `SummaryDoc` | dataclass | The report and its per-document verdict; `SummaryDoc` carries every `summarize(t).to_dict()` field except `original_text` (zero drift) plus `index` |
+| `SUMMARY_KEYWORD_LIMIT` / `VERBOSE_DOC_THRESHOLD` / `LEAN_CORPUS_THRESHOLD` | constants | The dominant-keyword cap (10), the most-verbose routing gate (0.3) and the lean-corpus gate (0.7), exported from `aranorm.analysis` |
+| CLI `aranorm summaryreport -f FILE [--json]` | command | One document per line (blank lines skipped); same payload as `corpus_summarize()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical digest pass chains `corpus_summarize()` (surface the per-document summaries and the aggregate cut) → `most_verbose` (start the trim with the document the extractor discards most) → `summarize(text, max_sentences=N)` on the capped documents, composing with `search(texts, keyword)` for the dominant-keyword context inspection and the `unevidenced` audit for the letterless stragglers.
+
+Full guide: [corpus_summarize.md](corpus_summarize.md).
 
 ---
 

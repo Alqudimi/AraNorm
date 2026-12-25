@@ -102,6 +102,10 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
         "Corpus-wide quality assessment: per-document verdicts, band totals, "
         "component means, weakest/strongest component, best/worst triage"
     ),
+    "summaryreport": (
+        "Corpus-wide extractive summarization: per-document summaries, aggregate "
+        "compression, most verbose/succinct triage, dominant keywords"
+    ),
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -266,6 +270,7 @@ class CapabilitiesManifest:
     corpus_keywords: Dict[str, Any]
     corpus_complexity: Dict[str, Any]
     corpus_quality: Dict[str, Any]
+    corpus_summarize: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -318,6 +323,7 @@ class CapabilitiesManifest:
             "corpus_keywords": dict(self.corpus_keywords),
             "corpus_complexity": dict(self.corpus_complexity),
             "corpus_quality": dict(self.corpus_quality),
+            "corpus_summarize": dict(self.corpus_summarize),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -899,6 +905,34 @@ def capabilities() -> CapabilitiesManifest:
             "unevidenced": "documents_without_a_single_arabic_letter_honestly_reported_without_quality_evidence",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and dominant_label None",
+            "deterministic": True,
+        },
+        corpus_summarize={
+            "functions": ["corpus_summarize"],
+            "engines": ["SummaryCorpusAnalyzer", "ArabicTextSummarizer"],
+            "defaults": {
+                "ratio": 0.3,
+                "position_weight": 1.2,
+                "dominant_keywords_limit": 10,
+                "verbose_doc_threshold": 0.3,
+                "lean_corpus_threshold": 0.7,
+            },
+            "method": (
+                "tfidf_extractive_sentence_selection_per_document"
+                "_zero_drift_with_summarize_corpus_aggregate_word_compression_and_triage"
+            ),
+            "per_document": (
+                "summary_text_summary_sentences_sentence_scores_original_sentence_count"
+                "_summary_sentence_count_compression_ratio_top_keywords"
+            ),
+            "aggregates": (
+                "evidenced_unevidenced_mean_compression_compression_std"
+                "_corpus_compression_ratio_total_original_sentences_total_summary_sentences"
+                "_most_verbose_most_succinct_dominant_keywords_recommendations"
+            ),
+            "unevidenced": "documents_without_a_single_arabic_letter_honestly_reported_without_summarization_evidence",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and most_verbose None",
             "deterministic": True,
         },
         exceptions=exception_names,

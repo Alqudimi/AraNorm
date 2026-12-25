@@ -306,7 +306,7 @@ class TestTopicsCLI:
 
 class TestTopicsCountPins:
     def test_exports_pin_285(self) -> None:
-        assert len(aranorm.__all__) == 325
+        assert len(aranorm.__all__) == 329
         for name in ("corpus_topics", "TopicCorpusReport", "TopicCorpusAnalyzer", "TopicDoc"):
             assert name in aranorm.__all__
 
@@ -314,8 +314,8 @@ class TestTopicsCountPins:
         from aranorm.capabilities import capabilities
 
         manifest = capabilities()
-        assert manifest.counts["cli_commands"] == 78
-        assert manifest.counts["public_exports"] == 325
+        assert manifest.counts["cli_commands"] == 79
+        assert manifest.counts["public_exports"] == 329
         assert manifest.topics["functions"] == ["corpus_topics"]
         assert manifest.topics["deterministic"] is True
         assert manifest.topics["engines"] == ["TopicCorpusAnalyzer", "TopicClassifier"]
@@ -324,4 +324,4 @@ class TestTopicsCountPins:
         assert main(["capabilities", "--json"]) == 0
         payload = json.loads(capsys.readouterr().out)
         assert "topics" in payload
-        assert payload["counts"]["cli_commands"] == 78
+        assert payload["counts"]["cli_commands"] == 79

@@ -420,7 +420,7 @@ class TestTextMetricsExports:
         assert aranorm.wordfreq is _surface_wordfreq
         assert aranorm.idioms is idioms
         assert aranorm.idioms is _surface_idioms
-        assert len(aranorm.__all__) == 325
+        assert len(aranorm.__all__) == 329
 
     def test_capability_manifest_section(self) -> None:
         manifest = aranorm.capabilities().to_dict()
@@ -437,7 +437,7 @@ class TestTextMetricsExports:
         ]
         assert section["deterministic"] is True
         assert section["offset_addressable"] is True
-        assert manifest["counts"]["public_exports"] == 325
+        assert manifest["counts"]["public_exports"] == 329
 
 
 class TestTextMetricsValidation:

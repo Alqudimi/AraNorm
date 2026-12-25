@@ -30,7 +30,7 @@ Production-grade Arabic text normalization: MSA, dialects, Arabizi, 90+ analyzer
 
 ## نظرة عامة
 
-**AraNorm** مكتبة بايثون بجودة إنتاجية لتوحيد النصوص العربية وتحليلها — صفر تبعيات إلزامية في وقت التشغيل، ومدعومة بـ 4,183 اختباراً ناجحاً، ومنشورة على [PyPI](https://pypi.org/project/aranorm/).
+**AraNorm** مكتبة بايثون بجودة إنتاجية لتوحيد النصوص العربية وتحليلها — صفر تبعيات إلزامية في وقت التشغيل، ومدعومة بـ 4,249 اختباراً ناجحاً، ومنشورة على [PyPI](https://pypi.org/project/aranorm/).
 
 **AraNorm** أحد مشاريع مجموعة [Alqudimi](https://github.com/Alqudimi?tab=repositories) — ذكاء اصطناعي، معالجة لغة عربية، أدوات مطورين. هذا المستودع مكتبة (library) في مجال **arabic-nlp**.
 
@@ -42,8 +42,8 @@ Production-grade Arabic text normalization: MSA, dialects, Arabizi, 90+ analyzer
 - **100+ محللاً**: مشاعر، عواطف، لهجات، قراءة، جودة، كلمات مفتاحية، كيانات، مواضيع، جناس وسجع وتورية، طباق، إحالة، وترميز للتحليلات
 - **تحويل العربيزي** (2alb → قلب) وتحديد اللهجة (EGY/GLF/LEV/IRQ/NOR/TUN/YEM/MSA) والتحويل إلى CODA أو فصحى
 - **الإشتقاق والتجذيع**: وحدتا `lemmatization` و`stemming` مع ظهورات مدمجة وظرفية (Alma، CAMeL Tools، Farasa، Tashaphyne، ARLSTem)
-- **واجهة سطر من 78 أمراً** + خادم HTTP مدمج (`aranorm serve`)
-- **4,183 اختباراً ناجحاً** · مصفوفة CI على بايثون 3.9 حتى 3.13 · ترخيص MIT
+- **واجهة سطر من 79 أمراً** + خادم HTTP مدمج (`aranorm serve`)
+- **4,249 اختباراً ناجحاً** · مصفوفة CI على بايثون 3.9 حتى 3.13 · ترخيص MIT
 
 ## كيف يعمل
 
@@ -113,7 +113,7 @@ aranorm serve --port 8765
 | المسار | الغرض |
 |---|---|
 | `src/aranorm/` | المكتبة: خط المعالجة، المعالجات، المحللات، الإشتقاق والتجذيع، الخادم |
-| `tests/` | 4,183 اختباراً ناجحاً |
+| `tests/` | 4,249 اختباراً ناجحاً |
 | `docs/` | التوثيق الكامل ثنائي اللغة (71 دليلاً إنجليزياً عميقاً + 6 مبتدئة + 77 عربياً بمرآة 1:1) |
 | `llms.txt` / `llms-full.txt` | فهرس ونص كامل مخصصان لأدوات الذكاء الاصطناعي |
 
@@ -138,7 +138,7 @@ aranorm serve --port 8765
 | الدليل | الغرض |
 |---|---|
 | [docs/getting-started.md](docs/getting-started.md) | البدء التفصيلي |
-| [docs/api.md](docs/api.md) | المرجع البرمجي الكامل (325 تصديراً + 223 اسماً في analysis) |
+| [docs/api.md](docs/api.md) | المرجع البرمجي الكامل (329 تصديراً + 235 اسماً في analysis) |
 | [docs/cli.md](docs/cli.md) | مرجع 68 أمراً بكل الخيارات |
 | [docs/processors-reference.md](docs/processors-reference.md) | مرجع 43 فئة معالج |
 | [docs/analysis.md](docs/analysis.md) | دليل أدوات التحليل (34 محركاً + 38 دالة فورية) |

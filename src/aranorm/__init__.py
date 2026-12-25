@@ -522,6 +522,12 @@ from aranorm.corpus_quality import (
     QualityDoc,
     corpus_quality,
 )
+from aranorm.corpus_summarize import (
+    SummaryCorpusAnalyzer,
+    SummaryCorpusReport,
+    SummaryDoc,
+    corpus_summarize,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -540,7 +546,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.62.0"
+__version__ = "1.63.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -918,6 +924,11 @@ __all__ = [
     "QualityCorpusAnalyzer",
     "QualityCorpusReport",
     "QualityDoc",
+    # One-call corpus summarization (since 1.63.0)
+    "corpus_summarize",
+    "SummaryCorpusAnalyzer",
+    "SummaryCorpusReport",
+    "SummaryDoc",
     # Version
     "__version__",
 ]

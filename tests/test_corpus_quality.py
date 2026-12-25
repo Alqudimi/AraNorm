@@ -14,7 +14,7 @@ empty/punct-only/generator/single contracts, typed validation with
 index reporting, serialization round-trips, engine/surface identity,
 repeat-call and cross-process byte-identity under three PYTHONHASHSEED
 values, CLI zero-drift (human, JSON, texts echo, missing file, blank
-line, help) and the exports/manifest count pins (325 exports, 78
+line, help) and the exports/manifest count pins (329 exports, 79
 commands).
 """
 
@@ -565,11 +565,12 @@ class TestCorpusQualityCLI:
 
 
 class TestCorpusQualityCountPins:
-    def test_exports_pin_325(self) -> None:
+    def test_exports_pin_329(self) -> None:
         # The 1.62.0 corpus-quality quartet (corpus_quality,
         # QualityCorpusAnalyzer, QualityCorpusReport, QualityDoc)
-        # pushes the named surface from 321 to 325.
-        assert len(aranorm.__all__) == 325
+        # pushes the named surface from 321 to 325; the 1.63.0 corpus-summarize
+        # quartet pushes it further to 329.
+        assert len(aranorm.__all__) == 329
         assert len(set(aranorm.__all__)) == len(aranorm.__all__)
         for name in ("corpus_quality", "QualityCorpusAnalyzer", "QualityCorpusReport", "QualityDoc"):
             assert name in aranorm.__all__
@@ -598,10 +599,10 @@ class TestCorpusQualityCountPins:
 
     def test_manifest_counts(self) -> None:
         manifest = aranorm.capabilities()
-        assert manifest.counts["cli_commands"] == 78
-        assert manifest.counts["public_exports"] == 325
+        assert manifest.counts["cli_commands"] == 79
+        assert manifest.counts["public_exports"] == 329
         assert manifest.counts["one_shot_analysis_functions"] == 33
-        assert manifest.counts["analysis_toolkit_names"] == 188
+        assert manifest.counts["analysis_toolkit_names"] == 195
 
     def test_capabilities_json_has_corpus_quality(self, capsys: pytest.CaptureFixture) -> None:
         assert main(["capabilities", "--json"]) == 0

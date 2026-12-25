@@ -165,6 +165,9 @@ def test_all_33_oneshots_present_on_top_level():
         # 1.62.0 adds the corpus-quality wrapper to the analysis
         # namespace; the public top-level name is corpus_quality().
         "analyze_corpus_quality",
+        # 1.63.0 adds the corpus-summarization wrapper to the analysis
+        # namespace; the public top-level name is corpus_summarize().
+        "analyze_corpus_summarize",
     }
     assert len(EXPECTED_ONESHOTS) == 33
 

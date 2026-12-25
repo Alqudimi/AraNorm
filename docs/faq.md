@@ -152,6 +152,17 @@ aranorm batch --file large.txt --format jsonl --output out.jsonl --workers 4
 
 In Python, `process_iter()` streams with constant memory; `StreamingSession` adds crash-safety with atomic checkpoints (see the [Streaming guide](streaming.md)).
 
+### How do I summarize a whole collection of Arabic documents in one call?
+
+`corpus_summarize(texts)` (since 1.63.0) — one call over any iterable of
+`str` documents returns per-document extractive summaries (zero drift with
+`summarize(t)`), the aggregate word compression, the mean compression over
+the documents with evidence, the most-verbose / most-succinct triage
+entry points and the dominant keywords. Documents without a single Arabic
+letter are reported as *without summarization evidence* instead of a fake
+0.0 compression. See the [corpus summarization guide](corpus_summarize.md)
+and the `aranorm summaryreport -f FILE [--json]` CLI command.
+
 ### Can I use AraNorm with pandas / scikit-learn / spaCy / HuggingFace?
 
 Yes — first-class adapters exist for all four. See the [Integrations guide](integrations.md).
