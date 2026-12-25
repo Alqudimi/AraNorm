@@ -1850,6 +1850,69 @@ def _cmd_spellingreport(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_fillersreport(args: argparse.Namespace) -> int:
+    """Handle the ``fillersreport`` sub-command — corpus-wide filler noise."""
+    from aranorm.corpus_fillers import corpus_fillers
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_fillers(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(
+        f"Noise load       : {result.total_fillers} filler(s) + {result.total_repetitions} repetition(s) "
+        f"over {result.total_words} token(s) — noise rate {result.noise_rate:.4f}"
+    )
+    print(
+        f"Mean densities   : filler {result.mean_filler_density:.4f} (spread {result.filler_density_std:.4f}) "
+        f"/ repetition {result.mean_repetition_density:.4f} (spread {result.repetition_density_std:.4f})"
+    )
+    padded = f"#{result.most_padded}" if result.most_padded is not None else "-"
+    clean = f"#{result.cleanest}" if result.cleanest is not None else "-"
+    print(f"Triage entry     : most padded {padded} / cleanest {clean}")
+    fillers_str = ", ".join(result.dominant_fillers[:8]) if result.dominant_fillers else "-"
+    print(f"Dominant fillers : {fillers_str}")
+    reps_str = ", ".join(result.dominant_repetitions[:8]) if result.dominant_repetitions else "-"
+    print(f"Dominant reps    : {reps_str}")
+    if result.label_distribution:
+        labels = ", ".join(f"{label}={cnt}" for label, cnt in result.label_distribution.items())
+    else:
+        labels = "-"
+    print(f"Labels           : {labels}")
+    print(f"Evidenced        : {result.evidenced} + {result.unevidenced} without filler evidence")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        print(
+            f"  #{doc.index} — {doc.filler_count} filler(s) + {doc.repetition_count} repetition(s) "
+            f"over {doc.word_count} token(s), {doc.label}: {doc.label_headline()}"
+        )
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_ngrams(args: argparse.Namespace) -> int:
     """Handle the ``ngrams`` sub-command — recurring phrase mining."""
     from aranorm.ngrams import ngrams
@@ -2749,6 +2812,15 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_spellingreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_spellingreport.add_argument("--json", action="store_true", default=False)
+    p_fillersreport = sub.add_parser(
+        "fillersreport",
+        help=(
+            "Corpus-wide filler noise: per-document verdicts, noise rate, dominant "
+            "fillers/repetitions, most padded/cleanest triage"
+        ),
+    )
+    p_fillersreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_fillersreport.add_argument("--json", action="store_true", default=False)
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_ngrams.add_argument("--file", "-f", help="Input file (reads full content)")
@@ -4352,6 +4424,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "qualityreport": _cmd_qualityreport,
         "summaryreport": _cmd_summaryreport,
         "spellingreport": _cmd_spellingreport,
+        "fillersreport": _cmd_fillersreport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

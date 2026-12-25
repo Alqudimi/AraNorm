@@ -110,6 +110,10 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
         "Corpus-wide spelling: per-document verdicts, error rate, dominant "
         "corrections, most error prone/cleanest triage"
     ),
+    "fillersreport": (
+        "Corpus-wide filler noise: per-document verdicts, noise rate, dominant "
+        "fillers/repetitions, most padded/cleanest triage"
+    ),
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -276,6 +280,7 @@ class CapabilitiesManifest:
     corpus_quality: Dict[str, Any]
     corpus_summarize: Dict[str, Any]
     corpus_spelling: Dict[str, Any]
+    corpus_fillers: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -330,6 +335,7 @@ class CapabilitiesManifest:
             "corpus_quality": dict(self.corpus_quality),
             "corpus_summarize": dict(self.corpus_summarize),
             "corpus_spelling": dict(self.corpus_spelling),
+            "corpus_fillers": dict(self.corpus_fillers),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -965,6 +971,34 @@ def capabilities() -> CapabilitiesManifest:
             "unevidenced": "documents_without_a_single_arabic_letter_honestly_reported_without_spelling_evidence",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and most_error_prone None",
+            "deterministic": True,
+        },
+        corpus_fillers={
+            "functions": ["corpus_fillers"],
+            "engines": ["FillerCorpusAnalyzer", "FillerAnalyzer"],
+            "defaults": {
+                "dominant_report_limit": 10,
+                "padded_doc_threshold": 0.10,
+                "clean_corpus_threshold": 0.02,
+            },
+            "method": (
+                "rule_lexicon_padding_and_window_repetition_per_document"
+                "_zero_drift_with_fillers_corpus_noise_rate_and_triage"
+            ),
+            "per_document": (
+                "filler_spans_repetition_spans_filler_count_repetition_count"
+                "_filler_density_repetition_density_word_count_label"
+            ),
+            "aggregates": (
+                "evidenced_unevidenced_total_words_total_fillers_total_repetitions"
+                "_noise_rate_mean_filler_density_filler_density_std"
+                "_mean_repetition_density_repetition_density_std"
+                "_dominant_fillers_dominant_repetitions_label_distribution"
+                "_most_padded_cleanest_recommendations"
+            ),
+            "unevidenced": "documents_without_a_single_token_honestly_reported_without_filler_evidence",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and most_padded None",
             "deterministic": True,
         },
         exceptions=exception_names,

@@ -30,7 +30,7 @@ Production-grade Arabic text normalization: MSA, dialects, Arabizi, 90+ analyzer
 
 ## نظرة عامة
 
-**AraNorm** مكتبة بايثون بجودة إنتاجية لتوحيد النصوص العربية وتحليلها — صفر تبعيات إلزامية في وقت التشغيل، ومدعومة بـ 4,303 اختباراً ناجحاً، ومنشورة على [PyPI](https://pypi.org/project/aranorm/).
+**AraNorm** مكتبة بايثون بجودة إنتاجية لتوحيد النصوص العربية وتحليلها — صفر تبعيات إلزامية في وقت التشغيل، ومدعومة بـ 4,346 اختباراً ناجحاً، ومنشورة على [PyPI](https://pypi.org/project/aranorm/).
 
 **AraNorm** أحد مشاريع مجموعة [Alqudimi](https://github.com/Alqudimi?tab=repositories) — ذكاء اصطناعي، معالجة لغة عربية، أدوات مطورين. هذا المستودع مكتبة (library) في مجال **arabic-nlp**.
 
@@ -42,8 +42,8 @@ Production-grade Arabic text normalization: MSA, dialects, Arabizi, 90+ analyzer
 - **100+ محللاً**: مشاعر، عواطف، لهجات، قراءة، جودة، كلمات مفتاحية، كيانات، مواضيع، جناس وسجع وتورية، طباق، إحالة، وترميز للتحليلات
 - **تحويل العربيزي** (2alb → قلب) وتحديد اللهجة (EGY/GLF/LEV/IRQ/NOR/TUN/YEM/MSA) والتحويل إلى CODA أو فصحى
 - **الإشتقاق والتجذيع**: وحدتا `lemmatization` و`stemming` مع ظهورات مدمجة وظرفية (Alma، CAMeL Tools، Farasa، Tashaphyne، ARLSTem)
-- **واجهة سطر من 80 أمراً** + خادم HTTP مدمج (`aranorm serve`)
-- **4,303 اختباراً ناجحاً** · مصفوفة CI على بايثون 3.9 حتى 3.13 · ترخيص MIT
+- **واجهة سطر من 81 أمراً** + خادم HTTP مدمج (`aranorm serve`)
+- **4,346 اختباراً ناجحاً** · مصفوفة CI على بايثون 3.9 حتى 3.13 · ترخيص MIT
 
 ## كيف يعمل
 
@@ -113,8 +113,8 @@ aranorm serve --port 8765
 | المسار | الغرض |
 |---|---|
 | `src/aranorm/` | المكتبة: خط المعالجة، المعالجات، المحللات، الإشتقاق والتجذيع، الخادم |
-| `tests/` | 4,303 اختباراً ناجحاً |
-| `docs/` | التوثيق الكامل ثنائي اللغة (76 دليلاً إنجليزياً عميقاً + 6 مبتدئة + 82 عربياً بمرآة 1:1) |
+| `tests/` | 4,346 اختباراً ناجحاً |
+| `docs/` | التوثيق الكامل ثنائي اللغة (77 دليلاً إنجليزياً عميقاً + 6 مبتدئة + 83 عربياً بمرآة 1:1) |
 | `llms.txt` / `llms-full.txt` | فهرس ونص كامل مخصصان لأدوات الذكاء الاصطناعي |
 
 ## التوثيق
@@ -138,14 +138,14 @@ aranorm serve --port 8765
 | الدليل | الغرض |
 |---|---|
 | [docs/getting-started.md](docs/getting-started.md) | البدء التفصيلي |
-| [docs/api.md](docs/api.md) | المرجع البرمجي الكامل (333 تصديراً + 242 اسماً في analysis) |
-| [docs/cli.md](docs/cli.md) | مرجع 80 أمراً بكل الخيارات |
+| [docs/api.md](docs/api.md) | المرجع البرمجي الكامل (337 تصديراً + 249 اسماً في analysis) |
+| [docs/cli.md](docs/cli.md) | مرجع 81 أمراً بكل الخيارات |
 | [docs/processors-reference.md](docs/processors-reference.md) | مرجع 43 فئة معالج |
 | [docs/analysis.md](docs/analysis.md) | دليل أدوات التحليل (42 محركاً + 46 دالة فورية) |
 | [docs/one-shots.md](docs/one-shots.md) | المرجع السريع لدوال `analyze_*` الـ 33 بمخرجات متحقَّق منها |
 | [docs/lemmatization-stemming.md](docs/lemmatization-stemming.md) | الإشتقاق والتجذيع |
 | [docs/server.md](docs/server.md) | خادم HTTP |
-| [docs/index.md](docs/index.md) | فهرس كل الأدلة (76 دليلاً عميقاً + 6 أدلة بدء + نظيرها العربي) |
+| [docs/index.md](docs/index.md) | فهرس كل الأدلة (77 دليلاً عميقاً + 6 أدلة بدء + نظيرها العربي) |
 
 ## المساهمة
 

@@ -451,7 +451,7 @@ class TestCorpusReadabilityCLI:
 
 class TestCorpusReadabilityCountPins:
     def test_exports_pin_305(self) -> None:
-        assert len(aranorm.__all__) == 333
+        assert len(aranorm.__all__) == 337
         for name in ("corpus_readability", "ReadabilityCorpusReport", "ReadabilityCorpusAnalyzer", "ReadabilityDoc"):
             assert name in aranorm.__all__
 
@@ -474,8 +474,8 @@ class TestCorpusReadabilityCountPins:
         from aranorm.capabilities import capabilities
 
         manifest = capabilities()
-        assert manifest.counts["cli_commands"] == 80
-        assert manifest.counts["public_exports"] == 333
+        assert manifest.counts["cli_commands"] == 81
+        assert manifest.counts["public_exports"] == 337
         assert manifest.corpus_readability["functions"] == ["corpus_readability"]
         assert manifest.corpus_readability["engines"] == ["ReadabilityCorpusAnalyzer", "ArabicReadabilityAnalyzer"]
         assert manifest.corpus_readability["deterministic"] is True
@@ -484,5 +484,5 @@ class TestCorpusReadabilityCountPins:
         assert main(["capabilities", "--json"]) == 0
         payload = json.loads(capsys.readouterr().out)
         assert "corpus_readability" in payload
-        assert payload["counts"]["cli_commands"] == 80
-        assert payload["counts"]["public_exports"] == 333
+        assert payload["counts"]["cli_commands"] == 81
+        assert payload["counts"]["public_exports"] == 337

@@ -2466,6 +2466,54 @@ Recommendations  :
 Summary          : Spelling: 4 text(s) — 3 with spelling evidence + 1 without; error rate 0.4118; most error prone at index 0.
 ```
 
+### `fillersreport`
+
+Corpus-wide filler noise (since 1.65.0).
+
+```text
+aranorm fillersreport -f FILE [--json]
+```
+
+**Input.** `--file/-f` with one document per line (required; blank lines skipped).
+
+**Output.** Human mode prints the document count, the noise load (total
+filler hits + total repetitions over total tokens with the corpus noise
+rate), the mean densities with their population spreads, the most-padded /
+cleanest triage entry points, the top dominant fillers, the top dominant
+repetitions, the aggregated label distribution, the evidenced split and a
+per-document digest (fillers, repetitions, tokens, label, headline, first
+10 documents). JSON mode returns the full `FillerCorpusReport.to_dict()`
+payload plus a `"texts"` echo. Routes through the `corpus_fillers()`
+one-call surface — zero drift.
+
+```console
+$ cat texts.txt
+في الحقيقة هذا الموضوع في الحقيقة ضعيف.
+أعجبني الكتاب كثير كثير.
+العلم نور والعمل ثمرة النجاح.
+...
+
+$ aranorm fillersreport -f texts.txt
+Documents        : 4
+Noise load       : 2 filler(s) + 1 repetition(s) over 16 token(s) — noise rate 0.1875
+Mean densities   : filler 0.0952 (spread 0.1347) / repetition 0.0833 (spread 0.1179)
+Triage entry     : most padded #0 / cleanest #2
+Dominant fillers : في الحقيقة
+Dominant reps    : كثير
+Labels           : clean=1, repetitive=1, filler_heavy=1
+Evidenced        : 3 + 1 without filler evidence
+Documents        :
+  #0 — 2 filler(s) + 0 repetition(s) over 7 token(s), filler_heavy: في الحقيقة
+  #1 — 0 filler(s) + 1 repetition(s) over 4 token(s), repetitive: كثير
+  #2 — 0 filler(s) + 0 repetition(s) over 5 token(s), clean: -
+  #3 — 0 filler(s) + 0 repetition(s) over 0 token(s), clean: -
+Recommendations  :
+  - 1 document(s) carry no filler evidence — review them individually with fillers().
+  - Document at index 0 is the most padded (noise density 0.29) — trim its filler phrases and defective repetitions first; its filler_spans and repetition_spans are the audit trail.
+  - "في الحقيقة" appears 2 time(s) across the corpus — if the padding is systematic, trim it at the source before re-ingesting.
+Summary          : Fillers: 4 text(s) — 3 with filler evidence + 1 without; noise rate 0.1875; most padded at index 0.
+```
+
 ### `ngrams`
 
 
@@ -3218,7 +3266,7 @@ your `~/.bashrc`:
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality qualityreport quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling stem stopwords stream style stylereport summarize summaryreport spellingreport textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers fillersreport freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality qualityreport quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling spellingreport stem stopwords stream style stylereport summarize summaryreport textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

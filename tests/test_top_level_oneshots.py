@@ -171,6 +171,9 @@ def test_all_33_oneshots_present_on_top_level():
         # 1.64.0 adds the corpus-spelling wrapper to the analysis
         # namespace; the public top-level name is corpus_spelling().
         "analyze_corpus_spelling",
+        # 1.65.0 adds the corpus-fillers wrapper to the analysis
+        # namespace; the public top-level name is corpus_fillers().
+        "analyze_corpus_fillers",
     }
     assert len(EXPECTED_ONESHOTS) == 33
 

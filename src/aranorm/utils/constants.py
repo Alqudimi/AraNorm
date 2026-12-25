@@ -167,6 +167,16 @@ LIGATURE_REPLACEMENTS = {
 DEFAULT_REPEATED_CHAR_LIMIT = 2
 
 # ────────────────────────────────────────────────────────────────────────────
+# Corpus aggregation gates
+# ────────────────────────────────────────────────────────────────────────────
+
+#: Shared "already clean" corpus gate: a corpus-wide noise rate (applied
+#: spelling corrections per word since 1.64.0, filler/repetition noise per
+#: word since 1.65.0) at or below this value routes the publication-ready
+#: go-ahead recommendation.
+CLEAN_CORPUS_THRESHOLD = 0.02
+
+# ────────────────────────────────────────────────────────────────────────────
 # Dialect labels
 # ────────────────────────────────────────────────────────────────────────────
 

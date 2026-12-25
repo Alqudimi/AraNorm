@@ -227,6 +227,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `SummaryCorpusReport` / `SummaryCorpusAnalyzer` / `SummaryDoc` | فئة بيانات/صنف | [تلخيص المجموعة من نداء واحد](#تلخيص-المجموعة-من-نداء-واحد) |
 | `corpus_spelling(texts)` | دالة | [التدقيق الإملائي للمجموعة من نداء واحد](#التدقيق-الإملائي-للمجموعة-من-نداء-واحد) |
 | `SpellingCorpusReport` / `SpellingCorpusAnalyzer` / `SpellingDoc` | فئة بيانات/صنف | [التدقيق الإملائي للمجموعة من نداء واحد](#التدقيق-الإملائي-للمجموعة-من-نداء-واحد) |
+| `corpus_fillers(texts)` | دالة | [حشو المجموعة من نداء واحد](#حشو-المجموعة-من-نداء-واحد) |
+| `FillerCorpusReport` / `FillerCorpusAnalyzer` / `FillerDoc` | فئة بيانات/صنف | [حشو المجموعة من نداء واحد](#حشو-المجموعة-من-نداء-واحد) |
 | `KeywordCorpusReport` / `KeywordCorpusAnalyzer` / `KeywordDoc` | صنف/فئة بيانات | [كلمات مفتاحية للمجموعة من نداء واحد](#كلمات-مفتاحية-للمجموعة-من-نداء-واحد) |
 | `SearchResult` / `SearchAnalyzer` / `SearchHit` | فئة بيانات/صنف | [البحث في المجموعة من نداء واحد](#البحث-في-المجموعة-من-نداء-واحد) |
 | `chunk_text` | دالة | [التقسيم من نداء واحد](#التقسيم-من-نداء-واحد) |
@@ -1644,6 +1646,46 @@ report.summary()
 جولة معالجة مسبقة تربط `corpus_spelling()` (إظهار أحكام كل مستند وحمل الأخطاء المجمّع) ← `most_error_prone` (بدء تمريرة التصحيح بالمستند الأكثر احتياجاً مع إبقاء `corrected_text` أثراً تدقيقياً) ← `dominant_corrections` (إصلاح الخطأ المنهجي في المصدر قبل إعادة الإدخال)، مع `search(texts, query)` لتحديد كل مواضع الأزواج المرسومة وتدقيق `unevidenced` للمستندات العدمية الحروف.
 
 الدليل الكامل: [corpus_spelling.md](corpus_spelling.md).
+
+---
+
+## حشو المجموعة من نداء واحد
+
+منذ 1.65.0. سطح التوجيه تحريرياً: ‏`corpus_fillers(texts)` تمسح كل مستند بنداء واحد فوق محرّك `FillerAnalyzer` الافتراضي الدقيق الذي تعرضه واجهة الملمس المعجمي دائماً (معجم الحشو العربي الذي يتجاوز 40 عبارة مطابقاً حرفياً مع تجاهل الحركات ومتنوّعات الألف، زائد نافذة التكرار المعيب ذات الخمس كلمات) — صفر انحراف: كل حقل منقول لكل مستند مطابق لـ`fillers(t).to_dict()` (زائد `index`؛ ونتيجة المحرّك لا تحمل نصاً مرجَعاً فلا يُسقط شيء — والنطاقات تبقى صادقة المصدر: `text[span.start:span.end] == span.text`). يحمل التقرير الطبقتين: أحكام `FillerDoc` لكل مستند بترتيب الإدخال (`index` و`filler_spans` / `repetition_spans` بإزاحاتها الدقيقة و`filler_count` / `repetition_count` و`filler_density` / `repetition_density` و`word_count` والتسمية `clean` / `repetitive` / `filler_heavy`)، وتجميعات المجموعة — التقسيم الصادق `evidenced` / `unevidenced` (البوابة أصلية للمحرّك: المستند بلا كلمة واحدة — فراغ أو مسافات فقط أو ترقيم فقط — يعطي افتراضات الكاشف الصفرية ويُغطّى بـ`unevidenced`، بينما مستندات الأرقام فقط واللاتينية فقط **تُقاس** لأن كلماتها تدخل محرك التكرار إلزاماً)، ومعدل الضوضاء على مستوى المجموعة `noise_rate` (إجمالي إصابات الحشو + إجمالي التكرارات المعيبة / إجمالي الكلمات فوق المستندات ذات الدليل — المستندات الطويلة ترجح بنسبة حجمها)، و`mean_filler_density` / `mean_repetition_density` مع مدّيهما population فوق المستندات ذات الدليل، وعدّادات `total_words` / `total_fillers` / `total_repetitions`، و`dominant_fillers` / `dominant_repetitions` مرتبة بتواتر الحدوث على مستوى المجموعة على الصيغة المُوحَّدة لدى المحرّك (متنوّعات الحركات تُحسب معاً؛ التعادل يُحل للمدخل الأسبق معجمياً؛ السقف 10)، و`label_distribution` المجمّع بالترتيب الشديد الثابت (`clean` | `repetitive` | `filler_heavy` ومجموعه دائماً `evidenced`)، ونقطتا الفرز `most_padded` / `cleanest` (أعلى / أدنى كثافة ضوضاء مركّبة؛ قاعدة الفهرس الأسبق، و`None` بلا دليل حشو) مع توصيات حتمية (غير ذوي الدليل إلى `fillers()`، والمستند الأكثر حشواً عند 0.10 فأكثر إلى تمريرة تقليم مع نطاقاته أثراً تدقيقياً، والعبارة الحاملة مرتين+ إلى فحص إصلاح في المصدر، والكلمة المتكررة مرتين+ إلى إعادة كتابة، والمجموعة النظيفة إلى إشارة جاهزية للنشر). حتمي بالكامل: المجموعة نفسها تعيد `to_json()` متطابقاً بايت-بايت في كل العمليات (مقفل بالاختبارات تحت ثلاث قيم `PYTHONHASHSEED`).
+
+```python
+from aranorm import corpus_fillers
+
+report = corpus_fillers([
+    "في الحقيقة هذا الموضوع في الحقيقة ضعيف.",
+    "أعجبني الكتاب كثير كثير.",
+    "العلم نور والعمل ثمرة النجاح.",
+    "",
+])
+report.texts_count            # 4
+report.evidenced              # 3
+report.documents[0].label     # 'filler_heavy'
+report.noise_rate             # 0.1875
+report.mean_filler_density    # 0.0952
+(report.most_padded, report.cleanest)  # (0, 2)
+report.dominant_fillers       # ['في الحقيقة']
+report.dominant_repetitions   # ['كثير']
+report.label_distribution     # {'clean': 1, 'repetitive': 1, 'filler_heavy': 1}
+report.summary()
+# 'Fillers: 4 text(s) — 3 with filler evidence + 1 without; noise rate 0.1875; most padded at index 0.'
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `corpus_fillers(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `FillerCorpusReport` (`texts_count` و`documents` و`evidenced` و`unevidenced` و`total_words` و`total_fillers` و`total_repetitions` و`noise_rate` و`mean_filler_density` و`filler_density_std` و`mean_repetition_density` و`repetition_density_std` و`dominant_fillers` و`dominant_repetitions` و`label_distribution` و`most_padded` و`cleanest` و`recommendations` و`summary()`). الـ`str` المفرد أو الأعضاء غير النصية يرفعون `InvalidTextError`؛ والمكرّر الفارغ تقرير صفري صالح |
+| `FillerCorpusAnalyzer` | صنف | المحرّك: ‏`analyze(texts)` — ‏`corpus_fillers(texts).to_dict() == FillerCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `FillerCorpusReport` / `FillerDoc` | فئة بيانات | التقرير وحكمه لكل مستند؛ و`FillerDoc` يحمل كل حقول `fillers(t).to_dict()` (صفر انحراف — المحرّك لا يُعيد شيئاً) زائد `index` |
+| `FILLER_REPORT_LIMIT` / `PADDED_DOC_THRESHOLD` / `CLEAN_CORPUS_THRESHOLD` / `LABEL_ORDER` | ثوابت | سقف المداخل المهيمنة (10) وبوابة الأكثر حشواً (0.10، بوابة filler_heavy الخاصة بالمحرّك نفسه) وبوابة المجموعة النظيفة (0.02، مشتركة مع الإملاء) والترتيب الشديد الثابت للتسميات، مصدَّرة من `aranorm.analysis` |
+| أمر `aranorm fillersreport -f FILE [--json]` | أمر | مستند واحد لكل سطر (الأسطر الفارغة تُتخطى)؛ نفس حمولة `corpus_fillers()` زائد إعادة `"texts"` في JSON — صفر انحراف |
+
+جولة تحريرية تربط `corpus_fillers()` (إظهار أحكام كل مستند وحمل الضوضاء المجمّع) ← `most_padded` (بدء تمريرة التقليم بالمستند الأكثر احتياجاً مع إبقاء نطاقاته أثراً تدقيقياً) ← `dominant_fillers` / `dominant_repetitions` (إصلاح عبارة الحشو المنهجية أو الكلمة المتكررة في المصدر قبل إعادة الإدخال)، مع `search(texts, query)` لتحديد كل مواضع العبارات المرسومة وتدقيق `unevidenced` للمستندات العدمية الكلمات.
+
+الدليل الكامل: [corpus_fillers.md](corpus_fillers.md).
 
 ---
 

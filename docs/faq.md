@@ -177,6 +177,23 @@ of a fake 1.0 correct ratio. See the
 [corpus spelling guide](corpus_spelling.md) and the
 `aranorm spellingreport -f FILE [--json]` CLI command.
 
+### How do I find the padded documents in a whole collection of Arabic documents in one call?
+
+`corpus_fillers(texts)` (since 1.65.0) — one call over any iterable of
+`str` documents returns per-document filler verdicts (zero drift with
+`fillers(t)`: the offset-addressable `filler_spans` / `repetition_spans`,
+the counts, the `filler_density` / `repetition_density` and the
+`clean` / `repetitive` / `filler_heavy` label), the corpus-wide
+`noise_rate` (total filler hits + total defective repetitions / total
+tokens over the documents with evidence), the dominant fillers and
+repetitions ranked by corpus-wide occurrence and the aggregated
+label distribution. Documents without a single token (empty,
+whitespace-only or punctuation-only) are reported as *without filler
+evidence*; digit-only and Latin-only documents ARE measured — their
+tokens genuinely enter the repetition engine. See the
+[corpus fillers guide](corpus_fillers.md) and the
+`aranorm fillersreport -f FILE [--json]` CLI command.
+
 ### Can I use AraNorm with pandas / scikit-learn / spaCy / HuggingFace?
 
 Yes — first-class adapters exist for all four. See the [Integrations guide](integrations.md).

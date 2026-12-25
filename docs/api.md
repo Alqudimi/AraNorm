@@ -225,6 +225,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `corpus_summarize(texts)` | function | [One-call corpus summarization](#one-call-corpus-summarization) |
 | `corpus_spelling(texts)` | function | [One-call corpus spelling](#one-call-corpus-spelling) |
 | `SpellingCorpusReport` / `SpellingCorpusAnalyzer` / `SpellingDoc` | dataclass/class | [One-call corpus spelling](#one-call-corpus-spelling) |
+| `corpus_fillers(texts)` | function | [One-call corpus fillers](#one-call-corpus-fillers) |
+| `FillerCorpusReport` / `FillerCorpusAnalyzer` / `FillerDoc` | dataclass/class | [One-call corpus fillers](#one-call-corpus-fillers) |
 | `QualityCorpusReport` / `QualityCorpusAnalyzer` / `QualityDoc` | dataclass/class | [One-call corpus quality](#one-call-corpus-quality) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
@@ -1709,6 +1711,46 @@ report.summary()
 A typical pre-processing pass chains `corpus_spelling()` (surface the per-document verdicts and the corpus error load) → `most_error_prone` (start the correction pass with the document that needs it most, keeping its `corrected_text` as the audit trail) → `dominant_corrections` (fix a systematic misspelling at the source before re-ingesting), composing with `search(texts, query)` to locate every occurrence of the flagged pairs and the `unevidenced` audit for the letterless stragglers.
 
 Full guide: [corpus_spelling.md](corpus_spelling.md).
+
+---
+
+## One-call corpus fillers
+
+Since 1.65.0. The editorial-side routing surface: `corpus_fillers(texts)` scans every document in one call over the exact default `FillerAnalyzer` engine the lexis toolkit has always exposed (the 40+-phrase Arabic padding lexicon matched verbatim with diacritics and alef variants ignored, plus the 5-word defective-repetition window) — zero drift: every carried per-document field is identical to `fillers(t).to_dict()` (plus the `index`; the engine result carries no echoed text, so nothing is dropped — the offset spans stay source-true: `text[span.start:span.end] == span.text`). The report carries both layers: per-document `FillerDoc` verdicts in input order (`index`, the `filler_spans` / `repetition_spans` with their exact offsets, the `filler_count` / `repetition_count`, the `filler_density` / `repetition_density`, the `word_count` and the `clean` / `repetitive` / `filler_heavy` label) and the corpus aggregates — the honest `evidenced` / `unevidenced` split (the gate is engine-native: a document without a single token — empty, whitespace-only or punctuation-only — yields the detector's zero-content defaults and is covered by `unevidenced`, while digit-only and Latin-only documents ARE measured because their tokens genuinely enter the repetition engine), the corpus-wide `noise_rate` (total filler hits + total defective repetitions / total tokens over the documents with evidence — long documents weigh proportionally), the `mean_filler_density` / `mean_repetition_density` with their population spreads over the documents with evidence, the `total_words` / `total_fillers` / `total_repetitions` counts, the `dominant_fillers` / `dominant_repetitions` ranked by corpus-wide occurrence over the engine-normalised form (diacritic variants count together; ties resolve to the lexicographically earlier entry; capped at 10), the aggregated `label_distribution` in canonical severity order (`clean` | `repetitive` | `filler_heavy`, always summing to `evidenced`), the `most_padded` / `cleanest` triage entry points (highest / lowest combined noise density; earlier-index tie rule, `None` when no document carries evidence) plus deterministic `recommendations` (unevidenced docs to `fillers()`, a most-padded document at or above 0.10 to a trim pass with its spans as the audit trail, a phrase carried 2+ times to a fix-at-the-source inspection, a word repeated 2+ times to a rewrite, and a clean corpus to a publication-ready go-ahead). Fully deterministic: the same corpus yields byte-identical `to_json()` in every process (regression-locked under three `PYTHONHASHSEED` values).
+
+```python
+from aranorm import corpus_fillers
+
+report = corpus_fillers([
+    "في الحقيقة هذا الموضوع في الحقيقة ضعيف.",
+    "أعجبني الكتاب كثير كثير.",
+    "العلم نور والعمل ثمرة النجاح.",
+    "",
+])
+report.texts_count            # 4
+report.evidenced              # 3
+report.documents[0].label     # 'filler_heavy'
+report.noise_rate             # 0.1875
+report.mean_filler_density    # 0.0952
+(report.most_padded, report.cleanest)  # (0, 2)
+report.dominant_fillers       # ['في الحقيقة']
+report.dominant_repetitions   # ['كثير']
+report.label_distribution     # {'clean': 1, 'repetitive': 1, 'filler_heavy': 1}
+report.summary()
+# 'Fillers: 4 text(s) — 3 with filler evidence + 1 without; noise rate 0.1875; most padded at index 0.'
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `corpus_fillers(texts)` | function | One call over any iterable of `str` documents. Returns `FillerCorpusReport` (`texts_count`, `documents`, `evidenced`, `unevidenced`, `total_words`, `total_fillers`, `total_repetitions`, `noise_rate`, `mean_filler_density`, `filler_density_std`, `mean_repetition_density`, `repetition_density_std`, `dominant_fillers`, `dominant_repetitions`, `label_distribution`, `most_padded`, `cleanest`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `FillerCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_fillers(texts).to_dict() == FillerCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `FillerCorpusReport` / `FillerDoc` | dataclass | The report and its per-document verdict; `FillerDoc` carries every `fillers(t).to_dict()` field (zero drift — the engine echoes nothing) plus `index` |
+| `FILLER_REPORT_LIMIT` / `PADDED_DOC_THRESHOLD` / `CLEAN_CORPUS_THRESHOLD` / `LABEL_ORDER` | constants | The dominant-entries cap (10), the most-padded routing gate (0.10, the engine's own filler_heavy gate), the clean-corpus gate (0.02, shared with spelling) and the canonical label order, exported from `aranorm.analysis` |
+| CLI `aranorm fillersreport -f FILE [--json]` | command | One document per line (blank lines skipped); same payload as `corpus_fillers()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical editorial pass chains `corpus_fillers()` (surface the per-document verdicts and the corpus noise load) → `most_padded` (start the trim pass with the document that needs it most, keeping its spans as the audit trail) → `dominant_fillers` / `dominant_repetitions` (fix a systematic padding phrase or repeated word at the source before re-ingesting), composing with `search(texts, query)` to locate every occurrence of the flagged phrases and the `unevidenced` audit for the tokenless stragglers.
+
+Full guide: [corpus_fillers.md](corpus_fillers.md).
 
 ---
 

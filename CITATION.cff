@@ -15,7 +15,7 @@ identifiers:
     value: "https://github.com/Alqudimi/AraNorm"
     description: GitHub repository
 repository-code: "https://github.com/Alqudimi/AraNorm"
-version: 1.64.0
+version: 1.65.0
 date-released: "2026-12-24"
 abstract: >-
   AraNorm is a production-grade, dependency-free Arabic text

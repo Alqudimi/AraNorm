@@ -534,6 +534,12 @@ from aranorm.corpus_spelling import (
     SpellingDoc,
     corpus_spelling,
 )
+from aranorm.corpus_fillers import (
+    FillerCorpusAnalyzer,
+    FillerCorpusReport,
+    FillerDoc,
+    corpus_fillers,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -552,7 +558,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.64.0"
+__version__ = "1.65.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -940,6 +946,11 @@ __all__ = [
     "SpellingCorpusAnalyzer",
     "SpellingCorpusReport",
     "SpellingDoc",
+    # One-call corpus fillers & defective repetitions (since 1.65.0)
+    "corpus_fillers",
+    "FillerCorpusAnalyzer",
+    "FillerCorpusReport",
+    "FillerDoc",
     # Version
     "__version__",
 ]

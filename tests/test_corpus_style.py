@@ -490,7 +490,7 @@ class TestCorpusStyleCountPins:
         # The 1.59.0 corpus-style quartet (corpus_style,
         # StyleCorpusAnalyzer, StyleCorpusReport, StyleDoc) pushes
         # the named surface from 309 to 313.
-        assert len(aranorm.__all__) == 333
+        assert len(aranorm.__all__) == 337
         assert len(set(aranorm.__all__)) == len(aranorm.__all__)
         for name in ("corpus_style", "StyleCorpusAnalyzer", "StyleCorpusReport", "StyleDoc"):
             assert name in aranorm.__all__
@@ -519,8 +519,8 @@ class TestCorpusStyleCountPins:
 
     def test_manifest_counts(self) -> None:
         manifest = aranorm.capabilities()
-        assert manifest.counts["cli_commands"] == 80
-        assert manifest.counts["public_exports"] == 333
+        assert manifest.counts["cli_commands"] == 81
+        assert manifest.counts["public_exports"] == 337
         assert manifest.counts["one_shot_analysis_functions"] == 33
 
     def test_capabilities_json_has_corpus_style(self, capsys: pytest.CaptureFixture) -> None:

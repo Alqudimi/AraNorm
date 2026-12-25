@@ -50,11 +50,12 @@ from typing import Any, Dict, Iterable, List, Optional
 
 from aranorm.analysis.spelling_report import SpellingAnalyzer, SpellingCorrection, SpellingReport
 from aranorm.exceptions import InvalidTextError
-from aranorm.utils.constants import ARABIC_LETTERS
+from aranorm.utils.constants import ARABIC_LETTERS, CLEAN_CORPUS_THRESHOLD
 
 SPELLING_CORRECTION_LIMIT = 10  # dominant_corrections cap (occurrence-ranked)
 ERROR_PRONE_DOC_THRESHOLD = 0.5  # per-document "most error prone" routing gate
-CLEAN_CORPUS_THRESHOLD = 0.02  # aggregate "already clean" routing gate
+# CLEAN_CORPUS_THRESHOLD lives in aranorm.utils.constants (shared with the
+# 1.65.0 filler corpus gate) and is re-exported here for path stability.
 
 
 @dataclass

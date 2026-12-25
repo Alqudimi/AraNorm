@@ -334,7 +334,7 @@ class TestReportingExports:
             assert name in aranorm.__all__
         assert aranorm.report is report
         assert aranorm.report is _surface_report
-        assert len(aranorm.__all__) == 333
+        assert len(aranorm.__all__) == 337
 
     def test_capability_manifest_section(self) -> None:
         manifest = aranorm.capabilities().to_dict()
@@ -352,5 +352,5 @@ class TestReportingExports:
             "summarize",
         ]
         assert section["deterministic"] is True
-        assert manifest["counts"]["public_exports"] == 333
-        assert manifest["counts"]["cli_commands"] == 80
+        assert manifest["counts"]["public_exports"] == 337
+        assert manifest["counts"]["cli_commands"] == 81

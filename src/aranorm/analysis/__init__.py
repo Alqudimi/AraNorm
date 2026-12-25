@@ -53,6 +53,15 @@ from aranorm.analysis.spelling_corpus import (
     SpellingDoc,
     analyze_corpus_spelling,
 )
+from aranorm.analysis.filler_corpus import (
+    FILLER_REPORT_LIMIT,
+    LABEL_ORDER,
+    PADDED_DOC_THRESHOLD,
+    FillerCorpusAnalyzer,
+    FillerCorpusReport,
+    FillerDoc,
+    analyze_corpus_fillers,
+)
 from aranorm.analysis.ngram_analyzer import (
     CollocationPair,
     CollocationResult,
@@ -353,6 +362,14 @@ __all__ = [
     "SpellingCorpusReport",
     "SpellingDoc",
     "analyze_corpus_spelling",
+    # Corpus fillers & defective repetitions (since 1.65.0)
+    "FILLER_REPORT_LIMIT",
+    "LABEL_ORDER",
+    "PADDED_DOC_THRESHOLD",
+    "FillerCorpusAnalyzer",
+    "FillerCorpusReport",
+    "FillerDoc",
+    "analyze_corpus_fillers",
     # Summarization
     "ArabicTextSummarizer",
     "SummaryResult",

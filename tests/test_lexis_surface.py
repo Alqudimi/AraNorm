@@ -395,7 +395,7 @@ class TestLexisExports:
         assert aranorm.fillers is _surface_fillers
         assert aranorm.complexity is complexity
         assert aranorm.complexity is _surface_complexity
-        assert len(aranorm.__all__) == 333
+        assert len(aranorm.__all__) == 337
 
     def test_capability_manifest_section(self) -> None:
         manifest = aranorm.capabilities().to_dict()
@@ -406,7 +406,7 @@ class TestLexisExports:
         assert section["fillers_labels"] == ["clean", "repetitive", "filler_heavy"]
         assert section["complexity_labels"] == ["simple", "moderate", "complex"]
         assert section["deterministic"] is True
-        assert manifest["counts"]["public_exports"] == 333
+        assert manifest["counts"]["public_exports"] == 337
 
 
 class TestLexisValidation:
