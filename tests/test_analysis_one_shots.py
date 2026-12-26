@@ -100,6 +100,9 @@ class TestOneShotSurface:
             # new in 1.65.0 (corpus fillers & defective repetitions; the
             # top-level public name is corpus_fillers())
             "analyze_corpus_fillers",
+            # new in 1.66.0 (corpus loanwords & Latin fragments; the
+            # top-level public name is corpus_loanwords())
+            "analyze_corpus_loanwords",
         }
         present = {n for n in dir(A) if n.startswith("analyze_")}
         assert present == expected

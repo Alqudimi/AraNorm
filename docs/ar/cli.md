@@ -2494,6 +2494,42 @@ Recommendations  :
 Summary          : Fillers: 4 text(s) — 3 with filler evidence + 1 without; noise rate 0.1875; most padded at index 0.
 ```
 
+### `loansreport`
+
+المفردات الدخيلة والمدافع اللاتينية للمجموعة (منذ 1.66.0).
+
+```text
+aranorm loansreport -f FILE [--json]
+```
+
+**المدخل.** `--file/-f` بمستند واحد لكل سطر (إلزامي؛ الأسطر الفارغة تُتخطى).
+
+**المخرج.** يطبع الوضع البشري عدد المستندات والحمل الأجنبي (إجمالي إصابات المعرّبة + إجمالي المدافع اللاتينية فوق إجمالي الكلمات مع حمل المجموعة الأجنبي) ومتوسط النسبتين مع مداهما population ونقطتا الفرز الأكثر دخيلة / الأنقى وأهم المعرّبات المهيمنة وأهم المدافع اللاتينية المهيمنة وتوزيع التسميات المجمّع وتقسيم الدليل وملخصاً لكل مستند (المعرّبات، والمدافع، والكلمات، والتسمية، والعنوان، وأول 10 مستندات). وضع JSON يعيد حمولة `LoanwordCorpusReport.to_dict()` كاملة زائد إعادة `"texts"`. يمر عبر سطح `corpus_loanwords()` — صفر انحراف.
+
+```console
+$ cat texts.txt
+اتصل بي على التليفون وأرسل الإيميل.
+العلم نور والعمل ثمرة النجاح.
+زوروا موقعنا على https://example.com مباشرة.
+
+$ aranorm loansreport -f texts.txt
+Documents        : 3
+Foreign load     : 2 loan(s) + 2 Latin fragment(s) over 18 token(s) — foreign load 0.2222
+Mean densities   : loanword 0.1111 (spread 0.1571) / Latin 0.0952 (spread 0.1347)
+Triage entry     : most foreign #0 / purest #1
+Dominant loans   : ايميل, تليفون
+Dominant Latin   : example.com, https
+Labels           : pure_arabic=1, loanwords=1, mixed=1
+Evidenced        : 3 + 0 without foreign-vocabulary evidence
+Documents        :
+  #0 — 2 loan(s) + 0 Latin fragment(s) over 6 token(s), loanwords: التليفون
+  #1 — 0 loan(s) + 0 Latin fragment(s) over 5 token(s), pure_arabic: -
+  #2 — 0 loan(s) + 2 Latin fragment(s) over 7 token(s), mixed: https
+Recommendations  :
+  - Document at index 0 is the most foreign-laden (foreign density 0.33) — review its Arabicised loanwords and Latin fragments first; its spans are the audit trail.
+Summary          : Loanwords: 3 text(s) — 3 with foreign-vocabulary evidence + 0 without; foreign load 0.2222; most foreign at index 0.
+```
+
 ### `ngrams`
 
 
@@ -3228,7 +3264,7 @@ $ aranorm serve --spec spec.json --port 8765
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers fillersreport freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality qualityreport quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling spellingreport stem stopwords stream style stylereport summarize summaryreport textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers fillersreport loansreport freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality qualityreport quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling spellingreport stem stopwords stream style stylereport summarize summaryreport textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

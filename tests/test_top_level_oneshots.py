@@ -174,6 +174,9 @@ def test_all_33_oneshots_present_on_top_level():
         # 1.65.0 adds the corpus-fillers wrapper to the analysis
         # namespace; the public top-level name is corpus_fillers().
         "analyze_corpus_fillers",
+        # 1.66.0 adds the corpus-loanwords wrapper to the analysis
+        # namespace; the public top-level name is corpus_loanwords().
+        "analyze_corpus_loanwords",
     }
     assert len(EXPECTED_ONESHOTS) == 33
 

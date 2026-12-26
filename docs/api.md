@@ -227,6 +227,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `SpellingCorpusReport` / `SpellingCorpusAnalyzer` / `SpellingDoc` | dataclass/class | [One-call corpus spelling](#one-call-corpus-spelling) |
 | `corpus_fillers(texts)` | function | [One-call corpus fillers](#one-call-corpus-fillers) |
 | `FillerCorpusReport` / `FillerCorpusAnalyzer` / `FillerDoc` | dataclass/class | [One-call corpus fillers](#one-call-corpus-fillers) |
+| `corpus_loanwords(texts)` | function | [One-call corpus loanwords](#one-call-corpus-loanwords) |
+| `LoanwordCorpusReport` / `LoanwordCorpusAnalyzer` / `LoanwordDoc` | dataclass/class | [One-call corpus loanwords](#one-call-corpus-loanwords) |
 | `QualityCorpusReport` / `QualityCorpusAnalyzer` / `QualityDoc` | dataclass/class | [One-call corpus quality](#one-call-corpus-quality) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
@@ -1751,6 +1753,47 @@ report.summary()
 A typical editorial pass chains `corpus_fillers()` (surface the per-document verdicts and the corpus noise load) → `most_padded` (start the trim pass with the document that needs it most, keeping its spans as the audit trail) → `dominant_fillers` / `dominant_repetitions` (fix a systematic padding phrase or repeated word at the source before re-ingesting), composing with `search(texts, query)` to locate every occurrence of the flagged phrases and the `unevidenced` audit for the tokenless stragglers.
 
 Full guide: [corpus_fillers.md](corpus_fillers.md).
+
+---
+
+## One-call corpus loanwords
+
+Since 1.66.0. The language-desk routing surface: `corpus_loanwords(texts)` scans every document in one call over the exact default `LoanwordAnalyzer` engine the lexis toolkit has always exposed (the curated Arabicised-loan dictionary matched with attached prefixes peeled — the 1.66.0 stripper fix keeps the stem's first consonant after the definite article, so `الكمبيوتر` / `اللابتوب` / `الفيديو` / `الكوبون` / `الفيسبوك` and the assimilated `للتليفون` head now match — plus the Latin-run scanner for code-switching, brand names and URLs) — zero drift: every carried per-document field is identical to `loans(t).to_dict()` (plus the `index` and the two derived `loanword_spans` / `latin_spans` splits; the engine result carries no echoed text, so nothing is dropped — the offset spans stay source-true: `text[span.start:span.end] == span.text`). The report carries both layers: per-document `LoanwordDoc` verdicts in input order (`index`, the span splits with their exact offsets, the `loanword_count` / `latin_count`, the `loanword_ratio` / `latin_ratio` / `foreign_density`, the canonical `samples`, the `word_count` and the `pure_arabic` / `loanwords` / `mixed` label) and the corpus aggregates — the honest `evidenced` / `unevidenced` split (the gate is engine-native: a document without a single token — empty, whitespace-only or punctuation-only — yields the detector's zero-content defaults and is covered by `unevidenced`, while digit-only and Latin-only documents ARE measured because their tokens genuinely enter the detector; a Latin-only document earns a real `latin_ratio == 1.0` reading), the corpus-wide `foreign_load` (total loanword hits + total Latin fragments / total tokens over the documents with evidence — long documents weigh proportionally), the `mean_loanword_ratio` / `mean_latin_ratio` / `mean_foreign_density` with their population spreads over the documents with evidence, the `total_words` / `total_loanwords` / `total_latin` counts, the `dominant_loanwords` ranked by corpus-wide occurrence over the canonical dictionary form (attached prefixes peeled, alef variants unified; ties resolve to the lexicographically earlier form; capped at 10) and the `dominant_latin` over the lowercased surface, the aggregated `label_distribution` in canonical severity order (`pure_arabic` | `loanwords` | `mixed`, always summing to `evidenced`), the `most_foreign` / `purest` triage entry points (highest / lowest foreign density; earlier-index tie rule, `None` when no document carries evidence) plus deterministic `recommendations` (unevidenced docs to `loans()`, a most-foreign document at or above 0.15 to a review pass with its spans as the audit trail, a loanword carried 2+ times to a transliterate-or-replace-at-the-source inspection, a Latin fragment carried 2+ times to a fixed-rendering decision, and a clean corpus to a publication-ready go-ahead). Fully deterministic: the same corpus yields byte-identical `to_json()` in every process (regression-locked under three `PYTHONHASHSEED` values).
+
+```python
+from aranorm import corpus_loanwords
+
+report = corpus_loanwords([
+    "اتصل بي على التليفون وأرسل الإيميل.",
+    "العلم نور والعمل ثمرة النجاح.",
+    "زوروا موقعنا على https://example.com مباشرة.",
+    "",
+])
+report.texts_count            # 4
+report.evidenced              # 3
+report.documents[0].label     # 'loanwords'
+report.foreign_load           # 0.2222
+report.mean_foreign_density   # 0.2063
+(report.most_foreign, report.purest)   # (0, 1)
+report.dominant_loanwords     # ['ايميل', 'تليفون']
+report.dominant_latin         # ['example.com', 'https']
+report.label_distribution     # {'pure_arabic': 1, 'loanwords': 1, 'mixed': 1}
+report.summary()
+# 'Loanwords: 4 text(s) — 3 with foreign-vocabulary evidence + 1 without; foreign load 0.2222; most foreign at index 0.'
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `corpus_loanwords(texts)` | function | One call over any iterable of `str` documents. Returns `LoanwordCorpusReport` (`texts_count`, `documents`, `evidenced`, `unevidenced`, `total_words`, `total_loanwords`, `total_latin`, `foreign_load`, `mean_loanword_ratio`, `loanword_ratio_std`, `mean_latin_ratio`, `latin_ratio_std`, `mean_foreign_density`, `foreign_density_std`, `dominant_loanwords`, `dominant_latin`, `label_distribution`, `most_foreign`, `purest`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `LoanwordCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_loanwords(texts).to_dict() == LoanwordCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `LoanwordCorpusReport` / `LoanwordDoc` | dataclass | The report and its per-document verdict; `LoanwordDoc` carries every `loans(t).to_dict()` field (zero drift — the engine echoes nothing) plus `index` and the derived span splits |
+| `LOANWORD_REPORT_LIMIT` / `FOREIGN_DOC_THRESHOLD` / `CLEAN_CORPUS_THRESHOLD` / `LOANWORD_LABEL_ORDER` | constants | The dominant-entries cap (10), the most-foreign routing gate (0.15, the engine's declared heavy-load value), the clean-corpus gate (0.02, shared with spelling and fillers) and the canonical label order, exported from `aranorm.analysis` |
+| CLI `aranorm loansreport -f FILE [--json]` | command | One document per line (blank lines skipped); same payload as `corpus_loanwords()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical language-desk pass chains `corpus_loanwords()` (surface the per-document verdicts and the corpus foreign load) → `most_foreign` (start the review pass with the document that needs it most, keeping its spans as the audit trail) → `dominant_loanwords` / `dominant_latin` (decide a fixed rendering for a systematic borrowing or Latin insertion before re-ingesting), composing with `loans(text)` on the triaged indices for the span-level audit and the `unevidenced` audit for the tokenless stragglers.
+
+Full guide: [corpus_loanwords.md](corpus_loanwords.md).
+
 
 ---
 

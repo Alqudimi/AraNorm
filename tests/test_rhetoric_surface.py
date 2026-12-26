@@ -316,7 +316,7 @@ class TestRhetoricExports:
         assert aranorm.figurate is _surface_figurate
         assert aranorm.rhythm is rhythm
         assert aranorm.rhythm is _surface_rhythm
-        assert len(aranorm.__all__) == 337
+        assert len(aranorm.__all__) == 341
 
     def test_capability_manifest_section(self) -> None:
         manifest = aranorm.capabilities().to_dict()
@@ -326,7 +326,7 @@ class TestRhetoricExports:
         assert section["figurate_labels"] == ["rich", "moderate", "plain"]
         assert section["rhythm_labels"] == ["rhythmic", "semi_rhythmic", "flat"]
         assert section["deterministic"] is True
-        assert manifest["counts"]["public_exports"] == 337
+        assert manifest["counts"]["public_exports"] == 341
 
 
 class TestRhetoricValidation:

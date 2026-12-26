@@ -298,6 +298,6 @@ class TestCliRouting:
 
         parser = _build_parser()
         subs = [a for a in parser._actions if isinstance(a, __import__("argparse")._SubParsersAction)]
-        assert len(subs[0].choices) == 81
+        assert len(subs[0].choices) == 82
         assert "readability" in subs[0].choices
         assert "emotions" in subs[0].choices

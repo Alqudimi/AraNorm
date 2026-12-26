@@ -492,7 +492,7 @@ class TestCorpusSummarizeCountPins:
         # The 1.63.0 corpus-summarize quartet (corpus_summarize,
         # SummaryCorpusAnalyzer, SummaryCorpusReport, SummaryDoc)
         # pushes the named surface from 325 to 329.
-        assert len(aranorm.__all__) == 337
+        assert len(aranorm.__all__) == 341
         assert len(set(aranorm.__all__)) == len(aranorm.__all__)
         for name in ("corpus_summarize", "SummaryCorpusAnalyzer", "SummaryCorpusReport", "SummaryDoc"):
             assert name in aranorm.__all__
@@ -522,10 +522,10 @@ class TestCorpusSummarizeCountPins:
 
     def test_manifest_counts(self) -> None:
         manifest = aranorm.capabilities()
-        assert manifest.counts["cli_commands"] == 81
-        assert manifest.counts["public_exports"] == 337
+        assert manifest.counts["cli_commands"] == 82
+        assert manifest.counts["public_exports"] == 341
         assert manifest.counts["one_shot_analysis_functions"] == 33
-        assert manifest.counts["analysis_toolkit_names"] == 209
+        assert manifest.counts["analysis_toolkit_names"] == 216
 
     def test_capabilities_json_has_corpus_summarize(self, capsys: pytest.CaptureFixture) -> None:
         assert main(["capabilities", "--json"]) == 0

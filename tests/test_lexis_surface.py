@@ -113,6 +113,75 @@ class TestLoansBasics:
         assert loans("   ").label == "pure_arabic"
 
 
+class TestLoansPrefixStripper166:
+    """The 1.66.0 stripper fix: after the definite article is removed the
+    stem's own first consonant is never eaten, so article + loan shapes
+    that used to miss (``الكمبيوتر`` → ``مبيوتر``) now match."""
+
+    @pytest.mark.parametrize(
+        "surface,expected",
+        [
+            ("الكمبيوتر", "كمبيوتر"),
+            ("اللابتوب", "لابتوب"),
+            ("الفيديو", "فيديو"),
+            ("الكوبون", "كوبون"),
+            ("الفيسبوك", "فيسبوك"),
+            ("التليفون", "تليفون"),
+            ("الراديو", "راديو"),
+            ("التلفزيون", "تلفزيون"),
+        ],
+    )
+    def test_article_plus_loan_stem_preserved(self, surface: str, expected: str) -> None:
+        result = loans(surface)
+        assert result.loanword_count == 1
+        assert result.spans[0].text == surface
+        assert result.samples == [expected]
+
+    @pytest.mark.parametrize(
+        "surface,expected",
+        [
+            ("والراديو", "راديو"),
+            ("بالتلفزيون", "تلفزيون"),
+            ("للتليفون", "تليفون"),
+            ("ونورمال", "نورمال"),
+        ],
+    )
+    def test_conjunction_shapes_unchanged(self, surface: str, expected: str) -> None:
+        result = loans(surface)
+        assert result.loanword_count == 1
+        assert result.samples == [expected]
+
+    def test_consonant_initial_dictionary_recall(self) -> None:
+        # The full real-prose shape that 1.65.0 and earlier silently missed:
+        # every dictionary loan whose stem starts with a conjunction-looking
+        # consonant behind the definite article.
+        text = "التليفون الراديو الكمبيوتر اللابتوب الموبايل الفيديو الكوبون الإيميل الزوم التويتر الفيسبوك"
+        result = loans(text)
+        assert result.loanword_count == 11
+        assert result.word_count == 11
+        assert result.label == "loanwords"
+        assert set(result.samples) == {
+            "تليفون",
+            "راديو",
+            "كمبيوتر",
+            "لابتوب",
+            "موبايل",
+            "فيديو",
+            "كوبون",
+            "ايميل",
+            "زوم",
+            "تويتر",
+            "فيسبوك",
+        }
+
+    def test_non_loan_shapes_still_ignored(self) -> None:
+        # The fix must not invent matches: plain Arabic words (article +
+        # stem) with no dictionary entry stay unmatched.
+        assert loans("الكتاب").loanword_count == 0
+        assert loans("القلم").loanword_count == 0
+        assert loans("العلم نور").loanword_count == 0
+
+
 class TestRootsBasics:
     def test_root_rich_profile(self) -> None:
         profile = roots(ROOT_TEXT)
@@ -395,7 +464,7 @@ class TestLexisExports:
         assert aranorm.fillers is _surface_fillers
         assert aranorm.complexity is complexity
         assert aranorm.complexity is _surface_complexity
-        assert len(aranorm.__all__) == 337
+        assert len(aranorm.__all__) == 341
 
     def test_capability_manifest_section(self) -> None:
         manifest = aranorm.capabilities().to_dict()
@@ -406,7 +475,7 @@ class TestLexisExports:
         assert section["fillers_labels"] == ["clean", "repetitive", "filler_heavy"]
         assert section["complexity_labels"] == ["simple", "moderate", "complex"]
         assert section["deterministic"] is True
-        assert manifest["counts"]["public_exports"] == 337
+        assert manifest["counts"]["public_exports"] == 341
 
 
 class TestLexisValidation:

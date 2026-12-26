@@ -1913,6 +1913,69 @@ def _cmd_fillersreport(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_loansreport(args: argparse.Namespace) -> int:
+    """Handle the ``loansreport`` sub-command — corpus-wide loanwords & Latin."""
+    from aranorm.corpus_loanwords import corpus_loanwords
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_loanwords(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(
+        f"Foreign load     : {result.total_loanwords} loan(s) + {result.total_latin} Latin fragment(s) "
+        f"over {result.total_words} token(s) — foreign load {result.foreign_load:.4f}"
+    )
+    print(
+        f"Mean densities   : loanword {result.mean_loanword_ratio:.4f} (spread {result.loanword_ratio_std:.4f}) "
+        f"/ Latin {result.mean_latin_ratio:.4f} (spread {result.latin_ratio_std:.4f})"
+    )
+    foreign = f"#{result.most_foreign}" if result.most_foreign is not None else "-"
+    purest = f"#{result.purest}" if result.purest is not None else "-"
+    print(f"Triage entry     : most foreign {foreign} / purest {purest}")
+    loans_str = ", ".join(result.dominant_loanwords[:8]) if result.dominant_loanwords else "-"
+    print(f"Dominant loans   : {loans_str}")
+    latin_str = ", ".join(result.dominant_latin[:8]) if result.dominant_latin else "-"
+    print(f"Dominant Latin   : {latin_str}")
+    if result.label_distribution:
+        labels = ", ".join(f"{label}={cnt}" for label, cnt in result.label_distribution.items())
+    else:
+        labels = "-"
+    print(f"Labels           : {labels}")
+    print(f"Evidenced        : {result.evidenced} + {result.unevidenced} without foreign-vocabulary evidence")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        print(
+            f"  #{doc.index} — {doc.loanword_count} loan(s) + {doc.latin_count} Latin fragment(s) "
+            f"over {doc.word_count} token(s), {doc.label}: {doc.label_headline()}"
+        )
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_ngrams(args: argparse.Namespace) -> int:
     """Handle the ``ngrams`` sub-command — recurring phrase mining."""
     from aranorm.ngrams import ngrams
@@ -2821,6 +2884,15 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_fillersreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_fillersreport.add_argument("--json", action="store_true", default=False)
+    p_loansreport = sub.add_parser(
+        "loansreport",
+        help=(
+            "Corpus-wide loanwords & Latin fragments: per-document verdicts, foreign "
+            "load, dominant loans/fragments, most foreign/purest triage"
+        ),
+    )
+    p_loansreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_loansreport.add_argument("--json", action="store_true", default=False)
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_ngrams.add_argument("--file", "-f", help="Input file (reads full content)")
@@ -4425,6 +4497,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "summaryreport": _cmd_summaryreport,
         "spellingreport": _cmd_spellingreport,
         "fillersreport": _cmd_fillersreport,
+        "loansreport": _cmd_loansreport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

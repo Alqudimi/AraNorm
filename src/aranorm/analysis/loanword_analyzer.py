@@ -181,19 +181,33 @@ def _strip_attached_prefixes(token: str) -> str:
     (``ونورمال``، ``فأوكيه``) and the definite article (``التليفون``،
     ``التلفزيون``). ``1.39.0`` fix: earlier versions stripped only a single
     conjunction letter, so ``التليفون`` / ``والراديو`` / ``بالتلفزيون`` —
-    by far the most frequent real-prose shapes — never matched. Up to two
-    layers are removed (conjunction letter or ``ال`` per layer).
+    by far the most frequent real-prose shapes — never matched.
+
+    ``1.66.0`` fix: the second layer used to peel another prefix
+    unconditionally, so after the definite article was removed the
+    stem's own first consonant was eaten whenever it read like a
+    conjunction letter — ``الكمبيوتر`` → ``مبيوتر``, ``اللابتوب`` →
+    ``ابتوب``, ``الفيديو`` → ``يديو``, ``الكوبون`` → ``وبون``,
+    ``الفيسبوك`` → ``يسبوك`` — and the dictionary entry was missed.
+    The stripper now decides the shape once: a glued
+    conjunction-plus-article head (``والراديو``، ``بالتلفزيون``) loses
+    both prefixes together, the assimilated ``لل`` head (``للتليفون`` —
+    the preposition's lam merging with the article's lam) loses both
+    letters together, a bare conjunction head (``ونورمال``) loses
+    the conjunction letter, and a bare article head (``التليفون``) loses
+    only the article — the stem is never touched.
     """
     if not token:
         return token
-    for _layer in range(2):
-        if token.startswith("ال") and len(token) > 4:
-            token = token[2:]
-            continue
-        if len(token) > 3 and token[0] in "وفبكل":
-            token = token[1:]
-            continue
-        break
+    if len(token) > 3 and token[0] in "وفبكل":
+        rest = token[1:]
+        if rest.startswith("ال") and len(rest) > 4:
+            return rest[2:]  # conjunction + article: والتليفون → تليفون
+        if token.startswith("لل") and len(token) > 4:
+            return token[2:]  # assimilated ل + article: للتليفون → تليفون
+        return rest  # bare conjunction: ونورمال → نورمال
+    if token.startswith("ال") and len(token) > 4:
+        return token[2:]  # bare article: التليفون → تليفون
     return token
 
 

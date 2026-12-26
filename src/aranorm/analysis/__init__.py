@@ -62,6 +62,15 @@ from aranorm.analysis.filler_corpus import (
     FillerDoc,
     analyze_corpus_fillers,
 )
+from aranorm.analysis.loanword_corpus import (
+    FOREIGN_DOC_THRESHOLD,
+    LOANWORD_LABEL_ORDER,
+    LOANWORD_REPORT_LIMIT,
+    LoanwordCorpusAnalyzer,
+    LoanwordCorpusReport,
+    LoanwordDoc,
+    analyze_corpus_loanwords,
+)
 from aranorm.analysis.ngram_analyzer import (
     CollocationPair,
     CollocationResult,
@@ -370,6 +379,15 @@ __all__ = [
     "FillerCorpusReport",
     "FillerDoc",
     "analyze_corpus_fillers",
+    # Corpus loanwords & Latin fragments (since 1.66.0;
+    # CLEAN_CORPUS_THRESHOLD stays exported via the spelling import above)
+    "FOREIGN_DOC_THRESHOLD",
+    "LOANWORD_LABEL_ORDER",
+    "LOANWORD_REPORT_LIMIT",
+    "LoanwordCorpusAnalyzer",
+    "LoanwordCorpusReport",
+    "LoanwordDoc",
+    "analyze_corpus_loanwords",
     # Summarization
     "ArabicTextSummarizer",
     "SummaryResult",

@@ -228,6 +228,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `corpus_spelling(texts)` | دالة | [التدقيق الإملائي للمجموعة من نداء واحد](#التدقيق-الإملائي-للمجموعة-من-نداء-واحد) |
 | `SpellingCorpusReport` / `SpellingCorpusAnalyzer` / `SpellingDoc` | فئة بيانات/صنف | [التدقيق الإملائي للمجموعة من نداء واحد](#التدقيق-الإملائي-للمجموعة-من-نداء-واحد) |
 | `corpus_fillers(texts)` | دالة | [حشو المجموعة من نداء واحد](#حشو-المجموعة-من-نداء-واحد) |
+| `corpus_loanwords(texts)` | دالة | [المفردات الدخيلة للمجموعة من نداء واحد](#المفردات-الدخيلة-للمجموعة-من-نداء-واحد) |
+| `LoanwordCorpusReport` / `LoanwordCorpusAnalyzer` / `LoanwordDoc` | صنف/بيانات | [المفردات الدخيلة للمجموعة من نداء واحد](#المفردات-الدخيلة-للمجموعة-من-نداء-واحد) |
 | `FillerCorpusReport` / `FillerCorpusAnalyzer` / `FillerDoc` | فئة بيانات/صنف | [حشو المجموعة من نداء واحد](#حشو-المجموعة-من-نداء-واحد) |
 | `KeywordCorpusReport` / `KeywordCorpusAnalyzer` / `KeywordDoc` | صنف/فئة بيانات | [كلمات مفتاحية للمجموعة من نداء واحد](#كلمات-مفتاحية-للمجموعة-من-نداء-واحد) |
 | `SearchResult` / `SearchAnalyzer` / `SearchHit` | فئة بيانات/صنف | [البحث في المجموعة من نداء واحد](#البحث-في-المجموعة-من-نداء-واحد) |
@@ -1686,6 +1688,47 @@ report.summary()
 جولة تحريرية تربط `corpus_fillers()` (إظهار أحكام كل مستند وحمل الضوضاء المجمّع) ← `most_padded` (بدء تمريرة التقليم بالمستند الأكثر احتياجاً مع إبقاء نطاقاته أثراً تدقيقياً) ← `dominant_fillers` / `dominant_repetitions` (إصلاح عبارة الحشو المنهجية أو الكلمة المتكررة في المصدر قبل إعادة الإدخال)، مع `search(texts, query)` لتحديد كل مواضع العبارات المرسومة وتدقيق `unevidenced` للمستندات العدمية الكلمات.
 
 الدليل الكامل: [corpus_fillers.md](corpus_fillers.md).
+
+---
+
+## المفردات الدخيلة للمجموعة من نداء واحد
+
+منذ 1.66.0. سطح التوجيه اللغوي: ‏`corpus_loanwords(texts)` تمسح كل مستند بنداء واحد فوق محرّك `LoanwordAnalyzer` الافتراضي الدقيق الذي تعرضه واجهة الملمس المعجمي دائماً (معجم المعرّبات المنتقى مطابقاً مع تجلد البواقل الملتصقة — إصلاح المُجلِّدة في 1.66.0 يحفظ أول صوت من الجذع بعد التعريف، فـ`الكمبيوتر` / `اللابتوب` / `الفيديو` / `الكوبون` / `الفيسبوك` ورأس `لل` المُدمج في `للتليفون` يطابقون الآن — زائد ماسح المدافع اللاتينية لتبديل اللغة وأسماء العلامات والروابط) — صفر انحراف: كل حقل منقول لكل مستند مطابق لـ`loans(t).to_dict()` (زائد `index` والتقسيمين المشتقين `loanword_spans` / `latin_spans`؛ ونتيجة المحرّك لا تحمل نصاً مرجَعاً فلا يُسقط شيء — والنطاقات تبقى صادقة المصدر: `text[span.start:span.end] == span.text`). يحمل التقرير الطبقتين: أحكام `LoanwordDoc` لكل مستند بترتيب الإدخال (`index` والتقسيمان بإزاحاتهما الدقيقة و`loanword_count` / `latin_count` و`loanword_ratio` / `latin_ratio` / `foreign_density` و`samples` القاموسية المُجمَّعة و`word_count` والتسمية `pure_arabic` / `loanwords` / `mixed`)، وتجميعات المجموعة — التقسيم الصادق `evidenced` / `unevidenced` (البوابة أصلية للمحرّك: المستند بلا رمز واحد — فراغ أو مسافات فقط أو ترقيم فقط — يعطي افتراضات الكاشف الصفرية ويُغطّى بـ`unevidenced`، بينما مستندات الأرقام فقط واللاتينية فقط **تُقاس** لأن رموزها تدخل الكاشف إلزاماً؛ والمستند اللاتيني البحت يحقق قراءة حقيقية `latin_ratio == 1.0`)، والحمل الأجنبي على مستوى المجموعة `foreign_load` (إجمالي إصابات المعرّبة + إجمالي المدافع اللاتينية / إجمالي الكلمات فوق المستندات ذات الدليل — المستندات الطويلة ترجح بنسبة حجمها)، و`mean_loanword_ratio` / `mean_latin_ratio` / `mean_foreign_density` مع مداها population فوق المستندات ذات الدليل، وعدّادات `total_words` / `total_loanwords` / `total_latin`، و`dominant_loanwords` مرتبة بتواتر الحدوث على مستوى المجموعة على الصيغة القاموسية المُجمَّعة (البواقل تُجلَّد وألِف الهمزات توحَّد؛ التعادل يُحل للصيغة الأسبق معجمياً؛ السقف 10) و`dominant_latin` على السطح الصغير، و`label_distribution` المجمّع بالترتيب الشديد الثابت (`pure_arabic` | `loanwords` | `mixed` ومجموعه دائماً `evidenced`)، ونقطتا الفرز `most_foreign` / `purest` (أعلى / أدنى كثافة أجنبية؛ قاعدة الفهرس الأسبق، و`None` بلا دليل) مع توصيات حتمية (غير ذوي الدليل إلى `loans()`، والمستند الأكثر دخيلة عند 0.15 فأكثر إلى تمريرة مراجعة مع نطاقاته أثراً تدقيقياً، والمعرّبة الحاملة مرتين+ إلى نقل صوتي أو استبدال في المصدر، والمدافع الحاملة مرتين+ إلى تحديد صياغة ثابتة، والمجموعة النظيفة إلى إشارة جاهزية للنشر). حتمي بالكامل: المجموعة نفسها تعيد `to_json()` متطابقاً بايت-بايت في كل العمليات (مقفل بالاختبارات تحت ثلاث قيم `PYTHONHASHSEED`).
+
+```python
+from aranorm import corpus_loanwords
+
+report = corpus_loanwords([
+    "اتصل بي على التليفون وأرسل الإيميل.",
+    "العلم نور والعمل ثمرة النجاح.",
+    "زوروا موقعنا على https://example.com مباشرة.",
+    "",
+])
+report.texts_count            # 4
+report.evidenced              # 3
+report.documents[0].label     # 'loanwords'
+report.foreign_load           # 0.2222
+report.mean_foreign_density   # 0.2063
+(report.most_foreign, report.purest)   # (0, 1)
+report.dominant_loanwords     # ['ايميل', 'تليفون']
+report.dominant_latin         # ['example.com', 'https']
+report.label_distribution     # {'pure_arabic': 1, 'loanwords': 1, 'mixed': 1}
+report.summary()
+# 'Loanwords: 4 text(s) — 3 with foreign-vocabulary evidence + 1 without; foreign load 0.2222; most foreign at index 0.'
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `corpus_loanwords(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `LoanwordCorpusReport` (`texts_count` و`documents` و`evidenced` و`unevidenced` و`total_words` و`total_loanwords` و`total_latin` و`foreign_load` و`mean_loanword_ratio` و`loanword_ratio_std` و`mean_latin_ratio` و`latin_ratio_std` و`mean_foreign_density` و`foreign_density_std` و`dominant_loanwords` و`dominant_latin` و`label_distribution` و`most_foreign` و`purest` و`recommendations` و`summary()`). الـ`str` المفرد أو الأعضاء غير النصية يرفعون `InvalidTextError`؛ والمكرّر الفارغ تقرير صفري صالح |
+| `LoanwordCorpusAnalyzer` | صنف | المحرّك: ‏`analyze(texts)` — ‏`corpus_loanwords(texts).to_dict() == LoanwordCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `LoanwordCorpusReport` / `LoanwordDoc` | صنف بيانات | التقرير وحكمه لكل مستند؛ و`LoanwordDoc` تحمل كل حقول `loans(t).to_dict()` (صفر انحراف — المحرّك لا يعيد شيئاً) زائد `index` والتقسيمين المشتقين |
+| `LOANWORD_REPORT_LIMIT` / `FOREIGN_DOC_THRESHOLD` / `CLEAN_CORPUS_THRESHOLD` / `LOANWORD_LABEL_ORDER` | ثوابت | سقف المهيمنين (10)، وبوابة الفرز الأكثر دخيلة (0.15، قيمة الحمل الثقيل المعلنة عند المحرّك)، وبوابة النظافة المشتركة (0.02، مشتركة مع الإملاء والحشو)، والترتيب الشديد القانوني للتسميات، وكلها مُصدَّرة من `aranorm.analysis` |
+| أمر CLI ‏`aranorm loansreport -f FILE [--json]` | أمر | مستند واحد لكل سطر (الأسطر الفارغة تُتجاهل)؛ والحمولة نفسها التي ينتجها `corpus_loanwords()` زائد صدى `"texts"` في JSON — صفر انحراف |
+
+تمريرة لغوية نموذجية تسلسل `corpus_loanwords()` (إظهار الأحكام لكل مستند والحمل الأجنبي للمجموعة) ← `most_foreign` (ابدأ تمريرة المراجعة بالمستند الأحوج، وحافظ على نطاقاته أثراً تدقيقياً) ← `dominant_loanwords` / `dominant_latin` (حدد صياغة ثابتة لاستعارة منظمة أو إدراج لاتيني قبل إعادة الإدخال)، بالتكوين مع `loans(text)` على الفهارس المُفرزة لأثر التدقيق بالنطاقات وتدقيق `unevidenced` للمتأخرين عديمي الرموز.
+
+الدليل الكامل: [corpus_loanwords.md](corpus_loanwords.md).
+
 
 ---
 

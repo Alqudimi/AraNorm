@@ -114,6 +114,10 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
         "Corpus-wide filler noise: per-document verdicts, noise rate, dominant "
         "fillers/repetitions, most padded/cleanest triage"
     ),
+    "loansreport": (
+        "Corpus-wide loanwords & Latin fragments: per-document verdicts, foreign load, "
+        "dominant loans/fragments, most foreign/purest triage"
+    ),
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -281,6 +285,7 @@ class CapabilitiesManifest:
     corpus_summarize: Dict[str, Any]
     corpus_spelling: Dict[str, Any]
     corpus_fillers: Dict[str, Any]
+    corpus_loanwords: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -336,6 +341,7 @@ class CapabilitiesManifest:
             "corpus_summarize": dict(self.corpus_summarize),
             "corpus_spelling": dict(self.corpus_spelling),
             "corpus_fillers": dict(self.corpus_fillers),
+            "corpus_loanwords": dict(self.corpus_loanwords),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -999,6 +1005,35 @@ def capabilities() -> CapabilitiesManifest:
             "unevidenced": "documents_without_a_single_token_honestly_reported_without_filler_evidence",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and most_padded None",
+            "deterministic": True,
+        },
+        corpus_loanwords={
+            "functions": ["corpus_loanwords"],
+            "engines": ["LoanwordCorpusAnalyzer", "LoanwordAnalyzer"],
+            "defaults": {
+                "dominant_report_limit": 10,
+                "foreign_doc_threshold": 0.15,
+                "clean_corpus_threshold": 0.02,
+            },
+            "method": (
+                "loanword_dictionary_and_latin_run_detection_per_document"
+                "_zero_drift_with_loans_corpus_foreign_load_and_triage"
+            ),
+            "per_document": (
+                "loanword_spans_latin_spans_loanword_count_latin_count"
+                "_loanword_ratio_latin_ratio_foreign_density_spans_samples"
+                "_word_count_label"
+            ),
+            "aggregates": (
+                "evidenced_unevidenced_total_words_total_loanwords_total_latin"
+                "_foreign_load_mean_loanword_ratio_loanword_ratio_std"
+                "_mean_latin_ratio_latin_ratio_std_mean_foreign_density"
+                "_foreign_density_std_dominant_loanwords_dominant_latin"
+                "_label_distribution_most_foreign_purest_recommendations"
+            ),
+            "unevidenced": "documents_without_a_single_token_honestly_reported_without_foreign_vocabulary_evidence",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and most_foreign None",
             "deterministic": True,
         },
         exceptions=exception_names,

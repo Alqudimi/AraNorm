@@ -194,6 +194,24 @@ tokens genuinely enter the repetition engine. See the
 [corpus fillers guide](corpus_fillers.md) and the
 `aranorm fillersreport -f FILE [--json]` CLI command.
 
+### How do I find the loanword-heavy documents in a whole collection of Arabic documents in one call?
+
+`corpus_loanwords(texts)` (since 1.66.0) — one call over any iterable of
+`str` documents returns per-document foreign-vocabulary verdicts (zero
+drift with `loans(t)`: the offset-addressable `loanword_spans` /
+`latin_spans`, the counts, the `loanword_ratio` / `latin_ratio` /
+`foreign_density` and the `pure_arabic` / `loanwords` / `mixed` label),
+the corpus-wide `foreign_load` (total loanword hits + total Latin
+fragments / total tokens over the documents with evidence), the dominant
+loanwords ranked by corpus-wide occurrence over the canonical dictionary
+form and the dominant Latin fragments over the lowercased surface and the
+aggregated label distribution. Documents without a single token (empty,
+whitespace-only or punctuation-only) are reported as *without
+foreign-vocabulary evidence*; digit-only and Latin-only documents ARE
+measured — a Latin-only document earns a real `latin_ratio == 1.0`
+reading. See the [corpus loanwords guide](corpus_loanwords.md) and the
+`aranorm loansreport -f FILE [--json]` CLI command.
+
 ### Can I use AraNorm with pandas / scikit-learn / spaCy / HuggingFace?
 
 Yes — first-class adapters exist for all four. See the [Integrations guide](integrations.md).

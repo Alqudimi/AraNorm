@@ -540,6 +540,12 @@ from aranorm.corpus_fillers import (
     FillerDoc,
     corpus_fillers,
 )
+from aranorm.corpus_loanwords import (
+    LoanwordCorpusAnalyzer,
+    LoanwordCorpusReport,
+    LoanwordDoc,
+    corpus_loanwords,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -558,7 +564,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.65.0"
+__version__ = "1.66.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -951,6 +957,11 @@ __all__ = [
     "FillerCorpusAnalyzer",
     "FillerCorpusReport",
     "FillerDoc",
+    # One-call corpus loanwords & Latin fragments (since 1.66.0)
+    "corpus_loanwords",
+    "LoanwordCorpusAnalyzer",
+    "LoanwordCorpusReport",
+    "LoanwordDoc",
     # Version
     "__version__",
 ]
