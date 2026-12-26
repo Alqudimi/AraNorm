@@ -177,6 +177,12 @@ def test_all_33_oneshots_present_on_top_level():
         # 1.66.0 adds the corpus-loanwords wrapper to the analysis
         # namespace; the public top-level name is corpus_loanwords().
         "analyze_corpus_loanwords",
+        # 1.67.0 adds the corpus-roots wrapper to the analysis
+        # namespace; the public top-level name is corpus_roots().
+        "analyze_corpus_roots",
+        # 1.67.0 adds the corpus-idioms wrapper to the analysis
+        # namespace; the public top-level name is corpus_idioms().
+        "analyze_corpus_idioms",
     }
     assert len(EXPECTED_ONESHOTS) == 33
 

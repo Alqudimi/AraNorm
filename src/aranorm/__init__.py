@@ -546,6 +546,18 @@ from aranorm.corpus_loanwords import (
     LoanwordDoc,
     corpus_loanwords,
 )
+from aranorm.corpus_roots import (
+    RootCorpusAnalyzer,
+    RootCorpusReport,
+    RootDoc,
+    corpus_roots,
+)
+from aranorm.corpus_idioms import (
+    IdiomCorpusAnalyzer,
+    IdiomCorpusReport,
+    IdiomDoc,
+    corpus_idioms,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -564,7 +576,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.66.0"
+__version__ = "1.67.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -962,6 +974,16 @@ __all__ = [
     "LoanwordCorpusAnalyzer",
     "LoanwordCorpusReport",
     "LoanwordDoc",
+    # One-call corpus root derivation (since 1.67.0)
+    "corpus_roots",
+    "RootCorpusAnalyzer",
+    "RootCorpusReport",
+    "RootDoc",
+    # One-call corpus idioms & fixed expressions (since 1.67.0)
+    "corpus_idioms",
+    "IdiomCorpusAnalyzer",
+    "IdiomCorpusReport",
+    "IdiomDoc",
     # Version
     "__version__",
 ]

@@ -103,6 +103,12 @@ class TestOneShotSurface:
             # new in 1.66.0 (corpus loanwords & Latin fragments; the
             # top-level public name is corpus_loanwords())
             "analyze_corpus_loanwords",
+            # new in 1.67.0 (corpus root derivation; the top-level
+            # public name is corpus_roots())
+            "analyze_corpus_roots",
+            # new in 1.67.0 (corpus idioms & fixed expressions; the
+            # top-level public name is corpus_idioms())
+            "analyze_corpus_idioms",
         }
         present = {n for n in dir(A) if n.startswith("analyze_")}
         assert present == expected

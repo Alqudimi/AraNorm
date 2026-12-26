@@ -230,6 +230,10 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `corpus_fillers(texts)` | دالة | [حشو المجموعة من نداء واحد](#حشو-المجموعة-من-نداء-واحد) |
 | `corpus_loanwords(texts)` | دالة | [المفردات الدخيلة للمجموعة من نداء واحد](#المفردات-الدخيلة-للمجموعة-من-نداء-واحد) |
 | `LoanwordCorpusReport` / `LoanwordCorpusAnalyzer` / `LoanwordDoc` | صنف/بيانات | [المفردات الدخيلة للمجموعة من نداء واحد](#المفردات-الدخيلة-للمجموعة-من-نداء-واحد) |
+| `corpus_roots(texts)` | دالة | [اشتقاق الجذور للمجموعة من نداء واحد](#اشتقاق-الجذور-للمجموعة-من-نداء-واحد) |
+| `RootCorpusReport` / `RootCorpusAnalyzer` / `RootDoc` | فئة بيانات/صنف | [اشتقاق الجذور للمجموعة من نداء واحد](#اشتقاق-الجذور-للمجموعة-من-نداء-واحد) |
+| `corpus_idioms(texts)` | دالة | [التعابير الثابتة للمجموعة من نداء واحد](#التعابير-الثابتة-للمجموعة-من-نداء-واحد) |
+| `IdiomCorpusReport` / `IdiomCorpusAnalyzer` / `IdiomDoc` | فئة بيانات/صنف | [التعابير الثابتة للمجموعة من نداء واحد](#التعابير-الثابتة-للمجموعة-من-نداء-واحد) |
 | `FillerCorpusReport` / `FillerCorpusAnalyzer` / `FillerDoc` | فئة بيانات/صنف | [حشو المجموعة من نداء واحد](#حشو-المجموعة-من-نداء-واحد) |
 | `KeywordCorpusReport` / `KeywordCorpusAnalyzer` / `KeywordDoc` | صنف/فئة بيانات | [كلمات مفتاحية للمجموعة من نداء واحد](#كلمات-مفتاحية-للمجموعة-من-نداء-واحد) |
 | `SearchResult` / `SearchAnalyzer` / `SearchHit` | فئة بيانات/صنف | [البحث في المجموعة من نداء واحد](#البحث-في-المجموعة-من-نداء-واحد) |
@@ -1728,6 +1732,78 @@ report.summary()
 تمريرة لغوية نموذجية تسلسل `corpus_loanwords()` (إظهار الأحكام لكل مستند والحمل الأجنبي للمجموعة) ← `most_foreign` (ابدأ تمريرة المراجعة بالمستند الأحوج، وحافظ على نطاقاته أثراً تدقيقياً) ← `dominant_loanwords` / `dominant_latin` (حدد صياغة ثابتة لاستعارة منظمة أو إدراج لاتيني قبل إعادة الإدخال)، بالتكوين مع `loans(text)` على الفهارس المُفرزة لأثر التدقيق بالنطاقات وتدقيق `unevidenced` للمتأخرين عديمي الرموز.
 
 الدليل الكامل: [corpus_loanwords.md](corpus_loanwords.md).
+
+
+---
+
+## اشتقاق الجذور للمجموعة من نداء واحد
+
+منذ 1.67.0. سطح التوجيه اللغوي للملمس الاشتقاقي: ‏`corpus_roots(texts)` تصف ملمس الاشتقاق الجذري الثلاثي لكل مستند بنداء واحد فوق محرّك `RootDensityAnalyzer` الافتراضي الدقيق الذي عرّفته حزمة الملمس المعجمي دائماً (المستخرج الجذري الحتمي المطابِق للأنماط المدمج في `aranorm.utils.root_extractor`) — صفر انحراف: كل حقل منقول لكل مستند متطابق مع `roots(t).to_dict()` (`root_count` و`unique_roots` و`hapax_ratio` و`top_root` و`diversity_index` و`label`). يحمل التقرير الطبقتين: أحكام `RootDoc` لكل مستند بترتيب الإدخال (مع `index` ومساعد `headline()`) وتجميعات المجموعة — الانقسام الصادق `evidenced`/`unevidenced` (البوابة أصلية ومشتركة: يُرجع المحلل قيمته الافتراضية الصفرية عند فحص أقل من `ROOT_MIN_WORDS == 3` كلمة محتوى، فتُغطّى المستندات الفارغة والستوب-ووردية والأرقام فقط واللاتينية فقط بـ`unevidenced` وليست قياساً أبداً)، والمفردات الاشتقاقية `corpus_unique_roots` فوق `total_examined`، وعائلة `mean_unique_roots`/`unique_roots_std` و`mean_hapax_ratio`/`hapax_ratio_std` و`mean_diversity`/`diversity_std` فوق ذوي الدليل، وجدول `dominant_roots` (`root`/`occurrences`/`documents`) بترتيب الحدوث عبر المجموعة والتعادل المعجمي (السقف `ROOT_REPORT_LIMIT == 10` — يعاد تيار الحدوث عبر خط أنابيب المحرّك نفسه بعوناته الخاصة فلا يمكن للجدول أن يخالف الأحكام الفردية)، و`label_distribution` بالترتيب الشديد الثابت (`root_rich` | `moderate` | `sparse` ومجموعها `evidenced` دائماً)، ونقطتا الفرز `richest`/`most_repetitive` (أعلى/أدنى مؤشر تنوع؛ قاعدة الفهرس الأسبق؛ `None` عند غياب الدليل) مع `recommendations` حتمية (غير ذوي الدليل إلى `roots()`، والأغنى تسميةً نقطة البداية الأدبية، والأكثر قالبية دون `REPETITIVE_DIVERSITY_THRESHOLD == 0.3` إلى فحص قالبية، والجذر الحامل مرتين+ إلى فحص العائلة الاشتقاقية، والمجموعة الغنية إلى إشارة جاهزية للنشر). حتمي بالكامل: المجموعة نفسها تعطي `to_json()` مطابقاً بايت-بايت في كل عملية.
+
+```python
+from aranorm import corpus_roots
+
+report = corpus_roots([
+    "يكتب الكاتب كتاباً ويقرأ القارئ قراءة",
+    "العلم نور والعمل ثمرة النجاح.",
+    "المدرسة نظيفة والحديقة واسعة",
+])
+report.texts_count            # 3
+report.evidenced              # 3
+report.corpus_unique_roots    # 11
+report.total_examined         # 15
+report.mean_diversity         # 0.9283
+(report.richest, report.most_repetitive)   # (1, 0)
+report.dominant_roots[0]      # {'root': 'كتب', 'occurrences': 2, 'documents': 1}
+report.label_distribution     # {'root_rich': 3}
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `corpus_roots(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `RootCorpusReport` (`texts_count`، `documents`، `evidenced`، `unevidenced`، `total_examined`، `corpus_unique_roots`، `mean_unique_roots`، `unique_roots_std`، `mean_hapax_ratio`، `hapax_ratio_std`، `mean_diversity`، `diversity_std`، `dominant_roots`، `label_distribution`، `richest`، `most_repetitive`، `recommendations`، `summary()`). النص المفرد أو الأعضاء غير النصية ترفع `InvalidTextError`؛ والمكرر الفارغ تقرير صفري صالح |
+| `RootCorpusAnalyzer` | صنف | المحرّك: `analyze(texts)` — ‏`corpus_roots(texts).to_dict() == RootCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `RootCorpusReport` / `RootDoc` | فئة بيانات | التقرير وحكمه لكل مستند؛ ‏`RootDoc` يحمل كل حقول `roots(t).to_dict()` (صفر انحراف) مع `index` |
+| `ROOT_REPORT_LIMIT` / `ROOT_MIN_WORDS` / `REPETITIVE_DIVERSITY_THRESHOLD` / `ROOT_LABEL_ORDER` | ثوابت | سقف المهيمنين (10)، وبوابة الدليل الأصلية (3، مربوطة بـ`RootDensityAnalyzer().minimum_words`)، وبوابة توجيه القالبية (0.3، مربوطة بـ`root_sparse_threshold`)، والترتيب الشديد الثابت — مُصدَّرة من `aranorm.analysis` |
+| أمر CLI ‏`aranorm rootsreport -f FILE [--json]` | أمر | مستند واحد لكل سطر (الأسطر الفارغة تُتخطى)؛ الحمولة نفسها مع صدى `"texts"` في JSON — صفر انحراف |
+
+تمريرة تحريرية نموذجية تسلسل `corpus_roots()` (إظهار الأحكام والملمس) → `richest` (حيث يسكن الاتساع الأدبي) → `most_repetitive` (فحص القالبية دون بوابة 0.3) → `dominant_roots` (قرر هل عائلة الجذر الحاملة مرتين+ تشديد مقصود أم عادة صياغة)، مع `roots(text)` على الفهارس المفرزة للتدقيق الفردي.
+
+الدليل الكامل: [corpus_roots.md](corpus_roots.md).
+
+---
+
+## التعابير الثابتة للمجموعة من نداء واحد
+
+منذ 1.67.0. سطح التوجيه السجلي للتعبيرات الثابتة: ‏`corpus_idioms(texts)` تكشف التعابير الاصطلاحية والتعبيرات الثابتة في كل مستند بنداء واحد فوق محرّك `IdiomAnalyzer` الافتراضي الدقيق الذي عرّفته حزمة مقاييس النص دائماً (المعجم المنتقى للتعبيرات الثابتة بمطابقة متسامحة مع المتغيرات — «ان شاء الله» بلا همزة تعبير ثابت لا خطأ إملائي) — صفر انحراف: كل حقل منقول لكل مستند يُقاس متطابق مع `idioms(t)` (النطاقات `IdiomSpan` القابلة للعنونة بالإزاحة صادقة المصدر `text[span.start:span.end] == span.text`، و`idiom_count`، و`unique_idioms` بترتيب أول ظهور، والفئات؛ ويُسقط `original_text` المرجَع عمداً — التقرير معنون بالموضع لا بالنص، العقيدة نفسها مثل `LoanwordDoc`). يحمل التقرير الطبقتين: أحكام `IdiomDoc` لكل مستند بترتيب الإدخال (مع `index` ومساعد `headline()`) وتجميعات المجموعة — الانقسام الصادق `evidenced`/`unevidenced` (البوابة أصلية: يتخطى الكاشف المستندات البيضاء — فارغة أو مسافات فقط — فتُغطى بـ`unevidenced`، بينما كل مستند غير أبيض **يُقاس**؛ قراءة `idiom_count == 0` قراءة صفرية حقيقية ومستندات الترقيم فقط تُقاس كذلك)، و`total_idioms` فوق `docs_with_idioms`، وعائلة `mean_idiom_count`/`idiom_count_std` فوق ذوي الدليل، و`dominant_idioms` بالصيغة القاموسية القياسية بترتيب الحدوث (التعادل للصيغة الأسبق معجمياً؛ السقف `IDIOM_REPORT_LIMIT == 10`)، و`category_distribution` المجمّع بترتيب العدّ تنازلياً والتعادل المعجمي، ونقطتا الفرز `most_idiomatic`/`plainest` (أعلى/أدنى عدّ؛ قاعدة الفهرس الأسبق؛ `None` عند غياب الدليل) مع `recommendations` حتمية (المجموعات البيضاء إلى `idioms()`، وغير ذوي الدليل إلى `idioms()`، والمستند الحامل 3+ تعابير (`HEAVY_IDIOM_DOC_THRESHOLD`) إلى مراجعة سجل مع نطاقاته أثراً تدقيقياً، والصيغة الحاملة مرتين+ (`BOILERPLATE_IDIOM_THRESHOLD`) إلى قرار تحريري، والمجموعة عديمة التعابير إلى تأكيد سجل رسمي، والفئة المهيمنة مساراً للتدقيق). حتمي بالكامل: المجموعة نفسها تعطي `to_json()` مطابقاً بايت-بايت في كل عملية. الرفيق الموثَّق للتدقيق الإملائي: التعابير ليست أخطاء إملائية — `IdiomAnalyzer.is_idiom_covered` هو ما تستخدمه خطوط التدقيق لإسكات الإنذارات الكاذبة، فتُقرأ المجموعة كثيفة التعابير مع تمريرة `corpus_spelling()` معاً؛ نطاقات التعابير تسمي بالضبط الإزاحات التي يتجاوزها التدقيق الإملائي.
+
+```python
+from aranorm import corpus_idioms
+
+report = corpus_idioms([
+    "إن شاء الله سافر غداً على أي حال",
+    "العلم نور والعمل ثمرة النجاح.",
+    "إن شاء الله يوفقهم في النهاية",
+])
+report.texts_count            # 3
+report.evidenced              # 3
+(report.total_idioms, report.docs_with_idioms)   # (4, 2)
+report.mean_idiom_count       # 1.3333
+report.dominant_idioms        # ['إن شاء الله', 'على أي حال', 'في النهاية']
+report.category_distribution  # {'دعاء': 2, 'استدراك': 1, 'زمن': 1}
+(report.most_idiomatic, report.plainest)   # (0, 1)
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `corpus_idioms(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `IdiomCorpusReport` (`texts_count`، `documents`، `evidenced`، `unevidenced`، `total_idioms`، `mean_idiom_count`، `idiom_count_std`، `dominant_idioms`، `category_distribution`، `docs_with_idioms`، `most_idiomatic`، `plainest`، `recommendations`، `summary()`). النص المفرد أو الأعضاء غير النصية ترفع `InvalidTextError`؛ والمكرر الفارغ تقرير صفري صالح |
+| `IdiomCorpusAnalyzer` | صنف | المحرّك: `analyze(texts)` — ‏`corpus_idioms(texts).to_dict() == IdiomCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `IdiomCorpusReport` / `IdiomDoc` | فئة بيانات | التقرير وحكمه لكل مستند؛ ‏`IdiomDoc` يحمل كل حقول قياس `idioms(t)` (صفر انحراف — النص المرجَع خارجه) مع `index` |
+| `IDIOM_REPORT_LIMIT` / `HEAVY_IDIOM_DOC_THRESHOLD` / `BOILERPLATE_IDIOM_THRESHOLD` | ثوابت | سقف المهيمنين (10)، وبوابة التوجيه للثقل النمطي (3)، وبوابة القولبة (2) — مُصدَّرة من `aranorm.analysis` |
+| أمر CLI ‏`aranorm idiomsreport -f FILE [--json]` | أمر | مستند واحد لكل سطر (الأسطر الفارغة تُتخطى)؛ الحمولة نفسها مع صدى `"texts"` في JSON — صفر انحراف |
+
+تمريرة تدقيق سجلي نموذجية تسلسل `corpus_idioms()` (إظهار الأحكام والحمل الاصطلاحي) → `most_idiomatic` (ابدأ المراجعة حيث تتركز النبرة غير الرسمية) → `dominant_idioms` (قرر سياسة تحريرية للصيغة القولبية الحاملة مرتين+) → `corpus_spelling()` (شغّل التدقيق الإملائي بنطاقات التعابير قائمة تجاوز)، مع `idioms(text)` على الفهارس المفرزة للتدقيق الفردي بالنطاقات.
+
+الدليل الكامل: [corpus_idioms.md](corpus_idioms.md).
 
 
 ---

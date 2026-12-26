@@ -71,6 +71,25 @@ from aranorm.analysis.loanword_corpus import (
     LoanwordDoc,
     analyze_corpus_loanwords,
 )
+from aranorm.analysis.root_corpus import (
+    REPETITIVE_DIVERSITY_THRESHOLD,
+    ROOT_LABEL_ORDER,
+    ROOT_MIN_WORDS,
+    ROOT_REPORT_LIMIT,
+    RootCorpusAnalyzer,
+    RootCorpusReport,
+    RootDoc,
+    analyze_corpus_roots,
+)
+from aranorm.analysis.idiom_corpus import (
+    BOILERPLATE_IDIOM_THRESHOLD,
+    HEAVY_IDIOM_DOC_THRESHOLD,
+    IDIOM_REPORT_LIMIT,
+    IdiomCorpusAnalyzer,
+    IdiomCorpusReport,
+    IdiomDoc,
+    analyze_corpus_idioms,
+)
 from aranorm.analysis.ngram_analyzer import (
     CollocationPair,
     CollocationResult,
@@ -388,6 +407,23 @@ __all__ = [
     "LoanwordCorpusReport",
     "LoanwordDoc",
     "analyze_corpus_loanwords",
+    # Root derivation
+    "REPETITIVE_DIVERSITY_THRESHOLD",
+    "ROOT_LABEL_ORDER",
+    "ROOT_MIN_WORDS",
+    "ROOT_REPORT_LIMIT",
+    "RootCorpusAnalyzer",
+    "RootCorpusReport",
+    "RootDoc",
+    "analyze_corpus_roots",
+    # Idioms & fixed expressions
+    "BOILERPLATE_IDIOM_THRESHOLD",
+    "HEAVY_IDIOM_DOC_THRESHOLD",
+    "IDIOM_REPORT_LIMIT",
+    "IdiomCorpusAnalyzer",
+    "IdiomCorpusReport",
+    "IdiomDoc",
+    "analyze_corpus_idioms",
     # Summarization
     "ArabicTextSummarizer",
     "SummaryResult",

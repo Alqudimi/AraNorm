@@ -195,12 +195,12 @@ class TestValidationAndEmpty:
 
 class TestExportsAndManifest:
     def test_export_count(self) -> None:
-        assert len(aranorm.__all__) == 341
+        assert len(aranorm.__all__) == 349
         assert "batch" in aranorm.__all__
         assert "BatchAnalysisReport" in aranorm.__all__
         assert "BatchAnalyzer" in aranorm.__all__
         assert "QualityDistribution" in aranorm.__all__
-        assert len(set(aranorm.__all__)) == 341
+        assert len(set(aranorm.__all__)) == 349
 
     def test_top_level_is_module_function(self) -> None:
         assert callable(aranorm.batch)
@@ -208,8 +208,8 @@ class TestExportsAndManifest:
     def test_manifest_counts(self) -> None:
         manifest = aranorm.capabilities()
         payload = manifest.to_dict()
-        assert payload["counts"]["public_exports"] == 341
-        assert payload["counts"]["cli_commands"] == 82
+        assert payload["counts"]["public_exports"] == 349
+        assert payload["counts"]["cli_commands"] == 84
         assert payload["batch"]["functions"] == ["batch"]
         assert payload["batch"]["engines"][0] == "BatchAnalyzer"
         assert payload["batch"]["deterministic"] is True
@@ -218,7 +218,7 @@ class TestExportsAndManifest:
         from aranorm.cli import _build_parser
 
         choices = _build_parser()._subparsers._group_actions[0].choices
-        assert len(choices) == 82
+        assert len(choices) == 84
         assert "batchreport" in choices
         assert "batch" in choices  # the bulk normalizer keeps its command
 

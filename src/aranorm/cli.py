@@ -1976,6 +1976,129 @@ def _cmd_loansreport(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_rootsreport(args: argparse.Namespace) -> int:
+    """Handle the ``rootsreport`` sub-command — corpus-wide root derivation."""
+    from aranorm.corpus_roots import corpus_roots
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_roots(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(
+        f"Derivation texture: {result.corpus_unique_roots} distinct root(s) over "
+        f"{result.total_examined} examined token(s) — mean diversity {result.mean_diversity:.4f}"
+    )
+    print(
+        f"Mean per document : unique roots {result.mean_unique_roots:.4f} (spread {result.unique_roots_std:.4f}) "
+        f"/ hapax {result.mean_hapax_ratio:.4f} (spread {result.hapax_ratio_std:.4f})"
+    )
+    richest = f"#{result.richest}" if result.richest is not None else "-"
+    repetitive = f"#{result.most_repetitive}" if result.most_repetitive is not None else "-"
+    print(f"Triage entry      : richest {richest} / most repetitive {repetitive}")
+    roots_str = (
+        ", ".join(f"{entry['root']} x{entry['occurrences']}" for entry in result.dominant_roots[:8])
+        if result.dominant_roots
+        else "-"
+    )
+    print(f"Dominant roots    : {roots_str}")
+    if result.label_distribution:
+        labels = ", ".join(f"{label}={cnt}" for label, cnt in result.label_distribution.items())
+    else:
+        labels = "-"
+    print(f"Labels            : {labels}")
+    print(f"Evidenced         : {result.evidenced} + {result.unevidenced} without root-derivation evidence")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        print(
+            f"  #{doc.index} — {doc.unique_roots} unique root(s) over {doc.root_count} examined token(s), "
+            f"diversity {doc.diversity_index:.4f}, {doc.label}: {doc.headline()}"
+        )
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
+def _cmd_idiomsreport(args: argparse.Namespace) -> int:
+    """Handle the ``idiomsreport`` sub-command — corpus-wide idioms & fixed expressions."""
+    from aranorm.corpus_idioms import corpus_idioms
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_idioms(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(
+        f"Idiom load       : {result.total_idioms} fixed expression(s) over "
+        f"{result.docs_with_idioms} document(s) — mean {result.mean_idiom_count:.4f} "
+        f"(spread {result.idiom_count_std:.4f})"
+    )
+    most = f"#{result.most_idiomatic}" if result.most_idiomatic is not None else "-"
+    plainest = f"#{result.plainest}" if result.plainest is not None else "-"
+    print(f"Triage entry     : most idiomatic {most} / plainest {plainest}")
+    idioms_str = ", ".join(result.dominant_idioms[:8]) if result.dominant_idioms else "-"
+    print(f"Dominant idioms  : {idioms_str}")
+    if result.category_distribution:
+        cats = ", ".join(f"{cat}={cnt}" for cat, cnt in result.category_distribution.items())
+    else:
+        cats = "-"
+    print(f"Categories       : {cats}")
+    print(f"Evidenced        : {result.evidenced} + {result.unevidenced} without idiom evidence")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        print(
+            f"  #{doc.index} — {doc.idiom_count} idiom(s), categories: "
+            f"{', '.join(doc.categories) if doc.categories else '-'}: {doc.headline()}"
+        )
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_ngrams(args: argparse.Namespace) -> int:
     """Handle the ``ngrams`` sub-command — recurring phrase mining."""
     from aranorm.ngrams import ngrams
@@ -2893,6 +3016,24 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_loansreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_loansreport.add_argument("--json", action="store_true", default=False)
+    p_rootsreport = sub.add_parser(
+        "rootsreport",
+        help=(
+            "Corpus-wide root derivation: per-document verdicts, distinct-root "
+            "vocabulary, dominant roots, richest/most-repetitive triage"
+        ),
+    )
+    p_rootsreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_rootsreport.add_argument("--json", action="store_true", default=False)
+    p_idiomsreport = sub.add_parser(
+        "idiomsreport",
+        help=(
+            "Corpus-wide idioms & fixed expressions: per-document verdicts, dominant "
+            "idioms/categories, most idiomatic/plainest triage"
+        ),
+    )
+    p_idiomsreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_idiomsreport.add_argument("--json", action="store_true", default=False)
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_ngrams.add_argument("--file", "-f", help="Input file (reads full content)")
@@ -4498,6 +4639,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         "spellingreport": _cmd_spellingreport,
         "fillersreport": _cmd_fillersreport,
         "loansreport": _cmd_loansreport,
+        "rootsreport": _cmd_rootsreport,
+        "idiomsreport": _cmd_idiomsreport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

@@ -7,7 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Alqudimi/AraNorm/blob/main/LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
 
-**تطبيع نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و100+ محللاً وواجهة سطر من 82 أمراً**
+**تطبيع نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و100+ محللاً وواجهة سطر من 84 أمراً**
 
 Production-grade Arabic text normalization: MSA, dialects, Arabizi, 90+ analyzers & an 82-command CLI
 
@@ -43,7 +43,7 @@ Production-grade Arabic text normalization: MSA, dialects, Arabizi, 90+ analyzer
 - **تحويل العربيزي** (2alb → قلب) وتحديد اللهجة (EGY/GLF/LEV/IRQ/NOR/TUN/YEM/MSA) والتحويل إلى CODA أو فصحى
 - **الإشتقاق والتجذيع**: وحدتا `lemmatization` و`stemming` مع ظهورات مدمجة وظرفية (Alma، CAMeL Tools، Farasa، Tashaphyne، ARLSTem)
 - **أسطح المجموعات النصية بنداء واحد**: 16 سطحاً `corpus_*` للمواضيع والخط الزمني والمشاعر والعواطف والكيانات والقراءة واللهجات والأسلوب والكلمات المفتاحية والتعقيد والجودة والتلخيص والإملاء والحشو والمفردات الدخيلة — كل سطح يجمع تقرير المجموعة بنداء واحد فوق محرّكه الدقيق مع الصفر انحراف وفرز حتمي وتوصيات
-- **واجهة سطر من 82 أمراً** + خادم HTTP مدمج (`aranorm serve`)
+- **واجهة سطر من 84 أمراً** + خادم HTTP مدمج (`aranorm serve`)
 - **4,418 اختباراً ناجحاً** · مصفوفة CI على بايثون 3.9 حتى 3.13 · ترخيص MIT
 
 ## كيف يعمل
@@ -139,8 +139,8 @@ aranorm serve --port 8765
 | الدليل | الغرض |
 |---|---|
 | [docs/getting-started.md](docs/getting-started.md) | البدء التفصيلي |
-| [docs/api.md](docs/api.md) | المرجع البرمجي الكامل (341 تصديراً + 256 اسماً في analysis) |
-| [docs/cli.md](docs/cli.md) | مرجع 82 أمراً بكل الخيارات |
+| [docs/api.md](docs/api.md) | المرجع البرمجي الكامل (349 تصديراً + 256 اسماً في analysis) |
+| [docs/cli.md](docs/cli.md) | مرجع 84 أمراً بكل الخيارات |
 | [docs/processors-reference.md](docs/processors-reference.md) | مرجع 43 فئة معالج |
 | [docs/analysis.md](docs/analysis.md) | دليل أدوات التحليل (42 محركاً + 46 دالة فورية) |
 | [docs/one-shots.md](docs/one-shots.md) | المرجع السريع لدوال `analyze_*` الـ 33 بمخرجات متحقَّق منها |

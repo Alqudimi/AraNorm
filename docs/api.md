@@ -229,6 +229,10 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `FillerCorpusReport` / `FillerCorpusAnalyzer` / `FillerDoc` | dataclass/class | [One-call corpus fillers](#one-call-corpus-fillers) |
 | `corpus_loanwords(texts)` | function | [One-call corpus loanwords](#one-call-corpus-loanwords) |
 | `LoanwordCorpusReport` / `LoanwordCorpusAnalyzer` / `LoanwordDoc` | dataclass/class | [One-call corpus loanwords](#one-call-corpus-loanwords) |
+| `corpus_roots(texts)` | function | [One-call corpus roots](#one-call-corpus-roots) |
+| `RootCorpusReport` / `RootCorpusAnalyzer` / `RootDoc` | dataclass/class | [One-call corpus roots](#one-call-corpus-roots) |
+| `corpus_idioms(texts)` | function | [One-call corpus idioms](#one-call-corpus-idioms) |
+| `IdiomCorpusReport` / `IdiomCorpusAnalyzer` / `IdiomDoc` | dataclass/class | [One-call corpus idioms](#one-call-corpus-idioms) |
 | `QualityCorpusReport` / `QualityCorpusAnalyzer` / `QualityDoc` | dataclass/class | [One-call corpus quality](#one-call-corpus-quality) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
@@ -1793,6 +1797,82 @@ report.summary()
 A typical language-desk pass chains `corpus_loanwords()` (surface the per-document verdicts and the corpus foreign load) → `most_foreign` (start the review pass with the document that needs it most, keeping its spans as the audit trail) → `dominant_loanwords` / `dominant_latin` (decide a fixed rendering for a systematic borrowing or Latin insertion before re-ingesting), composing with `loans(text)` on the triaged indices for the span-level audit and the `unevidenced` audit for the tokenless stragglers.
 
 Full guide: [corpus_loanwords.md](corpus_loanwords.md).
+
+
+---
+
+## One-call corpus roots
+
+Since 1.67.0. The language-desk routing surface for derivational texture: `corpus_roots(texts)` profiles the trilateral-root derivation texture of every document in one call over the exact default `RootDensityAnalyzer` engine the lexis toolkit has always exposed (the deterministic pattern-matching root extractor embedded in `aranorm.utils.root_extractor`) — zero drift: every carried per-document field is identical to `roots(t).to_dict()` (`root_count`, `unique_roots`, `hapax_ratio`, `top_root`, `diversity_index`, `label`). The report carries both layers: per-document `RootDoc` verdicts in input order (plus `index` and a `headline()` helper) and the corpus aggregates — the honest `evidenced` / `unevidenced` split (the gate is engine-native and shared: the analyzer returns its zero-content default when fewer than `ROOT_MIN_WORDS == 3` content tokens are examined, so empty, stop-words-only, digit-only and Latin-only documents are covered by `unevidenced`, never a measurement), the corpus-wide distinct-root vocabulary `corpus_unique_roots` over the `total_examined` content tokens, the `mean_unique_roots` / `unique_roots_std`, `mean_hapax_ratio` / `hapax_ratio_std` and `mean_diversity` / `diversity_std` family over the documents with evidence, the `dominant_roots` table (`root` / `occurrences` / `documents`) ranked by corpus-wide occurrence with lexicographic ties (capped at `ROOT_REPORT_LIMIT == 10` — the occurrence stream replays the engine's exact token pipeline through the engine's own helpers, so the table and the per-document verdicts can never disagree), the aggregated `label_distribution` in canonical richness order (`root_rich` | `moderate` | `sparse`, always summing to `evidenced`), the `richest` / `most_repetitive` triage entry points (highest / lowest diversity index; earlier-index tie rule, `None` when no document carries evidence) plus deterministic `recommendations` (unevidenced docs to `roots()`, the richest document named as the literary-breadth entry point, a most-repetitive document below `REPETITIVE_DIVERSITY_THRESHOLD == 0.3` to a boilerplate inspection, a root driving 2+ occurrences to a derivational-family inspection, and a root-rich corpus to a publication-grade go-ahead). Fully deterministic: the same corpus yields byte-identical `to_json()` in every process.
+
+```python
+from aranorm import corpus_roots
+
+report = corpus_roots([
+    "يكتب الكاتب كتاباً ويقرأ القارئ قراءة",
+    "العلم نور والعمل ثمرة النجاح.",
+    "المدرسة نظيفة والحديقة واسعة",
+])
+report.texts_count            # 3
+report.evidenced              # 3
+report.corpus_unique_roots    # 11
+report.total_examined         # 15
+report.mean_diversity         # 0.9283
+(report.richest, report.most_repetitive)   # (1, 0)
+report.dominant_roots[0]      # {'root': 'كتب', 'occurrences': 2, 'documents': 1}
+report.label_distribution     # {'root_rich': 3}
+report.summary()
+# 'Roots: 3 text(s) — 3 with root-derivation evidence + 0 without; 11 distinct roots; mean diversity 0.9283; richest at index 1.'
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `corpus_roots(texts)` | function | One call over any iterable of `str` documents. Returns `RootCorpusReport` (`texts_count`, `documents`, `evidenced`, `unevidenced`, `total_examined`, `corpus_unique_roots`, `mean_unique_roots`, `unique_roots_std`, `mean_hapax_ratio`, `hapax_ratio_std`, `mean_diversity`, `diversity_std`, `dominant_roots`, `label_distribution`, `richest`, `most_repetitive`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `RootCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_roots(texts).to_dict() == RootCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `RootCorpusReport` / `RootDoc` | dataclass | The report and its per-document verdict; `RootDoc` carries every `roots(t).to_dict()` field (zero drift) plus `index` |
+| `ROOT_REPORT_LIMIT` / `ROOT_MIN_WORDS` / `REPETITIVE_DIVERSITY_THRESHOLD` / `ROOT_LABEL_ORDER` | constants | The dominant-entries cap (10), the engine-native evidence gate (3, bound to `RootDensityAnalyzer().minimum_words`), the templated-vocabulary routing gate (0.3, bound to the analyzer's `root_sparse_threshold`) and the canonical label order, exported from `aranorm.analysis` |
+| CLI `aranorm rootsreport -f FILE [--json]` | command | One document per line (blank lines skipped); same payload as `corpus_roots()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical editorial pass chains `corpus_roots()` (surface the per-document derivation verdicts and the corpus texture) → `richest` (where the literary breadth lives) → `most_repetitive` (the templated-vocabulary inspection below the 0.3 gate) → `dominant_roots` (decide whether a 2+ occurrence root family is intended emphasis or a phrasing habit), composing with `roots(text)` on the triaged indices for the single-document audit.
+
+Full guide: [corpus_roots.md](corpus_roots.md).
+
+---
+
+## One-call corpus idioms
+
+Since 1.67.0. The register-audit routing surface for fixed expressions: `corpus_idioms(texts)` detects Arabic idioms and fixed expressions in every document in one call over the exact default `IdiomAnalyzer` engine the text-metrics toolkit has always exposed (the curated fixed-expression dictionary with variant-tolerant matching — `ان شاء الله` missing the hamza is an idiom, not a spelling error) — zero drift: every carried per-document field is identical to `idioms(t)` for every measured document (the offset-addressable `IdiomSpan` spans with source-true offsets `text[span.start:span.end] == span.text`, the `idiom_count`, the first-occurrence `unique_idioms` and the `categories` view; the echoed `original_text` is deliberately dropped — the report is position-addressed, not text-addressed, the same doctrine as `LoanwordDoc`). The report carries both layers: per-document `IdiomDoc` verdicts in input order (plus `index` and a `headline()` helper) and the corpus aggregates — the honest `evidenced` / `unevidenced` split (the gate is engine-native: the detector short-circuits blank documents — empty or whitespace-only — so they are covered by `unevidenced`, while every non-blank document IS measured; an `idiom_count` of zero is a real zero reading and punctuation-only documents are measured too), the corpus-wide `total_idioms` over the `docs_with_idioms` documents that carry any, the `mean_idiom_count` / `idiom_count_std` family over the documents with evidence, the `dominant_idioms` ranked by corpus-wide occurrence over the canonical dictionary form (ties resolve to the lexicographically earlier form; capped at `IDIOM_REPORT_LIMIT == 10`), the aggregated `category_distribution` ranked count-descending with lexicographic ties, the `most_idiomatic` / `plainest` triage entry points (highest / lowest idiom count; earlier-index tie rule, `None` when no document carries evidence) plus deterministic `recommendations` (blank corpora to `idioms()`, unevidenced docs to `idioms()`, a document carrying 3+ fixed expressions (`HEAVY_IDIOM_DOC_THRESHOLD`) to a register review with its spans as the audit trail, a canonical form carried 2+ times (`BOILERPLATE_IDIOM_THRESHOLD`) to an editorial-policy decision, a zero-idiom corpus to a formal-register confirmation, and the dominant category named as the register-audit route). Fully deterministic: the same corpus yields byte-identical `to_json()` in every process. The documented spell-check companion: idioms are not spelling errors — `IdiomAnalyzer.is_idiom_covered` is what spell-checking pipelines use to suppress those false positives, so a corpus with heavy idiom coverage and a `corpus_spelling()` pass reads together; the idiom spans name exactly which offsets the spelling pass must skip.
+
+```python
+from aranorm import corpus_idioms
+
+report = corpus_idioms([
+    "إن شاء الله سافر غداً على أي حال",
+    "العلم نور والعمل ثمرة النجاح.",
+    "إن شاء الله يوفقهم في النهاية",
+])
+report.texts_count            # 3
+report.evidenced              # 3
+(report.total_idioms, report.docs_with_idioms)   # (4, 2)
+report.mean_idiom_count       # 1.3333
+report.dominant_idioms        # ['إن شاء الله', 'على أي حال', 'في النهاية']
+report.category_distribution  # {'دعاء': 2, 'استدراك': 1, 'زمن': 1}
+(report.most_idiomatic, report.plainest)   # (0, 1)
+report.summary()
+# 'Idioms: 3 text(s) — 3 with idiom evidence + 0 without; 4 fixed expression(s) over 2 document(s); most idiomatic at index 0.'
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `corpus_idioms(texts)` | function | One call over any iterable of `str` documents. Returns `IdiomCorpusReport` (`texts_count`, `documents`, `evidenced`, `unevidenced`, `total_idioms`, `mean_idiom_count`, `idiom_count_std`, `dominant_idioms`, `category_distribution`, `docs_with_idioms`, `most_idiomatic`, `plainest`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `IdiomCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_idioms(texts).to_dict() == IdiomCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `IdiomCorpusReport` / `IdiomDoc` | dataclass | The report and its per-document verdict; `IdiomDoc` carries every `idioms(t)` measurement field (zero drift — the echoed text stays out) plus `index` |
+| `IDIOM_REPORT_LIMIT` / `HEAVY_IDIOM_DOC_THRESHOLD` / `BOILERPLATE_IDIOM_THRESHOLD` | constants | The dominant-entries cap (10), the pattern-heavy routing gate (3) and the boilerplate routing gate (2), exported from `aranorm.analysis` |
+| CLI `aranorm idiomsreport -f FILE [--json]` | command | One document per line (blank lines skipped); same payload as `corpus_idioms()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical register-audit pass chains `corpus_idioms()` (surface the per-document verdicts and the corpus idiom load) → `most_idiomatic` (start the register review where the informal flavor concentrates) → `dominant_idioms` (decide an editorial policy for a boilerplate canonical form carried 2+ times) → `corpus_spelling()` (run the spelling pass with the idiom spans as the skip list), composing with `idioms(text)` on the triaged indices for the span-level audit.
+
+Full guide: [corpus_idioms.md](corpus_idioms.md).
 
 
 ---

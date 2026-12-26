@@ -2530,6 +2530,89 @@ Recommendations  :
 Summary          : Loanwords: 3 text(s) — 3 with foreign-vocabulary evidence + 0 without; foreign load 0.2222; most foreign at index 0.
 ```
 
+### `rootsreport`
+
+الاشتقاق الجذري على مستوى المجموعة (منذ 1.67.0).
+
+```text
+aranorm rootsreport -f FILE [--json]
+```
+
+**المدخل.** `--file/-f` بمستند واحد لكل سطر (إلزامي؛ والأسطر الفارغة تُتخطى).
+
+**المخرجات.** الوضع المقروء يطبع عدد المستندات، وملمس الاشتقاق (جذور متميزة فوق
+الكلمات المفحوصة مع متوسط التنوع للمجموعة)، ومتوسطي الجذور الفريدة والهاباكس لكل
+مستند مع مداها population، ونقطتي فرز الأغنى/الأكثر قالبية، وأول الجذور المهيمنة
+مع عدّادات حدوثها، وتوزيع التسميات المجمّع، والانقسام الصادق، وملخصاً لكل مستند
+(الجذور الفريدة، الكلمات المفحوصة، التنوع، التسمية، العنوان، أول 10 مستندات).
+وضع JSON يعيد حمولة `RootCorpusReport.to_dict()` الكاملة مع صدى `"texts"`.
+يمر عبر سطح `corpus_roots()` — صفر انحراف.
+
+```console
+$ cat texts.txt
+يكتب الكاتب كتاباً ويقرأ القارئ قراءة
+العلم نور والعمل ثمرة النجاح.
+المدرسة نظيفة والحديقة واسعة
+
+$ aranorm rootsreport -f texts.txt
+Documents        : 3
+Derivation texture: 11 distinct root(s) over 15 examined token(s) — mean diversity 0.9283
+Mean per document : unique roots 3.6667 (spread 1.2472) / hapax 0.9167 (spread 0.1179)
+Triage entry      : richest #1 / most repetitive #0
+Dominant roots    : كتب x2, ابا x1, اسع x1, ثمر x1, جاح x1, درس x1, علم x1, عمل x1
+Labels            : root_rich=3
+Evidenced         : 3 + 0 without root-derivation evidence
+Documents        :
+  #0 — 4 unique root(s) over 6 examined token(s), diversity 0.7850, root_rich: كتب
+  #1 — 5 unique root(s) over 5 examined token(s), diversity 1.0000, root_rich: علم
+  #2 — 2 unique root(s) over 4 examined token(s), diversity 1.0000, root_rich: درس
+Recommendations  :
+  - Document at index 1 is the most root-rich (diversity 1.00) — the corpus' literary breadth lives there; its top root is the entry point.
+  - Root "كتب" drives 2 occurrence(s) across 1 document(s) — inspect whether the derivational family is intended or a phrasing habit.
+  - The corpus leans root-rich (mean diversity 0.9283) — treat the derivation texture as publication-grade; keep the per-document verdicts for audit.
+Summary          : Roots: 3 text(s) — 3 with root-derivation evidence + 0 without; 11 distinct roots; mean diversity 0.9283; richest at index 1.
+```
+
+### `idiomsreport`
+
+التعابير الثابتة على مستوى المجموعة (منذ 1.67.0).
+
+```text
+aranorm idiomsreport -f FILE [--json]
+```
+
+**المدخل.** `--file/-f` بمستند واحد لكل سطر (إلزامي؛ والأسطر الفارغة تُتخطى).
+
+**المخرجات.** الوضع المقروء يطبع عدد المستندات، والحمل الاصطلاحي (إجمالي التعابير
+الثابتة فوق المستندات الحاملة مع المتوسط ومداه population)، ونقطتي فرز الأكثر
+تعبيراً/الأمسح، وأول التعابير المهيمنة، وتوزيع الفئات المجمّع، والانقسام الصادق،
+وملخصاً لكل مستند (عدّ التعابير، الفئات، العنوان، أول 10 مستندات). وضع JSON يعيد
+حمولة `IdiomCorpusReport.to_dict()` الكاملة مع صدى `"texts"`. يمر عبر سطح
+`corpus_idioms()` — صفر انحراف.
+
+```console
+$ cat texts.txt
+إن شاء الله سافر غداً على أي حال
+العلم نور والعمل ثمرة النجاح.
+إن شاء الله يوفقهم في النهاية
+
+$ aranorm idiomsreport -f texts.txt
+Documents        : 3
+Idiom load       : 4 fixed expression(s) over 2 document(s) — mean 1.3333 (spread 0.9428)
+Triage entry     : most idiomatic #0 / plainest #1
+Dominant idioms  : إن شاء الله, على أي حال, في النهاية
+Categories       : دعاء=2, استدراك=1, زمن=1
+Evidenced        : 3 + 0 without idiom evidence
+Documents        :
+  #0 — 2 idiom(s), categories: دعاء, استدراك: إن شاء الله
+  #1 — 0 idiom(s), categories: -: -
+  #2 — 2 idiom(s), categories: دعاء, زمن: إن شاء الله
+Recommendations  :
+  - "إن شاء الله" appears 2 time(s) across the corpus — if the fixed expression is boilerplate, decide an editorial policy (keep for tone, or normalize at the source) before re-ingesting.
+  - The corpus leans on دعاء expressions (2 occurrence(s)) — route the register audit there first.
+Summary          : Idioms: 3 text(s) — 3 with idiom evidence + 0 without; 4 fixed expression(s) over 2 document(s); most idiomatic at index 0.
+```
+
 ### `ngrams`
 
 
@@ -3264,7 +3347,7 @@ $ aranorm serve --spec spec.json --port 8765
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers fillersreport loansreport freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality qualityreport quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling spellingreport stem stopwords stream style stylereport summarize summaryreport textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers fillersreport loansreport rootsreport idiomsreport freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality qualityreport quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling spellingreport stem stopwords stream style stylereport summarize summaryreport textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

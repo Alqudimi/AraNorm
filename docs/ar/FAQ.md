@@ -19,7 +19,7 @@
 ج: نعم — رخصة MIT تسمح بالاستخدام التجاري والتعديل والتوزيع؛ مع الإبقاء على إشعار الرخصة.
 
 **س: من أين أحصل عليه؟**
-ج: [PyPI](https://pypi.org/project/aranorm/) — `pip install aranorm` (الإصدار الحالي: 1.66.0).
+ج: [PyPI](https://pypi.org/project/aranorm/) — `pip install aranorm` (الإصدار الحالي: 1.67.0).
 
 ## التثبيت والتهيئة
 
@@ -40,8 +40,12 @@
 **س: أين الأوامر القابلة للتشغيل؟**
 ج: [GUIDE.md](GUIDE.md) لجولة شاملة، و[cli.md](cli.md) لجميع الأوامر الخمسين، و[api.md](api.md) لواجهة بايثون. وكلاء الذكاء الاصطناعي: اقرأوا [llms.txt](../../llms.txt) و[llms-full.txt](../../llms-full.txt) في جذر المستودع.
 
+**س: كيف أحلل مجموعة كاملة من المستندات العربية بنداء واحد؟**
+ج: عائلة تقارير المجموعة بنداء واحد — 17 سطحاً، كل منها يجيب عن سؤال توجيه واحد: `corpus_roots(texts)` (أي المستندات غني الجذور/القولبي، والمفردات الاشتقاقية للمجموعة)، و`corpus_idioms(texts)` (أي المستندات تميل للتعابير الثابتة وأي الصيغ والفئات تهيمن)، إضافة إلى `corpus_topics()` و`timeline()` و`corpus_sentiment()` و`corpus_emotions()` و`corpus_entities()` و`corpus_readability()` و`corpus_dialects()` و`corpus_style()` و`corpus_keywords()` و`corpus_complexity()` و`corpus_quality()` و`corpus_summarize()` و`corpus_spelling()` و`corpus_fillers()` و`corpus_loanwords()`. كل سطح يشغّل المحرّك الفردي نفسه (صفر انحراف)، ويُبين الانقسام الصادق بين ذوي الدليل وغير ذويه، ويحمل `to_dict()`/`to_json()`. وCLI: أوامر `*report` المقابلة (`rootsreport` و`idiomsreport` و...).
+
+
 **س: كيف أتحقق من الإصدار المثبَّت؟**
-ج: `aranorm version` (**أمر فرعي**، وليس `--version`) — يطبع `aranorm 1.66.0` للإصدار الحالي.
+ج: `aranorm version` (**أمر فرعي**، وليس `--version`) — يطبع `aranorm 1.67.0` للإصدار الحالي.
 
 **س: النص العربي يبدو معكوساً/مشوهاً في طرفيتي.**
 ج: طرفيتك هي السبب، لا المكتبة — AraNorm يصدر UTF-8 صحيحاً. استخدم طرفية تدعم bidi أو اعرض مخرجات `--json` التي لا تهرب شيئاً وتحفظ الترتيب المنطقي.

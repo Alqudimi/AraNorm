@@ -118,6 +118,14 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
         "Corpus-wide loanwords & Latin fragments: per-document verdicts, foreign load, "
         "dominant loans/fragments, most foreign/purest triage"
     ),
+    "rootsreport": (
+        "Corpus-wide root derivation: per-document verdicts, distinct-root vocabulary, "
+        "dominant roots, richest/most-repetitive triage"
+    ),
+    "idiomsreport": (
+        "Corpus-wide idioms & fixed expressions: per-document verdicts, dominant "
+        "idioms/categories, most idiomatic/plainest triage"
+    ),
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -286,6 +294,8 @@ class CapabilitiesManifest:
     corpus_spelling: Dict[str, Any]
     corpus_fillers: Dict[str, Any]
     corpus_loanwords: Dict[str, Any]
+    corpus_roots: Dict[str, Any]
+    corpus_idioms: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -342,6 +352,8 @@ class CapabilitiesManifest:
             "corpus_spelling": dict(self.corpus_spelling),
             "corpus_fillers": dict(self.corpus_fillers),
             "corpus_loanwords": dict(self.corpus_loanwords),
+            "corpus_roots": dict(self.corpus_roots),
+            "corpus_idioms": dict(self.corpus_idioms),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -1034,6 +1046,54 @@ def capabilities() -> CapabilitiesManifest:
             "unevidenced": "documents_without_a_single_token_honestly_reported_without_foreign_vocabulary_evidence",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and most_foreign None",
+            "deterministic": True,
+        },
+        corpus_roots={
+            "functions": ["corpus_roots"],
+            "engines": ["RootCorpusAnalyzer", "RootDensityAnalyzer"],
+            "defaults": {
+                "root_report_limit": 10,
+                "root_min_words": 3,
+                "repetitive_diversity_threshold": 0.3,
+            },
+            "method": (
+                "deterministic_pattern_matching_root_extraction_per_document"
+                "_zero_drift_with_roots_corpus_derivation_vocabulary_and_triage"
+            ),
+            "per_document": ("root_count_unique_roots_hapax_ratio_top_root" "_diversity_index_label"),
+            "aggregates": (
+                "evidenced_unevidenced_total_examined_corpus_unique_roots"
+                "_mean_unique_roots_unique_roots_std_mean_hapax_ratio"
+                "_hapax_ratio_std_mean_diversity_diversity_std"
+                "_dominant_roots_label_distribution_richest"
+                "_most_repetitive_recommendations"
+            ),
+            "unevidenced": "documents_below_the_engine_3_word_gate_honestly_reported_without_root_derivation_evidence",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and richest None",
+            "deterministic": True,
+        },
+        corpus_idioms={
+            "functions": ["corpus_idioms"],
+            "engines": ["IdiomCorpusAnalyzer", "IdiomAnalyzer"],
+            "defaults": {
+                "idiom_report_limit": 10,
+                "heavy_idiom_doc_threshold": 3,
+                "boilerplate_idiom_threshold": 2,
+            },
+            "method": (
+                "fixed_expression_dictionary_with_variant_tolerant_matching_per_document"
+                "_zero_drift_with_idioms_corpus_dominant_forms_categories_and_triage"
+            ),
+            "per_document": ("idiom_spans_idiom_count_unique_idioms_categories"),
+            "aggregates": (
+                "evidenced_unevidenced_total_idioms_mean_idiom_count"
+                "_idiom_count_std_dominant_idioms_category_distribution"
+                "_docs_with_idioms_most_idiomatic_plainest_recommendations"
+            ),
+            "unevidenced": "blank_documents_honestly_reported_without_idiom_evidence_every_non_blank_document_measured",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and most_idiomatic None",
             "deterministic": True,
         },
         exceptions=exception_names,

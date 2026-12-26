@@ -271,8 +271,11 @@ def test_top_level_surface_unchanged() -> None:
     # ComplexityCorpusReport, ComplexityDoc) pushes it to 321. The
     # 1.66.0 corpus-loanwords quartet (corpus_loanwords,
     # LoanwordCorpusAnalyzer, LoanwordCorpusReport, LoanwordDoc) pushes
-    # it to 340.
-    assert len(named) == 340
+    # it to 340. The 1.67.0 corpus-roots quartet (corpus_roots,
+    # RootCorpusAnalyzer, RootCorpusReport, RootDoc) and the 1.67.0
+    # corpus-idioms quartet (corpus_idioms, IdiomCorpusAnalyzer,
+    # IdiomCorpusReport, IdiomDoc) push it to 348.
+    assert len(named) == 348
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
@@ -320,8 +323,10 @@ def test_top_level_surface_unchanged() -> None:
     # + the 8 public sub-modules); the 1.63.0 corpus-summarize quartet
     # pushes it to 336 (328 named exports + the 8 public sub-modules);
     # the 1.66.0 corpus-loanwords quartet pushes it to 348 (340 named
-    # exports + the 8 public sub-modules).
-    assert len(named | submodules) == 348
+    # exports + the 8 public sub-modules); the 1.67.0 corpus-roots and
+    # corpus-idioms quartets push it to 356 (348 named exports + the 8
+    # public sub-modules).
+    assert len(named | submodules) == 356
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

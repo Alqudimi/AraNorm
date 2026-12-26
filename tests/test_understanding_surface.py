@@ -259,7 +259,7 @@ class TestUnderstandingExports:
         assert aranorm.entities is _surface_entities
         assert aranorm.topics is topics
         assert aranorm.topics is _surface_topics
-        assert len(aranorm.__all__) == 341
+        assert len(aranorm.__all__) == 349
 
     def test_capability_manifest_section(self) -> None:
         manifest = aranorm.capabilities().to_dict()
@@ -269,7 +269,7 @@ class TestUnderstandingExports:
         assert "sport" in section["topics"]
         assert "general" not in section["topics"]
         assert section["offset_addressable"] is True
-        assert manifest["counts"]["public_exports"] == 341
+        assert manifest["counts"]["public_exports"] == 349
 
 
 class TestUnderstandingValidation:

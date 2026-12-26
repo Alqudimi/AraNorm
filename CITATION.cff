@@ -15,15 +15,15 @@ identifiers:
     value: "https://github.com/Alqudimi/AraNorm"
     description: GitHub repository
 repository-code: "https://github.com/Alqudimi/AraNorm"
-version: 1.66.0
-date-released: "2026-12-24"
+version: 1.67.0
+date-released: "2026-12-26"
 abstract: >-
   AraNorm is a production-grade, dependency-free Arabic text
   normalization library for Python. It unifies orthographic
   normalization, dialect identification and conversion, Arabizi
   transliteration, an advanced stop-word engine covering eight Arabic
   dialects, and more than 45 linguistic analyzers behind a single,
-  typed, thoroughly tested API. It also ships a 59-command CLI, an
+  typed, thoroughly tested API. It also ships an 84-command CLI, an
   optional HTTP normalization service, resumable streaming sessions
   with atomic checkpoints, and integrations with pandas,
   scikit-learn, spaCy, NLTK, and HuggingFace.
