@@ -90,6 +90,22 @@ from aranorm.analysis.idiom_corpus import (
     IdiomDoc,
     analyze_corpus_idioms,
 )
+from aranorm.analysis.date_corpus import (
+    DATE_REPORT_LIMIT,
+    HEAVY_DATE_DOC_THRESHOLD,
+    DateCorpusAnalyzer,
+    DateCorpusReport,
+    DateDoc,
+    analyze_corpus_dates,
+)
+from aranorm.analysis.figurative_corpus import (
+    FIGURE_LABEL_ORDER,
+    HEAVY_FIGURE_DOC_THRESHOLD,
+    FigurativeCorpusAnalyzer,
+    FigurativeCorpusReport,
+    FigurativeDoc,
+    analyze_corpus_figurative,
+)
 from aranorm.analysis.ngram_analyzer import (
     CollocationPair,
     CollocationResult,
@@ -424,6 +440,20 @@ __all__ = [
     "IdiomCorpusReport",
     "IdiomDoc",
     "analyze_corpus_idioms",
+    # Temporal coverage (since 1.68.0)
+    "DATE_REPORT_LIMIT",
+    "HEAVY_DATE_DOC_THRESHOLD",
+    "DateCorpusAnalyzer",
+    "DateCorpusReport",
+    "DateDoc",
+    "analyze_corpus_dates",
+    # Rhetorical figures (since 1.68.0)
+    "FIGURE_LABEL_ORDER",
+    "HEAVY_FIGURE_DOC_THRESHOLD",
+    "FigurativeCorpusAnalyzer",
+    "FigurativeCorpusReport",
+    "FigurativeDoc",
+    "analyze_corpus_figurative",
     # Summarization
     "ArabicTextSummarizer",
     "SummaryResult",

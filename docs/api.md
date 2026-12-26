@@ -233,6 +233,10 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `RootCorpusReport` / `RootCorpusAnalyzer` / `RootDoc` | dataclass/class | [One-call corpus roots](#one-call-corpus-roots) |
 | `corpus_idioms(texts)` | function | [One-call corpus idioms](#one-call-corpus-idioms) |
 | `IdiomCorpusReport` / `IdiomCorpusAnalyzer` / `IdiomDoc` | dataclass/class | [One-call corpus idioms](#one-call-corpus-idioms) |
+| `corpus_dates(texts)` | function | [One-call corpus dates](#one-call-corpus-dates) |
+| `DateCorpusReport` / `DateCorpusAnalyzer` / `DateDoc` | dataclass/class | [One-call corpus dates](#one-call-corpus-dates) |
+| `corpus_figurative(texts)` | function | [One-call corpus figurative](#one-call-corpus-figurative) |
+| `FigurativeCorpusReport` / `FigurativeCorpusAnalyzer` / `FigurativeDoc` | dataclass/class | [One-call corpus figurative](#one-call-corpus-figurative) |
 | `QualityCorpusReport` / `QualityCorpusAnalyzer` / `QualityDoc` | dataclass/class | [One-call corpus quality](#one-call-corpus-quality) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
@@ -1873,6 +1877,78 @@ report.summary()
 A typical register-audit pass chains `corpus_idioms()` (surface the per-document verdicts and the corpus idiom load) → `most_idiomatic` (start the register review where the informal flavor concentrates) → `dominant_idioms` (decide an editorial policy for a boilerplate canonical form carried 2+ times) → `corpus_spelling()` (run the spelling pass with the idiom spans as the skip list), composing with `idioms(text)` on the triaged indices for the span-level audit.
 
 Full guide: [corpus_idioms.md](corpus_idioms.md).
+
+
+### One-call corpus dates (since 1.68.0)
+
+Since 1.68.0. The fact-check routing surface for temporal coverage: `corpus_dates(texts)` extracts every calendar date from every document in one call over the exact default `DateAnalyzer` engine the signals toolkit has always exposed (Hijri + Gregorian + numeric detection with tabular conversion) — zero drift: every carried per-document field is identical to `dates(t)` for every measured document (`DateResult` carries no echoed text, so the whole measurement surface transfers — the offset-true `dates` records `text[span.start:span.end] == span.raw` with `raw`/`kind`/`day`/`month`/`year`/`month_name`/`gregorian_iso`/`hijri_iso`/`note`, the per-kind counts, the sorted distinct `calendars`, the `years` vocabulary, the `iso_dates` stream and the `word_count`). The report carries both layers: per-document `DateDoc` verdicts in input order (plus `index`, a `headline()` helper and a `mixed_calendar()` flag) and the corpus aggregates — the honest `evidenced` / `unevidenced` split (the gate is engine-native: the extractor short-circuits blank documents — empty or whitespace-only — so they are covered by `unevidenced`, while every non-blank document IS measured; a `date_count` of zero is a real zero reading and punctuation-only documents are measured too), the corpus-wide `total_dates` over the `docs_with_dates` documents that carry any, the `mean_date_count` / `date_count_std` family over the documents with evidence, the aggregated `calendar_distribution` ranked count-descending with lexicographic ties, the `dominant_years` table (`year` / `occurrences`) ranked by corpus-wide occurrence with ties resolving to the earlier year (capped at `DATE_REPORT_LIMIT == 10`), the corpus temporal window `earliest_year` / `latest_year`, the `most_dated` / `least_dated` triage entry points (highest / lowest date count; earlier-index tie rule, `None` when no document carries evidence) plus deterministic `recommendations` (blank corpora to `dates()`, unevidenced docs to `dates()`, a document carrying 3+ dates (`HEAVY_DATE_DOC_THRESHOLD`) to the fact-check / timeline review, the dominant calendar kind named as the calendar-audit route, a year appearing 3+ times to a temporal-scope policy decision, a date-free corpus to a confirmation note, and mixed Hijri+Gregorian documents to a conversion-alignment audit with the engine's ±1-day tabular note). Fully deterministic: the same corpus yields byte-identical `to_json()` in every process.
+
+```python
+from aranorm import corpus_dates
+
+report = corpus_dates([
+    "غادر يوم 15/3/2024 إلى الرياض، وعاد في 20 مارس 2024 بعد أسبوع.",
+    "العلم نور والعمل ثمرة النجاح.",
+    "بدايةً في 1445/9/10 هـ تُفتح التسجيلات، وتنتهي في 30 أبريل 2024.",
+])
+report.texts_count            # 3
+report.evidenced              # 3
+(report.total_dates, report.docs_with_dates)   # (4, 2)
+report.mean_date_count        # 1.3333
+report.calendar_distribution  # {'gregorian': 2, 'numeric': 2}
+report.dominant_years         # [{'year': 2024, 'occurrences': 3}, {'year': 1445, 'occurrences': 1}]
+(report.earliest_year, report.latest_year)   # (1445, 2024)
+(report.most_dated, report.least_dated)   # (0, 1)
+report.summary()
+# 'Dates: 3 text(s) — 3 with date evidence + 0 without; 4 date(s) over 2 document(s); coverage window 1445–2024; most dated at index 0.'
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `corpus_dates(texts)` | function | One call over any iterable of `str` documents. Returns `DateCorpusReport` (`texts_count`, `documents`, `evidenced`, `unevidenced`, `total_dates`, `docs_with_dates`, `mean_date_count`, `date_count_std`, `calendar_distribution`, `dominant_years`, `earliest_year`, `latest_year`, `most_dated`, `least_dated`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `DateCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_dates(texts).to_dict() == DateCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `DateCorpusReport` / `DateDoc` | dataclass | The report and its per-document verdict; `DateDoc` carries every `dates(t)` measurement field (zero drift — no echoed text exists) plus `index`, `headline()` and `mixed_calendar()` |
+| `DATE_REPORT_LIMIT` / `HEAVY_DATE_DOC_THRESHOLD` | constants | The dominant-years cap (10) and the data-heavy routing gate (3), exported from `aranorm.analysis` |
+| CLI `aranorm datesreport -f FILE [--json]` | command | One document per line (blank lines skipped); same payload as `corpus_dates()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical fact-check pass chains `corpus_dates()` (surface the per-document date verdicts and the corpus calendar mix) → `most_dated` (start the fact-check where the checkable claims cluster) → `dominant_years` (decide a temporal-scope policy for retrospective coverage) → the mixed-calendar recommendation (verify Hijri/Gregorian alignment against a civil calendar), composing with `dates(text)` on the triaged indices for the record-level audit.
+
+Full guide: [corpus_dates.md](corpus_dates.md).
+
+
+### One-call corpus figurative (since 1.68.0)
+
+Since 1.68.0. The style-audit routing surface for figurative texture: `corpus_figurative(texts)` detects rhetorical figures in every document in one call over the exact default `FigurateAnalyzer` engine the rhetoric toolkit has always exposed (rule-based simile / tibaq / taraduf / takrir detection) — zero drift: every carried per-document field is identical to `figurate(t)` for every measured document (the offset-true `occurrences` stay source-true; the engine's `traces` configuration echo is deliberately dropped — the report is position-addressed, not text-addressed). The report carries both layers: per-document `FigurativeDoc` verdicts in input order (plus `index`, a `headline()` helper and a `figure_count()` helper) and the corpus aggregates — the honest `evidenced` / `unevidenced` split (the gate is engine-native: the detector returns its zero default for blank documents — empty or whitespace-only — so they are covered by `unevidenced`, while every non-blank document IS measured; a zero `figure_index` is a real zero reading and punctuation-only documents are measured too), the corpus-wide `total_figures` over the `docs_with_figures` documents that carry any, the `mean_figure_index` / `figure_index_std` family over the documents with evidence, the aggregated `figure_distribution` (simile / tibaq / taraduf / takrir) ranked count-descending with lexicographic ties, the `label_distribution` in the canonical richness order (plain → moderate → rich, always summing to `evidenced`), the `most_figurative` / `most_literal` triage entry points (highest / lowest figure index; earlier-index tie rule, `None` when no document carries evidence) plus deterministic `recommendations` (blank corpora to `figurate()`, unevidenced docs to `figurate()`, a document carrying 3+ figures (`HEAVY_FIGURE_DOC_THRESHOLD`) to a style review, the dominant figure family named as the style-audit route, a figure-free corpus to a plain-register confirmation, and rich-labeled documents to a literary-breadth entry point). Fully deterministic: the same corpus yields byte-identical `to_json()` in every process. Idioms are not rhetorical figures — read with `corpus_idioms()` for the fixed-expression layer.
+
+```python
+from aranorm import corpus_figurative
+
+report = corpus_figurative([
+    "كالسهم ينطلق الصبر عناد البعوض والعلم نور والجهل ظلام",
+    "العلم نور والعمل ثمرة النجاح.",
+])
+report.texts_count            # 2
+report.evidenced              # 2
+(report.total_figures, report.docs_with_figures)   # (2, 1)
+report.mean_figure_index      # 0.1575
+report.figure_distribution    # {'simile': 1, 'tibaq': 1}
+report.label_distribution     # {'plain': 1, 'moderate': 1}
+(report.most_figurative, report.most_literal)   # (0, 1)
+report.summary()
+# 'Figurative: 2 text(s) — 2 with figure evidence + 0 without; 2 figure(s) over 1 document(s); mean figure index 0.1575; most figurative at index 0.'
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `corpus_figurative(texts)` | function | One call over any iterable of `str` documents. Returns `FigurativeCorpusReport` (`texts_count`, `documents`, `evidenced`, `unevidenced`, `total_figures`, `docs_with_figures`, `mean_figure_index`, `figure_index_std`, `figure_distribution`, `label_distribution`, `most_figurative`, `most_literal`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `FigurativeCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_figurative(texts).to_dict() == FigurativeCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `FigurativeCorpusReport` / `FigurativeDoc` | dataclass | The report and its per-document verdict; `FigurativeDoc` carries every `figurate(t)` measurement field (zero drift — only the `traces` echo stays out) plus `index`, `headline()` and `figure_count()` |
+| `FIGURE_LABEL_ORDER` / `HEAVY_FIGURE_DOC_THRESHOLD` | constants | The canonical richness order (`plain`, `moderate`, `rich`) and the style-heavy routing gate (3), exported from `aranorm.analysis` |
+| CLI `aranorm figuratereport -f FILE [--json]` | command | One document per line (blank lines skipped); same payload as `corpus_figurative()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical style-audit pass chains `corpus_figurative()` (surface the per-document figure verdicts and the corpus figure mix) → `most_figurative` (start the style review where the elevated register concentrates) → `figure_distribution` (route the audit to the dominant figure family) → `label_distribution` (decide whether the collection reads literary or literal), composing with `figurate(text)` on the triaged indices for the occurrence-level audit.
+
+Full guide: [corpus_figurative.md](corpus_figurative.md).
 
 
 ---

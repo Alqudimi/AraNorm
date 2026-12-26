@@ -183,6 +183,12 @@ def test_all_33_oneshots_present_on_top_level():
         # 1.67.0 adds the corpus-idioms wrapper to the analysis
         # namespace; the public top-level name is corpus_idioms().
         "analyze_corpus_idioms",
+        # 1.68.0 adds the corpus-dates wrapper to the analysis
+        # namespace; the public top-level name is corpus_dates().
+        "analyze_corpus_dates",
+        # 1.68.0 adds the corpus-figurative wrapper to the analysis
+        # namespace; the public top-level name is corpus_figurative().
+        "analyze_corpus_figurative",
     }
     assert len(EXPECTED_ONESHOTS) == 33
 

@@ -126,6 +126,14 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
         "Corpus-wide idioms & fixed expressions: per-document verdicts, dominant "
         "idioms/categories, most idiomatic/plainest triage"
     ),
+    "datesreport": (
+        "Corpus-wide temporal coverage: per-document date verdicts, calendar mix, "
+        "dominant years, coverage window, most/least dated triage"
+    ),
+    "figuratereport": (
+        "Corpus-wide rhetorical figures: per-document figure verdicts, figure-type mix, "
+        "label distribution, most figurative/most literal triage"
+    ),
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -296,6 +304,8 @@ class CapabilitiesManifest:
     corpus_loanwords: Dict[str, Any]
     corpus_roots: Dict[str, Any]
     corpus_idioms: Dict[str, Any]
+    corpus_dates: Dict[str, Any]
+    corpus_figurative: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -354,6 +364,8 @@ class CapabilitiesManifest:
             "corpus_loanwords": dict(self.corpus_loanwords),
             "corpus_roots": dict(self.corpus_roots),
             "corpus_idioms": dict(self.corpus_idioms),
+            "corpus_dates": dict(self.corpus_dates),
+            "corpus_figurative": dict(self.corpus_figurative),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -1094,6 +1106,58 @@ def capabilities() -> CapabilitiesManifest:
             "unevidenced": "blank_documents_honestly_reported_without_idiom_evidence_every_non_blank_document_measured",
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and most_idiomatic None",
+            "deterministic": True,
+        },
+        corpus_dates={
+            "functions": ["corpus_dates"],
+            "engines": ["DateCorpusAnalyzer", "DateAnalyzer"],
+            "defaults": {
+                "date_report_limit": 10,
+                "heavy_date_doc_threshold": 3,
+            },
+            "method": (
+                "deterministic_hijri_gregorian_numeric_date_extraction_per_document"
+                "_zero_drift_with_dates_corpus_calendar_mix_dominant_years_and_triage"
+            ),
+            "per_document": (
+                "dates_date_count_hijri_count_gregorian_count_numeric_count" "_calendars_years_iso_dates_word_count"
+            ),
+            "aggregates": (
+                "evidenced_unevidenced_total_dates_docs_with_dates"
+                "_mean_date_count_date_count_std_calendar_distribution"
+                "_dominant_years_earliest_year_latest_year"
+                "_most_dated_least_dated_recommendations"
+            ),
+            "unevidenced": "blank_documents_honestly_reported_without_date_evidence_every_non_blank_document_measured",
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and most_dated None",
+            "deterministic": True,
+        },
+        corpus_figurative={
+            "functions": ["corpus_figurative"],
+            "engines": ["FigurativeCorpusAnalyzer", "FigurateAnalyzer"],
+            "defaults": {
+                "figure_label_order": ["plain", "moderate", "rich"],
+                "heavy_figure_doc_threshold": 3,
+            },
+            "method": (
+                "rule_based_simile_tibaq_taraduf_takrir_detection_per_document"
+                "_zero_drift_with_figurate_corpus_figure_mix_label_distribution_and_triage"
+            ),
+            "per_document": (
+                "figure_index_label_figures_occurrences_simile_count"
+                "_tibaq_count_taraduf_count_takrir_count_takrir_words_word_count"
+            ),
+            "aggregates": (
+                "evidenced_unevidenced_total_figures_docs_with_figures"
+                "_mean_figure_index_figure_index_std_figure_distribution"
+                "_label_distribution_most_figurative_most_literal_recommendations"
+            ),
+            "unevidenced": (
+                "blank_documents_honestly_reported_without_figurative_evidence" "_every_non_blank_document_measured"
+            ),
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and most_figurative None",
             "deterministic": True,
         },
         exceptions=exception_names,

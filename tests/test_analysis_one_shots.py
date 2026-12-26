@@ -109,6 +109,12 @@ class TestOneShotSurface:
             # new in 1.67.0 (corpus idioms & fixed expressions; the
             # top-level public name is corpus_idioms())
             "analyze_corpus_idioms",
+            # new in 1.68.0 (corpus temporal coverage; the top-level
+            # public name is corpus_dates())
+            "analyze_corpus_dates",
+            # new in 1.68.0 (corpus rhetorical figures; the top-level
+            # public name is corpus_figurative())
+            "analyze_corpus_figurative",
         }
         present = {n for n in dir(A) if n.startswith("analyze_")}
         assert present == expected

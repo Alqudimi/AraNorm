@@ -233,6 +233,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `corpus_roots(texts)` | دالة | [اشتقاق الجذور للمجموعة من نداء واحد](#اشتقاق-الجذور-للمجموعة-من-نداء-واحد) |
 | `RootCorpusReport` / `RootCorpusAnalyzer` / `RootDoc` | فئة بيانات/صنف | [اشتقاق الجذور للمجموعة من نداء واحد](#اشتقاق-الجذور-للمجموعة-من-نداء-واحد) |
 | `corpus_idioms(texts)` | دالة | [التعابير الثابتة للمجموعة من نداء واحد](#التعابير-الثابتة-للمجموعة-من-نداء-واحد) |
+| `corpus_dates(texts)` | دالة | [تواريخ المجموعة من نداء واحد](#تواريخ-المجموعة-من-نداء-واحد) |
+| `corpus_figurative(texts)` | دالة | [بلاغة المجموعة من نداء واحد](#بلاغة-المجموعة-من-نداء-واحد) |
 | `IdiomCorpusReport` / `IdiomCorpusAnalyzer` / `IdiomDoc` | فئة بيانات/صنف | [التعابير الثابتة للمجموعة من نداء واحد](#التعابير-الثابتة-للمجموعة-من-نداء-واحد) |
 | `FillerCorpusReport` / `FillerCorpusAnalyzer` / `FillerDoc` | فئة بيانات/صنف | [حشو المجموعة من نداء واحد](#حشو-المجموعة-من-نداء-واحد) |
 | `KeywordCorpusReport` / `KeywordCorpusAnalyzer` / `KeywordDoc` | صنف/فئة بيانات | [كلمات مفتاحية للمجموعة من نداء واحد](#كلمات-مفتاحية-للمجموعة-من-نداء-واحد) |
@@ -1804,6 +1806,74 @@ report.category_distribution  # {'دعاء': 2, 'استدراك': 1, 'زمن': 1
 تمريرة تدقيق سجلي نموذجية تسلسل `corpus_idioms()` (إظهار الأحكام والحمل الاصطلاحي) → `most_idiomatic` (ابدأ المراجعة حيث تتركز النبرة غير الرسمية) → `dominant_idioms` (قرر سياسة تحريرية للصيغة القولبية الحاملة مرتين+) → `corpus_spelling()` (شغّل التدقيق الإملائي بنطاقات التعابير قائمة تجاوز)، مع `idioms(text)` على الفهارس المفرزة للتدقيق الفردي بالنطاقات.
 
 الدليل الكامل: [corpus_idioms.md](corpus_idioms.md).
+
+
+### تواريخ المجموعة من نداء واحد (منذ 1.68.0)
+
+منذ 1.68.0. سطح توجيه تدقيق الحقائق للتغطية الزمنية: ‏`corpus_dates(texts)` تستخرج كل تاريخ تقويمي من كل مستند بنداء واحد فوق محرّك `DateAnalyzer` الافتراضي الدقيق الذي عرّفته حزمة الإشارات الملموسة دائماً (كشف هجري وميلادي ورقمي بتحويل جدولي) — صفر انحراف: كل حقل منقول لكل مستند متطابق مع `dates(t)` لكل مستند يُقاس (`DateResult` لا يحمل نصاً معاداً فانتقل سطح القياس كاملاً — سجلات `dates` الموفَّقة بالإزاحات صادقة المصدر `text[span.start:span.end] == span.raw` مع `raw`/`kind`/`day`/`month`/`year`/`month_name`/`gregorian_iso`/`hijri_iso`/`note`، والعدّادات لكل نوع، و`calendars` المتميزة مرتبة، ومفردات `years`، وتيار `iso_dates`، و`word_count`). يحمل التقرير الطبقتين: أحكام `DateDoc` لكل مستند بترتيب الإدخال (مع `index` ومساعد `headline()` وعلم `mixed_calendar()`) وتجميعات المجموعة — الانقسام الصادق `evidenced`/`unevidenced` (البوابة أصلية: يختصر المستخرج المستندات البيضاء — فارغة أو مسافات فقط — فتُغطى بـ`unevidenced`، بينما كل مستند غير أبيض **يُقاس**؛ قراءة `date_count == 0` قراءة صفرية حقيقية ومستندات الترقيم فقط تُقاس كذلك)، و`total_dates` فوق المستندات الحاملة `docs_with_dates`، وعائلة `mean_date_count`/`date_count_std` فوق ذوي الدليل، و`calendar_distribution` المجمّع بترتيب العدّ تنازلياً والتعادل المعجمي، وجدول `dominant_years` (`year`/`occurrences`) بترتيب الحدوث عبر المجموعة والتعادل للسنة الأسبق (السقف `DATE_REPORT_LIMIT == 10`)، ونافذة التغطية الزمنية `earliest_year`/`latest_year`، ونقطتا الفرز `most_dated`/`least_dated` (أعلى/أدنى عدّ تواريخ؛ قاعدة الفهرس الأسبق؛ `None` عند غياب الدليل) مع `recommendations` حتمية (المجموعات البيضاء إلى `dates()`، وغير ذوي الدليل إلى `dates()`، والمستند الحامل 3+ تواريخ (`HEAVY_DATE_DOC_THRESHOLD`) إلى مراجعة التدقيق الزمني، ونوع التقويم المهيمن مساراً لتدقيق التقويم، والسنة الحاملة 3+ مرات إلى قرار سياسة النطاق الزمني، والمجموعة عديمة التواريخ إلى ملاحظة تأكيد، والمستندات الممتزجة هجرياً وميلادياً إلى تدقيق محاذاة التحويل مع ملاحظة المحرّك ±1 يوم). حتمي بالكامل: المجموعة نفسها تعطي `to_json()` مطابقاً بايت-بايت في كل عملية.
+
+```python
+from aranorm import corpus_dates
+
+report = corpus_dates([
+    "غادر يوم 15/3/2024 إلى الرياض، وعاد في 20 مارس 2024 بعد أسبوع.",
+    "العلم نور والعمل ثمرة النجاح.",
+    "بدايةً في 1445/9/10 هـ تُفتح التسجيلات، وتنتهي في 30 أبريل 2024.",
+])
+report.texts_count            # 3
+report.evidenced              # 3
+(report.total_dates, report.docs_with_dates)   # (4, 2)
+report.mean_date_count        # 1.3333
+report.calendar_distribution  # {'gregorian': 2, 'numeric': 2}
+report.dominant_years         # [{'year': 2024, 'occurrences': 3}, {'year': 1445, 'occurrences': 1}]
+(report.earliest_year, report.latest_year)   # (1445, 2024)
+(report.most_dated, report.least_dated)   # (0, 1)
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `corpus_dates(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `DateCorpusReport` (`texts_count`، `documents`، `evidenced`، `unevidenced`، `total_dates`، `docs_with_dates`، `mean_date_count`، `date_count_std`، `calendar_distribution`، `dominant_years`، `earliest_year`، `latest_year`، `most_dated`، `least_dated`، `recommendations`، `summary()`). النص المفرد أو الأعضاء غير النصية ترفع `InvalidTextError`؛ والمكرر الفارغ تقرير صفري صالح |
+| `DateCorpusAnalyzer` | صنف | المحرّك: `analyze(texts)` — ‏`corpus_dates(texts).to_dict() == DateCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `DateCorpusReport` / `DateDoc` | فئة بيانات | التقرير وحكمه لكل مستند؛ ‏`DateDoc` يحمل كل حقول قياس `dates(t)` (صفر انحراف — لا يوجد نص مرجَع أصلاً) مع `index` و`headline()` و`mixed_calendar()` |
+| `DATE_REPORT_LIMIT` / `HEAVY_DATE_DOC_THRESHOLD` | ثوابت | سقف السنوات المهيمنة (10)، وبوابة التوجيه لكثافة البيانات (3) — مُصدَّرة من `aranorm.analysis` |
+| أمر CLI ‏`aranorm datesreport -f FILE [--json]` | أمر | مستند واحد لكل سطر (الأسطر الفارغة تُتخطى)؛ الحمولة نفسها مع صدى `"texts"` في JSON — صفر انحراف |
+
+تمريرة تدقيق حقائق نموذجية تسلسل `corpus_dates()` (إظهار الأحكام ومزيج التقويمات) → `most_dated` (ابدأ التدقيق حيث تتكتل الادعاءات القابلة للتحقق) → `dominant_years` (قرر سياسة النطاق الزمني للتغطية الاستعادية) → توصية التقويم الممزوج (تحقق من محاذاة هجري/ميلادي مقابل تقويم مدني)، مع `dates(text)` على الفهارس المفرزة للتدقيق الفردي بالسجلات.
+
+الدليل الكامل: [corpus_dates.md](corpus_dates.md).
+
+
+### بلاغة المجموعة من نداء واحد (منذ 1.68.0)
+
+منذ 1.68.0. سطح توجيه التدقيق الأسلوبي للملمس البلاغي: ‏`corpus_figurative(texts)` تكشف الصور البلاغية في كل مستند بنداء واحد فوق محرّك `FigurateAnalyzer` الافتراضي الدقيق الذي عرّفته حزمة البلاغة دائماً (كشف قواعدي للتشبيه والطباق والترادف والتكرار) — صفر انحراف: كل حقل منقول لكل مستند متطابق مع `figurate(t)` لكل مستند يُقاس (الوقائع الموفَّقة بالإزاحات تبقى صادقة المصدر؛ وصدى `traces` الإعدادي مُسقَط عمداً — التقرير معنون بالموضع لا بالنص). يحمل التقرير الطبقتين: أحكام `FigurativeDoc` لكل مستند بترتيب الإدخال (مع `index` ومساعدَي `headline()` و`figure_count()`) وتجميعات المجموعة — الانقسام الصادق `evidenced`/`unevidenced` (البوابة أصلية: يعيد الكاشف قيمته الصفرية للمستندات البيضاء — فارغة أو مسافات فقط — فتُغطى بـ`unevidenced`، بينما كل مستند غير أبيض **يُقاس**؛ قراءة صفر `figure_index` قراءة صفرية حقيقية ومستندات الترقيم فقط تُقاس كذلك)، و`total_figures` فوق المستندات الحاملة `docs_with_figures`، وعائلة `mean_figure_index`/`figure_index_std` فوق ذوي الدليل، و`figure_distribution` المجمّع (simile/tibaq/taraduf/takrir) بترتيب العدّ تنازلياً والتعادل المعجمي، و`label_distribution` بالترتيب الثرائي الثابت (plain → moderate → rich ومجموعها `evidenced` دائماً)، ونقطتا الفرز `most_figurative`/`most_literal` (أعلى/أدنى مؤشر صور؛ قاعدة الفهرس الأسبق؛ `None` عند غياب الدليل) مع `recommendations` حتمية (المجموعات البيضاء إلى `figurate()`، وغير ذوي الدليل إلى `figurate()`، والمستند الحامل 3+ صور (`HEAVY_FIGURE_DOC_THRESHOLD`) إلى مراجعة أسلوبية، وعائلة الصور المهيمنة مساراً للتدقيق الأسلوبي، والمجموعة عديمة الصور إلى تأكيد سجل مُجرد، والمستندات `rich` مدخلاً للمراجعة الأدبية الشمولية). حتمي بالكامل: المجموعة نفسها تعطي `to_json()` مطابقاً بايت-بايت في كل عملية. التعابير ليست صوراً بلاغية — اقرأ مع `corpus_idioms()` لطبقة التعابير الثابتة.
+
+```python
+from aranorm import corpus_figurative
+
+report = corpus_figurative([
+    "كالسهم ينطلق الصبر عناد البعوض والعلم نور والجهل ظلام",
+    "العلم نور والعمل ثمرة النجاح.",
+])
+report.texts_count            # 2
+report.evidenced              # 2
+(report.total_figures, report.docs_with_figures)   # (2, 1)
+report.mean_figure_index      # 0.1575
+report.figure_distribution    # {'simile': 1, 'tibaq': 1}
+report.label_distribution     # {'plain': 1, 'moderate': 1}
+(report.most_figurative, report.most_literal)   # (0, 1)
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `corpus_figurative(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `FigurativeCorpusReport` (`texts_count`، `documents`، `evidenced`، `unevidenced`، `total_figures`، `docs_with_figures`، `mean_figure_index`، `figure_index_std`، `figure_distribution`، `label_distribution`، `most_figurative`، `most_literal`، `recommendations`، `summary()`). النص المفرد أو الأعضاء غير النصية ترفع `InvalidTextError`؛ والمكرر الفارغ تقرير صفري صالح |
+| `FigurativeCorpusAnalyzer` | صنف | المحرّك: `analyze(texts)` — ‏`corpus_figurative(texts).to_dict() == FigurativeCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `FigurativeCorpusReport` / `FigurativeDoc` | فئة بيانات | التقرير وحكمه لكل مستند؛ ‏`FigurativeDoc` يحمل كل حقول قياس `figurate(t)` (صفر انحراف — صدى `traces` وحده خارجه) مع `index` و`headline()` و`figure_count()` |
+| `FIGURE_LABEL_ORDER` / `HEAVY_FIGURE_DOC_THRESHOLD` | ثوابت | الترتيب الثرائي الثابت (`plain`، `moderate`، `rich`)، وبوابة التوجيه للثقل الأسلوبي (3) — مُصدَّرة من `aranorm.analysis` |
+| أمر CLI ‏`aranorm figuratereport -f FILE [--json]` | أمر | مستند واحد لكل سطر (الأسطر الفارغة تُتخطى)؛ الحمولة نفسها مع صدى `"texts"` في JSON — صفر انحراف |
+
+تمريرة تدقيق أسلوبي نموذجية تسلسل `corpus_figurative()` (إظهار الأحكام ومزيج الصور) → `most_figurative` (ابدأ المراجعة حيث يتركز السجل الرفيع) → `figure_distribution` (وجّه التدقيق إلى عائلة الصور المهيمنة) → `label_distribution` (قرر هل تُقرأ المجموعة أدبية أم إيحائية)، مع `figurate(text)` على الفهارس المفرزة للتدقيق الفردي بالوقائع.
+
+الدليل الكامل: [corpus_figurative.md](corpus_figurative.md).
 
 
 ---

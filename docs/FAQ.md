@@ -5,7 +5,7 @@
 ## General
 
 **Q: What is AraNorm in one line?**
-A: Production-grade Arabic text normalization and analysis: MSA, 7 dialect groups, Arabizi, 41 processors, a 231-name analysis toolkit (49 engines + 53 one-shot helpers, 33 of them top-level), 17 one-call corpus report surfaces, lemmatization & stemming, an 84-command CLI and an HTTP server — with zero mandatory dependencies / تطبيع وتحليل نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و41 معالجاً وحزمة تحليل من 231 اسماً (49 محركاً و53 دالة فورية) و17 سطح تقرير مجموعة بنداء واحد وإشتقاق وتجذيع وواجهة سطر من 84 أمراً وخادم HTTP — بصفر تبعيات إلزامية.
+A: Production-grade Arabic text normalization and analysis: MSA, 7 dialect groups, Arabizi, 41 processors, a 243-name analysis toolkit (46 engines + 55 one-shot helpers, 33 of them top-level), 19 one-call corpus report surfaces, lemmatization & stemming, an 86-command CLI and an HTTP server — with zero mandatory dependencies / تطبيع وتحليل نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و41 معالجاً وحزمة تحليل من 243 اسماً (46 محركاً و55 دالة فورية) و19 سطح تقرير مجموعة بنداء واحد وإشتقاق وتجذيع وواجهة سطر من 86 أمراً وخادم HTTP — بصفر تبعيات إلزامية.
 
 **Q: Is it free? Under what license?**
 A: Yes — MIT License. See [LICENSE](../LICENSE).
@@ -17,7 +17,7 @@ A: [Abdulaziz Mohammed Alqudimi](https://github.com/Alqudimi) (Alqudimi Technolo
 A: Yes — the MIT license permits commercial use, modification, and distribution; keep the license notice.
 
 **Q: Where do I get it?**
-A: [PyPI](https://pypi.org/project/aranorm/) — `pip install aranorm` (current release: 1.67.0).
+A: [PyPI](https://pypi.org/project/aranorm/) — `pip install aranorm` (current release: 1.68.0).
 
 ## Installation & Setup
 
@@ -36,13 +36,13 @@ A: All work — the package is pure Python with no compiled parts. The CI matrix
 ## Usage
 
 **Q: Where are the runnable commands?**
-A: [GUIDE.md](GUIDE.md) for a walkthrough, [cli.md](cli.md) for all 84 commands, and [api.md](api.md) for the Python API. AI agents: read [llms.txt](../llms.txt) and [llms-full.txt](../llms-full.txt) at the repo root.
+A: [GUIDE.md](GUIDE.md) for a walkthrough, [cli.md](cli.md) for all 86 commands, and [api.md](api.md) for the Python API. AI agents: read [llms.txt](../llms.txt) and [llms-full.txt](../llms-full.txt) at the repo root.
 
 **Q: How do I analyze a whole collection of Arabic documents in one call?**
 A: The one-call corpus report family — 17 surfaces, each answering one routing question: `corpus_roots(texts)` (which documents are root-rich / templated, and the corpus-wide derivation vocabulary), `corpus_idioms(texts)` (which documents lean on fixed expressions and which canonical forms/categories dominate), plus `corpus_topics()`, `timeline()`, `corpus_sentiment()`, `corpus_emotions()`, `corpus_entities()`, `corpus_readability()`, `corpus_dialects()`, `corpus_style()`, `corpus_keywords()`, `corpus_complexity()`, `corpus_quality()`, `corpus_summarize()`, `corpus_spelling()`, `corpus_fillers()` and `corpus_loanwords()`. Every surface runs the exact single-text engine (zero drift), reports the honest evidenced/unevidenced split, and carries `to_dict()`/`to_json()`. CLI: the matching `*report` commands (`rootsreport`, `idiomsreport`, ...).
 
 **Q: How do I check the installed version?**
-A: `aranorm version` (a **subcommand**, not `--version`) — prints `aranorm 1.67.0` for the current release.
+A: `aranorm version` (a **subcommand**, not `--version`) — prints `aranorm 1.68.0` for the current release.
 
 **Q: Arabic output looks wrong / reversed in my terminal.**
 A: Your terminal, not the library — AraNorm emits correct UTF-8. Use a bidi-aware terminal or view the `--json` output, which escapes nothing and keeps logical order.

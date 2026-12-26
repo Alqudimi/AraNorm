@@ -558,6 +558,18 @@ from aranorm.corpus_idioms import (
     IdiomDoc,
     corpus_idioms,
 )
+from aranorm.corpus_dates import (
+    DateCorpusAnalyzer,
+    DateCorpusReport,
+    DateDoc,
+    corpus_dates,
+)
+from aranorm.corpus_figurative import (
+    FigurativeCorpusAnalyzer,
+    FigurativeCorpusReport,
+    FigurativeDoc,
+    corpus_figurative,
+)
 from aranorm.exceptions import (
     AraNormError,
     BatchProcessingError,
@@ -576,7 +588,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.67.0"
+__version__ = "1.68.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -984,6 +996,16 @@ __all__ = [
     "IdiomCorpusAnalyzer",
     "IdiomCorpusReport",
     "IdiomDoc",
+    # One-call corpus temporal coverage (since 1.68.0)
+    "corpus_dates",
+    "DateCorpusAnalyzer",
+    "DateCorpusReport",
+    "DateDoc",
+    # One-call corpus rhetorical figures (since 1.68.0)
+    "corpus_figurative",
+    "FigurativeCorpusAnalyzer",
+    "FigurativeCorpusReport",
+    "FigurativeDoc",
     # Version
     "__version__",
 ]

@@ -2099,6 +2099,133 @@ def _cmd_idiomsreport(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_datesreport(args: argparse.Namespace) -> int:
+    """Handle the ``datesreport`` sub-command — corpus-wide temporal coverage."""
+    from aranorm.corpus_dates import corpus_dates
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_dates(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(
+        f"Date load        : {result.total_dates} date(s) over "
+        f"{result.docs_with_dates} document(s) — mean {result.mean_date_count:.4f} "
+        f"(spread {result.date_count_std:.4f})"
+    )
+    window = f"{result.earliest_year}–{result.latest_year}" if result.earliest_year is not None else "-"
+    print(f"Coverage window  : {window}")
+    most = f"#{result.most_dated}" if result.most_dated is not None else "-"
+    least = f"#{result.least_dated}" if result.least_dated is not None else "-"
+    print(f"Triage entry     : most dated {most} / least dated {least}")
+    years_str = (
+        ", ".join(f"{e['year']} (×{e['occurrences']})" for e in result.dominant_years[:8])
+        if result.dominant_years
+        else "-"
+    )
+    print(f"Dominant years   : {years_str}")
+    if result.calendar_distribution:
+        cal_str = ", ".join(f"{kind}={cnt}" for kind, cnt in result.calendar_distribution.items())
+    else:
+        cal_str = "-"
+    print(f"Calendars        : {cal_str}")
+    print(f"Evidenced        : {result.evidenced} + {result.unevidenced} without date evidence")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        print(
+            f"  #{doc.index} — {doc.date_count} date(s), calendars: "
+            f"{', '.join(doc.calendars) if doc.calendars else '-'}: {doc.headline()}"
+        )
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
+def _cmd_figuratereport(args: argparse.Namespace) -> int:
+    """Handle the ``figuratereport`` sub-command — corpus-wide rhetorical figures."""
+    from aranorm.corpus_figurative import corpus_figurative
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_figurative(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(
+        f"Figure load      : {result.total_figures} figure(s) over "
+        f"{result.docs_with_figures} document(s) — mean index {result.mean_figure_index:.4f} "
+        f"(spread {result.figure_index_std:.4f})"
+    )
+    most = f"#{result.most_figurative}" if result.most_figurative is not None else "-"
+    literal = f"#{result.most_literal}" if result.most_literal is not None else "-"
+    print(f"Triage entry     : most figurative {most} / most literal {literal}")
+    figs_str = (
+        ", ".join(f"{fig}={cnt}" for fig, cnt in result.figure_distribution.items())
+        if result.figure_distribution
+        else "-"
+    )
+    print(f"Figure types     : {figs_str}")
+    labels_str = (
+        ", ".join(f"{label}={cnt}" for label, cnt in result.label_distribution.items())
+        if result.label_distribution
+        else "-"
+    )
+    print(f"Labels           : {labels_str}")
+    print(f"Evidenced        : {result.evidenced} + {result.unevidenced} without figure evidence")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        print(
+            f"  #{doc.index} — index {doc.figure_index:.4f} ({doc.label}), figures: "
+            f"{', '.join(doc.figures) if doc.figures else '-'}: {doc.headline()}"
+        )
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_ngrams(args: argparse.Namespace) -> int:
     """Handle the ``ngrams`` sub-command — recurring phrase mining."""
     from aranorm.ngrams import ngrams
@@ -3034,6 +3161,24 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_idiomsreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_idiomsreport.add_argument("--json", action="store_true", default=False)
+    p_datesreport = sub.add_parser(
+        "datesreport",
+        help=(
+            "Corpus-wide temporal coverage: per-document date verdicts, calendar mix, "
+            "dominant years, coverage window, most/least dated triage"
+        ),
+    )
+    p_datesreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_datesreport.add_argument("--json", action="store_true", default=False)
+    p_figuratereport = sub.add_parser(
+        "figuratereport",
+        help=(
+            "Corpus-wide rhetorical figures: per-document figure verdicts, figure-type mix, "
+            "label distribution, most figurative/most literal triage"
+        ),
+    )
+    p_figuratereport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_figuratereport.add_argument("--json", action="store_true", default=False)
     p_ngrams = sub.add_parser("ngrams", help="Recurring content n-gram phrases (bigrams, trigrams, ...)")
     p_ngrams.add_argument("text", nargs="?", help="Arabic text to analyze (or use --file / stdin)")
     p_ngrams.add_argument("--file", "-f", help="Input file (reads full content)")
@@ -4641,6 +4786,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         "loansreport": _cmd_loansreport,
         "rootsreport": _cmd_rootsreport,
         "idiomsreport": _cmd_idiomsreport,
+        "datesreport": _cmd_datesreport,
+        "figuratereport": _cmd_figuratereport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

@@ -2,7 +2,7 @@
 
 > **النسخة الإنجليزية:** [CLI Reference](../cli.md)
 
-**الإصدار 1.56.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
+**الإصدار 1.68.0** · حزمة أدوات لتطبيع النصوص العربية وتحليلها
 
 تكشف واجهة سطر الأوامر (CLI) الخاصة بالأمر `aranorm` خط المعالجة (pipeline)
 الكامل لأرَنورم (AraNorm) — التطبيع، ومعالجة كلمات الوقف (stop words)، وأكثر
@@ -2613,6 +2613,92 @@ Recommendations  :
 Summary          : Idioms: 3 text(s) — 3 with idiom evidence + 0 without; 4 fixed expression(s) over 2 document(s); most idiomatic at index 0.
 ```
 
+### `datesreport`
+
+التغطية الزمنية على مستوى المجموعة (منذ 1.68.0).
+
+```text
+aranorm datesreport -f FILE [--json]
+```
+
+**المدخل.** `--file/-f` بمستند واحد لكل سطر (إلزامي؛ والأسطر الفارغة تُتخطى).
+
+**المخرجات.** الوضع المقروء يطبع عدد المستندات، والحمل التقويمي (إجمالي
+التواريخ فوق المستندات الحاملة مع المتوسط ومداه population)، ونافذة التغطية
+(`earliest_year`–`latest_year`)، ونقطتي فرز الأكثر تأريخاً/الأقل تأريخاً،
+والسنوات المهيمنة بعدّادات حدوثها، وتوزيع التقويمات المجمّع (gregorian/
+hijri/numeric)، والانقسام الصادق، وملخصاً لكل مستند (عدد التواريخ، التقويمات،
+العنوان، أول 10 مستندات). ووضع JSON يعيد حِمل `DateCorpusReport.to_dict()`
+الكامل مع صدى `"texts"`. ويمر الأمر عبر سطح النداء الواحد `corpus_dates()`
+— صفر انحراف.
+
+```console
+$ cat texts.txt
+غادر يوم 15/3/2024 إلى الرياض، وعاد في 20 مارس 2024 بعد أسبوع.
+العلم نور والعمل ثمرة النجاح.
+بدايةً في 1445/9/10 هـ تُفتح التسجيلات، وتنتهي في 30 أبريل 2024.
+
+$ aranorm datesreport -f texts.txt
+Documents        : 3
+Date load        : 4 date(s) over 2 document(s) — mean 1.3333 (spread 0.9428)
+Coverage window  : 1445–2024
+Triage entry     : most dated #0 / least dated #1
+Dominant years   : 2024 (×3), 1445 (×1)
+Calendars        : gregorian=2, numeric=2
+Evidenced        : 3 + 0 without date evidence
+Documents        :
+  #0 — 2 date(s), calendars: gregorian, numeric: 15/3/2024
+  #1 — 0 date(s), calendars: -: -
+  #2 — 2 date(s), calendars: gregorian, numeric: 1445/9/10
+Recommendations  :
+  - The corpus leans on gregorian dates (2 occurrence(s)) — route the calendar audit there first.
+  - Year 2024 appears 3 time(s) across the corpus — if the coverage is retrospective, decide a temporal-scope policy before re-ingesting.
+Summary          : Dates: 3 text(s) — 3 with date evidence + 0 without; 4 date(s) over 2 document(s); coverage window 1445–2024; most dated at index 0.
+```
+
+### `figuratereport`
+
+الصور البلاغية على مستوى المجموعة (منذ 1.68.0).
+
+```text
+aranorm figuratereport -f FILE [--json]
+```
+
+**المدخل.** `--file/-f` بمستند واحد لكل سطر (إلزامي؛ والأسطر الفارغة تُتخطى).
+
+**المخرجات.** الوضع المقروء يطبع عدد المستندات، والحمل البلاغي (إجمالي الصور
+فوق المستندات الحاملة مع متوسط المؤشر ومداه population)، ونقطتي فرز الأكثر
+بلاغة/الأكثر تجريداً، وتوزيع أنواع الصور المجمّع (simile/takrir/taraduf/
+tibaq)، وتوزيع التسميات بالترتيب الثرائي الثابت (plain/moderate/rich)،
+والانقسام الصادق، وملخصاً لكل مستند (المؤشر، التسمية، الصور، العنوان، أول
+10 مستندات). ووضع JSON يعيد حِمل `FigurativeCorpusReport.to_dict()` الكامل
+مع صدى `"texts"`. ويمر الأمر عبر سطح النداء الواحد `corpus_figurative()`
+— صفر انحراف.
+
+```console
+$ cat texts.txt
+كالسهم ينطلق الصبر عناد البعوض والعلم نور والجهل ظلام
+العلم نور والعمل ثمرة النجاح.
+البيت منزل واسع وطريق السبل قريب قرب الحديقة.
+الكريم كريم كريم، نعم الكريم كريم في كل حال
+
+$ aranorm figuratereport -f texts.txt
+Documents        : 4
+Figure load      : 4 figure(s) over 3 document(s) — mean index 0.1575 (spread 0.1121)
+Triage entry     : most figurative #0 / most literal #1
+Figure types     : simile=1, takrir=1, taraduf=1, tibaq=1
+Labels           : plain=1, moderate=3
+Evidenced        : 4 + 0 without figure evidence
+Documents        :
+  #0 — index 0.3150 (moderate), figures: tashbih, tibaq: tashbih
+  #1 — index 0.0000 (plain), figures: -: -
+  #2 — index 0.1400 (moderate), figures: taraduf: taraduf
+  #3 — index 0.1750 (moderate), figures: takrir: takrir
+Recommendations  :
+  - The corpus leans on simile (1 occurrence(s)) — route the style audit there first.
+Summary          : Figurative: 4 text(s) — 4 with figure evidence + 0 without; 4 figure(s) over 3 document(s); mean figure index 0.1575; most figurative at index 0.
+```
+
 ### `ngrams`
 
 
@@ -3347,7 +3433,7 @@ $ aranorm serve --spec spec.json --port 8765
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate fillers fillersreport loansreport rootsreport idiomsreport freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality qualityreport quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling spellingreport stem stopwords stream style stylereport summarize summaryreport textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates datesreport dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate figuratereport fillers fillersreport loansreport rootsreport idiomsreport freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality qualityreport quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling spellingreport stem stopwords stream style stylereport summarize summaryreport textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )
