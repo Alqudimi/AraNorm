@@ -235,6 +235,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `corpus_idioms(texts)` | دالة | [التعابير الثابتة للمجموعة من نداء واحد](#التعابير-الثابتة-للمجموعة-من-نداء-واحد) |
 | `corpus_dates(texts)` | دالة | [تواريخ المجموعة من نداء واحد](#تواريخ-المجموعة-من-نداء-واحد) |
 | `corpus_figurative(texts)` | دالة | [بلاغة المجموعة من نداء واحد](#بلاغة-المجموعة-من-نداء-واحد) |
+| `corpus_numbers(texts)` | دالة | [التكميم العددي للمجموعة من نداء واحد](#التكميم-العددي-للمجموعة-من-نداء-واحد) |
+| `NumbersCorpusReport` / `NumbersCorpusAnalyzer` / `NumberDoc` | فئة بيانات/صنف | [التكميم العددي للمجموعة من نداء واحد](#التكميم-العددي-للمجموعة-من-نداء-واحد) |
 | `IdiomCorpusReport` / `IdiomCorpusAnalyzer` / `IdiomDoc` | فئة بيانات/صنف | [التعابير الثابتة للمجموعة من نداء واحد](#التعابير-الثابتة-للمجموعة-من-نداء-واحد) |
 | `FillerCorpusReport` / `FillerCorpusAnalyzer` / `FillerDoc` | فئة بيانات/صنف | [حشو المجموعة من نداء واحد](#حشو-المجموعة-من-نداء-واحد) |
 | `KeywordCorpusReport` / `KeywordCorpusAnalyzer` / `KeywordDoc` | صنف/فئة بيانات | [كلمات مفتاحية للمجموعة من نداء واحد](#كلمات-مفتاحية-للمجموعة-من-نداء-واحد) |
@@ -1874,6 +1876,46 @@ report.label_distribution     # {'plain': 1, 'moderate': 1}
 تمريرة تدقيق أسلوبي نموذجية تسلسل `corpus_figurative()` (إظهار الأحكام ومزيج الصور) → `most_figurative` (ابدأ المراجعة حيث يتركز السجل الرفيع) → `figure_distribution` (وجّه التدقيق إلى عائلة الصور المهيمنة) → `label_distribution` (قرر هل تُقرأ المجموعة أدبية أم إيحائية)، مع `figurate(text)` على الفهارس المفرزة للتدقيق الفردي بالوقائع.
 
 الدليل الكامل: [corpus_figurative.md](corpus_figurative.md).
+
+
+### التكميم العددي للمجموعة من نداء واحد (منذ 1.69.0)
+
+منذ 1.69.0. سطح توجيه مكتب البيانات للتكميم: ‏`corpus_numbers(texts)` يحصي الدليل العددي في كل مستند بنداء واحد فوق محرّك `NumericAnalyzer` الافتراضي الدقيق الذي عرّفته حزمة الإشارات الملموسة دائماً (كشف الأرقام الغربية والعربية-الهندية والمكتوبة والنسب والعملات والوقت والترتيبية) — صفر انحراف: كل حقل منقول لكل مستند متطابق مع `numbers(t)` لكل مستند يُقاس (`NumericResult` لا يحمل نصاً معاداً فانتقل سطح القياس كاملاً — المقاطع `spans` الموفَّقة بالإزاحات صادقة المصدر `text[span.start:span.end] == span.text` مع مقطع واحد لكل جريمة أرقام غربية بأي طول منذ إصلاح صدق الجرائم الرقمية في 1.69.0: كان النمط القديم يقسّم كل جريمة أطول من ثلاثة أرقام كل ثلاثة أرقام فيفسد الإزاحات والعدّادات والكثافة)، والعدّادات لكل فئة، وإشارة `digit_system_mix`، و`numeric_density` لكل مستند، و`word_count`. العدّاد `number_count` يحصي التعابير المرشودة بالأرقام زائد كلمات الأعداد المكتوبة — الكلمات المكتوبة يسجّلها المحرّك دون إصدار مقاطع بالإزاحات فتظهر في `category_distribution` فقط ولا تدخل `dominant_numbers` أبداً. يحمل التقرير الطبقتين: أحكام `NumberDoc` لكل مستند بترتيب الإدخال (مع `index` ومساعد `headline()` وعلم `quantified()` وعلم `mixed_numeral_systems()`) وتجميعات المجموعة — الانقسام الصادق `evidenced`/`unevidenced` (البوابة أصلية: يعطي المستخرج قيمه الصفرية على المستندات البيضاء — فارغة أو مسافات فقط — فتُغطى بـ`unevidenced`، بينما كل مستند غير أبيض **يُقاس**؛ قراءة `number_count == 0` قراءة صفرية حقيقية — مستند غامض خالٍ من الأرقام — وليست قيمة افتراضية أبداً)، و`total_numbers` فوق المستندات الحاملة `docs_with_numbers`، وعائلة `mean_number_count`/`number_count_std` فوق ذوي الدليل، والكثافة الموزونة بالطول `corpus_numeric_density` (`total_numbers / total_words`) فوق المستندات ذات الدليل، و`category_distribution` المجمّع (western_digits / arabic_indic_digits / written / percentage / currency / time_expression / ordinal) بترتيب العدّ تنازلياً والتعادل المعجمي، وجدول `dominant_numbers` (`text`/`occurrences`) بترتيب الحدوث عبر المجموعة والتعادل للنص المعجمي الأسبق (السقف `NUMBERS_REPORT_LIMIT == 10`)، ونقطتا الفرز `most_quantified`/`least_quantified` (أعلى/أدنى عدّ أرقام؛ قاعدة الفهرس الأسبق؛ `None` عند غياب الدليل) مع `recommendations` حتمية (غير ذوي الدليل إلى `numbers()`، والمستند الأكثر تكميماً يُوجَّه أولاً إلى مراجعة التدقيق والبيانات إذا حمل 3+ أرقام (`HEAVY_NUMBER_DOC_THRESHOLD`)، والفئة المهيمنة مساراً للتدقيق العددي، والمستندات الممتزجة غربياً وعربياً-هندياً إلى تمريرة توحيد أنظمة الترقيم، والمجموعة الفقيرة عددياً بكثافة عند أو دون `CLEAN_CORPUS_THRESHOLD == 0.02` إلى ملاحظة تدقيق سلسلة الدليل). حتمي بالكامل: المجموعة نفسها تعطي `to_json()` مطابقاً بايت-بايت في كل عملية.
+
+```python
+from aranorm import corpus_numbers
+
+report = corpus_numbers([
+    "في عام 2023 بلغ عدد السكان 10 ملايين بنسبة 25%.",
+    "العلم نور والعمل ثمرة النجاح.",
+    "    ",
+])
+report.texts_count            # 3
+(report.evidenced, report.unevidenced)   # (2, 1)
+(report.total_numbers, report.docs_with_numbers)   # (5, 1)
+report.mean_number_count      # 2.5
+report.number_count_std       # 2.5
+report.total_words            # 12
+report.corpus_numeric_density # 0.4167
+report.category_distribution  # {'western_digits': 3, 'written': 2, 'percentage': 1}
+report.dominant_numbers[:2]   # [{'text': '10', 'occurrences': 1}, {'text': '2023', 'occurrences': 1}]
+(report.most_quantified, report.least_quantified)   # (0, 1)
+report.summary()
+# 'Numbers: 3 text(s) — 2 with number evidence + 1 without; 5 number(s) over 1 document(s); corpus density 0.4167; most quantified at index 0.'
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `corpus_numbers(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `NumbersCorpusReport` (`texts_count`، `documents`، `evidenced`، `unevidenced`، `total_numbers`، `docs_with_numbers`، `mean_number_count`، `number_count_std`، `total_words`، `corpus_numeric_density`، `category_distribution`، `dominant_numbers`، `most_quantified`، `least_quantified`، `recommendations`، `summary()`). النص المفرد أو الأعضاء غير النصية ترفع `InvalidTextError`؛ والمكرر الفارغ تقرير صفري صالح |
+| `NumbersCorpusAnalyzer` | صنف | المحرّك: `analyze(texts)` — ‏`corpus_numbers(texts).to_dict() == NumbersCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `NumbersCorpusReport` / `NumberDoc` | فئة بيانات | التقرير وحكمه لكل مستند؛ ‏`NumberDoc` يحمل كل حقول قياس `numbers(t)` (صفر انحراف — لا يوجد نص مرجَع أصلاً) مع `index` و`headline()` و`quantified()` و`mixed_numeral_systems()` |
+| `NUMBERS_REPORT_LIMIT` / `HEAVY_NUMBER_DOC_THRESHOLD` | ثوابت | سقف التعابير المهيمنة (10) وبوابة التوجيه للثقيل عددياً (3)، مُصدَّرة من `aranorm.analysis` |
+| أمر CLI ‏`aranorm numbersreport -f FILE [--json]` | أمر | مستند واحد لكل سطر (تُتخطى الأسطر الفارغة)؛ الحمولة نفسها `corpus_numbers()` زائد صدى `"texts"` في JSON — صفر انحراف |
+
+تمريرة مكتب بيانات نموذجية تسلسل `corpus_numbers()` (إظهار الأحكام وحمل التكميم للمجموعة) → `most_quantified` (ابدأ التدقيق حيث تتكتل الأرقام القابلة للتحقق) → `dominant_numbers` (قرر سياسة تحريرية لرقم ثابت حُمل مرتين فأكثر) → `category_distribution` (وجّه التدقيق إلى الفئة العددية المهيمنة)، مع `numbers(text)` على الفهارس المفرزة للتدقيق الفردي بالمقاطع.
+
+
+الدليل الكامل: [corpus_numbers.md](corpus_numbers.md).
 
 
 ---

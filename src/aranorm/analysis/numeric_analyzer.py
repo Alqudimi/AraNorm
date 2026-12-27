@@ -50,7 +50,12 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List
 
 # Western digit span, allowing grouping (1,234) and decimal (1.5).
-_WESTERN_NUMBER_RE = re.compile(r"\d{1,3}(?:[,.]\d{3})*(?:[.,]\d+)?|\d+(?:[.,]\d+)?")
+# NOTE (fixed in 1.69.0): the leading run is ``\d+`` so a plain digit run of
+# any length (a year ``2023``, a serial ``123456``) is ONE span.  The old
+# pattern ``\d{1,3}(?:[,.]\d{3})*...|\d+...`` let the 1-3-digit alternative
+# win first, so any run longer than three digits was chunked every three
+# digits ("2023" -> "202" + "3"), corrupting offsets, counts and density.
+_WESTERN_NUMBER_RE = re.compile(r"\d+(?:[,.]\d{3})*(?:[.,]\d+)?")
 # Arabic-Indic digits ٠-٩ with Arabic separators ٫ (decimal) and ٬ (grouping).
 _ARABIC_INDIC_RE = re.compile(r"[\u0660-\u0669]+(?:[٫٬][\u0660-\u0669]+)*")
 _PERCENT_SIGNS = "%٪"

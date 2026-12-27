@@ -2226,6 +2226,70 @@ def _cmd_figuratereport(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_numbersreport(args: argparse.Namespace) -> int:
+    """Handle the ``numbersreport`` sub-command — corpus-wide quantification."""
+    from aranorm.corpus_numbers import corpus_numbers
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_numbers(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(
+        f"Number load      : {result.total_numbers} number(s) over "
+        f"{result.docs_with_numbers} document(s) — mean {result.mean_number_count:.4f} "
+        f"(spread {result.number_count_std:.4f})"
+    )
+    print(f"Corpus density   : {result.corpus_numeric_density:.4f} over " f"{result.total_words} word(s)")
+    most = f"#{result.most_quantified}" if result.most_quantified is not None else "-"
+    least = f"#{result.least_quantified}" if result.least_quantified is not None else "-"
+    print(f"Triage entry     : most quantified {most} / least quantified {least}")
+    dominant_str = (
+        ", ".join(f"'{e['text']}' (x{e['occurrences']})" for e in result.dominant_numbers[:8])
+        if result.dominant_numbers
+        else "-"
+    )
+    print(f"Dominant numbers : {dominant_str}")
+    if result.category_distribution:
+        cat_str = ", ".join(f"{cat}={cnt}" for cat, cnt in result.category_distribution.items())
+    else:
+        cat_str = "-"
+    print(f"Categories       : {cat_str}")
+    print(f"Evidenced        : {result.evidenced} + {result.unevidenced} without number evidence")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        mix = "mixed" if doc.mixed_numeral_systems() else "single"
+        print(
+            f"  #{doc.index} — {doc.number_count} number(s), density {doc.numeric_density:.4f} "
+            f"({mix}): {doc.headline()}"
+        )
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_ngrams(args: argparse.Namespace) -> int:
     """Handle the ``ngrams`` sub-command — recurring phrase mining."""
     from aranorm.ngrams import ngrams
@@ -3170,6 +3234,15 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_datesreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_datesreport.add_argument("--json", action="store_true", default=False)
+    p_numbersreport = sub.add_parser(
+        "numbersreport",
+        help=(
+            "Corpus-wide quantification: per-document number verdicts, category mix, "
+            "dominant expressions, corpus density, most/least quantified triage"
+        ),
+    )
+    p_numbersreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_numbersreport.add_argument("--json", action="store_true", default=False)
     p_figuratereport = sub.add_parser(
         "figuratereport",
         help=(
@@ -4788,6 +4861,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "idiomsreport": _cmd_idiomsreport,
         "datesreport": _cmd_datesreport,
         "figuratereport": _cmd_figuratereport,
+        "numbersreport": _cmd_numbersreport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

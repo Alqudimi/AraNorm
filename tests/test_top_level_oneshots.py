@@ -189,6 +189,9 @@ def test_all_33_oneshots_present_on_top_level():
         # 1.68.0 adds the corpus-figurative wrapper to the analysis
         # namespace; the public top-level name is corpus_figurative().
         "analyze_corpus_figurative",
+        # 1.69.0 adds the corpus-numbers wrapper to the
+        # analysis namespace; the public top-level name is corpus_numbers().
+        "analyze_corpus_numbers",
     }
     assert len(EXPECTED_ONESHOTS) == 33
 

@@ -134,6 +134,10 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
         "Corpus-wide rhetorical figures: per-document figure verdicts, figure-type mix, "
         "label distribution, most figurative/most literal triage"
     ),
+    "numbersreport": (
+        "Corpus-wide quantification: per-document number verdicts, category mix, "
+        "dominant expressions, corpus density, most/least quantified triage"
+    ),
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -306,6 +310,7 @@ class CapabilitiesManifest:
     corpus_idioms: Dict[str, Any]
     corpus_dates: Dict[str, Any]
     corpus_figurative: Dict[str, Any]
+    corpus_numbers: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -366,6 +371,7 @@ class CapabilitiesManifest:
             "corpus_idioms": dict(self.corpus_idioms),
             "corpus_dates": dict(self.corpus_dates),
             "corpus_figurative": dict(self.corpus_figurative),
+            "corpus_numbers": dict(self.corpus_numbers),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -1158,6 +1164,37 @@ def capabilities() -> CapabilitiesManifest:
             ),
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and most_figurative None",
+            "deterministic": True,
+        },
+        corpus_numbers={
+            "functions": ["corpus_numbers"],
+            "engines": ["NumbersCorpusAnalyzer", "NumericAnalyzer"],
+            "defaults": {
+                "numbers_report_limit": 10,
+                "heavy_number_doc_threshold": 3,
+                "clean_corpus_threshold": 0.02,
+            },
+            "method": (
+                "rule_based_western_arabic_indic_written_percentage_currency_time_ordinal"
+                "_detection_per_document_zero_drift_with_numbers_corpus_category_mix"
+                "_dominant_expressions_density_and_triage"
+            ),
+            "per_document": (
+                "spans_number_count_western_count_arabic_indic_count_written_count"
+                "_percentage_count_currency_count_time_count_ordinal_count"
+                "_digit_system_mix_numeric_density_word_count"
+            ),
+            "aggregates": (
+                "evidenced_unevidenced_total_numbers_docs_with_numbers"
+                "_mean_number_count_number_count_std_total_words"
+                "_corpus_numeric_density_category_distribution"
+                "_dominant_numbers_most_quantified_least_quantified_recommendations"
+            ),
+            "unevidenced": (
+                "blank_documents_honestly_reported_without_number_evidence" "_every_non_blank_document_measured"
+            ),
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and most_quantified None",
             "deterministic": True,
         },
         exceptions=exception_names,

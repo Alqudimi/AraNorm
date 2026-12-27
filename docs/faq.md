@@ -212,6 +212,77 @@ measured — a Latin-only document earns a real `latin_ratio == 1.0`
 reading. See the [corpus loanwords guide](corpus_loanwords.md) and the
 `aranorm loansreport -f FILE [--json]` CLI command.
 
+### How do I trace the derivational roots of a whole collection of Arabic documents in one call?
+
+`corpus_roots(texts)` (since 1.67.0) — one call over any iterable of
+`str` documents returns per-document root-density verdicts (zero drift
+with `roots(t)`: the `unique_roots`, the `hapax_ratio`, the
+`diversity_index` and the `root_rich` / `moderate` / `sparse` label),
+the corpus-wide distinct-root vocabulary (`corpus_unique_roots` over
+`total_examined`), the `dominant_roots` table ranked by corpus-wide
+occurrence and the aggregated label distribution. Documents carrying
+fewer than 3 examined content tokens are reported as *without root
+evidence*. See the [corpus roots guide](corpus_roots.md) and the
+`aranorm rootsreport -f FILE [--json]` CLI command.
+
+### How do I find the idiom-heavy documents in a whole collection of Arabic documents in one call?
+
+`corpus_idioms(texts)` (since 1.67.0) — one call over any iterable of
+`str` documents returns per-document fixed-expression verdicts (zero
+drift with `idioms(t)`: the offset-addressable `IdiomSpan` spans, the
+`idiom_count`, the first-occurrence `unique_idioms` and the `categories`
+view), the corpus-wide `total_idioms` over `docs_with_idioms`, the
+`dominant_idioms` by canonical dictionary form and the aggregated
+category distribution. Idioms are not spelling errors — the spans name
+exactly the offsets a `corpus_spelling()` pass must skip. See the
+[corpus idioms guide](corpus_idioms.md) and the
+`aranorm idiomsreport -f FILE [--json]` CLI command.
+
+### How do I map the temporal coverage of a whole collection of Arabic documents in one call?
+
+`corpus_dates(texts)` (since 1.68.0) — one call over any iterable of
+`str` documents returns per-document date verdicts (zero drift with
+`dates(t)`: the offset-true date records with both ISO conversions, the
+per-kind counts, the `calendars` view and the `years` vocabulary), the
+corpus-wide `total_dates` over `docs_with_dates`, the aggregated
+`calendar_distribution` (Hijri / Gregorian / numeric), the
+`dominant_years` table and the corpus temporal window
+`earliest_year` / `latest_year`. Blank documents are reported as
+*without date evidence*; punctuation-only documents ARE measured. See
+the [corpus dates guide](corpus_dates.md) and the
+`aranorm datesreport -f FILE [--json]` CLI command.
+
+### How do I measure the figurative texture of a whole collection of Arabic documents in one call?
+
+`corpus_figurative(texts)` (since 1.68.0) — one call over any iterable
+of `str` documents returns per-document figure verdicts (zero drift
+with `figurate(t)`: the `figure_index`, the plain/moderate/rich `label`
+and the offset-true `occurrences`), the corpus-wide `total_figures`
+over `docs_with_figures`, the aggregated `figure_distribution`
+(simile / tibaq / taraduf / takrir) and the `label_distribution` in the
+canonical richness order. Blank documents are reported as *without
+figure evidence*; every non-blank document IS measured. See the
+[corpus figurative guide](corpus_figurative.md) and the
+`aranorm figuratereport -f FILE [--json]` CLI command.
+
+### How do I find the data-backed (quantified) documents in a whole collection in one call?
+
+`corpus_numbers(texts)` (since 1.69.0) — one call over any iterable of
+`str` documents returns per-document quantification verdicts (zero
+drift with `numbers(t)`: the offset-true numeric spans — one span per
+Western digit run of any length since the 1.69.0 digit-run honesty fix
+— the per-category counts, the `digit_system_mix` signal and the
+`numeric_density`), the corpus-wide `total_numbers` over
+`docs_with_numbers`, the length-weighted `corpus_numeric_density`, the
+aggregated seven-category `category_distribution`, the
+`dominant_numbers` table and the most-quantified / least-quantified
+triage entry points. Written number words are counted but not
+span-addressed, so they appear in `category_distribution` only. Blank
+documents are reported as *without number evidence*; every non-blank
+document IS measured — a zero count is a real zero reading. See the
+[corpus numbers guide](corpus_numbers.md) and the
+`aranorm numbersreport -f FILE [--json]` CLI command.
+
 ### Can I use AraNorm with pandas / scikit-learn / spaCy / HuggingFace?
 
 Yes — first-class adapters exist for all four. See the [Integrations guide](integrations.md).

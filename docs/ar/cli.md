@@ -2699,6 +2699,52 @@ Recommendations  :
 Summary          : Figurative: 4 text(s) — 4 with figure evidence + 0 without; 4 figure(s) over 3 document(s); mean figure index 0.1575; most figurative at index 0.
 ```
 
+### `numbersreport`
+
+Corpus-wide quantification (since 1.69.0).
+
+```text
+aranorm numbersreport -f FILE [--json]
+```
+
+**Input.** `--file/-f` with one document per line (required; blank lines skipped).
+
+**Output.** Human mode prints the document count, the number load (total
+counted numbers over the documents that carry any, with the mean number
+count and its population spread), the length-weighted corpus density over
+the total words, the most-quantified / least-quantified triage entry
+points, the dominant span-backed numeric expressions ranked by corpus-wide
+occurrence, the aggregated category distribution (western_digits/
+arabic_indic_digits/written/percentage/currency/time_expression/ordinal),
+the evidenced split and a per-document digest (number count, density,
+numeral-system mix, headline, first 10 documents). JSON mode returns the
+full `NumbersCorpusReport.to_dict()` payload plus a `"texts"` echo. Routes
+through the `corpus_numbers()` one-call surface — zero drift.
+
+```console
+$ cat texts.txt
+في عام 2023 بلغ عدد السكان 10 ملايين بنسبة 25%.
+العلم نور والعمل ثمرة النجاح.
+بلغت الميزانية ٢٥٠ ألف ريال في ٢٠٢٤.
+
+$ aranorm numbersreport -f texts.txt
+Documents        : 3
+Number load      : 7 number(s) over 2 document(s) — mean 2.3333 (spread 2.0548)
+Corpus density   : 0.4118 over 17 word(s)
+Triage entry     : most quantified #0 / least quantified #1
+Dominant numbers : '10' (x1), '2023' (x1), '25' (x1), '25%' (x1), 'ألف ريال' (x1), '٢٠٢٤' (x1), '٢٥٠' (x1)
+Categories       : western_digits=3, arabic_indic_digits=2, written=2, currency=1, percentage=1
+Evidenced        : 3 + 0 without number evidence
+Documents        :
+  #0 — 5 number(s), density 0.7143 (single): 2023
+  #1 — 0 number(s), density 0.0000 (single): -
+  #2 — 2 number(s), density 0.4000 (single): ٢٥٠
+Recommendations  :
+  - Document at index 0 is the most quantified (5 number(s)) — route it to the fact-check / data review first: its numeric spans carry the offsets.
+  - The corpus leans on western_digits expressions (3 occurrence(s)) — route the numeric audit there first.
+Summary          : Numbers: 3 text(s) — 3 with number evidence + 0 without; 7 number(s) over 2 document(s); corpus density 0.4118; most quantified at index 0.
+```
+
 ### `ngrams`
 
 
@@ -3433,7 +3479,7 @@ $ aranorm serve --spec spec.json --port 8765
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates datesreport dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate figuratereport fillers fillersreport loansreport rootsreport idiomsreport freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality qualityreport quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling spellingreport stem stopwords stream style stylereport summarize summaryreport textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates datesreport dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate figuratereport numbersreport fillers fillersreport loansreport rootsreport idiomsreport freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality qualityreport quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling spellingreport stem stopwords stream style stylereport summarize summaryreport textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

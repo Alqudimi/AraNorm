@@ -98,6 +98,15 @@ from aranorm.analysis.date_corpus import (
     DateDoc,
     analyze_corpus_dates,
 )
+from aranorm.analysis.numeric_corpus import (
+    HEAVY_NUMBER_DOC_THRESHOLD,
+    NUMBERS_REPORT_LIMIT,
+    NUMBER_CATEGORY_ORDER,
+    NumbersCorpusAnalyzer,
+    NumbersCorpusReport,
+    NumberDoc,
+    analyze_corpus_numbers,
+)
 from aranorm.analysis.figurative_corpus import (
     FIGURE_LABEL_ORDER,
     HEAVY_FIGURE_DOC_THRESHOLD,
@@ -447,6 +456,15 @@ __all__ = [
     "DateCorpusReport",
     "DateDoc",
     "analyze_corpus_dates",
+    # Quantification (since 1.69.0;
+    # CLEAN_CORPUS_THRESHOLD stays exported via the spelling import above)
+    "HEAVY_NUMBER_DOC_THRESHOLD",
+    "NUMBERS_REPORT_LIMIT",
+    "NUMBER_CATEGORY_ORDER",
+    "NumbersCorpusAnalyzer",
+    "NumbersCorpusReport",
+    "NumberDoc",
+    "analyze_corpus_numbers",
     # Rhetorical figures (since 1.68.0)
     "FIGURE_LABEL_ORDER",
     "HEAVY_FIGURE_DOC_THRESHOLD",

@@ -564,6 +564,16 @@ from aranorm.corpus_dates import (
     DateDoc,
     corpus_dates,
 )
+from aranorm.corpus_numbers import (
+    CLEAN_CORPUS_THRESHOLD,
+    HEAVY_NUMBER_DOC_THRESHOLD,
+    NUMBERS_REPORT_LIMIT,
+    NUMBER_CATEGORY_ORDER,
+    NumbersCorpusAnalyzer,
+    NumbersCorpusReport,
+    NumberDoc,
+    corpus_numbers,
+)
 from aranorm.corpus_figurative import (
     FigurativeCorpusAnalyzer,
     FigurativeCorpusReport,
@@ -588,7 +598,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.68.0"
+__version__ = "1.69.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -1001,6 +1011,15 @@ __all__ = [
     "DateCorpusAnalyzer",
     "DateCorpusReport",
     "DateDoc",
+    # One-call corpus quantification (since 1.69.0)
+    "corpus_numbers",
+    "CLEAN_CORPUS_THRESHOLD",
+    "HEAVY_NUMBER_DOC_THRESHOLD",
+    "NUMBERS_REPORT_LIMIT",
+    "NUMBER_CATEGORY_ORDER",
+    "NumbersCorpusAnalyzer",
+    "NumbersCorpusReport",
+    "NumberDoc",
     # One-call corpus rhetorical figures (since 1.68.0)
     "corpus_figurative",
     "FigurativeCorpusAnalyzer",

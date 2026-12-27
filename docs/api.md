@@ -237,6 +237,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `DateCorpusReport` / `DateCorpusAnalyzer` / `DateDoc` | dataclass/class | [One-call corpus dates](#one-call-corpus-dates) |
 | `corpus_figurative(texts)` | function | [One-call corpus figurative](#one-call-corpus-figurative) |
 | `FigurativeCorpusReport` / `FigurativeCorpusAnalyzer` / `FigurativeDoc` | dataclass/class | [One-call corpus figurative](#one-call-corpus-figurative) |
+| `corpus_numbers(texts)` | function | [One-call corpus numbers](#one-call-corpus-numbers) |
+| `NumbersCorpusReport` / `NumbersCorpusAnalyzer` / `NumberDoc` | dataclass/class | [One-call corpus numbers](#one-call-corpus-numbers) |
 | `QualityCorpusReport` / `QualityCorpusAnalyzer` / `QualityDoc` | dataclass/class | [One-call corpus quality](#one-call-corpus-quality) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
@@ -1949,6 +1951,46 @@ report.summary()
 A typical style-audit pass chains `corpus_figurative()` (surface the per-document figure verdicts and the corpus figure mix) → `most_figurative` (start the style review where the elevated register concentrates) → `figure_distribution` (route the audit to the dominant figure family) → `label_distribution` (decide whether the collection reads literary or literal), composing with `figurate(text)` on the triaged indices for the occurrence-level audit.
 
 Full guide: [corpus_figurative.md](corpus_figurative.md).
+
+
+### One-call corpus numbers (since 1.69.0)
+
+Since 1.69.0. The data-desk routing surface for quantification: `corpus_numbers(texts)` counts the numeric evidence in every document in one call over the exact default `NumericAnalyzer` engine the signals toolkit has always exposed (Western / Arabic-Indic / written / percentage / currency / time / ordinal detection) — zero drift: every carried per-document field is identical to `numbers(t)` for every measured document (`NumericResult` carries no echoed text, so the whole measurement surface transfers — the offset-true `spans` stay source-true `text[span.start:span.end] == span.text` with ONE span per Western digit run of any length since the 1.69.0 digit-run honesty fix: the old pattern chunked every run longer than three digits every three digits, corrupting offsets, counts and density), the per-category counts, the `digit_system_mix` signal, the per-document `numeric_density` and the `word_count`. `number_count` counts the digit-led expressions plus the written number words — written words are scored by the engine without emitting offset spans, so they appear in `category_distribution` only, never in `dominant_numbers`. The report carries both layers: per-document `NumberDoc` verdicts in input order (plus `index`, a `headline()` helper, a `quantified()` flag and a `mixed_numeral_systems()` flag) and the corpus aggregates — the honest `evidenced` / `unevidenced` split (the gate is engine-native: the extractor yields its zero defaults on blank documents — empty or whitespace-only — so they are covered by `unevidenced`, while every non-blank document IS measured; a `number_count` of zero is a real zero reading — a vague, number-free document — never a default), the corpus-wide `total_numbers` over the `docs_with_numbers` documents that carry any, the `mean_number_count` / `number_count_std` family over the documents with evidence, the length-weighted `corpus_numeric_density` (`total_numbers / total_words`) over the evidenced documents, the aggregated `category_distribution` (western_digits / arabic_indic_digits / written / percentage / currency / time_expression / ordinal) ranked count-descending with lexicographic ties, the `dominant_numbers` table (`text` / `occurrences`) ranked by corpus-wide occurrence with ties resolving to the lexicographically earlier text (capped at `NUMBERS_REPORT_LIMIT == 10`), the `most_quantified` / `least_quantified` triage entry points (highest / lowest number count; earlier-index tie rule, `None` when no document carries evidence) plus deterministic `recommendations` (unevidenced docs to `numbers()`, the most quantified document routed first to the fact-check / data review when it carries 3+ numbers (`HEAVY_NUMBER_DOC_THRESHOLD`), the dominant category named as the numeric-audit route, mixed Western/Arabic-Indic documents to a numeral-system normalization pass, and a number-poor corpus at or below `CLEAN_CORPUS_THRESHOLD == 0.02` density to an evidence-trail audit note). Fully deterministic: the same corpus yields byte-identical `to_json()` in every process.
+
+```python
+from aranorm import corpus_numbers
+
+report = corpus_numbers([
+    "في عام 2023 بلغ عدد السكان 10 ملايين بنسبة 25%.",
+    "العلم نور والعمل ثمرة النجاح.",
+    "    ",
+])
+report.texts_count            # 3
+(report.evidenced, report.unevidenced)   # (2, 1)
+(report.total_numbers, report.docs_with_numbers)   # (5, 1)
+report.mean_number_count      # 2.5
+report.number_count_std       # 2.5
+report.total_words            # 12
+report.corpus_numeric_density # 0.4167
+report.category_distribution  # {'western_digits': 3, 'written': 2, 'percentage': 1}
+report.dominant_numbers[:2]   # [{'text': '10', 'occurrences': 1}, {'text': '2023', 'occurrences': 1}]
+(report.most_quantified, report.least_quantified)   # (0, 1)
+report.summary()
+# 'Numbers: 3 text(s) — 2 with number evidence + 1 without; 5 number(s) over 1 document(s); corpus density 0.4167; most quantified at index 0.'
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `corpus_numbers(texts)` | function | One call over any iterable of `str` documents. Returns `NumbersCorpusReport` (`texts_count`, `documents`, `evidenced`, `unevidenced`, `total_numbers`, `docs_with_numbers`, `mean_number_count`, `number_count_std`, `total_words`, `corpus_numeric_density`, `category_distribution`, `dominant_numbers`, `most_quantified`, `least_quantified`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `NumbersCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_numbers(texts).to_dict() == NumbersCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `NumbersCorpusReport` / `NumberDoc` | dataclass | The report and its per-document verdict; `NumberDoc` carries every `numbers(t)` measurement field (zero drift — no echoed text exists) plus `index`, `headline()`, `quantified()` and `mixed_numeral_systems()` |
+| `NUMBERS_REPORT_LIMIT` / `HEAVY_NUMBER_DOC_THRESHOLD` | constants | The dominant-expressions cap (10) and the data-heavy routing gate (3), exported from `aranorm.analysis` |
+| CLI `aranorm numbersreport -f FILE [--json]` | command | One document per line (blank lines skipped); same payload as `corpus_numbers()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical data-desk pass chains `corpus_numbers()` (surface the per-document verdicts and the corpus quantification load) → `most_quantified` (start the fact-check where the checkable figures cluster) → `dominant_numbers` (decide an editorial policy for a fixed figure carried 2+ times) → `category_distribution` (route the audit to the dominant numeral category), composing with `numbers(text)` on the triaged indices for the span-level audit.
+
+
+Full guide: [corpus_numbers.md](corpus_numbers.md).
 
 
 ---
