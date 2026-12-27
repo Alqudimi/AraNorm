@@ -2779,6 +2779,54 @@ Recommendations  :
 Summary          : Numbers: 3 text(s) — 3 with number evidence + 0 without; 7 number(s) over 2 document(s); corpus density 0.4118; most quantified at index 0.
 ```
 
+### `pronounsreport`
+
+Corpus-wide attached pronouns (since 1.70.0).
+
+```text
+aranorm pronounsreport -f FILE [--json]
+```
+
+**Input.** `--file/-f` with one document per line (required; blank lines skipped).
+
+**Output.** Human mode prints the document count, the pronoun load (total
+attached pronouns over the documents that carry any, with the mean
+pronoun ratio and its population spread), the length-weighted corpus
+density over the total words, the most-pronoun-rich / least-pronoun-rich
+triage entry points, the dominant attached forms ranked by corpus-wide
+occurrence, the aggregated role distribution (the engine's grammatical
+role vocabulary), the pronoun-rich document count at ratio >= 0.15, the
+evidenced split and a per-document digest (pronoun count, ratio,
+pronoun-rich state, headline, first 10 documents). JSON mode returns the
+full `PronounsCorpusReport.to_dict()` payload plus a `"texts"` echo.
+Routes through the `corpus_pronouns()` one-call surface — zero drift.
+
+```console
+$ cat corpus.txt
+كتب الطالب مقالته وذكر كتابهم.
+العلم نور والعمل ثمرة النجاح.
+قالت المعلمة لطلابها إن عملهم ممتاز.
+
+$ aranorm pronounsreport -f corpus.txt
+Documents        : 3
+Pronoun load     : 4 attached pronoun(s) over 2 document(s) — mean ratio 0.2444 (spread 0.1750)
+Corpus density   : 0.2500 over 16 word(s)
+Triage entry     : most pronoun-rich #0 / least pronoun-rich #1
+Dominant forms   : 'هم' (x2), 'ه' (x1), 'ها' (x1)
+Roles            : ضمير الغائبين الجمع المتصل=2, ضمير الغائب المفرد المتصل=1, ضمير الغائبة المفردة المتصل=1
+Pronoun-rich     : 2 document(s) at ratio >= 0.15
+Evidenced        : 3 + 0 without pronoun evidence
+Documents        :
+  #0 — 2 attached pronoun(s), ratio 0.4000 (pronoun-rich): مقالته
+  #1 — 0 attached pronoun(s), ratio 0.0000 (-): -
+  #2 — 2 attached pronoun(s), ratio 0.3333 (pronoun-rich): لطلابها
+Recommendations  :
+  - The corpus leans on 'ضمير الغائبين الجمع المتصل' (2 occurrence(s)) — route the voice / point-of-view audit there first.
+  - The attached form 'هم' occurs 2 time(s) across the corpus — if it is a recurring voice marker, decide an editorial policy before re-ingesting.
+  - 2 document(s) read pronoun-rich (ratio >= 0.15) — check audience fit and readability before publication.
+Summary          : Pronouns: 3 text(s) — 3 with pronoun evidence + 0 without; 4 attached pronoun(s) over 2 document(s); mean ratio 0.2444; most pronoun-rich at index 0.
+```
+
 ### `ngrams`
 
 
@@ -3531,7 +3579,7 @@ your `~/.bashrc`:
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates datesreport dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate figuratereport numbersreport fillers fillersreport loansreport rootsreport idiomsreport freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality qualityreport quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling spellingreport stem stopwords stream style stylereport summarize summaryreport textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates datesreport dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate figuratereport numbersreport pronounsreport fillers fillersreport loansreport rootsreport idiomsreport freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality qualityreport quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling spellingreport stem stopwords stream style stylereport summarize summaryreport textprofile timeline tokenize topics topicsreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

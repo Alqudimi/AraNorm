@@ -239,6 +239,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `FigurativeCorpusReport` / `FigurativeCorpusAnalyzer` / `FigurativeDoc` | dataclass/class | [One-call corpus figurative](#one-call-corpus-figurative) |
 | `corpus_numbers(texts)` | function | [One-call corpus numbers](#one-call-corpus-numbers) |
 | `NumbersCorpusReport` / `NumbersCorpusAnalyzer` / `NumberDoc` | dataclass/class | [One-call corpus numbers](#one-call-corpus-numbers) |
+| `corpus_pronouns(texts)` | function | [One-call corpus attached pronouns](#one-call-corpus-attached-pronouns) |
+| `PronounsCorpusReport` / `PronounsCorpusAnalyzer` / `PronounDoc` | dataclass/class | [One-call corpus attached pronouns](#one-call-corpus-attached-pronouns) |
 | `QualityCorpusReport` / `QualityCorpusAnalyzer` / `QualityDoc` | dataclass/class | [One-call corpus quality](#one-call-corpus-quality) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
 | `TextChunk` / `TextChunker` | dataclass/class | [One-call chunking](#one-call-chunking) |
@@ -1991,6 +1993,46 @@ A typical data-desk pass chains `corpus_numbers()` (surface the per-document ver
 
 
 Full guide: [corpus_numbers.md](corpus_numbers.md).
+
+
+### One-call corpus attached pronouns (since 1.70.0)
+
+Since 1.70.0. The style-desk routing surface for clitic texture: `corpus_pronouns(texts)` mines the attached-pronoun evidence in every document in one call over the exact clitic engine the signals toolkit has always exposed (`analyze_pronouns` — offset-true mentions, per-word decompositions, role statistics, density labels) — zero drift: every carried per-document field is identical to `pronouns(t)` for every measured document (the offset-true mentions stay source-true `text[mention.start:mention.end] == mention.text`; the echoed `text` and the full per-token decomposition table stay on the single-text surface — the report is position-addressed). The report carries both layers: per-document `PronounDoc` verdicts in input order (plus `index`, a `headline()` helper, a `carries_pronouns()` flag and a `pronoun_rich()` flag on the engine's own label) and the corpus aggregates — the honest `evidenced` / `unevidenced` split (the gate is engine-native: the engine yields its zero defaults on blank documents — empty or whitespace-only — so they are covered by `unevidenced`, while every non-blank document IS measured; a `pronoun_count` of zero is a real zero reading — a pronoun-free document — never a default), the corpus-wide `total_pronouns` over the `docs_with_pronouns` documents that carry any, the `mean_pronoun_ratio` / `pronoun_ratio_std` family over the documents with evidence, the length-weighted `corpus_pronoun_density` (`total_pronouns / total_words`) over the evidenced documents, the aggregated `role_distribution` (the engine's grammatical role vocabulary) ranked count-descending with lexicographic ties, the `dominant_pronouns` table (`pronoun` / `occurrences`) of distinct attached forms ranked by corpus-wide occurrence with ties resolving to the lexicographically earlier form (capped at `PRONOUNS_REPORT_LIMIT == 10`), the `most_pronoun_rich` / `least_pronoun_rich` triage entry points (highest / lowest pronoun count; earlier-index tie rule, `None` when no document carries evidence), the `pronoun_rich_docs` count on the engine's own density label (ratio >= 0.15) plus deterministic `recommendations` (unevidenced docs to `pronouns()`, the most pronoun-rich document routed first to the audience / narrative-voice review when it carries 3+ attached pronouns (`PRONOUN_RICH_DOC_THRESHOLD`), the dominant role named as the voice / point-of-view audit route, a recurring attached form carried 2+ times to an editorial-policy decision, a pronoun-free corpus to a pronoun-free confirmation, a pronoun-sparse corpus (mean ratio < 0.05) to a register audit note, and 2+ pronoun-rich documents to an audience-fit check). Fully deterministic: the same corpus yields byte-identical `to_json()` in every process.
+
+```python
+from aranorm import corpus_pronouns
+
+report = corpus_pronouns([
+    "كتب الطالب مقالته وذكر كتابهم.",
+    "العلم نور والعمل ثمرة النجاح.",
+    "قالت المعلمة لطلابها إن عملهم ممتاز.",
+])
+report.texts_count            # 3
+(report.evidenced, report.unevidenced)   # (3, 0)
+(report.total_pronouns, report.docs_with_pronouns)   # (4, 2)
+report.mean_pronoun_ratio     # 0.2444
+report.pronoun_ratio_std      # 0.175
+report.total_words            # 16
+report.corpus_pronoun_density # 0.25
+report.role_distribution      # {'ضمير الغائبين الجمع المتصل': 2, 'ضمير الغائب المفرد المتصل': 1, 'ضمير الغائبة المفردة المتصل': 1}
+report.dominant_pronouns[:2]  # [{'pronoun': 'هم', 'occurrences': 2}, {'pronoun': 'ه', 'occurrences': 1}]
+(report.most_pronoun_rich, report.least_pronoun_rich)   # (0, 1)
+report.pronoun_rich_docs      # 2
+report.summary()
+# 'Pronouns: 3 text(s) — 3 with pronoun evidence + 0 without; 4 attached pronoun(s) over 2 document(s); mean ratio 0.2444; most pronoun-rich at index 0.'
+```
+
+| Symbol | Kind | Contract |
+|---|---|---|
+| `corpus_pronouns(texts)` | function | One call over any iterable of `str` documents. Returns `PronounsCorpusReport` (`texts_count`, `documents`, `evidenced`, `unevidenced`, `total_pronouns`, `docs_with_pronouns`, `mean_pronoun_ratio`, `pronoun_ratio_std`, `total_words`, `corpus_pronoun_density`, `role_distribution`, `dominant_pronouns`, `most_pronoun_rich`, `least_pronoun_rich`, `pronoun_rich_docs`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `PronounsCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_pronouns(texts).to_dict() == PronounsCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `PronounsCorpusReport` / `PronounDoc` | dataclass | The report and its per-document verdict; `PronounDoc` carries every `pronouns(t)` measurement field (zero drift — the offset-true `mentions`, `pronoun_count`, `token_count`, `pronoun_ratio`, the engine `label` and `by_role`) plus `headline()`, `carries_pronouns()` and `pronoun_rich()`; the report carries `to_dict()` / `to_json()` / `summary()` |
+| `PRONOUNS_REPORT_LIMIT` / `PRONOUN_RICH_DOC_THRESHOLD` | constants | The dominant-forms cap (10) and the pronoun-heavy routing gate (3), exported from `aranorm` (since 1.70.0) |
+| CLI `aranorm pronounsreport -f FILE [--json]` | command | One document per line (blank lines skipped); same payload as `corpus_pronouns()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical style-desk pass chains `corpus_pronouns()` (surface the per-document verdicts and the corpus voice mix) → `most_pronoun_rich` (start the audience / narrative-voice review where the clitic texture concentrates) → `dominant_pronouns` (decide an editorial policy for a recurring voice marker carried 2+ times) → `role_distribution` (route the voice audit to the dominant grammatical role), composing with `pronouns(text)` on the triaged indices for the mention-level audit.
+
+Full guide: [corpus_pronouns.md](corpus_pronouns.md).
 
 
 ---

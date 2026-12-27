@@ -237,6 +237,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `corpus_figurative(texts)` | دالة | [بلاغة المجموعة من نداء واحد](#بلاغة-المجموعة-من-نداء-واحد) |
 | `corpus_numbers(texts)` | دالة | [التكميم العددي للمجموعة من نداء واحد](#التكميم-العددي-للمجموعة-من-نداء-واحد) |
 | `NumbersCorpusReport` / `NumbersCorpusAnalyzer` / `NumberDoc` | فئة بيانات/صنف | [التكميم العددي للمجموعة من نداء واحد](#التكميم-العددي-للمجموعة-من-نداء-واحد) |
+| `corpus_pronouns(texts)` | دالة | [الضمائر المتصلة للمجموعة من نداء واحد](#الضمائر-المتصللة-للمجموعة-من-نداء-واحد) |
+| `PronounsCorpusReport` / `PronounsCorpusAnalyzer` / `PronounDoc` | فئة بيانات/صنف | [الضمائر المتصلة للمجموعة من نداء واحد](#الضمائر-المتصللة-للمجموعة-من-نداء-واحد) |
 | `IdiomCorpusReport` / `IdiomCorpusAnalyzer` / `IdiomDoc` | فئة بيانات/صنف | [التعابير الثابتة للمجموعة من نداء واحد](#التعابير-الثابتة-للمجموعة-من-نداء-واحد) |
 | `FillerCorpusReport` / `FillerCorpusAnalyzer` / `FillerDoc` | فئة بيانات/صنف | [حشو المجموعة من نداء واحد](#حشو-المجموعة-من-نداء-واحد) |
 | `KeywordCorpusReport` / `KeywordCorpusAnalyzer` / `KeywordDoc` | صنف/فئة بيانات | [كلمات مفتاحية للمجموعة من نداء واحد](#كلمات-مفتاحية-للمجموعة-من-نداء-واحد) |
@@ -1916,6 +1918,46 @@ report.summary()
 
 
 الدليل الكامل: [corpus_numbers.md](corpus_numbers.md).
+
+
+### الضمائر المتصلة للمجموعة من نداء واحد (منذ 1.70.0)
+
+منذ 1.70.0. سطح توجيه مكتب الأسلوب للملمس الصرفي: ‏`corpus_pronouns(texts)` يستخرج الدليل الضميري المتصل في كل مستند بنداء واحد فوق محرّك التقطيع الصرفي الدقيق الذي عرّفته حزمة الإشارات الملموسة دائماً (`analyze_pronouns` — إشارات موفَّقة بالإزاحات وتفكيك لكل كلمة وإحصاءات أدوار ووسوم كثافة) — صفر انحراف: كل حقل منقول لكل مستند متطابق مع `pronouns(t)` لكل مستند يُقاس (الإشارات الموفَّقة بالإزاحات تبقى صادقة المصدر `text[mention.start:mention.end] == mention.text`؛ والنص المعاد وجدول التفكيك الكامل لكل كلمة يبقيان على السطح المفرد — التقرير معنون بالموضع لا بالنص). يحمل التقرير الطبقتين: أحكام `PronounDoc` لكل مستند بترتيب الإدخال (مع `index` ومساعد `headline()` وعلم `carries_pronouns()` وعلم `pronoun_rich()` على وسم المحرّك نفسه) وتجميعات المجموعة — الانقسام الصادق `evidenced`/`unevidenced` (البوابة أصلية: يعطي المحرّك قيمه الصفرية على المستندات البيضاء — فارغة أو مسافات فقط — فتُغطى بـ`unevidenced`، بينما كل مستند غير أبيض **يُقاس**؛ قراءة `pronoun_count == 0` قراءة صفرية حقيقية — مستند خالٍ من الضمائر — وليست قيمة افتراضية أبداً)، و`total_pronouns` فوق المستندات الحاملة `docs_with_pronouns`، وعائلة `mean_pronoun_ratio`/`pronoun_ratio_std` فوق ذوي الدليل، والكثافة الموزونة بالطول `corpus_pronoun_density` (`total_pronouns / total_words`) فوق المستندات ذات الدليل، و`role_distribution` المجمّع (مفردات المحرّك النحوية) بترتيب العدّ تنازلياً والتعادل المعجمي، وجدول `dominant_pronouns` (`pronoun`/`occurrences`) للصيغ المتصلة المميزة بترتيب الحدوث عبر المجموعة والتعادل للصيغة المعجمية الأسبق (السقف `PRONOUNS_REPORT_LIMIT == 10`)، ونقطتا الفرز `most_pronoun_rich`/`least_pronoun_rich` (أعلى/أدنى عدّ ضمائر؛ قاعدة الفهرس الأسبق؛ `None` عند غياب الدليل)، وعدّ `pronoun_rich_docs` على وسم كثافة المحرّك (النسبة ≥ 0.15) مع `recommendations` حتمية (غير ذوي الدليل إلى `pronouns()`، والمستند الأكثر غنى بالضمائر يُوجَّه أولاً إلى مراجعة الجمهور والصوت السردي إذا حمل 3+ ضمائر متصلة (`PRONOUN_RICH_DOC_THRESHOLD`)، والدور المهيمن مساراً لتدقيق الصوت ومنظور السرد، والصيغة المتكررة مرتين فأكثر إلى قرار سياسة تحريرية، والمجموعة الخالية من الضمائر إلى تأكيد خلوّها، والمجموعة الفقيرة ضميرياً (متوسط النسبة < 0.05) إلى ملاحظة تدقيق السجل، والمستندتان الغنيّتان فأكثر إلى فحص ملاءمة الجمهور). حتمي بالكامل: المجموعة نفسها تعطي `to_json()` مطابقاً بايت-بايت في كل عملية.
+
+```python
+from aranorm import corpus_pronouns
+
+report = corpus_pronouns([
+    "كتب الطالب مقالته وذكر كتابهم.",
+    "العلم نور والعمل ثمرة النجاح.",
+    "قالت المعلمة لطلابها إن عملهم ممتاز.",
+])
+report.texts_count            # 3
+(report.evidenced, report.unevidenced)   # (3, 0)
+(report.total_pronouns, report.docs_with_pronouns)   # (4, 2)
+report.mean_pronoun_ratio     # 0.2444
+report.pronoun_ratio_std      # 0.175
+report.total_words            # 16
+report.corpus_pronoun_density # 0.25
+report.role_distribution      # {'ضمير الغائبين الجمع المتصل': 2, 'ضمير الغائب المفرد المتصل': 1, 'ضمير الغائبة المفردة المتصل': 1}
+report.dominant_pronouns[:2]  # [{'pronoun': 'هم', 'occurrences': 2}, {'pronoun': 'ه', 'occurrences': 1}]
+(report.most_pronoun_rich, report.least_pronoun_rich)   # (0, 1)
+report.pronoun_rich_docs      # 2
+report.summary()
+# 'Pronouns: 3 text(s) — 3 with pronoun evidence + 0 without; 4 attached pronoun(s) over 2 document(s); mean ratio 0.2444; most pronoun-rich at index 0.'
+```
+
+| الرمز | النوع | العقد |
+|---|---|---|
+| `corpus_pronouns(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `PronounsCorpusReport` (`texts_count`، `documents`، `evidenced`، `unevidenced`، `total_pronouns`، `docs_with_pronouns`، `mean_pronoun_ratio`، `pronoun_ratio_std`، `total_words`، `corpus_pronoun_density`، `role_distribution`، `dominant_pronouns`، `most_pronoun_rich`، `least_pronoun_rich`، `pronoun_rich_docs`، `recommendations`، `summary()`). النص المفرد أو الأعضاء غير النصية ترفع `InvalidTextError`؛ والمكرر الفارغ تقرير صفري صالح |
+| `PronounsCorpusAnalyzer` | صنف | المحرّك: `analyze(texts)` — ‏`corpus_pronouns(texts).to_dict() == PronounsCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `PronounsCorpusReport` / `PronounDoc` | فئة بيانات | التقرير وحكمه لكل مستند؛ ‏`PronounDoc` يحمل كل حقل قياس من `pronouns(t)` (صفر انحراف — الإشارات الموفَّقة بالإزاحات و`pronoun_count` و`token_count` و`pronoun_ratio` ووسم المحرّك `label` و`by_role`) مع `headline()` و`carries_pronouns()` و`pronoun_rich()`؛ والتقرير يحمل `to_dict()` / `to_json()` / `summary()` |
+| `PRONOUNS_REPORT_LIMIT` / `PRONOUN_RICH_DOC_THRESHOLD` | ثوابت | سقف الصيغ المهيمنة (10) وبوابة التوجيه للثقيل ضميرياً (3)، مُصدَّرة من `aranorm` (منذ 1.70.0) |
+| أمر CLI ‏`aranorm pronounsreport -f FILE [--json]` | أمر | مستند واحد لكل سطر (تُتخطى الفارغة)؛ حِمل JSON نفسه مع صدى `"texts"` — صفر انحراف |
+
+تمريرة مكتب أسلوب نموذجية تسلسل `corpus_pronouns()` (إظهار الأحكام ومزيج صوت المجموعة) → `most_pronoun_rich` (ابدأ مراجعة الجمهور والصوت السردي حيث يتركز الملمس الصرفي) → `dominant_pronouns` (قرر سياسة تحريرية لعلامة صوت متكررة مرتين فأكثر) → `role_distribution` (وجّه تدقيق الصوت إلى الدور النحوي المهيمن)، مع `pronouns(text)` على الفهارس المفرزة للتدقيق الفردي بالإشارات.
+
+الدليل الكامل: [corpus_pronouns.md](corpus_pronouns.md).
 
 
 ---

@@ -7,7 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Alqudimi/AraNorm/blob/main/LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
 
-**تطبيع نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و100+ محللاً وواجهة سطر من 87 أمراً**
+**تطبيع نصوص عربية بجودة إنتاجية: فصحى ولهجات وعربيزي و100+ محللاً وواجهة سطر من 88 أمراً**
 
 Production-grade Arabic text normalization: MSA, dialects, Arabizi, 90+ analyzers & an 82-command CLI
 
@@ -42,7 +42,7 @@ Production-grade Arabic text normalization: MSA, dialects, Arabizi, 90+ analyzer
 - **100+ محللاً**: مشاعر، عواطف، لهجات، قراءة، جودة، كلمات مفتاحية، كيانات، مواضيع، جناس وسجع وتورية، طباق، إحالة، وترميز للتحليلات
 - **تحويل العربيزي** (2alb → قلب) وتحديد اللهجة (EGY/GLF/LEV/IRQ/NOR/TUN/YEM/MSA) والتحويل إلى CODA أو فصحى
 - **الإشتقاق والتجذيع**: وحدتا `lemmatization` و`stemming` مع ظهورات مدمجة وظرفية (Alma، CAMeL Tools، Farasa، Tashaphyne، ARLSTem)
-- **أسطح المجموعات النصية بنداء واحد**: 20 سطحاً تقريرياً من عائلة `corpus_*` للمواضيع والمشاعر والعواطف والكيانات والقراءة واللهجات والأسلوب والكلمات المفتاحية والتعقيد والجودة والتلخيص والإملاء والحشو والمفردات الدخيلة والاشتقاق والتعابير الثابتة والتواريخ والبلاغة والتكميم العددي (أضيف `corpus_numbers()` في 1.69.0) — كل سطح يجمع تقرير المجموعة بنداء واحد فوق محرّكه الدقيق مع الصفر انحراف وفرز حتمي وتوصيات
+- **أسطح المجموعات النصية بنداء واحد**: 21 سطحاً تقريرياً من عائلة `corpus_*` للمواضيع والمشاعر والعواطف والكيانات والقراءة واللهجات والأسلوب والكلمات المفتاحية والتعقيد والجودة والتلخيص والإملاء والحشو والمفردات الدخيلة والاشتقاق والتعابير الثابتة والتواريخ والبلاغة والتكميم العددي والضمائر المتصلة (أضيف `corpus_numbers()` في 1.69.0 و`corpus_pronouns()` في 1.70.0) — كل سطح يجمع تقرير المجموعة بنداء واحد فوق محرّكه الدقيق مع الصفر انحراف وفرز حتمي وتوصيات
 - **واجهة سطر من 87 أمراً** + خادم HTTP مدمج (`aranorm serve`)
 - **4,578 اختباراً ناجحاً** · مصفوفة CI على بايثون 3.9 حتى 3.13 · ترخيص MIT
 
@@ -139,8 +139,8 @@ aranorm serve --port 8765
 | الدليل | الغرض |
 |---|---|
 | [docs/getting-started.md](docs/getting-started.md) | البدء التفصيلي |
-| [docs/api.md](docs/api.md) | المرجع البرمجي الكامل (365 تصديراً + 256 اسماً في analysis) |
-| [docs/cli.md](docs/cli.md) | مرجع 87 أمراً بكل الخيارات |
+| [docs/api.md](docs/api.md) | المرجع البرمجي الكامل (371 تصديراً + 256 اسماً في analysis) |
+| [docs/cli.md](docs/cli.md) | مرجع 88 أمراً بكل الخيارات |
 | [docs/processors-reference.md](docs/processors-reference.md) | مرجع 43 فئة معالج |
 | [docs/analysis.md](docs/analysis.md) | دليل أدوات التحليل (42 محركاً + 46 دالة فورية) |
 | [docs/one-shots.md](docs/one-shots.md) | المرجع السريع لدوال `analyze_*` الـ 33 بمخرجات متحقَّق منها |

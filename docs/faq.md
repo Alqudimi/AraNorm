@@ -283,6 +283,25 @@ document IS measured — a zero count is a real zero reading. See the
 [corpus numbers guide](corpus_numbers.md) and the
 `aranorm numbersreport -f FILE [--json]` CLI command.
 
+### How do I profile the attached-pronoun voice of a whole collection in one call?
+
+`corpus_pronouns(texts)` (since 1.70.0) — one call over any iterable of
+`str` documents returns per-document attached-pronoun verdicts (zero
+drift with `pronouns(t)`: the offset-true clitic mentions —
+`text[mention.start:mention.end] == mention.text` — the per-document
+`pronoun_count` / `token_count` / `pronoun_ratio`, the engine's density
+label and the per-role `by_role` counts), the corpus-wide
+`total_pronouns` over `docs_with_pronouns`, the mean ratio with its
+population spread, the length-weighted `corpus_pronoun_density`, the
+aggregated `role_distribution`, the `dominant_pronouns` table of
+distinct attached forms and the most-pronoun-rich / least-pronoun-rich
+triage entry points. The full per-token decomposition table stays on
+the single-text surface (`pronouns(t).tokens`). Blank documents are
+reported as *without pronoun evidence*; every non-blank document IS
+measured — a zero count is a real zero reading. See the
+[corpus attached-pronouns guide](corpus_pronouns.md) and the
+`aranorm pronounsreport -f FILE [--json]` CLI command.
+
 ### Can I use AraNorm with pandas / scikit-learn / spaCy / HuggingFace?
 
 Yes — first-class adapters exist for all four. See the [Integrations guide](integrations.md).

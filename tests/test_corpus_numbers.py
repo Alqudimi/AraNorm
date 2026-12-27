@@ -486,7 +486,7 @@ class TestSurfaceWiring:
 
 def manifest_counts_ok(payload: dict) -> bool:
     counts = payload["counts"]
-    assert counts["public_exports"] == 365
-    assert counts["cli_commands"] == 87
-    assert counts["analysis_toolkit_names"] == 250
+    assert counts["public_exports"] == 371
+    assert counts["cli_commands"] == 88
+    assert counts["analysis_toolkit_names"] == 256
     return True

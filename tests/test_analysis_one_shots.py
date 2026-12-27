@@ -118,6 +118,9 @@ class TestOneShotSurface:
             # 1.69.0 adds the corpus-numbers wrapper to the
             # analysis namespace; the public top-level name is corpus_numbers().
             "analyze_corpus_numbers",
+            # 1.70.0 adds the corpus-pronouns wrapper to the
+            # analysis namespace; the public top-level name is corpus_pronouns().
+            "analyze_corpus_pronouns",
         }
         present = {n for n in dir(A) if n.startswith("analyze_")}
         assert present == expected

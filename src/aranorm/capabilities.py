@@ -138,6 +138,10 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
         "Corpus-wide quantification: per-document number verdicts, category mix, "
         "dominant expressions, corpus density, most/least quantified triage"
     ),
+    "pronounsreport": (
+        "Corpus-wide attached pronouns: per-document pronoun verdicts, role mix, "
+        "dominant forms, corpus density, most/least pronoun-rich triage"
+    ),
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -311,6 +315,7 @@ class CapabilitiesManifest:
     corpus_dates: Dict[str, Any]
     corpus_figurative: Dict[str, Any]
     corpus_numbers: Dict[str, Any]
+    corpus_pronouns: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -372,6 +377,7 @@ class CapabilitiesManifest:
             "corpus_dates": dict(self.corpus_dates),
             "corpus_figurative": dict(self.corpus_figurative),
             "corpus_numbers": dict(self.corpus_numbers),
+            "corpus_pronouns": dict(self.corpus_pronouns),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -1195,6 +1201,33 @@ def capabilities() -> CapabilitiesManifest:
             ),
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and most_quantified None",
+            "deterministic": True,
+        },
+        corpus_pronouns={
+            "functions": ["corpus_pronouns"],
+            "engines": ["PronounsCorpusAnalyzer", "PronounAnalyzer"],
+            "defaults": {
+                "pronouns_report_limit": 10,
+                "pronoun_rich_doc_threshold": 3,
+                "pronoun_rich_ratio": 0.15,
+            },
+            "method": (
+                "rule_based_clitic_decomposition_per_document_zero_drift_with_pronouns"
+                "_corpus_role_mix_dominant_forms_density_and_triage"
+            ),
+            "per_document": ("mentions_pronoun_count_token_count_pronoun_ratio_label_by_role"),
+            "aggregates": (
+                "evidenced_unevidenced_total_pronouns_docs_with_pronouns"
+                "_mean_pronoun_ratio_pronoun_ratio_std_total_words"
+                "_corpus_pronoun_density_role_distribution"
+                "_dominant_pronouns_most_pronoun_rich_least_pronoun_rich"
+                "_pronoun_rich_docs_recommendations"
+            ),
+            "unevidenced": (
+                "blank_documents_honestly_reported_without_pronoun_evidence" "_every_non_blank_document_measured"
+            ),
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and most_pronoun_rich None",
             "deterministic": True,
         },
         exceptions=exception_names,

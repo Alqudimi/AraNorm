@@ -574,6 +574,14 @@ from aranorm.corpus_numbers import (
     NumberDoc,
     corpus_numbers,
 )
+from aranorm.corpus_pronouns import (
+    PRONOUN_RICH_DOC_THRESHOLD,
+    PRONOUNS_REPORT_LIMIT,
+    PronounsCorpusAnalyzer,
+    PronounsCorpusReport,
+    PronounDoc,
+    corpus_pronouns,
+)
 from aranorm.corpus_figurative import (
     FigurativeCorpusAnalyzer,
     FigurativeCorpusReport,
@@ -598,7 +606,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.69.0"
+__version__ = "1.70.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -1020,6 +1028,13 @@ __all__ = [
     "NumbersCorpusAnalyzer",
     "NumbersCorpusReport",
     "NumberDoc",
+    # One-call corpus attached pronouns (since 1.70.0)
+    "corpus_pronouns",
+    "PRONOUN_RICH_DOC_THRESHOLD",
+    "PRONOUNS_REPORT_LIMIT",
+    "PronounsCorpusAnalyzer",
+    "PronounsCorpusReport",
+    "PronounDoc",
     # One-call corpus rhetorical figures (since 1.68.0)
     "corpus_figurative",
     "FigurativeCorpusAnalyzer",

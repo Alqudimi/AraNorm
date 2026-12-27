@@ -2290,6 +2290,71 @@ def _cmd_numbersreport(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_pronounsreport(args: argparse.Namespace) -> int:
+    """Handle the ``pronounsreport`` sub-command — corpus-wide attached pronouns."""
+    from aranorm.corpus_pronouns import corpus_pronouns
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_pronouns(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(
+        f"Pronoun load     : {result.total_pronouns} attached pronoun(s) over "
+        f"{result.docs_with_pronouns} document(s) — mean ratio {result.mean_pronoun_ratio:.4f} "
+        f"(spread {result.pronoun_ratio_std:.4f})"
+    )
+    print(f"Corpus density   : {result.corpus_pronoun_density:.4f} over " f"{result.total_words} word(s)")
+    most = f"#{result.most_pronoun_rich}" if result.most_pronoun_rich is not None else "-"
+    least = f"#{result.least_pronoun_rich}" if result.least_pronoun_rich is not None else "-"
+    print(f"Triage entry     : most pronoun-rich {most} / least pronoun-rich {least}")
+    dominant_str = (
+        ", ".join(f"'{e['pronoun']}' (x{e['occurrences']})" for e in result.dominant_pronouns[:8])
+        if result.dominant_pronouns
+        else "-"
+    )
+    print(f"Dominant forms   : {dominant_str}")
+    if result.role_distribution:
+        role_str = ", ".join(f"{role[:28]}={cnt}" for role, cnt in result.role_distribution.items())
+    else:
+        role_str = "-"
+    print(f"Roles            : {role_str}")
+    print(f"Pronoun-rich     : {result.pronoun_rich_docs} document(s) at ratio >= 0.15")
+    print(f"Evidenced        : {result.evidenced} + {result.unevidenced} without pronoun evidence")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        rich = "pronoun-rich" if doc.pronoun_rich() else "-"
+        print(
+            f"  #{doc.index} — {doc.pronoun_count} attached pronoun(s), ratio {doc.pronoun_ratio:.4f} "
+            f"({rich}): {doc.headline()}"
+        )
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_ngrams(args: argparse.Namespace) -> int:
     """Handle the ``ngrams`` sub-command — recurring phrase mining."""
     from aranorm.ngrams import ngrams
@@ -3243,6 +3308,15 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_numbersreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_numbersreport.add_argument("--json", action="store_true", default=False)
+    p_pronounsreport = sub.add_parser(
+        "pronounsreport",
+        help=(
+            "Corpus-wide attached pronouns: per-document pronoun verdicts, role mix, "
+            "dominant forms, corpus density, most/least pronoun-rich triage"
+        ),
+    )
+    p_pronounsreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_pronounsreport.add_argument("--json", action="store_true", default=False)
     p_figuratereport = sub.add_parser(
         "figuratereport",
         help=(
@@ -4862,6 +4936,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "datesreport": _cmd_datesreport,
         "figuratereport": _cmd_figuratereport,
         "numbersreport": _cmd_numbersreport,
+        "pronounsreport": _cmd_pronounsreport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

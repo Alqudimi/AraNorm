@@ -107,6 +107,14 @@ from aranorm.analysis.numeric_corpus import (
     NumberDoc,
     analyze_corpus_numbers,
 )
+from aranorm.analysis.pronoun_corpus import (
+    PRONOUN_RICH_DOC_THRESHOLD,
+    PRONOUNS_REPORT_LIMIT,
+    PronounsCorpusAnalyzer,
+    PronounsCorpusReport,
+    PronounDoc,
+    analyze_corpus_pronouns,
+)
 from aranorm.analysis.figurative_corpus import (
     FIGURE_LABEL_ORDER,
     HEAVY_FIGURE_DOC_THRESHOLD,
@@ -465,6 +473,12 @@ __all__ = [
     "NumbersCorpusReport",
     "NumberDoc",
     "analyze_corpus_numbers",
+    "PRONOUN_RICH_DOC_THRESHOLD",
+    "PRONOUNS_REPORT_LIMIT",
+    "PronounsCorpusAnalyzer",
+    "PronounsCorpusReport",
+    "PronounDoc",
+    "analyze_corpus_pronouns",
     # Rhetorical figures (since 1.68.0)
     "FIGURE_LABEL_ORDER",
     "HEAVY_FIGURE_DOC_THRESHOLD",

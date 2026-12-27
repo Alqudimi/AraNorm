@@ -108,5 +108,5 @@ class TestRedactHandler:
         out = capsys.readouterr().out
         block = re.search(r"\{([^}]+)\}", out)
         assert block is not None
-        assert len(block.group(1).split(",")) == 87
+        assert len(block.group(1).split(",")) == 88
         assert "redact" in block.group(1)
