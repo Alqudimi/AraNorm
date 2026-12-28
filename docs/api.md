@@ -241,6 +241,8 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `NumbersCorpusReport` / `NumbersCorpusAnalyzer` / `NumberDoc` | dataclass/class | [One-call corpus numbers](#one-call-corpus-numbers) |
 | `corpus_pronouns(texts)` | function | [One-call corpus attached pronouns](#one-call-corpus-attached-pronouns) |
 | `corpus_rhythm(texts)` | function | [One-call corpus rhythm](#one-call-corpus-rhythm) |
+| `corpus_quotations(texts)` | function | [One-call corpus quotations](#one-call-corpus-quotations) |
+| `QuotationCorpusReport` / `QuotationCorpusAnalyzer` / `QuotationDoc` | dataclass/class | [One-call corpus quotations](#one-call-corpus-quotations) |
 | `PronounsCorpusReport` / `PronounsCorpusAnalyzer` / `PronounDoc` | dataclass/class | [One-call corpus attached pronouns](#one-call-corpus-attached-pronouns) |
 | `QualityCorpusReport` / `QualityCorpusAnalyzer` / `QualityDoc` | dataclass/class | [One-call corpus quality](#one-call-corpus-quality) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
@@ -2066,6 +2068,39 @@ report.dominant_saj_stems    # [{'stem': 'نفع', 'occurrences': 1}]
 A typical cadence-desk pass chains `corpus_rhythm()` (surface the per-document verdicts and the corpus label mix) → `most_rhythmic` (start the cadence / delivery review where the rhythmic texture concentrates) → `dominant_saj_stems` (decide an editorial policy for a recurring rhyme carried 2+ times) → `rhythmic_docs` (route the delivery audit to the rhythmic documents), composing with `rhythm(text)` on the triaged indices for the saj-pair audit with offsets.
 
 Full guide: [corpus_rhythm.md](corpus_rhythm.md).
+
+---
+
+### One-call corpus quotations
+
+Since 1.72.0. The dialogue/sourcing-desk routing surface for quotation texture: `corpus_quotations(texts)` aggregates the quotation evidence in every document in one call over the exact quotation engine the discourse toolkit has always exposed (`analyze_quotations` — full quotation-convention coverage: standard `"..."` and smart `\u201c...\u201d` double quotes, angle `\u00ab...\u00bb` guillemets, single `'...'` / `'...'` quotes, the offset-true `QuotationSpan` table, the `quotation_ratio` share of quoted content words, the unclosed-mark `partial_count` and the `quoted`/`partially_quoted`/`plain` labels) — zero drift: every carried per-document field is identical to `quotation(t)` for every measured document (the per-document `quotation_ratio`, `label`, `quotation_types`, `partial_count` and `word_count` transfer, plus the compact `span_texts` evidence list carrying the quoted environment texts verbatim and the `quoted_words` count behind the ratio; the offset-true span table stays on the single-text surface — the report is position-addressed). The report carries both layers: per-document `QuotationDoc` verdicts in input order (plus `index`, a `headline()` helper capped at 48 characters with an ASCII ellipsis, `carries_quotes()` / `carries_partial()` flags and an `is_reportage()` flag on the engine's own label) and the corpus aggregates — the honest `evidenced` / `unevidenced` split (the gate is engine-native: the engine yields its zero defaults on blank documents — empty or whitespace-only — so they are covered by `unevidenced`, while every non-blank document IS measured; a `quotation_ratio` of 0.0 is a real zero reading — plain prose — never a default, and punctuation-only documents are measured too), the corpus-wide `total_spans` over the `docs_with_quotes` documents that carry any, the honest `total_partial_count` / `docs_with_partial` unclosed-mark audit, the `total_quoted_words` sum, the `mean_quotation_ratio` / `quotation_ratio_std` family over the documents with evidence, the aggregated `label_distribution` (the engine's `quoted` / `partially_quoted` / `plain` vocabulary) ranked count-descending with lexicographic ties, the `dominant_conventions` table (`convention` / `occurrences`) ranked by corpus-wide occurrence with ties resolving to the lexicographically earlier convention (capped at `QUOTATION_REPORT_LIMIT == 10`), the `dominant_quotes` recycled-citation table (`quote` / `occurrences` / `documents`) of distinct quoted passages ranked by corpus-wide occurrence with the same tie rule and cap, the `most_quoted` / `least_quoted` triage entry points (highest / lowest quotation ratio; earlier-index tie rule, `None` when no document carries evidence), the `quoted_docs` count on the engine's own label gate (`quotation_ratio >= QUOTATION_ROUTING_RATIO == 0.5`) plus deterministic `recommendations` (unevidenced docs to `quotation()`, the most quoted document routed first to the dialogue / sourcing review when it reads `"quoted"` on the engine's own gate, a quoted passage recurring 2+ times to an editorial-policy decision, documents carrying unclosed quotation marks to a repair pass, a quote-free corpus to a quote-free confirmation, and 2+ quote-heavy documents to a reportage / sourcing-fit check). Fully deterministic: the same corpus yields byte-identical `to_json()` in every process.
+
+```python
+from aranorm import corpus_quotations
+
+report = corpus_quotations([
+    'قال المدير: «سنحقق النمو المستهدف هذا العام» أمام المجلس.',
+    'صرح المتحدث: "العمل ركيزة التقدم" في المؤتمر.',
+    'العلم نور والعمل ثمرة النجاح.',
+])
+report.texts_count           # 3
+report.total_spans           # 2
+report.label_distribution    # {'partially_quoted': 1, 'plain': 1, 'quoted': 1}
+report.dominant_conventions  # [{'convention': 'angle_quotes', 'occurrences': 1},
+                             #  {'convention': 'standard_quotes', 'occurrences': 1}]
+```
+
+| Member | Kind | Contract |
+|---|---|---|
+| `corpus_quotations(texts)` | function | One call over any iterable of `str` documents. Returns `QuotationCorpusReport` (`texts_count`, `documents`, `evidenced`, `unevidenced`, `total_spans`, `docs_with_quotes`, `docs_with_partial`, `total_partial_count`, `total_quoted_words`, `mean_quotation_ratio`, `quotation_ratio_std`, `label_distribution`, `dominant_conventions`, `dominant_quotes`, `most_quoted`, `least_quoted`, `quoted_docs`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `QuotationCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_quotations(texts).to_dict() == QuotationCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `QuotationCorpusReport` / `QuotationDoc` | dataclass | The report and its per-document verdict; `QuotationDoc` carries every `quotation(t)` measurement field (zero drift — `quotation_ratio`, `label`, `quotation_types`, the compact `span_texts`, `partial_count`, `word_count`, `quoted_words`) plus `headline()`, `carries_quotes()`, `carries_partial()` and `is_reportage()`; the report carries `to_dict()` / `to_json()` / `summary()` |
+| `QUOTATION_REPORT_LIMIT` / `QUOTATION_ROUTING_RATIO` | constants | The dominant-tables cap (10) and the engine's quoted routing gate (0.5), exported from `aranorm` (since 1.72.0) |
+| CLI `aranorm quotreport -f FILE [--json]` | command | One document per line (blank lines skipped); same payload as `corpus_quotations()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical dialogue/sourcing-desk pass chains `corpus_quotations()` (surface the per-document verdicts and the corpus label mix) → `most_quoted` (start the dialogue / sourcing review where the quotation texture concentrates) → `dominant_quotes` (decide an editorial policy for a quoted passage recurring 2+ times) → `docs_with_partial` (route the unclosed-mark repair pass) → `quoted_docs` (route the reportage audit to the quote-heavy documents), composing with `quotation(text)` on the triaged indices for the offset-true span audit.
+
+Full guide: [corpus_quotations.md](corpus_quotations.md).
 
 
 ---

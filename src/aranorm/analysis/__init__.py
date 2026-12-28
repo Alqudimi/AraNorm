@@ -131,6 +131,14 @@ from aranorm.analysis.rhythm_corpus import (
     RhythmDoc,
     analyze_corpus_rhythm,
 )
+from aranorm.analysis.quotation_corpus import (
+    QUOTATION_REPORT_LIMIT,
+    QUOTATION_ROUTING_RATIO,
+    QuotationCorpusAnalyzer,
+    QuotationCorpusReport,
+    QuotationDoc,
+    analyze_corpus_quotations,
+)
 from aranorm.analysis.ngram_analyzer import (
     CollocationPair,
     CollocationResult,
@@ -494,6 +502,13 @@ __all__ = [
     "RhythmCorpusReport",
     "RhythmDoc",
     "analyze_corpus_rhythm",
+    # Corpus quotations (since 1.72.0)
+    "QUOTATION_REPORT_LIMIT",
+    "QUOTATION_ROUTING_RATIO",
+    "QuotationCorpusAnalyzer",
+    "QuotationCorpusReport",
+    "QuotationDoc",
+    "analyze_corpus_quotations",
     # Rhetorical figures (since 1.68.0)
     "FIGURE_LABEL_ORDER",
     "HEAVY_FIGURE_DOC_THRESHOLD",

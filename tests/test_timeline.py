@@ -303,7 +303,7 @@ class TestTimelineCLI:
 
 class TestTimelineCountPins:
     def test_exports_pin_289(self) -> None:
-        assert len(aranorm.__all__) == 377
+        assert len(aranorm.__all__) == 383
         for name in ("timeline", "TimelineReport", "TimelineAnalyzer", "TimelineDoc"):
             assert name in aranorm.__all__
 
@@ -325,8 +325,8 @@ class TestTimelineCountPins:
         from aranorm.capabilities import capabilities
 
         manifest = capabilities()
-        assert manifest.counts["cli_commands"] == 89
-        assert manifest.counts["public_exports"] == 377
+        assert manifest.counts["cli_commands"] == 90
+        assert manifest.counts["public_exports"] == 383
         assert manifest.timeline["functions"] == ["timeline"]
         assert manifest.timeline["engines"] == ["TimelineAnalyzer", "DateAnalyzer"]
         assert manifest.timeline["deterministic"] is True
@@ -335,5 +335,5 @@ class TestTimelineCountPins:
         assert main(["capabilities", "--json"]) == 0
         payload = json.loads(capsys.readouterr().out)
         assert "timeline" in payload
-        assert payload["counts"]["cli_commands"] == 89
-        assert payload["counts"]["public_exports"] == 377
+        assert payload["counts"]["cli_commands"] == 90
+        assert payload["counts"]["public_exports"] == 383

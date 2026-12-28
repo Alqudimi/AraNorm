@@ -568,7 +568,7 @@ class TestCorpusSpellingCountPins:
         # The 1.64.0 corpus-spelling quartet (corpus_spelling,
         # SpellingCorpusAnalyzer, SpellingCorpusReport, SpellingDoc)
         # pushes the named surface from 333 to 337.
-        assert len(aranorm.__all__) == 377
+        assert len(aranorm.__all__) == 383
         assert len(set(aranorm.__all__)) == len(aranorm.__all__)
         for name in ("corpus_spelling", "SpellingCorpusAnalyzer", "SpellingCorpusReport", "SpellingDoc"):
             assert name in aranorm.__all__
@@ -598,10 +598,10 @@ class TestCorpusSpellingCountPins:
 
     def test_manifest_counts(self) -> None:
         manifest = aranorm.capabilities()
-        assert manifest.counts["cli_commands"] == 89
-        assert manifest.counts["public_exports"] == 377
+        assert manifest.counts["cli_commands"] == 90
+        assert manifest.counts["public_exports"] == 383
         assert manifest.counts["one_shot_analysis_functions"] == 33
-        assert manifest.counts["analysis_toolkit_names"] == 262
+        assert manifest.counts["analysis_toolkit_names"] == 268
 
     def test_capabilities_json_has_corpus_spelling(self, capsys: pytest.CaptureFixture) -> None:
         assert main(["capabilities", "--json"]) == 0

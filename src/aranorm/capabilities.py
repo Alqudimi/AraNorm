@@ -146,6 +146,10 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
         "Corpus-wide rhythm and cadence: per-document rhythm verdicts, label mix, "
         "dominant saj rhymes, mean rhythm index, most/least rhythmic triage"
     ),
+    "quotreport": (
+        "Corpus-wide quotations and direct speech: per-document quotation verdicts, label mix, "
+        "dominant conventions, recurring quoted passages, most/least quoted triage, unclosed marks"
+    ),
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -320,6 +324,7 @@ class CapabilitiesManifest:
     corpus_figurative: Dict[str, Any]
     corpus_numbers: Dict[str, Any]
     corpus_pronouns: Dict[str, Any]
+    corpus_quotations: Dict[str, Any]
     corpus_rhythm: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
@@ -384,6 +389,7 @@ class CapabilitiesManifest:
             "corpus_numbers": dict(self.corpus_numbers),
             "corpus_pronouns": dict(self.corpus_pronouns),
             "corpus_rhythm": dict(self.corpus_rhythm),
+            "corpus_quotations": dict(self.corpus_quotations),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -1262,6 +1268,34 @@ def capabilities() -> CapabilitiesManifest:
             ),
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and most_rhythmic None",
+            "deterministic": True,
+        },
+        corpus_quotations={
+            "functions": ["corpus_quotations"],
+            "engines": ["QuotationCorpusAnalyzer", "QuotationAnalyzer"],
+            "defaults": {
+                "quotation_report_limit": 10,
+                "quotation_routing_ratio": 0.5,
+            },
+            "method": (
+                "rule_based_quotation_conventions_per_document_zero_drift_with_quotation"
+                "_corpus_label_mix_dominant_conventions_dominant_quotes_recycled_citations_and_triage"
+            ),
+            "per_document": (
+                "quotation_ratio_label_quotation_types_span_texts_partial_count" "_word_count_quoted_words"
+            ),
+            "aggregates": (
+                "evidenced_unevidenced_total_spans_docs_with_quotes"
+                "_docs_with_partial_total_partial_count_total_quoted_words"
+                "_mean_quotation_ratio_quotation_ratio_std_label_distribution"
+                "_dominant_conventions_dominant_quotes_most_quoted_least_quoted"
+                "_quoted_docs_recommendations"
+            ),
+            "unevidenced": (
+                "blank_documents_honestly_reported_without_quotation_evidence" "_every_non_blank_document_measured"
+            ),
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and most_quoted None",
             "deterministic": True,
         },
         exceptions=exception_names,

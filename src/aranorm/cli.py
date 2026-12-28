@@ -2419,6 +2419,80 @@ def _cmd_rhythmreport(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_quotreport(args: argparse.Namespace) -> int:
+    """Handle the ``quotreport`` sub-command — corpus-wide quotations and direct speech."""
+    from aranorm.corpus_quotations import corpus_quotations
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_quotations(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(
+        f"Quote load       : {result.total_spans} quotation environment(s) over "
+        f"{result.docs_with_quotes} document(s) — mean ratio {result.mean_quotation_ratio:.4f} "
+        f"(spread {result.quotation_ratio_std:.4f})"
+    )
+    if result.label_distribution:
+        label_str = ", ".join(f"{label}={cnt}" for label, cnt in result.label_distribution.items())
+    else:
+        label_str = "-"
+    print(f"Label mix        : {label_str}")
+    conv_str = (
+        ", ".join(f"{e['convention']} (x{e['occurrences']})" for e in result.dominant_conventions[:8])
+        if result.dominant_conventions
+        else "-"
+    )
+    print(f"Conventions      : {conv_str}")
+    recur_str = (
+        ", ".join(f"'{e['quote']}' (x{e['occurrences']})" for e in result.dominant_quotes[:5])
+        if result.dominant_quotes
+        else "-"
+    )
+    print(f"Recurring quotes : {recur_str}")
+    most = f"#{result.most_quoted}" if result.most_quoted is not None else "-"
+    least = f"#{result.least_quoted}" if result.least_quoted is not None else "-"
+    print(f"Triage entry     : most quoted {most} / least quoted {least}")
+    print(f"Quote-heavy      : {result.quoted_docs} document(s) at ratio >= 0.5")
+    print(
+        f"Partial marks    : {result.docs_with_partial} document(s) carrying "
+        f"{result.total_partial_count} unclosed mark(s)"
+    )
+    print(f"Evidenced        : {result.evidenced} + {result.unevidenced} without quotation evidence")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        quoted = "quoted" if doc.is_reportage() else "-"
+        print(
+            f"  #{doc.index} — {len(doc.span_texts)} quotation environment(s), ratio {doc.quotation_ratio:.4f} "
+            f"({quoted}): {doc.headline()}"
+        )
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_ngrams(args: argparse.Namespace) -> int:
     """Handle the ``ngrams`` sub-command — recurring phrase mining."""
     from aranorm.ngrams import ngrams
@@ -3390,6 +3464,15 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_rhythmreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_rhythmreport.add_argument("--json", action="store_true", default=False)
+    p_quotreport = sub.add_parser(
+        "quotreport",
+        help=(
+            "Corpus-wide quotations and direct speech: per-document quotation verdicts, label mix, "
+            "dominant conventions, recurring quoted passages, most/least quoted triage, unclosed marks"
+        ),
+    )
+    p_quotreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_quotreport.add_argument("--json", action="store_true", default=False)
     p_figuratereport = sub.add_parser(
         "figuratereport",
         help=(
@@ -5011,6 +5094,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "numbersreport": _cmd_numbersreport,
         "pronounsreport": _cmd_pronounsreport,
         "rhythmreport": _cmd_rhythmreport,
+        "quotreport": _cmd_quotreport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

@@ -2827,6 +2827,53 @@ Recommendations  :
 Summary          : Pronouns: 3 text(s) — 3 with pronoun evidence + 0 without; 4 attached pronoun(s) over 2 document(s); mean ratio 0.2444; most pronoun-rich at index 0.
 ```
 
+### `quotreport`
+
+Corpus-wide quotations and direct speech (since 1.72.0).
+
+```text
+aranorm quotreport -f FILE [--json]
+```
+
+**Input.** `--file/-f` with one document per line (required; blank lines
+are skipped).
+
+**Output.** Human mode prints the document count, the quote load (total
+quotation environments over the carrying documents with the mean ratio
+and its population spread), the label mix, the dominant conventions
+table, the recurring quotes table, the triage entry points, the
+quote-heavy count at ratio >= 0.5, the partial-marks audit, the honest
+evidenced/unevidenced split, the per-document listing with each
+document's headline, and the deterministic recommendations. JSON mode
+returns the full `QuotationCorpusReport.to_dict()` payload plus the
+echoed `texts`. Routes through the `corpus_quotations()` one-call
+surface — zero drift.
+
+```console
+$ cat corpus.txt
+قال المدير: «سنحقق النمو المستهدف هذا العام» أمام المجلس.
+صرح المتحدث: "العمل ركيزة التقدم" في المؤتمر.
+العلم نور والعمل ثمرة النجاح.
+
+$ aranorm quotreport -f corpus.txt
+Documents        : 3
+Quote load       : 2 quotation environment(s) over 2 document(s) — mean ratio 0.3280 (spread 0.2377)
+Label mix        : partially_quoted=1, plain=1, quoted=1
+Conventions      : angle_quotes (x1), standard_quotes (x1)
+Recurring quotes : '"العمل ركيزة التقدم"' (x1), '«سنحقق النمو المستهدف هذا العام»' (x1)
+Triage entry     : most quoted #0 / least quoted #2
+Quote-heavy      : 1 document(s) at ratio >= 0.5
+Partial marks    : 0 document(s) carrying 0 unclosed mark(s)
+Evidenced        : 3 + 0 without quotation evidence
+Documents        :
+  #0 — 1 quotation environment(s), ratio 0.5556 (quoted): «سنحقق النمو المستهدف هذا العام»
+  #1 — 1 quotation environment(s), ratio 0.4286 (-): "العمل ركيزة التقدم"
+  #2 — 0 quotation environment(s), ratio 0.0000 (-): -
+Recommendations  :
+  - Document at index 0 is the most quoted (quotation ratio 0.5556, 1 quotation environment(s)) — route it to the dialogue / sourcing review first: verify its spans with quotation().
+Summary          : Quotations: 3 text(s) — 3 with quotation evidence + 0 without; 2 quotation environment(s) over 2 document(s); mean ratio 0.3280; most quoted at index 0.
+```
+
 ### `ngrams`
 
 
@@ -3579,7 +3626,7 @@ your `~/.bashrc`:
 
 ```bash
 _aranorm_completions() {
-  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates datesreport dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate figuratereport numbersreport pronounsreport fillers fillersreport loansreport rootsreport idiomsreport freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality qualityreport quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling spellingreport stem stopwords stream style stylereport summarize summaryreport textprofile timeline tokenize topics topicsreport version wordplay"
+  local commands="analyze anaphora batch batchreport buckwalter capabilities chunk cluster coherence collocations compare complexity complexityreport concordance contrast corpus dates datesreport dedupe describe detect diagnose dialect dialectreport diff emotions emotionsreport entities entitiesreport explain extract figurate figuratereport numbersreport pronounsreport fillers fillersreport loansreport rootsreport idiomsreport freqprofile idioms info keywordreport keywords lemmatize loans ngrams normalize numbers overlap plugins profile pronouns quality qualityreport quotation readability readabilityreport redact report rhythm roots rquestions search sentences sentiment sentimentreport serve similar snapshot spec spelling spellingreport stem stopwords stream style stylereport summarize summaryreport textprofile timeline tokenize topics topicsreport quotreport version wordplay"
   local cur="${COMP_WORDS[COMP_CWORD]}"
   if [ "$COMP_CWORD" -eq 1 ]; then
     COMPREPLY=( $(compgen -W "$commands" -- "$cur") )

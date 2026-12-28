@@ -239,6 +239,8 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `NumbersCorpusReport` / `NumbersCorpusAnalyzer` / `NumberDoc` | فئة بيانات/صنف | [التكميم العددي للمجموعة من نداء واحد](#التكميم-العددي-للمجموعة-من-نداء-واحد) |
 | `corpus_pronouns(texts)` | دالة | [الضمائر المتصلة للمجموعة من نداء واحد](#الضمائر-المتصللة-للمجموعة-من-نداء-واحد) |
 | `corpus_rhythm(texts)` | دالة | [الإيقاع للمجموعة من نداء واحد](#الإيقاع-للمجموعة-من-نداء-واحد) |
+| `corpus_quotations(texts)` | دالة | [الاقتباسات للمجموعة من نداء واحد](#الاقتباسات-للمجموعة-من-نداء-واحد) |
+| `QuotationCorpusReport` / `QuotationCorpusAnalyzer` / `QuotationDoc` | فئة بيانات/صنف | [الاقتباسات للمجموعة من نداء واحد](#الاقتباسات-للمجموعة-من-نداء-واحد) |
 | `PronounsCorpusReport` / `PronounsCorpusAnalyzer` / `PronounDoc` | فئة بيانات/صنف | [الضمائر المتصلة للمجموعة من نداء واحد](#الضمائر-المتصللة-للمجموعة-من-نداء-واحد) |
 | `IdiomCorpusReport` / `IdiomCorpusAnalyzer` / `IdiomDoc` | فئة بيانات/صنف | [التعابير الثابتة للمجموعة من نداء واحد](#التعابير-الثابتة-للمجموعة-من-نداء-واحد) |
 | `FillerCorpusReport` / `FillerCorpusAnalyzer` / `FillerDoc` | فئة بيانات/صنف | [حشو المجموعة من نداء واحد](#حشو-المجموعة-من-نداء-واحد) |
@@ -1992,6 +1994,40 @@ report.dominant_saj_stems    # [{'stem': 'نفع', 'occurrences': 1}]
 تمريرة مكتب كاديِنس نموذجية تسلسل `corpus_rhythm()` (إظهار الأحكام ومزيج وسوم المجموعة) → `most_rhythmic` (ابدأ مراجعة الكاديِنس والإلقاء حيث يتركز الملمس الإيقاعي) → `dominant_saj_stems` (قرر سياسة تحريرية لقافية متكررة مرتين فأكثر) → `rhythmic_docs` (وجّه تدقيق الإلقاء إلى المستندات الإيقاعية)، مع `rhythm(text)` على الفهارس المفرزة لتدقيق أزواج السجع بالإزاحات.
 
 الدليل الكامل: [corpus_rhythm.md](corpus_rhythm.md).
+
+
+---
+
+### الاقتباسات للمجموعة من نداء واحد
+
+منذ 1.72.0. سطح توجيه مكتب الحوار والمصادر للملمس الاقتباسي: `corpus_quotations(texts)` تجمع دليل الاقتباس في كل مستند بنداء واحد فوق محرّك الاقتباسات الذي خلف صندوق الخطاب دائماً (`analyze_quotations` — تغطية كاملة لعلامات الاقتباس: علامتي الاقتباس المزدوجتين القياسيتين `"..."` والذكيتين `“...”`، وعلامات الزاوية `«...»`، وعلامات الاقتباس المفردة `'...'` / `'...'`، وجدول `QuotationSpan` صحيح الإزاحات، ونسبة `quotation_ratio` لحصة الكلمات المقتبَسة، وعدّ العلامات غير المغلقة `partial_count`، ووسم `quoted`/`partially_quoted`/`plain`) — صفر انحراف: كل حقل قياس لكل مستند مطابق لـ`quotation(t)` لكل مستند يُقاس (النسبة `quotation_ratio` والوسم و`quotation_types` و`partial_count` و`word_count` تنقل كلها، زائد قائمة الدليل المختصرة `span_texts` الحاملة لنصوص بيئات الاقتباس حرفياً وعدّ `quoted_words` خلف النسبة؛ وجدول المسافات صحيح الإزاحات يبقى على السطح المفرد — التقرير موفَّق بالموقع). يحمل التقرير الطبقتين: أحكام `QuotationDoc` لكل مستند بترتيب الإدخال (زائد `index`، ومساعد `headline()` مسقوفاً عند 48 محرفاً بعلامة حذف لاتينية، وعلمَي `carries_quotes()` / `carries_partial()` وعلم `is_reportage()` على وسم المحرّك نفسه) والتجميعات — الانقسام الصادق `evidenced` / `unevidenced` (البوابة محرّكية الأصل: المحرك يعيد افتراضاته الصفرية على المستندات الفارغة — الفارغة أو أبيض-الفراغات فقط — فتغطيها `unevidenced`، بينما كل مستند غير فارغ مُقاس فعلاً؛ والنسبة 0.0 قراءة صفرية حقيقية — نثر ساكن — لا افتراضية، والمستندات عديمة الكلام مُقاسة كذلك)، والإجمالي `total_spans` فوق مستندات `docs_with_quotes` الحاملة له، وتدقيق الأقفال الناقصة الصادق `total_partial_count` / `docs_with_partial`، ومجموع `total_quoted_words`، وعائلة `mean_quotation_ratio` / `quotation_ratio_std` فوق ذوي الدليل، والتوزيع المجمّع `label_distribution` (مفردات المحرّك `quoted` / `partially_quoted` / `plain`) بترتيب العدّ تنازلياً والتعادل المعجمي، وجدول `dominant_conventions` (`convention` / `occurrences`) للعلامات المميزة بترتيب الحدوث والتعادل للفئة المعجمية الأسبق (بسقف `QUOTATION_REPORT_LIMIT == 10`)، وجدول `dominant_quotes` للاقتباسات المعاد تدويرها (`quote` / `occurrences` / `documents`) للمقاطع المميزة بترتيب الحدوث والقاعدة المعجمية والسقف ذاتهما، ونقطتا فرز `most_quoted` / `least_quoted` (أعلى / أدنى نسبة؛ قاعدة الفهرس الأسبق، و`None` حين لا مستند ذا دليل)، وعدّ `quoted_docs` على بوابة وسم المحرّك (`quotation_ratio >= QUOTATION_ROUTING_RATIO == 0.5`) زائد `recommendations` حتمية (غير ذوي الدليل إلى `quotation()` فرادى، والمستند الأكثر اقتباساً موجَّهاً أولاً إلى مراجعة الحوار والمصادر حين يقرأ `"quoted"` على بوابة المحرّك نفسها، والمقطع المقتبَس المتكرر مرتين فأكثر إلى قرار سياسة تحريرية، والمستندات الحاملة علامات غير مغلقة إلى جولة إصلاح، والمجموعة الخالية من الاقتباس إلى تأكيد الخلو، والمستندتان الثقيلتان الاقتباس فأكثر إلى فحص ملاءمة التقرير والمصادر). حتمية كلياً: المجموعة نفسها تعيد `to_json()` متطابقاً بالبايت في كل عملية.
+
+```python
+from aranorm import corpus_quotations
+
+report = corpus_quotations([
+    'قال المدير: «سنحقق النمو المستهدف هذا العام» أمام المجلس.',
+    'صرح المتحدث: "العمل ركيزة التقدم" في المؤتمر.',
+    'العلم نور والعمل ثمرة النجاح.',
+])
+report.texts_count           # 3
+report.total_spans           # 2
+report.label_distribution    # {'partially_quoted': 1, 'plain': 1, 'quoted': 1}
+report.dominant_conventions  # [{'convention': 'angle_quotes', 'occurrences': 1},
+                             #  {'convention': 'standard_quotes', 'occurrences': 1}]
+```
+
+| العضو | النوع | العقد |
+|---|---|---|
+| `corpus_quotations(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `QuotationCorpusReport` (`texts_count`، `documents`، `evidenced`، `unevidenced`، `total_spans`، `docs_with_quotes`، `docs_with_partial`، `total_partial_count`، `total_quoted_words`، `mean_quotation_ratio`، `quotation_ratio_std`، `label_distribution`، `dominant_conventions`، `dominant_quotes`، `most_quoted`، `least_quoted`، `quoted_docs`، `recommendations`، `summary()`). النص المفرد أو العناصر غير النصية ترفع `InvalidTextError`؛ والمكرّر الفارغ تقرير صفر صالح |
+| `QuotationCorpusAnalyzer` | صنف | المحرّك: `analyze(texts)` — ‏`corpus_quotations(texts).to_dict() == QuotationCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `QuotationCorpusReport` / `QuotationDoc` | فئة بيانات | التقرير وحكمه لكل مستند؛ `QuotationDoc` يحمل كل حقل قياس من `quotation(t)` (صفر انحراف — `quotation_ratio`، `label`، `quotation_types`، الدليل المختصر `span_texts`، `partial_count`، `word_count`، `quoted_words`) زائد `headline()` و`carries_quotes()` و`carries_partial()` و`is_reportage()`؛ والتقرير يحمل `to_dict()` / `to_json()` / `summary()` |
+| `QUOTATION_REPORT_LIMIT` / `QUOTATION_ROUTING_RATIO` | ثوابت | سقف الجداول المهيمنة (10) وبوابة توجيه `quoted` للمحرك (0.5)، مصدَّرة من `aranorm` (منذ 1.72.0) |
+| أمر CLI ‏`aranorm quotreport -f FILE [--json]` | أمر | مستند واحد لكل سطر (تُتخطى الفارغة)؛ حِمل JSON نفسه مع صدى `"texts"` — صفر انحراف |
+
+تمريرة مكتب حوار ومصادر نموذجية تسلسل `corpus_quotations()` (إظهار الأحكام ومزيج وسوم المجموعة) → `most_quoted` (ابدأ مراجعة الحوار والمصادر حيث يتركز الملمس الاقتباسي) → `dominant_quotes` (قرر سياسة تحريرية لمقطع مقتبَس متكرر مرتين فأكثر) → `docs_with_partial` (وجّه جولة إصلاح الأقفال الناقصة) → `quoted_docs` (وجّه تدقيق التقرير إلى المستندات الثقيلة الاقتباس)، مع `quotation(text)` على الفهارس المفرزة لتدقيق المسافات صحيح الإزاحات.
+
+الدليل الكامل: [corpus_quotations.md](corpus_quotations.md).
 
 
 ---

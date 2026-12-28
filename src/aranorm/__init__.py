@@ -590,6 +590,14 @@ from aranorm.corpus_rhythm import (
     RhythmDoc,
     corpus_rhythm,
 )
+from aranorm.corpus_quotations import (
+    QUOTATION_REPORT_LIMIT,
+    QUOTATION_ROUTING_RATIO,
+    QuotationCorpusAnalyzer,
+    QuotationCorpusReport,
+    QuotationDoc,
+    corpus_quotations,
+)
 from aranorm.corpus_figurative import (
     FigurativeCorpusAnalyzer,
     FigurativeCorpusReport,
@@ -614,7 +622,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.71.0"
+__version__ = "1.72.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -1050,6 +1058,13 @@ __all__ = [
     "RhythmCorpusAnalyzer",
     "RhythmCorpusReport",
     "RhythmDoc",
+    # One-call corpus quotations (since 1.72.0)
+    "corpus_quotations",
+    "QUOTATION_REPORT_LIMIT",
+    "QUOTATION_ROUTING_RATIO",
+    "QuotationCorpusAnalyzer",
+    "QuotationCorpusReport",
+    "QuotationDoc",
     # One-call corpus rhetorical figures (since 1.68.0)
     "corpus_figurative",
     "FigurativeCorpusAnalyzer",

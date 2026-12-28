@@ -321,6 +321,28 @@ measured — a `rhythm_index` of 0.0 is a real zero reading (a flat
 document), never a default. See the [corpus rhythm guide](corpus_rhythm.md)
 and the `aranorm rhythmreport -f FILE [--json]` CLI command.
 
+### How do I profile the quotations and direct speech of a whole collection in one call?
+
+`corpus_quotations(texts)` (since 1.72.0) — one call over any iterable
+of `str` documents returns per-document quotation verdicts (zero drift
+with `quotation(t)`: the per-document `quotation_ratio`, `label`,
+`quotation_types`, the compact `span_texts` quoted-environment
+evidence, `partial_count`, `word_count` and `quoted_words`), the
+corpus-wide `total_spans` over `docs_with_quotes`, the honest
+`total_partial_count` / `docs_with_partial` unclosed-mark audit, the
+mean quotation ratio with its population spread, the aggregated
+`label_distribution` (`quoted` / `partially_quoted` / `plain`), the
+`dominant_conventions` table of distinct conventions, the
+`dominant_quotes` recycled-citation table of distinct quoted passages
+and the most-quoted / least-quoted triage entry points. The
+offset-true span table (quoted environment texts with character
+offsets and categories) stays on the single-text surface
+(`quotation(t).spans`). Blank documents are reported as *without
+quotation evidence*; every non-blank document IS measured — a
+`quotation_ratio` of 0.0 is a real zero reading (plain prose), never a
+default. See the [corpus quotations guide](corpus_quotations.md)
+and the `aranorm quotreport -f FILE [--json]` CLI command.
+
 ### Can I use AraNorm with pandas / scikit-learn / spaCy / HuggingFace?
 
 Yes — first-class adapters exist for all four. See the [Integrations guide](integrations.md).

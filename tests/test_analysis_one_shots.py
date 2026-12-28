@@ -124,6 +124,9 @@ class TestOneShotSurface:
             # 1.71.0 adds the corpus-rhythm wrapper to the
             # analysis namespace; the public top-level name is corpus_rhythm().
             "analyze_corpus_rhythm",
+            # 1.72.0 adds the corpus-quotations wrapper to the
+            # analysis namespace; the public top-level name is corpus_quotations().
+            "analyze_corpus_quotations",
         }
         present = {n for n in dir(A) if n.startswith("analyze_")}
         assert present == expected

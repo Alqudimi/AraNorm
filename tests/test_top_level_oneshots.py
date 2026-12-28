@@ -198,6 +198,9 @@ def test_all_33_oneshots_present_on_top_level():
         # 1.71.0 adds the corpus-rhythm wrapper to the
         # analysis namespace; the public top-level name is corpus_rhythm().
         "analyze_corpus_rhythm",
+        # 1.72.0 adds the corpus-quotations wrapper to the
+        # analysis namespace; the public top-level name is corpus_quotations().
+        "analyze_corpus_quotations",
     }
     assert len(EXPECTED_ONESHOTS) == 33
 

@@ -306,6 +306,25 @@ aranorm batch --file large.txt --format jsonl --output out.jsonl --workers 4
 [دليل الإيقاع للمجموعة](corpus_rhythm.md) وأمر
 `aranorm rhythmreport -f FILE [--json]` في سطر الأوامر.
 
+### كيف أقيس اقتباسات وخطاباً مباشراً لمجموعة كاملة بنداء واحد؟
+
+`corpus_quotations(texts)` (منذ 1.72.0) — نداء واحد على أي مكرّر من
+مستندات `str` يعيد أحكام الاقتباس لكل مستند (صفر انحراف مع
+`quotation(t)`: النسبة `quotation_ratio` والوسم و`quotation_types`
+ودليل بيئات الاقتباس المختصر `span_texts` و`partial_count` وعدّ
+الكلمات والكلمات المقتبَسة لكل مستند)، وإجمالي البيئات `total_spans`
+فوق المستندات الحاملة، وتدقيق الأقفال الناقصة الصادق
+`total_partial_count` / `docs_with_partial`، ومتوسط النسبة مع مداه،
+وتوزيع الوسوم المجمّع (`quoted` / `partially_quoted` / `plain`)،
+وجدول `dominant_conventions` للعلامات المميزة، وجدول
+`dominant_quotes` للاقتباسات المعاد تدويرها، ونقطتا فرز الأكثر/الأقل
+اقتباساً. وجدول المسافات صحيح الإزاحات (نصوص بيئات الاقتباس مع
+الإزاحات والفئات) يبقى على السطح المفرد (`quotation(t).spans`).
+والمستندات البيضاء تُبلَّغ *بلا دليل اقتباس*؛ بينما كل مستند غير أبيض
+**يُقاس** — نسبة 0.0 قراءة صفرية حقيقية (نثر ساكن) لا قيمة افتراضية.
+راجع [دليل الاقتباسات للمجموعة](corpus_quotations.md) وأمر
+`aranorm quotreport -f FILE [--json]` في سطر الأوامر.
+
 ### هل يمكنني استخدام AraNorm مع pandas / scikit-learn / spaCy / HuggingFace؟
 
 نعم — توجد محوّلات (adapters) من الدرجة الأولى للأربعة جميعها. راجع [دليل التكاملات](integrations.md).
