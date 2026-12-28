@@ -302,6 +302,25 @@ measured — a zero count is a real zero reading. See the
 [corpus attached-pronouns guide](corpus_pronouns.md) and the
 `aranorm pronounsreport -f FILE [--json]` CLI command.
 
+### How do I profile the rhythm and cadence of a whole collection in one call?
+
+`corpus_rhythm(texts)` (since 1.71.0) — one call over any iterable of
+`str` documents returns per-document rhythm verdicts (zero drift with
+`rhythm(t)`: the per-document `rhythm_index`, `label`, `saj_signals`,
+the compact `saj_stems` rhyme evidence, `parallel_balance`,
+`repetition_density`, `poetic_line_ratio`, `sentence_count` and
+`word_count`), the corpus-wide `total_saj_signals` over
+`docs_with_saj`, the mean rhythm index with its population spread, the
+aggregated `label_distribution` (`rhythmic` / `semi_rhythmic` /
+`flat`), the `dominant_saj_stems` table of distinct rhymes and the
+most-rhythmic / least-rhythmic triage entry points. The full saj-pair
+table (paired clause texts with character offsets) stays on the
+single-text surface (`rhythm(t).saj_pairs`). Blank documents are
+reported as *without rhythm evidence*; every non-blank document IS
+measured — a `rhythm_index` of 0.0 is a real zero reading (a flat
+document), never a default. See the [corpus rhythm guide](corpus_rhythm.md)
+and the `aranorm rhythmreport -f FILE [--json]` CLI command.
+
 ### Can I use AraNorm with pandas / scikit-learn / spaCy / HuggingFace?
 
 Yes — first-class adapters exist for all four. See the [Integrations guide](integrations.md).

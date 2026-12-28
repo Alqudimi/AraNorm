@@ -238,6 +238,7 @@ from aranorm.models import ...          # CODAModel, MSAModel, DialectIDModel
 | `corpus_numbers(texts)` | دالة | [التكميم العددي للمجموعة من نداء واحد](#التكميم-العددي-للمجموعة-من-نداء-واحد) |
 | `NumbersCorpusReport` / `NumbersCorpusAnalyzer` / `NumberDoc` | فئة بيانات/صنف | [التكميم العددي للمجموعة من نداء واحد](#التكميم-العددي-للمجموعة-من-نداء-واحد) |
 | `corpus_pronouns(texts)` | دالة | [الضمائر المتصلة للمجموعة من نداء واحد](#الضمائر-المتصللة-للمجموعة-من-نداء-واحد) |
+| `corpus_rhythm(texts)` | دالة | [الإيقاع للمجموعة من نداء واحد](#الإيقاع-للمجموعة-من-نداء-واحد) |
 | `PronounsCorpusReport` / `PronounsCorpusAnalyzer` / `PronounDoc` | فئة بيانات/صنف | [الضمائر المتصلة للمجموعة من نداء واحد](#الضمائر-المتصللة-للمجموعة-من-نداء-واحد) |
 | `IdiomCorpusReport` / `IdiomCorpusAnalyzer` / `IdiomDoc` | فئة بيانات/صنف | [التعابير الثابتة للمجموعة من نداء واحد](#التعابير-الثابتة-للمجموعة-من-نداء-واحد) |
 | `FillerCorpusReport` / `FillerCorpusAnalyzer` / `FillerDoc` | فئة بيانات/صنف | [حشو المجموعة من نداء واحد](#حشو-المجموعة-من-نداء-واحد) |
@@ -1958,6 +1959,39 @@ report.summary()
 تمريرة مكتب أسلوب نموذجية تسلسل `corpus_pronouns()` (إظهار الأحكام ومزيج صوت المجموعة) → `most_pronoun_rich` (ابدأ مراجعة الجمهور والصوت السردي حيث يتركز الملمس الصرفي) → `dominant_pronouns` (قرر سياسة تحريرية لعلامة صوت متكررة مرتين فأكثر) → `role_distribution` (وجّه تدقيق الصوت إلى الدور النحوي المهيمن)، مع `pronouns(text)` على الفهارس المفرزة للتدقيق الفردي بالإشارات.
 
 الدليل الكامل: [corpus_pronouns.md](corpus_pronouns.md).
+
+
+---
+
+### الإيقاع للمجموعة من نداء واحد
+
+منذ 1.71.0. سطح توجيه مكتب الكاديِنس للملمس الإيقاعي: `corpus_rhythm(texts)` تجمع دليل الإيقاع في كل مستند بنداء واحد فوق محرّك الإيقاع الدقيق الذي عرّفته حزمة البلاغة دائماً (`analyze_rhythm` — كشف أزواج السجع فوق الجذور الختامية للشطرين، وتوازن أطوال الجمل المتوازية، وكثافة تكرار الكلمات المحتوى، ونسبة الأسطر الشعرية، والمؤشر المركّب `rhythm_index` ووسومه `rhythmic`/`semi_rhythmic`/`flat`) — صفر انحراف: كل حقل منقول لكل مستند متطابق مع `rhythm(t)` لكل مستند يُقاس (`rhythm_index` و`label` و`saj_signals` و`parallel_balance` و`repetition_density` و`poetic_line_ratio` و`sentence_count` و`word_count` تنقل كلها، زائد دليل القوافي المختصر `saj_stems` المطابق لقيم `shared_stem` لدى المحرّك؛ وجدول أزواج السجع الموفَّق بالإزاحات يبقى على السطح المفرد — التقرير معنون بالموضع لا بالنص). يحمل التقرير الطبقتين: أحكام `RhythmDoc` لكل مستند بترتيب الإدخال (مع `index` ومساعد `headline()` وعلم `carries_saj()` وعلم `is_rhythmic()` على وسم المحرّك نفسه) وتجميعات المجموعة — الانقسام الصادق `evidenced`/`unevidenced` (البوابة أصلية: يعطي المحرّك قيمه الصفرية على المستندات البيضاء — فارغة أو مسافات فقط — فتُغطى بـ`unevidenced`، بينما كل مستند غير أبيض **يُقاس**؛ قراءة `rhythm_index` بقيمة 0.0 قراءة صفرية حقيقية — مستند ساكن — وليست قيمة افتراضية أبداً، ومستندات الترقيم فقط تُقاس كذلك)، و`total_saj_signals` فوق المستندات الحاملة `docs_with_saj`، وعائلة `mean_rhythm_index`/`rhythm_index_std` فوق ذوي الدليل، و`label_distribution` المجمّع (مفردات المحرّك `rhythmic`/`semi_rhythmic`/`flat`) بترتيب العدّ تنازلياً والتعادل المعجمي، وجدول `dominant_saj_stems` (`stem`/`occurrences`) للقوافي المميزة بترتيب الحدوث عبر المجموعة والتعادل للجذر المعجمي الأسبق (السقف `RHYTHM_REPORT_LIMIT == 10`)، ونقطتا الفرز `most_rhythmic`/`least_rhythmic` (أعلى/أدنى مؤشر إيقاع؛ قاعدة الفهرس الأسبق؛ `None` عند غياب الدليل)، وعدّ `rhythmic_docs` على بوابة وسم المحرّك (`rhythm_index >= RHYTHM_ROUTING_INDEX == 0.35`) مع `recommendations` حتمية (غير ذوي الدليل إلى `rhythm()`، والمستند الأكثر إيقاعاً يُوجَّه أولاً إلى مراجعة الكاديِنس والإلقاء إذا قرأ `"rhythmic"` على بوابة المحرّك نفسها، والقافية المتكررة مرتين فأكثر إلى قرار سياسة تحريرية، والمجموعة الخالية من السجع إلى تأكيد خلوّها، والمستندتان الإيقاعيتان فأكثر إلى فحص ملاءمة الإلقاء والأداء). حتمي بالكامل: المجموعة نفسها تعطي `to_json()` مطابقاً بايت-بايت في كل عملية.
+
+```python
+from aranorm import corpus_rhythm
+
+report = corpus_rhythm([
+    "الفهم نفع، والعلم منفعه.",
+    "طلبنا الفهم فنالنا الفهم، وسعينا العطاء فنلنا العطاء.",
+    "العلم نور والعمل ثمرة النجاح.",
+])
+report.texts_count           # 3
+report.total_saj_signals     # 1
+report.label_distribution    # {'flat': 1, 'rhythmic': 1, 'semi_rhythmic': 1}
+report.dominant_saj_stems    # [{'stem': 'نفع', 'occurrences': 1}]
+```
+
+| العضو | النوع | العقد |
+|---|---|---|
+| `corpus_rhythm(texts)` | دالة | نداء واحد على أي مكرّر من مستندات `str`. يعيد `RhythmCorpusReport` (`texts_count`، `documents`، `evidenced`، `unevidenced`، `total_saj_signals`، `docs_with_saj`، `mean_rhythm_index`، `rhythm_index_std`، `label_distribution`، `dominant_saj_stems`، `most_rhythmic`، `least_rhythmic`، `rhythmic_docs`، `recommendations`، `summary()`). النص المفرد أو الأعضاء غير النصية ترفع `InvalidTextError`؛ والمكرر الفارغ تقرير صفري صالح |
+| `RhythmCorpusAnalyzer` | صنف | المحرّك: `analyze(texts)` — ‏`corpus_rhythm(texts).to_dict() == RhythmCorpusAnalyzer().analyze(texts).to_dict()` دائماً |
+| `RhythmCorpusReport` / `RhythmDoc` | صنف بيانات | التقرير وحكم كل مستند؛ `RhythmDoc` يحمل كل حقول قياس `rhythm(t)` (صفر انحراف — `rhythm_index` و`label` و`saj_signals` ودليل `saj_stems` المختصر و`parallel_balance` و`repetition_density` و`poetic_line_ratio` و`sentence_count` و`word_count`) مع `headline()` و`carries_saj()` و`is_rhythmic()`؛ والتقرير يحمل `to_dict()` / `to_json()` / `summary()` |
+| `RHYTHM_REPORT_LIMIT` / `RHYTHM_ROUTING_INDEX` | ثابتان | سقف القوافي المهيمنة (10) وبوابة التوجيه الإيقاعي للمحرّك (0.35)، مصدَّران من `aranorm` (منذ 1.71.0) |
+| أمر CLI ‏`aranorm rhythmreport -f FILE [--json]` | أمر | مستند واحد لكل سطر (تُتخطى الفارغة)؛ حِمل JSON نفسه مع صدى `"texts"` — صفر انحراف |
+
+تمريرة مكتب كاديِنس نموذجية تسلسل `corpus_rhythm()` (إظهار الأحكام ومزيج وسوم المجموعة) → `most_rhythmic` (ابدأ مراجعة الكاديِنس والإلقاء حيث يتركز الملمس الإيقاعي) → `dominant_saj_stems` (قرر سياسة تحريرية لقافية متكررة مرتين فأكثر) → `rhythmic_docs` (وجّه تدقيق الإلقاء إلى المستندات الإيقاعية)، مع `rhythm(text)` على الفهارس المفرزة لتدقيق أزواج السجع بالإزاحات.
+
+الدليل الكامل: [corpus_rhythm.md](corpus_rhythm.md).
 
 
 ---

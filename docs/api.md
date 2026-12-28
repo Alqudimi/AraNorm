@@ -240,6 +240,7 @@ Every public name importable from `import aranorm`, grouped by theme. All names 
 | `corpus_numbers(texts)` | function | [One-call corpus numbers](#one-call-corpus-numbers) |
 | `NumbersCorpusReport` / `NumbersCorpusAnalyzer` / `NumberDoc` | dataclass/class | [One-call corpus numbers](#one-call-corpus-numbers) |
 | `corpus_pronouns(texts)` | function | [One-call corpus attached pronouns](#one-call-corpus-attached-pronouns) |
+| `corpus_rhythm(texts)` | function | [One-call corpus rhythm](#one-call-corpus-rhythm) |
 | `PronounsCorpusReport` / `PronounsCorpusAnalyzer` / `PronounDoc` | dataclass/class | [One-call corpus attached pronouns](#one-call-corpus-attached-pronouns) |
 | `QualityCorpusReport` / `QualityCorpusAnalyzer` / `QualityDoc` | dataclass/class | [One-call corpus quality](#one-call-corpus-quality) |
 | `chunk_text` | function | [One-call chunking](#one-call-chunking) |
@@ -2033,6 +2034,38 @@ report.summary()
 A typical style-desk pass chains `corpus_pronouns()` (surface the per-document verdicts and the corpus voice mix) → `most_pronoun_rich` (start the audience / narrative-voice review where the clitic texture concentrates) → `dominant_pronouns` (decide an editorial policy for a recurring voice marker carried 2+ times) → `role_distribution` (route the voice audit to the dominant grammatical role), composing with `pronouns(text)` on the triaged indices for the mention-level audit.
 
 Full guide: [corpus_pronouns.md](corpus_pronouns.md).
+
+---
+
+### One-call corpus rhythm
+
+Since 1.71.0. The cadence-desk routing surface for rhythmic texture: `corpus_rhythm(texts)` aggregates the rhythm evidence in every document in one call over the exact rhythm engine the rhetoric toolkit has always exposed (`analyze_rhythm` — saj pair detection over clause-final stems, parallel sentence-length balance, content-word repetition density, poetic-line ratio, the blended `rhythm_index` and the `rhythmic`/`semi_rhythmic`/`flat` labels) — zero drift: every carried per-document field is identical to `rhythm(t)` for every measured document (the per-document `rhythm_index`, `label`, `saj_signals`, `parallel_balance`, `repetition_density`, `poetic_line_ratio`, `sentence_count` and `word_count` transfer, plus the compact `saj_stems` rhyme evidence mirroring the engine's own `shared_stem` values; the offset-true saj-pair table stays on the single-text surface — the report is position-addressed). The report carries both layers: per-document `RhythmDoc` verdicts in input order (plus `index`, a `headline()` helper, a `carries_saj()` flag and an `is_rhythmic()` flag on the engine's own label) and the corpus aggregates — the honest `evidenced` / `unevidenced` split (the gate is engine-native: the engine yields its zero defaults on blank documents — empty or whitespace-only — so they are covered by `unevidenced`, while every non-blank document IS measured; a `rhythm_index` of 0.0 is a real zero reading — a flat document — never a default, and punctuation-only documents are measured too), the corpus-wide `total_saj_signals` over the `docs_with_saj` documents that carry any, the `mean_rhythm_index` / `rhythm_index_std` family over the documents with evidence, the aggregated `label_distribution` (the engine's `rhythmic` / `semi_rhythmic` / `flat` vocabulary) ranked count-descending with lexicographic ties, the `dominant_saj_stems` table (`stem` / `occurrences`) of distinct rhymes ranked by corpus-wide occurrence with ties resolving to the lexicographically earlier stem (capped at `RHYTHM_REPORT_LIMIT == 10`), the `most_rhythmic` / `least_rhythmic` triage entry points (highest / lowest rhythm index; earlier-index tie rule, `None` when no document carries evidence), the `rhythmic_docs` count on the engine's own label gate (`rhythm_index >= RHYTHM_ROUTING_INDEX == 0.35`) plus deterministic `recommendations` (unevidenced docs to `rhythm()`, the most rhythmic document routed first to the cadence / delivery review when it reads `"rhythmic"` on the engine's own gate, a saj rhyme carried 2+ times to an editorial-policy decision, a saj-free corpus to a saj-free confirmation, and 2+ rhythmic documents to a delivery / performance-fit check). Fully deterministic: the same corpus yields byte-identical `to_json()` in every process.
+
+```python
+from aranorm import corpus_rhythm
+
+report = corpus_rhythm([
+    "الفهم نفع، والعلم منفعه.",
+    "طلبنا الفهم فنالنا الفهم، وسعينا العطاء فنلنا العطاء.",
+    "العلم نور والعمل ثمرة النجاح.",
+])
+report.texts_count           # 3
+report.total_saj_signals     # 1
+report.label_distribution    # {'flat': 1, 'rhythmic': 1, 'semi_rhythmic': 1}
+report.dominant_saj_stems    # [{'stem': 'نفع', 'occurrences': 1}]
+```
+
+| Member | Kind | Contract |
+|---|---|---|
+| `corpus_rhythm(texts)` | function | One call over any iterable of `str` documents. Returns `RhythmCorpusReport` (`texts_count`, `documents`, `evidenced`, `unevidenced`, `total_saj_signals`, `docs_with_saj`, `mean_rhythm_index`, `rhythm_index_std`, `label_distribution`, `dominant_saj_stems`, `most_rhythmic`, `least_rhythmic`, `rhythmic_docs`, `recommendations`, `summary()`). A bare `str` or non-`str` members raise `InvalidTextError`; an empty iterable is a valid zero report |
+| `RhythmCorpusAnalyzer` | class | The engine: `analyze(texts)` — `corpus_rhythm(texts).to_dict() == RhythmCorpusAnalyzer().analyze(texts).to_dict()` always |
+| `RhythmCorpusReport` / `RhythmDoc` | dataclass | The report and its per-document verdict; `RhythmDoc` carries every `rhythm(t)` measurement field (zero drift — `rhythm_index`, `label`, `saj_signals`, the compact `saj_stems`, `parallel_balance`, `repetition_density`, `poetic_line_ratio`, `sentence_count`, `word_count`) plus `headline()`, `carries_saj()` and `is_rhythmic()`; the report carries `to_dict()` / `to_json()` / `summary()` |
+| `RHYTHM_REPORT_LIMIT` / `RHYTHM_ROUTING_INDEX` | constants | The dominant-rhymes cap (10) and the engine's rhythmic routing gate (0.35), exported from `aranorm` (since 1.71.0) |
+| CLI `aranorm rhythmreport -f FILE [--json]` | command | One document per line (blank lines skipped); same payload as `corpus_rhythm()` plus a `"texts"` echo in JSON — zero drift |
+
+A typical cadence-desk pass chains `corpus_rhythm()` (surface the per-document verdicts and the corpus label mix) → `most_rhythmic` (start the cadence / delivery review where the rhythmic texture concentrates) → `dominant_saj_stems` (decide an editorial policy for a recurring rhyme carried 2+ times) → `rhythmic_docs` (route the delivery audit to the rhythmic documents), composing with `rhythm(text)` on the triaged indices for the saj-pair audit with offsets.
+
+Full guide: [corpus_rhythm.md](corpus_rhythm.md).
 
 
 ---

@@ -278,8 +278,11 @@ def test_top_level_surface_unchanged() -> None:
     # corpus-numbers quartet (corpus_numbers, NumbersCorpusAnalyzer,
     # NumbersCorpusReport, NumberDoc) pushes it to 364. The 1.70.0
     # corpus-pronouns quartet (corpus_pronouns, PronounsCorpusAnalyzer,
-    # PronounsCorpusReport, PronounDoc) pushes it to 370.
-    assert len(named) == 370
+    # PronounsCorpusReport, PronounDoc) pushes it to 370. The 1.71.0
+    # corpus-rhythm sextet (corpus_rhythm, RHYTHM_REPORT_LIMIT,
+    # RHYTHM_ROUTING_INDEX, RhythmCorpusAnalyzer, RhythmCorpusReport,
+    # RhythmDoc) pushes it to 376.
+    assert len(named) == 376
     assert named <= public
     assert submodules <= public
     # 1.22.0 capability-manifest trio pushes the union from 120 to 123;
@@ -334,8 +337,9 @@ def test_top_level_surface_unchanged() -> None:
     # sub-modules); the 1.69.0 corpus-numbers quartet pushes it to 372
     # (364 named exports + the 8 public sub-modules); the 1.70.0
     # corpus-pronouns quartet pushes it to 378 (370 named exports + the
-    # 8 public sub-modules).
-    assert len(named | submodules) == 378
+    # 8 public sub-modules); the 1.71.0 corpus-rhythm sextet pushes it
+    # to 384 (376 named exports + the 8 public sub-modules).
+    assert len(named | submodules) == 384
     ones = {n for n in named if n.startswith("analyze_")}
     assert len(ones) == 33
 

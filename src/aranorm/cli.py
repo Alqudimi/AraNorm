@@ -2355,6 +2355,70 @@ def _cmd_pronounsreport(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_rhythmreport(args: argparse.Namespace) -> int:
+    """Handle the ``rhythmreport`` sub-command — corpus-wide rhythm and cadence."""
+    from aranorm.corpus_rhythm import corpus_rhythm
+
+    try:
+        with open(args.file, encoding="utf-8") as fh:
+            docs = [line.rstrip("\n") for line in fh if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: file not found: {args.file}", file=sys.stderr)
+        return 1
+
+    if not docs:
+        print("Error: need at least 1 document (one per line).", file=sys.stderr)
+        return 1
+
+    try:
+        result = corpus_rhythm(docs)
+    except Exception as exc:  # noqa: BLE001 — CLI boundary reports validation errors
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        payload = result.to_dict()
+        payload["texts"] = docs
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"Documents        : {result.texts_count}")
+    print(
+        f"Saj load         : {result.total_saj_signals} saj signal(s) over "
+        f"{result.docs_with_saj} document(s) — mean index {result.mean_rhythm_index:.4f} "
+        f"(spread {result.rhythm_index_std:.4f})"
+    )
+    if result.label_distribution:
+        label_str = ", ".join(f"{label}={cnt}" for label, cnt in result.label_distribution.items())
+    else:
+        label_str = "-"
+    print(f"Label mix        : {label_str}")
+    stems_str = (
+        ", ".join(f"'{e['stem']}' (x{e['occurrences']})" for e in result.dominant_saj_stems[:8])
+        if result.dominant_saj_stems
+        else "-"
+    )
+    print(f"Dominant rhymes  : {stems_str}")
+    most = f"#{result.most_rhythmic}" if result.most_rhythmic is not None else "-"
+    least = f"#{result.least_rhythmic}" if result.least_rhythmic is not None else "-"
+    print(f"Triage entry     : most rhythmic {most} / least rhythmic {least}")
+    print(f"Rhythmic         : {result.rhythmic_docs} document(s) at index >= 0.35")
+    print(f"Evidenced        : {result.evidenced} + {result.unevidenced} without rhythm evidence")
+    print("Documents        :")
+    for doc in result.documents[:10]:
+        rhythmic = "rhythmic" if doc.is_rhythmic() else "-"
+        print(
+            f"  #{doc.index} — {doc.saj_signals} saj signal(s), index {doc.rhythm_index:.4f} "
+            f"({rhythmic}): {doc.headline()}"
+        )
+    if result.recommendations:
+        print("Recommendations  :")
+        for rec in result.recommendations:
+            print(f"  - {rec}")
+    print(f"Summary          : {result.summary()}")
+    return 0
+
+
 def _cmd_ngrams(args: argparse.Namespace) -> int:
     """Handle the ``ngrams`` sub-command — recurring phrase mining."""
     from aranorm.ngrams import ngrams
@@ -3317,6 +3381,15 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_pronounsreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
     p_pronounsreport.add_argument("--json", action="store_true", default=False)
+    p_rhythmreport = sub.add_parser(
+        "rhythmreport",
+        help=(
+            "Corpus-wide rhythm and cadence: per-document rhythm verdicts, label mix, "
+            "dominant saj rhymes, mean rhythm index, most/least rhythmic triage"
+        ),
+    )
+    p_rhythmreport.add_argument("--file", "-f", required=True, help="Input file (one document per line)")
+    p_rhythmreport.add_argument("--json", action="store_true", default=False)
     p_figuratereport = sub.add_parser(
         "figuratereport",
         help=(
@@ -4937,6 +5010,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "figuratereport": _cmd_figuratereport,
         "numbersreport": _cmd_numbersreport,
         "pronounsreport": _cmd_pronounsreport,
+        "rhythmreport": _cmd_rhythmreport,
         "ngrams": _cmd_ngrams,
         "collocations": _cmd_collocations,
         "concordance": _cmd_concordance,

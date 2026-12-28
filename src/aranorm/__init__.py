@@ -582,6 +582,14 @@ from aranorm.corpus_pronouns import (
     PronounDoc,
     corpus_pronouns,
 )
+from aranorm.corpus_rhythm import (
+    RHYTHM_REPORT_LIMIT,
+    RHYTHM_ROUTING_INDEX,
+    RhythmCorpusAnalyzer,
+    RhythmCorpusReport,
+    RhythmDoc,
+    corpus_rhythm,
+)
 from aranorm.corpus_figurative import (
     FigurativeCorpusAnalyzer,
     FigurativeCorpusReport,
@@ -606,7 +614,7 @@ from aranorm.exceptions import (
     StreamingSourceChangedError,
 )
 
-__version__ = "1.70.0"
+__version__ = "1.71.0"
 __author__ = "Abdulaziz Mohammed Alqudimi"
 __email__ = "eng7mi@gmail.com"
 __license__ = "MIT"
@@ -1035,6 +1043,13 @@ __all__ = [
     "PronounsCorpusAnalyzer",
     "PronounsCorpusReport",
     "PronounDoc",
+    # One-call corpus rhythm (since 1.71.0)
+    "corpus_rhythm",
+    "RHYTHM_REPORT_LIMIT",
+    "RHYTHM_ROUTING_INDEX",
+    "RhythmCorpusAnalyzer",
+    "RhythmCorpusReport",
+    "RhythmDoc",
     # One-call corpus rhetorical figures (since 1.68.0)
     "corpus_figurative",
     "FigurativeCorpusAnalyzer",

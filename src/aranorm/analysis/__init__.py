@@ -123,6 +123,14 @@ from aranorm.analysis.figurative_corpus import (
     FigurativeDoc,
     analyze_corpus_figurative,
 )
+from aranorm.analysis.rhythm_corpus import (
+    RHYTHM_REPORT_LIMIT,
+    RHYTHM_ROUTING_INDEX,
+    RhythmCorpusAnalyzer,
+    RhythmCorpusReport,
+    RhythmDoc,
+    analyze_corpus_rhythm,
+)
 from aranorm.analysis.ngram_analyzer import (
     CollocationPair,
     CollocationResult,
@@ -479,6 +487,13 @@ __all__ = [
     "PronounsCorpusReport",
     "PronounDoc",
     "analyze_corpus_pronouns",
+    # Corpus rhythm (since 1.71.0)
+    "RHYTHM_REPORT_LIMIT",
+    "RHYTHM_ROUTING_INDEX",
+    "RhythmCorpusAnalyzer",
+    "RhythmCorpusReport",
+    "RhythmDoc",
+    "analyze_corpus_rhythm",
     # Rhetorical figures (since 1.68.0)
     "FIGURE_LABEL_ORDER",
     "HEAVY_FIGURE_DOC_THRESHOLD",

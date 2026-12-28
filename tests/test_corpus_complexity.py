@@ -419,7 +419,7 @@ class TestCorpusComplexityCountPins:
         # The 1.61.0 corpus-complexity quartet (corpus_complexity,
         # ComplexityCorpusAnalyzer, ComplexityCorpusReport, ComplexityDoc)
         # pushes the named surface from 317 to 321.
-        assert len(aranorm.__all__) == 371
+        assert len(aranorm.__all__) == 377
         assert len(set(aranorm.__all__)) == len(aranorm.__all__)
         for name in ("corpus_complexity", "ComplexityCorpusAnalyzer", "ComplexityCorpusReport", "ComplexityDoc"):
             assert name in aranorm.__all__
@@ -447,10 +447,10 @@ class TestCorpusComplexityCountPins:
 
     def test_manifest_counts(self) -> None:
         manifest = aranorm.capabilities()
-        assert manifest.counts["cli_commands"] == 88
-        assert manifest.counts["public_exports"] == 371
+        assert manifest.counts["cli_commands"] == 89
+        assert manifest.counts["public_exports"] == 377
         assert manifest.counts["one_shot_analysis_functions"] == 33
-        assert manifest.counts["analysis_toolkit_names"] == 256
+        assert manifest.counts["analysis_toolkit_names"] == 262
 
     def test_capabilities_json_has_corpus_complexity(self, capsys: pytest.CaptureFixture) -> None:
         assert main(["capabilities", "--json"]) == 0

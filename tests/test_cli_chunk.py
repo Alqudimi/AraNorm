@@ -122,5 +122,5 @@ class TestChunkMain:
         out = capsys.readouterr().out
         block = re.search(r"\{([^}]+)\}", out)
         assert block is not None
-        assert len(block.group(1).split(",")) == 88
+        assert len(block.group(1).split(",")) == 89
         assert "chunk" in block.group(1)

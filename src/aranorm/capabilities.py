@@ -142,6 +142,10 @@ _CLI_COMMAND_SUMMARIES: Dict[str, str] = {
         "Corpus-wide attached pronouns: per-document pronoun verdicts, role mix, "
         "dominant forms, corpus density, most/least pronoun-rich triage"
     ),
+    "rhythmreport": (
+        "Corpus-wide rhythm and cadence: per-document rhythm verdicts, label mix, "
+        "dominant saj rhymes, mean rhythm index, most/least rhythmic triage"
+    ),
     "dedupe": "Find exact & near-duplicate documents across a collection (Jaccard over canonical word shingles)",
     "search": "BM25 search: rank a corpus against a query (canonical-key scoring, best-first hits with snippets)",
     "cluster": (
@@ -316,6 +320,7 @@ class CapabilitiesManifest:
     corpus_figurative: Dict[str, Any]
     corpus_numbers: Dict[str, Any]
     corpus_pronouns: Dict[str, Any]
+    corpus_rhythm: Dict[str, Any]
     exceptions: Tuple[str, ...]
     ai: Dict[str, str]
 
@@ -378,6 +383,7 @@ class CapabilitiesManifest:
             "corpus_figurative": dict(self.corpus_figurative),
             "corpus_numbers": dict(self.corpus_numbers),
             "corpus_pronouns": dict(self.corpus_pronouns),
+            "corpus_rhythm": dict(self.corpus_rhythm),
             "exceptions": list(self.exceptions),
             "ai": dict(self.ai),
         }
@@ -1228,6 +1234,34 @@ def capabilities() -> CapabilitiesManifest:
             ),
             "serialization": "to_dict_and_to_json",
             "empty_input": "empty report with texts_count 0 and most_pronoun_rich None",
+            "deterministic": True,
+        },
+        corpus_rhythm={
+            "functions": ["corpus_rhythm"],
+            "engines": ["RhythmCorpusAnalyzer", "RhythmAnalyzer"],
+            "defaults": {
+                "rhythm_report_limit": 10,
+                "rhythm_routing_index": 0.35,
+            },
+            "method": (
+                "rule_based_saj_stem_rhyme_per_document_zero_drift_with_rhythm"
+                "_corpus_label_mix_dominant_rhymes_and_triage"
+            ),
+            "per_document": (
+                "rhythm_index_label_saj_signals_saj_stems_parallel_balance"
+                "_repetition_density_poetic_line_ratio_sentence_count_word_count"
+            ),
+            "aggregates": (
+                "evidenced_unevidenced_total_saj_signals_docs_with_saj"
+                "_mean_rhythm_index_rhythm_index_std_label_distribution"
+                "_dominant_saj_stems_most_rhythmic_least_rhythmic"
+                "_rhythmic_docs_recommendations"
+            ),
+            "unevidenced": (
+                "blank_documents_honestly_reported_without_rhythm_evidence" "_every_non_blank_document_measured"
+            ),
+            "serialization": "to_dict_and_to_json",
+            "empty_input": "empty report with texts_count 0 and most_rhythmic None",
             "deterministic": True,
         },
         exceptions=exception_names,

@@ -289,6 +289,23 @@ aranorm batch --file large.txt --format jsonl --output out.jsonl --workers 4
 [دليل الضمائر المتصلة للمجموعة](corpus_pronouns.md) وأمر
 `aranorm pronounsreport -f FILE [--json]` في سطر الأوامر.
 
+### كيف أقيس إيقاع وكاديِنس مجموعة كاملة بنداء واحد؟
+
+`corpus_rhythm(texts)` (منذ 1.71.0) — نداء واحد على أي مكرّر من مستندات
+`str` يعيد أحكام الإيقاع لكل مستند (صفر انحراف مع `rhythm(t)`:
+المؤشر `rhythm_index` والوسم و`saj_signals` ودليل القوافي المختصر
+`saj_stems` والتوازن `parallel_balance` والترديد `repetition_density`
+ونسبة الأسطر `poetic_line_ratio` وعدّ الجمل والكلمات لكل مستند)،
+وإجمالي السجع `total_saj_signals` فوق المستندات الحاملة، ومتوسط المؤشر
+مع مداه، وتوزيع الوسوم المجمّع (`rhythmic` / `semi_rhythmic` /
+`flat`)، وجدول `dominant_saj_stems` للقوافي المميزة، ونقطتا فرز
+الأكثر/الأقل إيقاعاً. وجدول أزواج السجع الكامل (نصّا الشطرين مع
+الإزاحتين) يبقى على السطح المفرد (`rhythm(t).saj_pairs`). والمستندات
+البيضاء تُبلَّغ *بلا دليل إيقاع*؛ بينما كل مستند غير أبيض **يُقاس** —
+مؤشر 0.0 قراءة صفرية حقيقية (مستند ساكن) لا قيمة افتراضية. راجع
+[دليل الإيقاع للمجموعة](corpus_rhythm.md) وأمر
+`aranorm rhythmreport -f FILE [--json]` في سطر الأوامر.
+
 ### هل يمكنني استخدام AraNorm مع pandas / scikit-learn / spaCy / HuggingFace؟
 
 نعم — توجد محوّلات (adapters) من الدرجة الأولى للأربعة جميعها. راجع [دليل التكاملات](integrations.md).
